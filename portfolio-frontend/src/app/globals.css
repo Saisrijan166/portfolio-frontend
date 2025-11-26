@@ -5,22 +5,22 @@
   --foreground: #171717;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html, body, #__next {
+  height: 100%;
+  background: transparent;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Dock visuals */
+/* [data-theme="srijanos"] .dock { */
+  /* optional theme hook */
+/* } */
+
+/* Rounded dock icons */
+.dock-icon {
+  border-radius: 10px;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* window focus outline */
+.window-focused {
+  box-shadow: 0 8px 30px rgba(6, 10, 15, 0.5);
 }

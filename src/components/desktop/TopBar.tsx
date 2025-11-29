@@ -2,7 +2,7 @@
 "use client";
 
 import { useSystemTime, useSystemControls, useOutsideClick} from "../../hooks/index";
-import DateTimePopup from "./DateTimePopup";
+import Clock from "./Clock";
 import { APP_NAME } from "@/lib/constants";
 import { Wifi, WifiOff, Volume2, VolumeX, BatteryLowIcon, LucideBell, Bell } from "lucide-react";
 import { motion } from "framer-motion";
@@ -62,15 +62,8 @@ const TopBar = () => {
       
       {/* Center */}
       <div className="flex justify-center items-center w-1/3 gap-1">
-          <div className="text-[13.5px] hover:bg-white/30 rounded-full px-2 flex gap-3"
-          onClick={() => setDateTimeOpen(!dateTimeOpen)}
->
-            <span>{date}</span>
-            <span>{time}</span>
-          </div>
-          {dateTimeOpen && (
-            <DateTimePopup setDateTimeOpen={setDateTimeOpen} />
-          )}
+          <Clock />
+          
 
 
           <button

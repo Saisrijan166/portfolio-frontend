@@ -20,34 +20,23 @@ export const useSystemControls = () => {
     audio.play();
   };
 
-  if(!charging){
-    useEffect(() => {
-      const interval = setInterval(() => {
-        setBattery(prev => (prev > 1 ? prev - 1 : 1));
-      }, 5000);
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setBattery(prev => {
+        if (charging) return prev < 100 ? prev + 1 : 100;
+        else return prev > 1 ? prev - 1 : 1;
+      });
+    }, 5000);
 
-      return () => clearInterval(interval);
-    }, [charging]);
-  } else{
-    useEffect(() => {
-      if(lowBatteryPopup){
-        closeLowBatteryPopup();
-      }
-      
-      const interval = setInterval(() => {
-        setBattery(prev => (prev < 100 ? prev + 1 : 100));
-      }, 5000);
-
-      return () => clearInterval(interval);
-    }, [charging]);
-  }
+    return () => clearInterval(interval);
+  }, [charging]);
 
   useEffect(() => {
     if (!charging && battery < 25) {
       setLowBatteryPopup(true);
       setTimeout(() => setPopupAnimate(true), 50);
     } 
-  }, [battery]);
+  }, [battery, charging]);
 
   const closeLowBatteryPopup = () => {
     setPopupAnimate(false);

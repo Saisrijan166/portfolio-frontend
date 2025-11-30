@@ -1,11 +1,15 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useRef } from "react";
+import { useRef, type Dispatch, type SetStateAction } from "react";
 
 import { useSystemTime, useOutsideClick} from "../../hooks/index";
 
-const DateTimePopup = ({ setDateTimeOpen }) => {
+type DateTimePopupProps = {
+  setDateTimeOpen: Dispatch<SetStateAction<boolean>>;
+};
+
+const DateTimePopup = ({ setDateTimeOpen }: DateTimePopupProps) => {
   const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const months = [
     "January","February","March","April","May","June",
@@ -21,7 +25,7 @@ const DateTimePopup = ({ setDateTimeOpen }) => {
   const firstDay = new Date(year, month, 1).getDay();
   const totalDays = new Date(year, month + 1, 0).getDate();
 
-const datetimeref = useRef(null);
+  const datetimeref = useRef(null);
   useOutsideClick(datetimeref, () => setDateTimeOpen(false));
 
   return (

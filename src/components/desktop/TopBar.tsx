@@ -126,7 +126,7 @@ const TopBar = () => {
                 />
               </div>
 
-              {battery < 25 && (
+              {battery <= 25 && (
                 <span className="text-xs ml-[-4px] mr-[-3px] text-red-500">!</span>
               )}
               <span className="text-xs">{battery}%</span>
@@ -137,7 +137,7 @@ const TopBar = () => {
             <div
               className={`
                 fixed right-4 top-10
-                bg-red-500 text-white px-3 py-2 rounded-lg shadow-lg
+                bg-[#E94F4F] text-white px-3 py-2 rounded-lg shadow-lg
                 transition-all duration-300 
                 ${popupAnimate ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"}
               `}

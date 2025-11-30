@@ -20,7 +20,11 @@ export const useSystemControls = () => {
     audio.play();
   };
 
-  useEffect(() => {
+useEffect(() => {
+  if (charging && lowBatteryPopup) {
+      closeLowBatteryPopup();
+    }
+
     const interval = setInterval(() => {
       setBattery(prev => {
         if (charging) return prev < 100 ? prev + 1 : 100;
@@ -29,8 +33,8 @@ export const useSystemControls = () => {
     }, 5000);
 
     return () => clearInterval(interval);
-  }, [charging]);
-
+  }, [charging, lowBatteryPopup]);
+  
   useEffect(() => {
     if (!charging && battery < 25) {
       setLowBatteryPopup(true);

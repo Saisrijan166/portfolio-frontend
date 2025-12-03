@@ -37,19 +37,19 @@ export default function FloatingUbuntuCircle({ position = [10, 1.4, -2] }) {
           // god-ray style glow
           float glow = pow(1.0 - dist, 2.5);
 
-          color += vec3(0.15) * glow;   // additive glow
+          color += vec3(4) * glow;   // additive glow
 
-          color *= (1.0 - edge * 0.35); // AO
+          color *= (1.0 - edge * 0.2); // AO
 
-          gl_FragColor = vec4(color, 0.85);
+          gl_FragColor = vec4(color, 3);
         }
       `,
     });
   }, []);
 
   return (
-    <mesh position={position} rotation={[0, 0, 0]} scale={[7, 7, 6]}>
-      <circleGeometry args={[1, 128]} />
+    <mesh position={position} rotation={[0, 0, 0]} scale={[11.5, 7, 6]}>
+      <circleGeometry args={[0.8, 128]} />
       <primitive object={material} attach="material" />
     </mesh>
   );

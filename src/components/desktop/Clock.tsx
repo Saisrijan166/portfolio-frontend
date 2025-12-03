@@ -10,7 +10,7 @@ const Clock = () => {
     <>
       <div
         onClick={() => setDateTimeOpen(!dateTimeOpen)}
-        className="text-[13.5px] hover:bg-white/30 rounded-full px-2 flex gap-3"
+        className="text-[14.5px] hover:bg-black/15 rounded-full px-3 flex gap-3"
       >
         <span>{date}</span>
         <span>{time}</span>

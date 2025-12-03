@@ -1,5 +1,5 @@
-export const APP_NAME = 'Ssssssss';
-export const TOPBAR_HEIGHT = 44; // px
+export const APP_NAME = 'sssssss';
+export const TOPBAR_HEIGHT = 28; // px
 export const DOCK_WIDTH = 72; // px
 export const DOCK_ICON_SIZE = 48; // px
 export const WALLPAPER_PUBLIC_PATH = '/public/wall paper.jpg';

@@ -10,8 +10,7 @@ import { useWindowManager } from '@/lib/windowManager';
 const Dock: React.FC = () => {
   const openWindow = useWindowManager((s) => s.openWindow);
   return (
-    <aside className="h-full flex flex-col items-center py-4 px-2 gap-3 bg-gradient-to-b from-black/10 to-black/5 backdrop-blur-sm"
->
+    <aside className="h-full flex flex-col items-center py-4 px-2 gap-3 bg-gradient-to-b from-black/75 to-black/40 backdrop-blur-xl">
           
       {/* <div className="flex-1" /> */}
 
@@ -69,7 +68,7 @@ const DockIcon: React.FC<{ title: string; icon: string; onClick?: () => void }> 
       whileHover={{ scale: 1.08 }}
       whileTap={{ scale: 0.96 }}
       onClick={onClick}
-      className="w-15 h-15 rounded-lg flex items-center justify-center bg-white/6 hover:bg-white/10"
+      className="w-14 h-14 rounded-lg flex items-center justify-center hover:bg-white/15"
       title={title}
     >
       <img src={icon} alt={title} style={{ width: '100%', height: '100%' }} />

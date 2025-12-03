@@ -46,14 +46,14 @@ const TopBar = () => {
       initial={{ y: -10, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.35 }}
-      className="w-full h-full backdrop-blur-sm bg-black/60 text-white flex items-center px-4"
+      className="w-full h-full bg-white flex items-center px-4"
       style={{ WebkitBackdropFilter: "blur(6px)" }}
     >
       {/* Left */}
-      <div className="flex items-center gap-3 w-1/3">
+      <div className="flex items-center text-black text-[18px] gap-3 w-1/3">
         <button
           aria-label="Activities"
-          className="flex items-center gap-2 px-3 py-1 hover:bg-white/6 rounded"
+          className="flex items-center gap-2 px-3 py-1 hover:bg-red rounded"
         >
           <span className="font-semibold">{APP_NAME}</span>
         </button>
@@ -61,14 +61,14 @@ const TopBar = () => {
 
       
       {/* Center */}
-      <div className="flex justify-center items-center w-1/3 gap-1">
+      <div className="flex justify-center items-center w-1/3 gap-1 text-black text-[18px]">
           <Clock />
           
 
 
           <button
             onClick={() => setNotificationOpen(!notificationOpen)}
-            className="relative flex items-center justify-center p-1 hover:bg-white/30 rounded-full"
+            className="relative flex items-center justify-center p-1 hover:bg-black/20 rounded-full"
           >
           <Bell size={16} />
           {hasNotification && (
@@ -91,7 +91,7 @@ const TopBar = () => {
           >
             {soundMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
             <span className="text-xs">
-              {soundMuted ? "Muted" : `${sound}%`}
+              {soundMuted ? "" : `${sound}%`}
             </span>
           </div>
 
@@ -111,7 +111,7 @@ const TopBar = () => {
                   <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" />
                 </svg>
               )}
-              <div className="relative w-2.5 h-3.5 border border-white rounded-sm overflow-hidden">
+              <div className="relative w-2.5 h-3.5 border border-black rounded-sm overflow-hidden">
                 <div
                   className={`absolute bottom-0 left-0 w-full transition-all duration-300
                     ${

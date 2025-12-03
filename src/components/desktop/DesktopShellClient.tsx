@@ -6,7 +6,7 @@ import { WALLPAPER_PUBLIC_PATH, TOPBAR_HEIGHT, DOCK_WIDTH } from '@/lib/constant
 const DesktopTopbar = dynamic(() => import('./TopBar'), { ssr: false });
 const DesktopDock = dynamic(() => import('./Dock'), { ssr: false });
 const WindowLayer = dynamic(() => import('./WindowLayer'), { ssr: false });
-const VoxelPCCanvas  = dynamic(() => import('./VoxelPC/VoxelPCCanvas'), { ssr: false });
+const Desktop3DLayer = dynamic(() => import('./Desktop3DLayer'), { ssr: false });
 
 export default function DesktopShellClient() {
   return (
@@ -19,7 +19,7 @@ export default function DesktopShellClient() {
       }}
     >
       {/* Top bar */}
-      <div className="absolute top-0 left-0 right-0 h-[28px] bg-black z-40">
+      <div className="absolute top-0 left-0 right-0 h-[28px] bg-white z-40">
         <DesktopTopbar />
       </div>
 
@@ -36,10 +36,11 @@ export default function DesktopShellClient() {
         className="absolute inset-0 z-[20] pointer-events-auto"
         style={{
           marginLeft: DOCK_WIDTH,
-          paddingTop: TOPBAR_HEIGHT
+          paddingTop: TOPBAR_HEIGHT,
+          display: 'flex'
         }}
       >
-       <VoxelPCCanvas  />
+        <Desktop3DLayer />
       </main>
 
       {/* Window layer */}

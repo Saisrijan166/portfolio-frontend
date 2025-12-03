@@ -4,7 +4,6 @@ import { Suspense, useState } from "react";
 import PCCase from "./PCCase";
 import PCMonitor from "./PCMonitor";
 import Keyboard from "./Keyboard";
-import Joystick from "./Joystick";
 import Cables from "./Cables";
 import CameraController from "./CameraController";
 import TerminalUI from "./TerminalUI";
@@ -20,11 +19,13 @@ export default function VoxelPCScene() {
       <directionalLight castShadow position={[100, 20, 10]} intensity={3} />
 
       <Suspense fallback={null}>
-        <PCCase zoomed={zoomed} />
-        <PCMonitor zoomed={zoomed} setZoomed={setZoomed} />
-        <CameraController monitorPos={[0, 1.5, 0]} zoomed={zoomed} />
-        <Keyboard zoomed={zoomed} />
-        <Cables zoomed={zoomed} />
+        <group scale={zoomed ? 1 : 1.7}>
+          <PCCase zoomed={zoomed} />
+          <PCMonitor zoomed={zoomed} setZoomed={setZoomed} />
+          <CameraController monitorPos={[0, 1.5, 0]} zoomed={zoomed} />
+          <Keyboard zoomed={zoomed} />
+          <Cables zoomed={zoomed} />
+        </group>
       </Suspense>
 
       <TerminalUI zoomed={zoomed} />

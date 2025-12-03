@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 export const useSystemControls = () => {
   const [wifi, setWifi] = useState(true);
   const [sound, setSound] = useState(50);
-  const [soundMuted, setSoundMuted] = useState(false); 
+  const [soundMuted, setSoundMuted] = useState(true); 
   const [battery, setBattery] = useState(100);
   const [charging, setCharging] = useState(false);
   const [lowBatteryPopup, setLowBatteryPopup] = useState(false);

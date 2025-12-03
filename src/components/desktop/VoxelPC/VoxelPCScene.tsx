@@ -20,7 +20,7 @@ export default function VoxelPCScene() {
       <directionalLight castShadow position={[100, 20, 10]} intensity={3} />
 
       <Suspense fallback={null}>
-        <RoundBackground position={[-3.4, -0.5, -2.9]} />
+        {!zoomed && <RoundBackground position={[-3.4, -0.5, -2.9]} />}
         <group scale={zoomed ? 1 : 1.7}>
           <PCCase zoomed={zoomed} />
           <PCMonitor zoomed={zoomed} setZoomed={setZoomed} />

@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
+import { RoundedBox } from "@react-three/drei";
 
 export default function Joystick({ zoomed }: { zoomed: boolean }) {
   const stickRef = useRef<any>(null);
@@ -22,29 +23,45 @@ export default function Joystick({ zoomed }: { zoomed: boolean }) {
   return (
     <group>
       {/* BASE BLOCK */}
-      <mesh position={[0, 0, 0]}>
-        <boxGeometry args={[0.25, 0.06, 0.25]} />
+      <RoundedBox
+        args={[0.25, 0.06, 0.25]}
+        radius={0.03}
+        smoothness={6}
+        position={[0, 0, 0]}
+      >
         <meshStandardMaterial color="#1a1a1a" />
-      </mesh>
+      </RoundedBox>
 
       {/* VOXEL STICK */}
       <group ref={stickRef} position={[0, 0.13, 0]}>
-        <mesh position={[0, 0.15, 0]}>
-          <boxGeometry args={[0.06, 0.4, 0.06]} />
+        <RoundedBox
+          args={[0.06, 0.4, 0.06]}
+          radius={0.02}
+          smoothness={6}
+          position={[0, 0.15, 0]}
+        >
           <meshStandardMaterial color="#222" />
-        </mesh>
+        </RoundedBox>
 
-        {/* JOYSTICK HEAD — voxel cube */}
-        <mesh position={[0, 0.33, 0]}>
-          <boxGeometry args={[0.14, 0.14, 0.12]} />
+        {/* JOYSTICK HEAD — cube */}
+        <RoundedBox
+          args={[0.14, 0.14, 0.12]}
+          radius={0.04}
+          smoothness={6}
+          position={[0, 0.34, 0]}
+        >
           <meshStandardMaterial color="#444" />
-        </mesh>
+        </RoundedBox>
 
-        {/* Highlight top voxel to match reference */}
-        <mesh position={[0, 0.40, 0]}>
-          <boxGeometry args={[0.10, 0.02, 0.10]} />
+        {/* Highlight top voxel */}
+        <RoundedBox
+          args={[0.10, 0.02, 0.10]}
+          radius={0.01}
+          smoothness={4}
+          position={[0, 0.40, 0]}
+        >
           <meshStandardMaterial color="#777" />
-        </mesh>
+        </RoundedBox>
       </group>
     </group>
   );

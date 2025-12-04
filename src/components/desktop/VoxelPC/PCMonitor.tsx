@@ -4,6 +4,7 @@ import { useRef } from "react";
 import * as THREE from "three";
 import ScreenEyes from "./ScreenEyes";
 import CameraController from "./CameraController";
+import { RoundedBox } from "@react-three/drei";
 
 export default function PCMonitor({ zoomed, setZoomed }) {
   const monitorRef = useRef<any>(null);
@@ -11,25 +12,39 @@ export default function PCMonitor({ zoomed, setZoomed }) {
   return (
     <group
       ref={monitorRef}
-      position={[0, 1.6, 0]}
+      position={[0.16, 1.6, 0.16]}
       onClick={() => setZoomed(!zoomed)}
     >
-      <mesh>
-        <boxGeometry args={[2.3, 1.8, 1]} />
+      {/* MAIN MONITOR BODY */}
+      <RoundedBox
+        args={[2.35, 1.8, 1]}
+        radius={0.12}
+        smoothness={8}
+      >
         <meshStandardMaterial
           color={"#f5e6c8"}
           roughness={0.6}
           metalness={0.1}
         />
-      </mesh>
+      </RoundedBox>
 
-      <mesh position={[0, 0, 0.52]}>
-        <boxGeometry args={[1.9, 1.4, 0.08]} />
+      {/* BLACK SCREEN BORDER */}
+      <RoundedBox
+        position={[0, 0, 0.52]}
+        args={[1.9, 1.4, 0.08]}
+        radius={0.1}
+        smoothness={10}
+      >
         <meshStandardMaterial color="#000000" />
-      </mesh>
+      </RoundedBox>
 
-      <mesh position={[0, 0, 0.57]}>
-        <planeGeometry args={[1.78, 1.28]} />
+      {/* LCD DISPLAY */}
+      <RoundedBox
+        position={[0, 0, 0.57]}
+        args={[1.78, 1.28, 0.075]}
+        radius={0.06}
+        smoothness={9}
+      >
         <meshStandardMaterial
           color="#0ae0ff"
           emissive="#0ae0ff"
@@ -37,45 +52,69 @@ export default function PCMonitor({ zoomed, setZoomed }) {
           opacity={1}
           transparent
         />
-      </mesh>
+      </RoundedBox>
 
-      <group position={[0, -0.07, -1]} scale={[3.2, 3.2, 3.2]}>
+      {/* SCREEN EYES */}
+      <group position={[0.03, -0.075, -1]} scale={[3.2, 3.2, 3.2]}>
         <ScreenEyes />
       </group>
-      
-      <mesh position={[0.42, 1, 0.13]}>
-        <boxGeometry args={[0.3, 0.17, 0.2]} />
-        <meshStandardMaterial color="#FF7CCB" />
-      </mesh>
-      <mesh position={[0.65, 1, 0.1]}>
-        <boxGeometry args={[0.3, 0.42, 0.2]} />
-        <meshStandardMaterial color="#FF7CCB" />
-      </mesh>
-      <mesh position={[0.8, 1, 0.1]}>
-        <boxGeometry args={[0.3, 0.2, 0.2]} />
-        <meshStandardMaterial color="#FF7CCB" />
-      </mesh>
 
-      <mesh position={[1.1, 0.3, 0.1]}>
-        <boxGeometry args={[0.3, 0.55, 0.2]} />
+      {/*DECORATIONS*/}
+      <RoundedBox
+        position={[0.65, 1, 0.13]}
+        args={[0.3, 0.32, 0.2]}
+        radius={0.06}
+        smoothness={10}
+      >
+        <meshStandardMaterial color="#FF7CCB" />
+      </RoundedBox>
+
+      <RoundedBox
+        position={[0.63, 0.97, 0.15]}
+        args={[0.65, 0.16, 0.3]}
+        radius={0.06}
+        smoothness={10}
+      >
+        <meshStandardMaterial color="#FF7CCB" />
+      </RoundedBox>
+
+      <RoundedBox
+        position={[1.1, 0.3, 0.1]}
+        args={[0.35, 0.55, 0.2]}
+        radius={0.08}
+        smoothness={5}
+      >
         <meshStandardMaterial color="#867" />
-      </mesh>
+      </RoundedBox>
 
-      <mesh position={[1.1, -1.8, 0.1]}>
-        <boxGeometry args={[0.3, 0.7, 0.2]} />
+      <RoundedBox
+        position={[0.73, -1.78, 0]}
+        args={[0.6, 0.7, 0.2]}
+        radius={0.09}
+        smoothness={9}
+      >
         <meshStandardMaterial color="#e3414b" />
-      </mesh>
+      </RoundedBox>
 
-      <mesh position={[-0.8, 1, 0.1]}>
-        <boxGeometry args={[0.3, 0.3, 0.2]} />
+      <RoundedBox
+        position={[-0.7, 1, 0.2]}
+        args={[0.3, 0.3, 0.2]}
+        radius={0.08}
+        smoothness={10}
+      >
         <meshStandardMaterial color="#00d0ff" />
-      </mesh>
+      </RoundedBox>
 
-      <mesh position={[0.6, -0.82, 0.5]}>
-        <boxGeometry args={[0.25, 0.1, 0.06]} />
+      <RoundedBox
+        position={[0.6, -0.82, 0.5]}
+        args={[0.25, 0.1, 0.06]}
+        radius={0.04}
+        smoothness={10}
+      >
         <meshStandardMaterial color="#ff70b3" />
-      </mesh>
+      </RoundedBox>
 
+      {/* CAMERA CONTROLLER */}
       <CameraController
         monitorPos={[0, 1.6, 0]}
         zoomed={zoomed}

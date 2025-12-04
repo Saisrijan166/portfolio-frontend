@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+
 import * as THREE from "three";
 import ScreenEyes from "./ScreenEyes";
 import CameraController from "./CameraController";
@@ -8,6 +10,16 @@ import { RoundedBox } from "@react-three/drei";
 
 export default function PCMonitor({ zoomed, setZoomed }) {
   const monitorRef = useRef<any>(null);
+
+  const defaultPos = new THREE.Vector3(0.16, 1.6, 0.16);
+  const zoomedPos = new THREE.Vector3(0, 1.6, 0.06);
+
+  useFrame(() => {
+    if (!monitorRef.current) return;
+
+    const target = zoomed ? zoomedPos : defaultPos;
+    monitorRef.current.position.lerp(target, 0.08);
+  });
 
   return (
     <group
@@ -88,15 +100,6 @@ export default function PCMonitor({ zoomed, setZoomed }) {
       </RoundedBox>
 
       <RoundedBox
-        position={[0.73, -1.78, 0]}
-        args={[0.6, 0.7, 0.2]}
-        radius={0.09}
-        smoothness={9}
-      >
-        <meshStandardMaterial color="#e3414b" />
-      </RoundedBox>
-
-      <RoundedBox
         position={[-0.7, 1, 0.2]}
         args={[0.3, 0.3, 0.2]}
         radius={0.08}
@@ -116,7 +119,7 @@ export default function PCMonitor({ zoomed, setZoomed }) {
 
       {/* CAMERA CONTROLLER */}
       <CameraController
-        monitorPos={[0, 1.6, 0]}
+        monitorPos={[3, 1.6, 0]}
         zoomed={zoomed}
         setZoomed={setZoomed}
       />

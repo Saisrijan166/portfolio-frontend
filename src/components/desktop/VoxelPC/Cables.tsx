@@ -52,13 +52,13 @@ export default function BaseAndCables({ zoomed }: { zoomed: boolean }) {
       <group position={[-1.4, 0.2, 1.7]}>
         <Joystick zoomed={zoomed} />
       </group>
-
-      {/* BOTTOM CONNECTING BAR */}
+      
+      {/* RIGHT TOP CABLE */}
       <RoundedBox args={[1.1, 0.05, 0.25]} radius={0.02} smoothness={5} position={[1, 0.2, -0.6]}>
         <meshStandardMaterial color="#2b2b2b" />
       </RoundedBox>
 
-      {/* RIGHT TOP CABLE */}
+      {/* BOTTOM CONNECTING BAR */}
       <RoundedBox args={[0.8, 0.05, 0.25]} radius={0.02} smoothness={4} position={[1.88, 0.21, -0.28]}>
         <meshStandardMaterial color="#2b2b2b" />
       </RoundedBox>
@@ -78,6 +78,15 @@ export default function BaseAndCables({ zoomed }: { zoomed: boolean }) {
         <meshStandardMaterial color="#ff70b3" />
       </RoundedBox>
 
+      <RoundedBox
+        position={[0.96, -0.18, 0.05]}
+        args={[0.6, 0.7, 0.2]}
+        radius={0.09}
+        smoothness={9}
+      >
+        <meshStandardMaterial color="#e3414b" />
+      </RoundedBox>
+      
     </group>
   );
 }

@@ -1,8 +1,9 @@
 "use client";
+
 import { useSystemTime } from "@/hooks/useSystemTime";
 import { memo } from "react";
-import DateTimePopup
- from "./DateTimePopup";
+import CalenderPopup
+  from "./popups/CalenderPopup";
 const Clock = () => {
   const { date, time, dateTimeOpen, setDateTimeOpen } = useSystemTime();
 
@@ -16,7 +17,7 @@ const Clock = () => {
         <span>{time}</span>
       </div>
 
-      {dateTimeOpen && <DateTimePopup setDateTimeOpen={setDateTimeOpen} />}
+      {dateTimeOpen && <CalenderPopup setDateTimeOpen={setDateTimeOpen} />}
     </>
   );
 };

@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useRef, useMemo, useEffect } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import React, { useRef, useMemo, useEffect, Suspense } from "react";
+import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { extend } from "@react-three/fiber";
 extend(THREE);
-
-import { OrbitControls, Stars } from "@react-three/drei";
+// import { Stars } from "@react-three/drei";
+// import { OrbitControls } from "@react-three/drei";
 
 // --- Small utility: create a soft circular sprite texture for points ---
 function makeSprite() {
@@ -113,8 +113,9 @@ function NebulaParticles({ count = 5000 }: { count?: number }) {
     const geom = pointsRef.current.geometry as THREE.BufferGeometry;
     const pos = geom.getAttribute("position") as THREE.BufferAttribute;
     const data = geom.getAttribute("data") as THREE.BufferAttribute;
-    for (let i = 0; i < Math.min(300, pos.count); i++) {
-      const seed = data.getX(i * 4 + 2) || data.array[i * 4 + 2];
+    for (let i = 0; i < 60; i++)
+ {
+      const seed = data.getZ(i);
       // read original position from array (we could cache original in a separate attr; for simplicity we nudge)
       const ix = i * 3;
       pos.array[ix] += Math.sin(t * data.getY(i * 4 + 1) + seed) * 0.0006;
@@ -279,17 +280,15 @@ export default function NebulaGalaxy() {
   return (
     <>
      <color attach="background" args={["#02020a"]} />
-
+<Suspense fallback={<></>}>
         <ambientLight intensity={0.35} />
         <pointLight position={[10, 20, 10]} intensity={0.8} />
 
-        <Stars radius={200} depth={80} count={10000} factor={4} saturation={0.1} fade speed={1} />
+        {/* <Stars radius={100} depth={80} count={10000} factor={4} saturation={0.1} fade speed={1} /> */}
 
         <NebulaParticles count={6000} />
         <ShootingStars count={6} />
-
-        <OrbitControls enableZoom={false} enablePan={false} autoRotate={false} />
-
+</Suspense>
         <fog attach="fog" args={["#000012", 10, 140]} />
     </>
   );

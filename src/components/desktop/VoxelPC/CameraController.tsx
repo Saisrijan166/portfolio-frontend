@@ -1,7 +1,7 @@
 "use client";
 
 import { useThree, useFrame } from "@react-three/fiber";
-import { useSpring, a } from "@react-spring/three";
+import { useSpring } from "@react-spring/three";
 
 export default function CameraController({
   monitorPos,

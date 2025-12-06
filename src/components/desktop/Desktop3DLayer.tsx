@@ -1,27 +1,44 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
-import { Suspense } from "react";
+import { Suspense, lazy, memo, useEffect, useState } from "react";
+import { Preload } from "@react-three/drei";
 
-import NebulaGalaxy from "./NebulaBackgroundScene";
-import VoxelPCScene from "./VoxelPC/VoxelPCScene";
+
+const NebulaGalaxy = lazy(() => import("./NebulaBackgroundScene"));
+const VoxelPCScene = lazy(() => import("./VoxelPC/VoxelPCScene"));
+
+const MemoNebulaGalaxy = memo(NebulaGalaxy);
+const MemoVoxelPCScene = memo(VoxelPCScene);
 
 export default function Desktop3DLayer() {
+  useEffect(() => {
+    Promise.all([
+      import("./NebulaBackgroundScene"),
+      import("./VoxelPC/VoxelPCScene")
+    ])
+  }, []);
+  
+  const [showNebula, setShowNebula] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setShowNebula(true), 350);
+    return () => clearTimeout(t);
+  }, []);
+
   return (
     <Canvas
-      shadows
+      dpr={[1, 1.5]} 
       camera={{ position: [0, 1, 0], fov: 55 }}
       gl={{ antialias: true, powerPreference: "high-performance" }}
       className="absolute inset-0"
     >
-      <Suspense fallback={null}>
-        {/* BACKGROUND */}
-        <NebulaGalaxy />
+      <Suspense fallback={<></>}>
+        {showNebula && <MemoNebulaGalaxy /> }
 
-        {/* PC (foreground) */}
         <group position={[0, -0.05, 0]}>
-          <VoxelPCScene />
+          <MemoVoxelPCScene />
         </group>
+        <Preload all />
       </Suspense>
     </Canvas>
   );

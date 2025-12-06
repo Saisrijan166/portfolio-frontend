@@ -1,28 +1,11 @@
 "use client";
 
-import { useRef, useEffect } from "react";
-import { useFrame } from "@react-three/fiber";
-import * as THREE from "three";
 import { RoundedBox } from "@react-three/drei";
+import { useFrame } from "@react-three/fiber";
 
-export default function Keyboard({ zoomed }: { zoomed: boolean }) {
-  const kbRef = useRef<THREE.Group>(null);
-
-  // store original position
-  const originalPos = useRef<THREE.Vector3 | null>(null);
-
-  useEffect(() => {
-    if (kbRef.current && !originalPos.current) {
-      originalPos.current = kbRef.current.position.clone();
-    }
-  }, []);
-
-  useFrame(({ clock }) => {
-    if (!kbRef.current || !originalPos.current) return;
-
-    kbRef.current.position.lerp(originalPos.current, 0.1);
-  });
-
+export default function Keyboard() {
+  useFrame(() => null);
+  
   // Helper function to generate voxel keys
   const keys = [];
   const rows = 4;
@@ -55,7 +38,7 @@ export default function Keyboard({ zoomed }: { zoomed: boolean }) {
   }
 
   return (
-    <group ref={kbRef} position={[-0.05, -1, 1.6]}>
+    <group position={[-0.05, -1, 1.6]}>
 
       {/* --- KEYBOARD BASE (smooth beige) --- */}
       <RoundedBox

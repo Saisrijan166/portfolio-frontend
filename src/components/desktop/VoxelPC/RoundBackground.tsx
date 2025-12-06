@@ -2,8 +2,11 @@
 
 import * as THREE from "three";
 import { useMemo } from "react";
+import { useFrame } from "@react-three/fiber";
 
 export default function FloatingUbuntuCircle({ position = [10, 1.4, -2] }) {
+  useFrame(() => null);
+
   const material = useMemo(() => {
     return new THREE.ShaderMaterial({
       transparent: true,

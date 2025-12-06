@@ -1,22 +1,16 @@
 "use client";
 
-import { useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { lazy } from "react";
 import { RoundedBox } from "@react-three/drei";
-import Joystick from "./Joystick";
+import { useFrame } from "@react-three/fiber";
 
-export default function BaseAndCables({ zoomed }: { zoomed: boolean }) {
-  const baseRef = useRef<any>(null);
+const Joystick = lazy(() => import("./Joystick"));
 
-  useFrame(({ clock }) => {
-    if (!baseRef.current) return;
-    if (zoomed) {
-      baseRef.current.position.y = 0.05 * Math.sin(clock.elapsedTime * 1.5);
-    }
-  });
+export default function BaseAndCables() {
+  useFrame(() => null);
 
   return (
-    <group ref={baseRef} position={[-0.1, 0, 0]}>
+    <group position={[-0.1, 0, 0]}>
 
       {/* BASE */}
       <RoundedBox args={[2.5, 0.7, 1.4]} radius={0.08} smoothness={10} position={[-0.1, -0.25, 0]}>
@@ -50,7 +44,7 @@ export default function BaseAndCables({ zoomed }: { zoomed: boolean }) {
 
       {/* JOYSTICK */}
       <group position={[-1.4, 0.2, 1.7]}>
-        <Joystick zoomed={zoomed} />
+        <Joystick/>
       </group>
       
       {/* RIGHT TOP CABLE */}

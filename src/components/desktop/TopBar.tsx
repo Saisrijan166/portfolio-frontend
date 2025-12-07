@@ -1,12 +1,12 @@
 // src/components/desktop/TopBar.tsx
 "use client";
 
-import { useSystemControls, useOutsideClick } from "../../hooks/index";
+import { useSystemControls, useDeviceType, useSystemTime } from "@/hooks";
+
 import { APP_NAME } from "@/lib/constants";
 import { Wifi, WifiOff, Volume2, VolumeX, Bell, BatteryLowIcon } from "lucide-react";
 import { motion } from "framer-motion";
-import { useRef, lazy, memo, Suspense, useEffect } from "react";
-import Clock from "./Clock";
+import { lazy, memo, Suspense, useEffect } from "react";
 
 const NotificationPopup = lazy(() =>
   import("./popups/NotificationPopup")
@@ -14,7 +14,9 @@ const NotificationPopup = lazy(() =>
 const QuotePopup = lazy(() =>
   import("./popups/QuotePopup")
 );
+const CalenderPopup = lazy(() => import("./popups/CalenderPopup"));
 
+const MemoCalenderPopup = memo(CalenderPopup);
 const MemoNotificationPopup = memo(NotificationPopup);
 const MemoQuotePopup = memo(QuotePopup);
 
@@ -23,6 +25,7 @@ const TopBar = () => {
     Promise.all([
       import("./popups/NotificationPopup"),
       import("./popups/QuotePopup"),
+      import("./popups/CalenderPopup")
     ])
   }, []);
 
@@ -46,20 +49,31 @@ const TopBar = () => {
     setQuotePopupOpen
   } = useSystemControls();
 
+  const { isMobile } = useDeviceType();
+  const { date, time, dateTimeOpen, setDateTimeOpen } = useSystemTime();
+
   return (
     <motion.header
       initial={{ y: -10, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.35 }}
-      className="w-full h-full bg-white flex items-center px-4"
+      className={`
+        w-full h-full bg-white flex items-center text-black
+        px-4
+        ${isMobile ? "justify-between" : ""}
+      `}
       style={{ WebkitBackdropFilter: "blur(6px)" }}
     >
 
       {/* Left */}
-      <div className="flex items-center text-black text-[18px] gap-3 w-1/3">
+      <div className={`
+          flex items-center gap-3
+          ${isMobile ? "text-[15px]" : "text-[18px] w-1/3"}
+        `}
+      >
         <button
           aria-label="Activities"
-          className="flex items-center gap-2 px-3 py-1 hover:bg-red rounded"
+          className="flex items-center gap-2 px-3 py-1 rounded"
         >
           <span className="font-semibold">{APP_NAME}</span>
         </button>
@@ -67,13 +81,28 @@ const TopBar = () => {
 
 
       {/* Center */}
-      <div className="flex justify-center items-center w-1/3 gap-1 text-black text-[18px]">
-        <Clock />
+      <div className={`
+          flex items-center gap-2
+          ${isMobile ? "text-[12px]" : "text-[14px] justify-center w-1/3"}
+        `}
+      >
+        <div
+          onClick={() => setDateTimeOpen(!dateTimeOpen)}
+          className={`
+          hover:bg-black/15 rounded-full px-3 flex gap-3
+          ${isMobile ? "bg-black/15" : ""}
+        `}
+        >
+          <span>{date}</span>
+          <span>{time}</span>
+        </div>
+        {dateTimeOpen && <MemoCalenderPopup setDateTimeOpen={setDateTimeOpen} />}
+
         <button
           onClick={() => setNotificationOpen(!notificationOpen)}
-          className="relative flex items-center justify-center p-1 hover:bg-black/20 rounded-full"
+          className={`relative flex items-center justify-center p-1 hover:bg-black/20 rounded-full ${isMobile ? "bg-black/15" : ""}`}
         >
-          <Bell size={16} />
+          <Bell size={isMobile ? 13 : 15} />
           {hasNotification && (
             <span className="absolute top-[3px] right-[3.5px] w-2 h-2 bg-red-500 rounded-full" />
           )}
@@ -94,7 +123,7 @@ const TopBar = () => {
 
 
       {/* Right */}
-      <div className="flex justify-end items-center gap-3 w-1/3">
+      {!isMobile && (<div className="flex justify-end items-center gap-3 w-1/3">
         <div className="flex items-center gap-3 pr-2">
           <button onClick={toggleWifi}>
             {wifi ? <Wifi size={16} /> : <WifiOff size={16} />}
@@ -144,38 +173,40 @@ const TopBar = () => {
                 <span className="text-xs ml-[-4px] mr-[-3px] text-red-500">!</span>
               )}
               <span className="text-xs">{battery}%</span>
-              {lowBatteryPopup && (
-                <div
-                  className={`
+            </div>
+          </div>
+        </div>
+      </div>
+      )}
+
+      {!isMobile && lowBatteryPopup && (
+        <div
+          className={`
                 fixed right-4 top-10
                 bg-[#E94F4F] text-white px-3 py-2 rounded-lg shadow-lg
                 transition-all duration-300 
                 ${popupAnimate ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"}
               `}
-                >
-                  <div className="flex items-center gap-1 font-semibold">
-                    <BatteryLowIcon
-                      size={18}
-                    />
-                    <span className="text-[12px]">Low battery !</span>
+        >
+          <div className="flex items-center gap-1 font-semibold">
+            <BatteryLowIcon
+              size={18}
+            />
+            <span className="text-[12px]">Low battery !</span>
 
-                    <button
-                      onClick={() => {
-                        toggleCharging();
-                        closeLowBatteryPopup();
-                      }}
-                      className="ml-2 bg-white/100 hover:bg-white/60 text-black px-1 py-0 rounded-sm text-[12px]"
-                    >
-                      Charge
-                    </button>
-                  </div>
-                </div>
-
-              )}
-            </div>
+            <button
+              onClick={() => {
+                toggleCharging();
+                closeLowBatteryPopup();
+              }}
+              className="ml-2 bg-white/100 hover:bg-white/60 text-black px-1 py-0 rounded-sm text-[12px]"
+            >
+              Charge
+            </button>
           </div>
         </div>
-      </div>
+
+      )}
     </motion.header>
   );
 };

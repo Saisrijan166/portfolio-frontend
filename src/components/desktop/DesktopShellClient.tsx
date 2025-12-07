@@ -1,7 +1,8 @@
 "use client";
 
 import dynamic from 'next/dynamic';
-import { WALLPAPER_PUBLIC_PATH, TOPBAR_HEIGHT, DOCK_WIDTH } from '@/lib/constants';
+import { WALLPAPER_PUBLIC_PATH, TOPBAR_HEIGHT, DOCK_WIDTH, M_TOPBAR_HEIGHT } from '@/lib/constants';
+import { useDeviceType } from "@/hooks";
 
 const DesktopTopbar = dynamic(() => import('./TopBar'), { ssr: false });
 const DesktopDock = dynamic(() => import('./Dock'), { ssr: false });
@@ -9,6 +10,8 @@ const WindowLayer = dynamic(() => import('./WindowLayer'), { ssr: false });
 const Desktop3DLayer = dynamic(() => import('./Desktop3DLayer'), { ssr: false });
 
 export default function DesktopShellClient() {
+  const { deviceType, isMobile } = useDeviceType();
+  
   return (
     <div
       className="w-screen h-screen relative overflow-hidden select-none"
@@ -19,7 +22,9 @@ export default function DesktopShellClient() {
       }}
     >
       {/* Top bar */}
-      <div className="absolute top-0 left-0 right-0 h-[28px] bg-white z-40">
+      <div className="absolute top-0 left-0 right-0 z-40"
+      style={{ height: isMobile ? M_TOPBAR_HEIGHT : TOPBAR_HEIGHT }}
+      >
         <DesktopTopbar />
       </div>
 

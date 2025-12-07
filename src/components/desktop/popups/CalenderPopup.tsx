@@ -3,13 +3,16 @@
 import { motion } from "framer-motion";
 import { useRef, type Dispatch, type SetStateAction } from "react";
 
-import { useOutsideClick } from "../../../hooks/index";
+import { useOutsideClick, useSystemTime, useDeviceType } from "@/hooks";
 
 type DateTimePopupProps = {
   setDateTimeOpen: Dispatch<SetStateAction<boolean>>;
 };
 
 const DateTimePopup = ({ setDateTimeOpen }: DateTimePopupProps) => {
+  const { time } = useSystemTime();
+  const { isMobile } = useDeviceType();
+
   const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const months = [
     "January", "February", "March", "April", "May", "June",
@@ -35,51 +38,68 @@ const DateTimePopup = ({ setDateTimeOpen }: DateTimePopupProps) => {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -8 }}
       transition={{ duration: 0.2 }}
-      className="
-        absolute top-[40px] 
-        left-1/2 -translate-x-1/2  
-        w-[500px]
-        h-[350px] 
-        bg-white
-        text-gray-700 
-        rounded-xl 
-        shadow-lg 
-        border-[2px] border-gray-400
+      className={`
+        absolute 
+        top-[40px] left-1/2 -translate-x-1/2
+        bg-white text-gray-700
+        rounded-xl shadow-lg border-[2px] border-gray-400
         flex
-      "
+        ${isMobile ? " w-[350px] h-[280px]" : "w-[500px] h-[350px]"}
+      `}
     >
       {/* LEFT — Calendar */}
-      <div className="w-2/3 p-6 border-r">
-        <h2 className="text-[18px] font-semibold text-center mb-2">
+      <div
+        className={`
+          ${isMobile ? "w-full p-4 border-r" : "w-2/3 p-6 border-r"}
+        `}
+      >
+        <h2
+          className={`
+            text-center font-semibold mb-2
+            ${isMobile ? "text-[16px]" : "text-[18px]"}
+          `}
+        >
           {monthName} {year}
         </h2>
 
-        <div className="grid grid-cols-7 text-[13px] mb-4">
+        <div
+          className={`
+            grid grid-cols-7 mb-4
+            ${isMobile ? "text-[11px]" : "text-[13px]"}
+          `}
+        >
           {days.map((d) => (
-            <span key={d} className="text-center">
-              {d}
-            </span>
+            <span key={d} className="text-center">{d}</span>
           ))}
         </div>
 
-        <div className="grid grid-cols-7 text-sm gap-1 mb-3">
+        <div
+          className={`
+            grid grid-cols-7 gap-1 mb-3
+            ${isMobile ? "text-[11px]" : "text-sm"}
+          `}
+        >
           {Array(firstDay)
             .fill(null)
-            .map((_, i) => (
-              <span key={i}></span>
-            ))}
+            .map((_, i) => <span key={i}></span>)}
+
           {Array(totalDays)
             .fill(null)
             .map((_, i) => {
               const day = i + 1;
-              const isToday =
-                day === today.getDate();
+              const isToday = day === today.getDate();
 
               return (
                 <div
                   key={day}
-                  className={`text-center py-1 rounded-full ${isToday ? "bg-blue-500 text-black font-semibold" : "hover:bg-black/20"
-                    }`}
+                  className={`
+                    text-center rounded-full
+                    ${isMobile ? "py-[2px]" : "py-1"}
+                    ${isToday
+                      ? "bg-blue-500 text-black font-semibold"
+                      : "hover:bg-black/20"
+                    }
+                  `}
                 >
                   {day}
                 </div>
@@ -87,26 +107,43 @@ const DateTimePopup = ({ setDateTimeOpen }: DateTimePopupProps) => {
             })}
         </div>
 
-        <div className=" text-sm rounded-xl px-2 py-3 bg-gray-200 ">
-          <span className="block">
-            Today
-          </span>
-          <span className="block italic">
-            No Events.
-          </span>
+        <div
+          className={`
+            bg-gray-200 rounded-xl
+            ${isMobile ? "px-2 py-2 text-xs" : "px-2 py-3 text-sm"}
+          `}
+        >
+          <span className="block">Today</span>
+          <span className="block italic">No Events.</span>
         </div>
-
       </div>
 
-      {/* RIGHT — Time widget */}
-      <div className="w-1/2 p-6">
-        <h2 className="text-[15px] font-semibold mb-4">Time & Clocks</h2>
+      {/* RIGHT — Time */}
+      <div
+        className={`
+          ${isMobile ? "w-1/2 p-4" : "w-1/2 p-6"}
+        `}
+      >
+        <h2
+          className={`
+            font-semibold mb-4
+            ${isMobile ? "text-[13px]" : "text-[15px]"}
+          `}
+        >
+          Time & Clocks
+        </h2>
 
-        <div className="flex flex-col gap-1 text-sm">
-          <div className="text-3xl font-semibold">
-            {today.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+        <div className="flex flex-col gap-1">
+          <div
+            className={`
+              font-semibold
+              ${isMobile ? "text-2xl" : "text-3xl"}
+            `}
+          >
+            {time}
           </div>
-          <div className="text-[16px]">
+
+          <div className={`${isMobile ? "text-[13px]" : "text-[16px]"}`}>
             {today.toLocaleDateString(undefined, { weekday: "long" })}
           </div>
         </div>

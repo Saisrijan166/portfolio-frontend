@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { useRef } from "react";
-import { useOutsideClick } from "@/hooks";
+import { useOutsideClick, useDeviceType } from "@/hooks";
 
 interface QuotePopupProps {
   quotePopupOpen: boolean;
@@ -15,6 +15,8 @@ export default function QuotePopup({
 }: QuotePopupProps) {
 
   const quoteRef = useRef(null);
+
+  const { isMobile } = useDeviceType(); 
 
   useOutsideClick(quoteRef, () => {
     if (quotePopupOpen) setQuotePopupOpen(false);
@@ -29,10 +31,13 @@ export default function QuotePopup({
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.9 }}
       transition={{ duration: 0.25 }}
-      className="absolute top-10 right-1/2 translate-x-1/2 rounded-lg shadow-xl bg-white text-black p-5 border-[2px] border-gray-400"
+      className={`
+        absolute top-10 rounded-lg shadow-xl bg-white text-black p-5 border-2 border-gray-400
+        ${isMobile ? "w-72 text-xs left-20" : "w-100 text-base"} 
+      `}
     >
-      <p className="text-lg ">
-        “ Believe you can and you’re halfway there ”
+      <p className="flex items-center justify-center text-center break-words">
+        “ Believe you can and you’re halfway there”
       </p>
     </motion.div>
   );

@@ -21,7 +21,7 @@ export default function Desktop3DLayer() {
   
   const [showNebula, setShowNebula] = useState(false);
   useEffect(() => {
-    const t = setTimeout(() => setShowNebula(true), 350);
+    const t = setTimeout(() => setShowNebula(true), 50);
     return () => clearTimeout(t);
   }, []);
 

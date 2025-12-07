@@ -11,7 +11,6 @@ const WindowLayer: React.FC = () => {
   const closeWindow = useWindowManager((s) => s.closeWindow);
 
   const winArray = Object.values(windows).filter((w) => w.isOpen && !w.isMinimized);
-console.log("sss");
   return (
     <AnimatePresence>
       {winArray.map((w) => (

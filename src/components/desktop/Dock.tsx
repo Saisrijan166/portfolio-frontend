@@ -2,16 +2,16 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import { dockItems } from '@/data/dock';
-import { DOCK_ICON_SIZE } from '@/lib/constants';
 import { motion } from 'framer-motion';
 import { useWindowManager } from '@/lib/windowManager';
 
 const Dock: React.FC = () => {
   const openWindow = useWindowManager((s) => s.openWindow);
   return (
-    <aside className="h-full flex flex-col items-center py-4 px-2 gap-3 bg-gradient-to-b from-black/75 to-black/40 backdrop-blur-xl">
-          
+    <aside className="h-full flex flex-col items-center py-4 px-2 gap-3 bg-gradient-to-b from-black/75 to-black/40">
+
       {/* <div className="flex-1" /> */}
 
       <div className="flex flex-col gap-4 mt-12">
@@ -68,10 +68,15 @@ const DockIcon: React.FC<{ title: string; icon: string; onClick?: () => void }> 
       whileHover={{ scale: 1.08 }}
       whileTap={{ scale: 0.96 }}
       onClick={onClick}
-      className="w-14 h-14 rounded-lg flex items-center justify-center hover:bg-white/15"
+      className="w-14 h-14 relative rounded-lg flex items-center justify-center hover:bg-white/15"
       title={title}
     >
-      <img src={icon} alt={title} style={{ width: '100%', height: '100%' }} />
+      <Image
+        src={icon}
+        alt={title}
+        fill
+        className="object-contain"
+      />
     </motion.button>
   );
 };

@@ -23,11 +23,20 @@ export default function DesktopLoader() {
     };
 
     useEffect(() => {
-        if ( !isMobile && index < BOOT_LOG_LINES.length) {
-            const timer = setTimeout(() => setIndex(index + 1), 70);
-            return () => clearTimeout(timer);
-        }
-    }, [index, isMobile]);
+        if (isMobile) return;
+
+        const interval = setInterval(() => {
+            setIndex(prev => {
+                if (prev >= BOOT_LOG_LINES.length) {
+                    clearInterval(interval);
+                    return prev;
+                }
+                return prev + 1;
+            });
+        }, 70);
+
+        return () => clearInterval(interval);
+    }, [isMobile]);
 
     useEffect(() => {
         const timer = setTimeout(() => {

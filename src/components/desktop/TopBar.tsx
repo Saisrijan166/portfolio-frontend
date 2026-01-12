@@ -58,7 +58,7 @@ const TopBar = () => {
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.35 }}
       className={`
-        w-full h-full bg-white flex items-center text-black
+        w-full h-full bg-[var(--os-bg)] flex items-center text-[var(--os-text)]
         px-4
         ${isMobile ? "justify-between" : ""}
       `}
@@ -89,8 +89,8 @@ const TopBar = () => {
         <div
           onClick={() => setDateTimeOpen(!dateTimeOpen)}
           className={`
-          hover:bg-black/15 rounded-full px-3 flex gap-3
-          ${isMobile ? "bg-black/15" : ""}
+          hover:bg-[var(--os-hover)] rounded-full px-3 flex gap-3
+          ${isMobile ? "bg-[var(--os-bg)]" : ""}
         `}
         >
           <span>{date}</span>
@@ -100,7 +100,7 @@ const TopBar = () => {
 
         <button
           onClick={() => setNotificationOpen(!notificationOpen)}
-          className={`relative flex items-center justify-center p-1 hover:bg-black/20 rounded-full ${isMobile ? "bg-black/15" : ""}`}
+          className={`relative flex items-center justify-center p-1 hover:bg-[var(--os-hover)] rounded-full ${isMobile ? "bg-[var(--os-bg)]" : ""}`}
         >
           <Bell size={isMobile ? 13 : 15} />
           {hasNotification && (
@@ -155,7 +155,7 @@ const TopBar = () => {
                   <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" />
                 </svg>
               )}
-              <div className="relative w-2.5 h-3.5 border border-black rounded-sm overflow-hidden">
+              <div className="relative w-2.5 h-3.5 border rounded-sm overflow-hidden">
                 <div
                   className={`absolute bottom-0 left-0 w-full transition-all duration-300
                     ${battery <= 25

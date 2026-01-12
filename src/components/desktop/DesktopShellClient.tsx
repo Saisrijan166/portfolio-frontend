@@ -9,6 +9,7 @@ const DesktopDock = dynamic(() => import('./Dock'), { ssr: false });
 const WindowLayer = dynamic(() => import('./WindowLayer'), { ssr: false });
 const Desktop3DLayer = dynamic(() => import('./Desktop3DLayer'), { ssr: false });
 const MobileDock = dynamic(() => import('../mobile/MobileDock'), { ssr: false });
+const DesktopQuickActions = dynamic(() => import('./DesktopQuickActions'), { ssr: false });
 
 export default function DesktopShellClient() {
   const { isMobile } = useDeviceType();
@@ -55,6 +56,8 @@ export default function DesktopShellClient() {
       >
         <Desktop3DLayer />
       </main>
+
+      <DesktopQuickActions />
 
       {/* Window layer */}
       <div className="absolute inset-0 z-50 pointer-events-none">

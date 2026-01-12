@@ -32,7 +32,7 @@ export default function QuotePopup({
       exit={{ opacity: 0, scale: 0.9 }}
       transition={{ duration: 0.25 }}
       className={`
-        absolute top-10 rounded-lg shadow-xl bg-white text-black p-5 border-2 border-gray-400
+        absolute top-10 rounded-lg shadow-xl bg-[var(--os-bg)] text-[var(--os-text)] p-5 border-2 border-[var(--os-border)]
         ${isMobile ? "w-72 text-xs left-20" : "w-100 text-base"} 
       `}
     >

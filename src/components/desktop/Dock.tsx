@@ -6,11 +6,72 @@ import Image from 'next/image';
 import { dockItems } from '@/data/dock';
 import { motion } from 'framer-motion';
 import { useWindowManager } from '@/lib/windowManager';
+import { useSystemTheme } from '@/context/SystemThemeContext';
 
 const Dock: React.FC = () => {
   const openWindow = useWindowManager((s) => s.openWindow);
+  const { theme } = useSystemTheme();
+  const LIGHT_THEME = [
+    "light"
+  ];
+  const getDockGradient = (theme: string) => {
+    switch (theme) {
+      case "softBlue":
+        return `linear-gradient(
+          to bottom,
+          rgba(11, 60, 157, 0.5),
+          var(--os-bg),
+          rgba(255, 255, 255, 0.85)
+        )`;
+
+      case "Mint":
+        return `linear-gradient(
+          to bottom,
+          rgba(4, 120, 87, 0.5),
+          var(--os-bg),
+          rgba(255, 255, 255, 0.85)
+        )`;
+
+      case "Lavender":
+        return `linear-gradient(
+          to bottom,
+          rgba(109, 40, 217, 0.5),
+          var(--os-bg),
+          rgba(255, 255, 255, 0.85)
+        )`;
+
+      case "Peach":
+        return `linear-gradient(
+          to bottom,
+          rgba(194, 65, 12, 0.5),
+          var(--os-bg),
+          rgba(255, 255, 255, 0.85)
+        )`;
+
+      default:
+        return `linear-gradient(
+        to bottom,
+        var(--os-bg) 0%,
+        rgba(0,0,0,0.15) 130%
+      )`;
+    }
+  };
+
   return (
-    <aside className="h-full flex flex-col items-center py-4 px-2 gap-3 bg-gradient-to-b from-black/75 to-black/40">
+    <aside className={`
+        h-full flex flex-col items-center py-4 px-2 gap-3 rounded-r-2xl
+        ${LIGHT_THEME.includes(theme)
+        ? "bg-gradient-to-b from-black/75 to-black/40"
+        : ""
+      }
+      `}
+      style={{
+        backdropFilter: "blur(12px)",
+        background: LIGHT_THEME.includes(theme)
+          ? undefined
+          : getDockGradient(theme)
+      }}
+    >
 
       {/* <div className="flex-1" /> */}
 
@@ -68,7 +129,7 @@ const DockIcon: React.FC<{ title: string; icon: string; onClick?: () => void }> 
       whileHover={{ scale: 1.08 }}
       whileTap={{ scale: 0.96 }}
       onClick={onClick}
-      className="w-14 h-14 relative rounded-lg flex items-center justify-center hover:bg-white/15"
+      className="w-14 h-14 relative rounded-lg flex items-center justify-center hover:bg-[var(--os-hover)]"
       title={title}
     >
       <Image

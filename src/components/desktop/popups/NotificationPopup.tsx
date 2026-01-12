@@ -33,8 +33,8 @@ export default function NotificationPopup({
       exit={{ opacity: 0, y: -6 }}
       transition={{ duration: 0.2 }}
       className="absolute top-10 right-1/2 translate-x-1/2 w-75
-                 bg-white text-xs text-black p-4
-                 rounded-xl shadow-xl border-[2px] border-gray-400"
+                 bg-[var(--os-bg)] text-xs text-[var(--os-text)] p-4
+                 rounded-xl shadow-xl border-[2px] border-[var(--os-border)]"
     >
       <h3 className="text-sm font-semibold mb-2">Notification</h3>
 

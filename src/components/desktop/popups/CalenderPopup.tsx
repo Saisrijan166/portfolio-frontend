@@ -41,8 +41,8 @@ const DateTimePopup = ({ setDateTimeOpen }: DateTimePopupProps) => {
       className={`
         absolute 
         top-[40px] left-1/2 -translate-x-1/2
-        bg-white text-gray-700
-        rounded-xl shadow-lg border-[2px] border-gray-400
+        bg-[var(--os-bg)] text-[var(--os-text)]
+        rounded-xl shadow-lg border-[2px] border-[var(--os-border)]
         flex
         ${isMobile ? " w-[350px] h-[280px]" : "w-[500px] h-[350px]"}
       `}
@@ -96,8 +96,8 @@ const DateTimePopup = ({ setDateTimeOpen }: DateTimePopupProps) => {
                     text-center rounded-full
                     ${isMobile ? "py-[2px]" : "py-1"}
                     ${isToday
-                      ? "bg-blue-500 text-black font-semibold"
-                      : "hover:bg-black/20"
+                      ? "bg-blue-500 text-[var(--os-text)] font-semibold"
+                      : "hover:bg-[var(--os-hover)]"
                     }
                   `}
                 >
@@ -109,7 +109,7 @@ const DateTimePopup = ({ setDateTimeOpen }: DateTimePopupProps) => {
 
         <div
           className={`
-            bg-gray-200 rounded-xl
+            bg-[var(--os-bg)] rounded-xl
             ${isMobile ? "px-2 py-2 text-xs" : "px-2 py-3 text-sm"}
           `}
         >

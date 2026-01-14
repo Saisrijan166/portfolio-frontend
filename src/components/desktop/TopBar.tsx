@@ -62,7 +62,7 @@ const TopBar = () => {
         px-4
         ${isMobile ? "justify-between" : ""}
       `}
-      style={{ WebkitBackdropFilter: "blur(6px)" }}
+      style={{ WebkitBackdropFilter: "blur(6px)", borderBottom: '0.5px solid var(--os-border)', }}
     >
 
       {/* Left */}

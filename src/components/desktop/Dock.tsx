@@ -61,7 +61,7 @@ const Dock: React.FC = () => {
     <aside className={`
         h-full flex flex-col items-center py-4 px-2 gap-3 rounded-r-2xl
         ${LIGHT_THEME.includes(theme)
-        ? "bg-gradient-to-b from-black/75 to-black/40"
+        ? "bg-gradient-to-b from-black/75 to-black/25"
         : ""
       }
       `}

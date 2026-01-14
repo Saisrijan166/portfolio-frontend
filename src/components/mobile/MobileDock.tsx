@@ -19,7 +19,7 @@ export default function MobileDock() {
       fixed bottom-0 left-0 right-0 
       z-50
       h-18 
-      bg-white  
+      bg-[var(--os-dock-bg)]  
       flex items-center justify-around
       px-4
     ">
@@ -78,7 +78,7 @@ function DockBtn({ title, icon, onClick }: { title: string; icon: string; onClic
       whileHover={{ scale: 1.06 }}
       whileTap={{ scale: 0.92 }}
       onClick={onClick}
-      className="w-12 h-12 relative flex items-center justify-center rounded-lg hover:bg-white/20"
+      className="w-12 h-12 relative flex items-center justify-center rounded-lg hover:bg-[var(--os-hover)]"
     >
       <Image src={icon} alt={title} width={50} height={50} className="object-contain" />
     </motion.button>

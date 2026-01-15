@@ -30,15 +30,16 @@ export default function DesktopQuickActions() {
         <button
           onClick={() => setShowTheme(true)}
           className="
+          group
           fixed top-2/3 right-0 z-30
           -translate-y-1/2
-          px-1 py-6
+          px-0.5 py-4
           rounded-l-2xl
           bg-[color:var(--os-bg,#ffffff)]
           border-l-3 border-[var(--os-border)]
           border-r-0
-          border-t-1
-          border-b-1
+          border-t
+          border-b
           backdrop-blur-lg
           text-[var(--os-text)]
           shadow-lg
@@ -49,11 +50,17 @@ export default function DesktopQuickActions() {
         "
         >
           <Image
-            src="/themes.png"
+            src="/icons/themes_icon.png"
             alt="Theme"
             width={35}
             height={40}
-            className="object-contain"
+            className="
+            object-contain
+            transition-transform duration-300 ease-out
+            group-hover:scale-160
+            group-hover:rotate-89
+            will-change-transform
+          "
           />
 
         </button>

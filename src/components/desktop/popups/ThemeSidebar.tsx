@@ -70,7 +70,7 @@ function ThemeSidebar({
                     "
                 >
                     <Image
-                        src="/themes_popup.gif"
+                        src="/gif/themes_popup.gif"
                         alt=""
                         fill
                         className="object-cover"

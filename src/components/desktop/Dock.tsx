@@ -75,7 +75,7 @@ const Dock: React.FC = () => {
 
       {/* <div className="flex-1" /> */}
 
-      <div className="flex flex-col gap-4 mt-12">
+      <div className="flex flex-col gap-4 mt-8">
         {dockItems.map((it) => (
           <DockIcon
             key={it.id}
@@ -100,7 +100,7 @@ const Dock: React.FC = () => {
       <div className="mt-auto mb-4 flex flex-col gap-3 items-center">
         <DockIcon
           title="Show Apps"
-          icon="/icons/apps-grid.svg"
+          icon="/icons/show_apps.png"
           onClick={() => {
             openWindow({
               id: 'win-app-grid',
@@ -129,7 +129,7 @@ const DockIcon: React.FC<{ title: string; icon: string; onClick?: () => void }> 
       whileHover={{ scale: 1.08 }}
       whileTap={{ scale: 0.96 }}
       onClick={onClick}
-      className="w-14 h-14 relative rounded-lg flex items-center justify-center hover:bg-[var(--os-hover)]"
+      className="w-11 h-14 relative rounded-lg flex items-center justify-center"
       title={title}
     >
       <Image

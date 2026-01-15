@@ -13,7 +13,7 @@ export default function MobileMenuPopup({ isOpen, onClose }: { isOpen: boolean; 
       {isOpen && (
         <motion.div
           key="menu-popup"
-          className="fixed inset-0 z-[999] pointer-events-auto text-[var(--os-text)] bg-[var(--os-bg)] backdrop-blur-xl flex items-end justify-center "
+          className="fixed inset-0 z-[999] pointer-events-auto text-[var(--os-text)] bg-[var(--os-bg)]/20  flex items-end justify-center "
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -22,17 +22,17 @@ export default function MobileMenuPopup({ isOpen, onClose }: { isOpen: boolean; 
           {/* Card */}
           <motion.div
             onClick={(e) => e.stopPropagation()}
-            initial={{ y: 120 }}
-            animate={{ y: 0 }}
-            exit={{ y: 120 }}
-            transition={{ type: "spring", stiffness: 120 }}
-            className="w-full rounded-t-2xl bg-white backdrop-blur-2xl p-6 pb-12"
+            initial={{ y: 90 }}
+            animate={{ y: 15 }}
+            exit={{ y: 25 }}
+            transition={{ type: "spring", stiffness: 100 }}
+            className="w-full rounded-t-2xl bg-[var(--os-bg)] backdrop-blur-2xl p-6 pb-12 border-t border-[var(--os-border)]"
           >
             {/* Title */}
             {/* <div className="text-center text-white/80 text-sm mb-4">Menu</div> */}
 
             {/* Grid */}
-            <div className="grid grid-cols-4 gap-5">
+            <div className="grid grid-cols-4 gap-5 py-3">
               {m_dockItems.map((it) => (
                 <motion.button
                   key={it.id}

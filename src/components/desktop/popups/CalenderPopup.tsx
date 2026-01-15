@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { useRef, type Dispatch, type SetStateAction } from "react";
+import Image from "next/image";
 
 import { useOutsideClick, useSystemTime, useDeviceType } from "@/hooks";
 
@@ -146,6 +147,22 @@ const DateTimePopup = ({ setDateTimeOpen }: DateTimePopupProps) => {
           <div className={`${isMobile ? "text-[13px]" : "text-[16px]"}`}>
             {today.toLocaleDateString(undefined, { weekday: "long" })}
           </div>
+        </div>
+        <div
+          className={`
+            absolute bottom-4 right-4
+            pointer-events-none
+            opacity-35
+            ${isMobile ? "w-20 h-20" : "w-32 h-32"}
+          `}
+        >
+          <Image
+            src="/gif/weather.gif"
+            alt="Sun"
+            fill
+            className="object-contain"
+            priority={false}
+          />
         </div>
       </div>
     </motion.div>

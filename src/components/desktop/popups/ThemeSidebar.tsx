@@ -27,13 +27,12 @@ function ThemeSidebar({
             fixed z-40
             transition-transform duration-300 ease-[cubic-bezier(.4,0,.2,1)]
             bg-[var(--os-bg)]
-            border-l border-[var(--os-border)]
             shadow-2xl
             backdrop-blur-xl
             
             ${isMobile
-                    ? "left-0 right-0 bottom-0 rounded-t-2xl"
-                    : "right-0"
+                    ? "left-0 right-0 bottom-0 border-t border-[var(--os-border)]"
+                    : "right-0 border-l border-[var(--os-border)]"
                 }
 
                 ${open
@@ -45,9 +44,9 @@ function ThemeSidebar({
                     `}
             style={{
                 top: isMobile ? undefined : TOPBAR_HEIGHT,
-                paddingBottom: isMobile ? M_DOCK_HEIGHT : undefined,
+                paddingBottom: isMobile ? M_DOCK_HEIGHT + 18 : undefined,
                 height: isMobile
-                    ? "55vh"
+                    ? "72vh"
                     : `calc(100vh - ${TOPBAR_HEIGHT}px)`,
                 width: isMobile ? "100%" : "320px",
             }}

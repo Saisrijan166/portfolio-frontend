@@ -1,0 +1,101 @@
+"use client";
+
+import React, { createContext, useContext, useState, useRef } from "react";
+
+type TooltipMode = "mouse" | "element";
+
+interface TooltipState {
+  visible: boolean;
+  content: React.ReactNode | null;
+  x: number;
+  y: number;
+  mode: TooltipMode;
+}
+
+interface TooltipContextValue {
+  showTooltip: (payload: {
+    content: React.ReactNode;
+    mode?: TooltipMode;
+    anchorRect?: DOMRect;
+    mouseX?: number;
+    mouseY?: number;
+    delay?: number;
+  }) => void;
+  hideTooltip: () => void;
+}
+
+const TooltipContext = createContext<TooltipContextValue | null>(null);
+
+export const TooltipProvider: React.FC<{ children: React.ReactNode }> = ({
+  children
+}) => {
+  const [state, setState] = useState<TooltipState>({
+    visible: false,
+    content: null,
+    x: 0,
+    y: 0,
+    mode: "mouse"
+  });
+
+  const timeoutRef = useRef<number | null>(null);
+
+  const showTooltip: TooltipContextValue["showTooltip"] = ({
+    content,
+    mode = "mouse",
+    anchorRect,
+    mouseX,
+    mouseY,
+    delay = 0
+  }) => {
+    if (timeoutRef.current) {
+      window.clearTimeout(timeoutRef.current);
+    }
+
+    timeoutRef.current = window.setTimeout(() => {
+      let x = 0;
+      let y = 0;
+
+      if (mode === "mouse" && mouseX != null && mouseY != null) {
+        x = mouseX + 14;
+        y = mouseY + 14;
+      }
+
+      if (mode === "element" && anchorRect) {
+        x = anchorRect.left + anchorRect.width + 22 ;
+        y = anchorRect.top + 10;
+      }
+
+      setState({
+        visible: true,
+        content,
+        x,
+        y,
+        mode
+      });
+    }, delay);
+  };
+
+  const hideTooltip = () => {
+    if (timeoutRef.current) {
+      window.clearTimeout(timeoutRef.current);
+    }
+
+    setState((s) => ({ ...s, visible: false }));
+  };
+
+  return (
+    <TooltipContext.Provider value={{ showTooltip, hideTooltip }}>
+      {children}
+      {/* Global tooltip renderer */}
+      <Tooltip {...state} />
+    </TooltipContext.Provider>
+  );
+};
+
+export const useTooltipContext = () => {
+  const ctx = useContext(TooltipContext);
+  if (!ctx) throw new Error("useTooltip must be used inside TooltipProvider");
+  return ctx;
+};
+
+import Tooltip from "./Tooltip";

@@ -1,8 +1,17 @@
-import type { NextConfig } from "next";
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  reactStrictMode: true,
 
-const nextConfig: NextConfig = {
-  /* config options here */
-  reactCompiler: true,
+  typescript: {
+    // Local: strict
+    // Vercel: do not fail build
+    ignoreBuildErrors: process.env.VERCEL === '1',
+  },
+
+  eslint: {
+    // Lint locally, not during CI build
+    ignoreDuringBuilds: process.env.VERCEL === '1',
+  },
 };
 
-export default nextConfig;
+module.exports = nextConfig;

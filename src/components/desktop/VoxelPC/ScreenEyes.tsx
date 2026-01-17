@@ -63,10 +63,16 @@ export default function ScreenEyes() {
     }
 
     // BLINK by squashing eyeball vertically
-    if (leftEye.current && rightEye.current) {
+    if (
+      leftEye.current &&
+      rightEye.current &&
+      leftPupil.current &&
+      rightPupil.current
+    ) {
       const targetScale = isBlinking ? 0.2 : 1;
 
-      leftEye.current.scale.y += (targetScale - leftEye.current.scale.y) * 0.3;
+      leftEye.current.scale.y +=
+        (targetScale - leftEye.current.scale.y) * 0.3;
       rightEye.current.scale.y +=
         (targetScale - rightEye.current.scale.y) * 0.3;
 
@@ -118,12 +124,12 @@ export default function ScreenEyes() {
           <torusGeometry args={[0.055, 0.015, 30, 100, Math.PI]} />
           <meshStandardMaterial color={mouthColor} emissive={mouthColor} />
         </mesh>
-       ) : (
+      ) : (
         <mesh position={[0, -0.01, 0]} rotation={[Math.PI, 0, 0]}>
           <torusGeometry args={[0.055, 0.015, 30, 100, Math.PI]} />
           <meshStandardMaterial color={mouthColor} emissive={mouthColor} />
         </mesh>
-       )}
+      )}
     </group>
   );
 }

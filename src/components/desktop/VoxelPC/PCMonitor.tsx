@@ -8,8 +8,13 @@ import ScreenEyes from "./ScreenEyes";
 import CameraController from "./CameraController";
 import { RoundedBox } from "@react-three/drei";
 
-export default function PCMonitor({ zoomed, setZoomed }) {
-  const monitorRef = useRef<any>(null);
+interface PCMonitorProps {
+  zoomed: boolean;
+  setZoomed: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
+export default function PCMonitor({ zoomed, setZoomed }: PCMonitorProps) {
+  const monitorRef = useRef<THREE.Group | null>(null);
 
   const defaultPos = new THREE.Vector3(0.16, 1.6, 0.16);
   const zoomedPos = new THREE.Vector3(0, 1.6, 0.06);
@@ -121,7 +126,6 @@ export default function PCMonitor({ zoomed, setZoomed }) {
       <CameraController
         monitorPos={[3, 1.6, 0]}
         zoomed={zoomed}
-        setZoomed={setZoomed}
       />
     </group>
   );

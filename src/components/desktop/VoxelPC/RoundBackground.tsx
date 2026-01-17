@@ -4,7 +4,13 @@ import * as THREE from "three";
 import { useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 
-export default function FloatingUbuntuCircle({ position = [10, 1.4, -2] }) {
+type Vec3 = [number, number, number];
+
+export default function FloatingUbuntuCircle({
+  position = [10, 1.4, -2],
+}: {
+  position?: Vec3;
+}) {
   useFrame(() => null);
 
   const material = useMemo(() => {

@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 
-export const useOutsideClick = (
-  ref: React.RefObject<HTMLElement> ,
+export const useOutsideClick = <T extends HTMLElement>(
+  ref: React.RefObject<T | null>,
   callback: () => void
 ) => {
   useEffect(() => {

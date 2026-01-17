@@ -29,7 +29,7 @@ const DateTimePopup = ({ setDateTimeOpen }: DateTimePopupProps) => {
   const firstDay = new Date(year, month, 1).getDay();
   const totalDays = new Date(year, month + 1, 0).getDate();
 
-  const datetimeref = useRef(null);
+  const datetimeref = useRef<HTMLDivElement | null>(null);
   useOutsideClick(datetimeref, () => setDateTimeOpen(false));
 
   return (

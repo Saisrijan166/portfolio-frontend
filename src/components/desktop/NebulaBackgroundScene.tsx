@@ -4,7 +4,7 @@ import React, { useRef, useMemo, useEffect, Suspense } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { extend } from "@react-three/fiber";
-extend(THREE);
+// extend(THREE);
 // import { Stars } from "@react-three/drei";
 // import { OrbitControls } from "@react-three/drei";
 

@@ -31,6 +31,7 @@ export default function ChatPopup({ onClose }: { onClose: () => void }) {
 
         <button
           onClick={onClose}
+          data-tooltip="CLOSE"
           className="
             text-xs px-2 py-1 rounded-md
             hover:bg-[var(--os-hover)]

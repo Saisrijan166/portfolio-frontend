@@ -87,6 +87,7 @@ function ThemeSidebar({
                             fill
                             className="object-cover"
                             priority={false}
+                            unoptimized
                         />
                     </div>
                 )}

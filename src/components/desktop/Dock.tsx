@@ -7,7 +7,6 @@ import { dockItems } from '@/data/dock';
 import { motion } from 'framer-motion';
 import { useWindowManager } from '@/lib/windowManager';
 import { useSystemTheme } from '@/context/SystemThemeContext';
-import { useTooltip } from "@/hooks";
 
 const Dock: React.FC = () => {
   const openWindow = useWindowManager((s) => s.openWindow);
@@ -125,26 +124,15 @@ const DockIcon: React.FC<{
   icon: string;
   onClick?: () => void;
 }> = ({ title, icon, onClick }) => {
-  const { showTooltip, hideTooltip } = useTooltip();
-  const ref = React.useRef<HTMLButtonElement>(null);
 
   return (
     <motion.button
-      ref={ref}
       whileHover={{ scale: 1.08 }}
       whileTap={{ scale: 0.96 }}
       onClick={onClick}
-      onMouseEnter={() => {
-        if (!ref.current) return;
-
-        showTooltip({
-          content: title,
-          mode: "element",
-          anchorRect: ref.current.getBoundingClientRect(),
-          delay: 150
-        });
-      }}
-      onMouseLeave={hideTooltip}
+      data-tooltip="DOCK_ITEM"
+      data-tooltip-title={title}
+      data-tooltip-mode="element"
       className="w-11 h-14 relative rounded-lg flex items-center justify-center"
     >
       <Image

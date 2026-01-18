@@ -3,6 +3,7 @@
 import { useSystemTheme } from "@/context/SystemThemeContext";
 import { THEMES, SystemTheme } from "@/lib/themes";
 import { useOutsideClick } from "@/hooks";
+import { THEME_TOOLTIP } from "@/lib/tooltips";
 
 import { useRef } from "react";
 
@@ -22,7 +23,7 @@ export default function ThemePopup({ onClose }: { onClose: () => void }) {
             },
             {
                 label: "Colorful",
-                themes: ["Peach", "Mint", "Lavender","softBlue"],
+                themes: ["Peach", "Mint", "Lavender", "softBlue"],
             },
             {
                 label: "Dark",
@@ -55,6 +56,7 @@ export default function ThemePopup({ onClose }: { onClose: () => void }) {
 
                 <button
                     onClick={onClose}
+                    data-tooltip="CLOSE"
                     className="
                     text-xs px-2 py-1 rounded-md
                     hover:bg-[var(--os-hover)]
@@ -80,6 +82,8 @@ export default function ThemePopup({ onClose }: { onClose: () => void }) {
                                 <button
                                     key={t}
                                     onClick={() => setTheme(t)}
+                                    data-tooltip="THEME_ITEM"
+                                    data-tooltip-title={THEME_TOOLTIP[t]}
                                     className={`
                                         flex items-center gap-2 pl-1.5 py-2 pr-0.5 rounded-lg
                                         border transition

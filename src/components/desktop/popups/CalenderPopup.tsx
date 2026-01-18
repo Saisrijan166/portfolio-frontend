@@ -93,6 +93,7 @@ const DateTimePopup = ({ setDateTimeOpen }: DateTimePopupProps) => {
               return (
                 <div
                   key={day}
+                  data-tooltip={isToday ? "TODAY" : ""}
                   className={`
                     text-center rounded-full
                     ${isMobile ? "py-[2px]" : "py-1"}
@@ -162,6 +163,7 @@ const DateTimePopup = ({ setDateTimeOpen }: DateTimePopupProps) => {
             fill
             className="object-contain"
             priority={false}
+            unoptimized
           />
         </div>
       </div>

@@ -1,6 +1,9 @@
 "use client";
 
 import React, { createContext, useContext, useState, useRef } from "react";
+import Tooltip from "./Tooltip";
+import { TooltipListener } from "./TooltipListener";
+import { useDeviceType } from "@/hooks";
 
 type TooltipMode = "mouse" | "element";
 
@@ -26,9 +29,8 @@ interface TooltipContextValue {
 
 const TooltipContext = createContext<TooltipContextValue | null>(null);
 
-export const TooltipProvider: React.FC<{ children: React.ReactNode }> = ({
-  children
-}) => {
+export const TooltipProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { isMobile } = useDeviceType();
   const [state, setState] = useState<TooltipState>({
     visible: false,
     content: null,
@@ -47,9 +49,9 @@ export const TooltipProvider: React.FC<{ children: React.ReactNode }> = ({
     mouseY,
     delay = 0
   }) => {
-    if (timeoutRef.current) {
-      window.clearTimeout(timeoutRef.current);
-    }
+    if (isMobile) return;
+
+    if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
 
     timeoutRef.current = window.setTimeout(() => {
       let x = 0;
@@ -61,33 +63,28 @@ export const TooltipProvider: React.FC<{ children: React.ReactNode }> = ({
       }
 
       if (mode === "element" && anchorRect) {
-        x = anchorRect.left + anchorRect.width + 22 ;
-        y = anchorRect.top + 10;
+        x = anchorRect.left + anchorRect.width + 22;
+        y = anchorRect.top + 12;
       }
 
-      setState({
-        visible: true,
-        content,
-        x,
-        y,
-        mode
-      });
+      setState({ visible: true, content, x, y, mode });
     }, delay);
   };
 
   const hideTooltip = () => {
-    if (timeoutRef.current) {
-      window.clearTimeout(timeoutRef.current);
-    }
-
+    if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
     setState((s) => ({ ...s, visible: false }));
   };
 
   return (
     <TooltipContext.Provider value={{ showTooltip, hideTooltip }}>
       {children}
-      {/* Global tooltip renderer */}
-      <Tooltip {...state} />
+      {!isMobile && (
+        <>
+          <TooltipListener />
+          <Tooltip {...state} />
+        </>
+      )}
     </TooltipContext.Provider>
   );
 };
@@ -97,5 +94,3 @@ export const useTooltipContext = () => {
   if (!ctx) throw new Error("useTooltip must be used inside TooltipProvider");
   return ctx;
 };
-
-import Tooltip from "./Tooltip";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, lazy, memo } from "react";
-import { useDeviceType, useTooltip } from "@/hooks";
+import { useDeviceType } from "@/hooks";
 import Image from "next/image";
 
 const ThemeSidebar = lazy(() => import("./popups/ThemeSidebar"));
@@ -15,7 +15,6 @@ export default function DesktopQuickActions() {
 
   const [showTheme, setShowTheme] = useState(false);
   const [showChat, setShowChat] = useState(false);
-  const { showTooltip, hideTooltip } = useTooltip();
 
   useEffect(() => {
     Promise.all([
@@ -30,23 +29,7 @@ export default function DesktopQuickActions() {
       {!isMobile && (
         <button
           onClick={() => setShowTheme(true)}
-          onMouseEnter={(e) => {
-            showTooltip({
-              content: "Themes",
-              mode: "mouse",
-              mouseX: e.clientX,
-              mouseY: e.clientY
-            });
-          }}
-          onMouseMove={(e) => {
-            showTooltip({
-              content: "Themes",
-              mode: "mouse",
-              mouseX: e.clientX,
-              mouseY: e.clientY
-            });
-          }}
-          onMouseLeave={hideTooltip}
+          data-tooltip="THEMES"
           className="
           group
           fixed top-4/6 right-0 z-30
@@ -87,23 +70,7 @@ export default function DesktopQuickActions() {
       {!isMobile && (
         <button
           onClick={() => setShowChat(v => !v)}
-          onMouseEnter={(e) => {
-            showTooltip({
-              content: "Chat",
-              mode: "mouse",
-              mouseX: e.clientX,
-              mouseY: e.clientY
-            });
-          }}
-          onMouseMove={(e) => {
-            showTooltip({
-              content: "Chat",
-              mode: "mouse",
-              mouseX: e.clientX,
-              mouseY: e.clientY
-            });
-          }}
-          onMouseLeave={hideTooltip}
+          data-tooltip="CHAT"
           className="
           group
           fixed top-5/6 right-0 z-30

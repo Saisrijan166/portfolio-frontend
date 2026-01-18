@@ -30,7 +30,7 @@ interface TooltipContextValue {
 const TooltipContext = createContext<TooltipContextValue | null>(null);
 
 export const TooltipProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { isMobile } = useDeviceType();
+  const { isMobile, isTablet } = useDeviceType();
   const [state, setState] = useState<TooltipState>({
     visible: false,
     content: null,
@@ -49,7 +49,7 @@ export const TooltipProvider: React.FC<{ children: React.ReactNode }> = ({ child
     mouseY,
     delay = 0
   }) => {
-    if (isMobile) return;
+    if (isMobile || isTablet) return;
 
     if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
 
@@ -79,7 +79,7 @@ export const TooltipProvider: React.FC<{ children: React.ReactNode }> = ({ child
   return (
     <TooltipContext.Provider value={{ showTooltip, hideTooltip }}>
       {children}
-      {!isMobile && (
+      {!isMobile && !isTablet && (
         <>
           <TooltipListener />
           <Tooltip {...state} />

@@ -9,15 +9,19 @@ export const TooltipListener = () => {
 
   useEffect(() => {
     const onMouseMove = (e: MouseEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (!target) return;
+    const target = e.target;
 
-      // First, check data-tooltip attribute
-      const el = target.closest<HTMLElement>("[data-tooltip]") as HTMLElement | null;
-      if (!el) {
-        hideTooltip();
-        return;
-      }
+    if (!(target instanceof Element)) {
+      hideTooltip();
+      return;
+    }
+
+    const el = target.closest<HTMLElement>("[data-tooltip]");
+    if (!el) {
+      hideTooltip();
+      return;
+    }
+
 
       const tooltipId = el.dataset.tooltip as TooltipKey;
       if (!tooltipId) {

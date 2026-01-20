@@ -59,7 +59,7 @@ export default function DesktopLoader() {
 
     return (
         <div
-            className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black text-white"
+            className="fixed inset-0 z-200 flex flex-col items-center justify-center bg-black text-white"
         >
             {/* TITLE */}
             <div className="flex items-center gap-5 font-semibold tracking-widest animate-[slideIn_1s_ease-out_forwards]">

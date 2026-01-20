@@ -6,6 +6,7 @@ import { windowRegistry } from "@/lib/windowRegistry";
 import { WindowInstance } from "@/lib/types";
 import { Minus, Square, X } from "lucide-react";
 import { useDeviceType } from "@/hooks/useDeviceType";
+import { TOPBAR_HEIGHT, DOCK_WIDTH, M_TOPBAR_HEIGHT, M_DOCK_HEIGHT } from '@/lib/constants';
 
 interface Props {
     win: WindowInstance;
@@ -24,27 +25,44 @@ export default function WindowFrame({ win }: Props) {
     const isForcedMax = isMobile;
     const maximized = win.maximized || isForcedMax;
 
+    const leftOffset = isMobile ? 0 : DOCK_WIDTH;
+    const topOffset = isMobile ? M_TOPBAR_HEIGHT : TOPBAR_HEIGHT;
+
+    const availableWidth =
+        typeof window !== "undefined"
+            ? window.innerWidth - leftOffset
+            : "100%";
+
+    const availableHeight =
+        typeof window !== "undefined"
+            ? window.innerHeight - topOffset
+            : "100%";
+
+
     return (
         <motion.div
             drag={!maximized && !isMobile}
             dragMomentum={false}
             onMouseDown={() => focus(win.id)}
-            className="
-            absolute
+            className={`absolute
             pointer-events-auto
             overflow-hidden
             shadow-2xl
             bg-[var(--os-bg)]
-            border border-[var(--os-border)]
             flex flex-col
-          "
+            ${  
+                maximized
+                    ? "border-l border-[var(--os-border)]"
+                    : "border border-[var(--os-border)]"
+                }
+            `}
             style={{
-                left: maximized ? 0 : win.x,
-                top: maximized ? 0 : win.y,
-                width: maximized ? "100vw" : win.width,
-                height: maximized ? "100vh" : win.height,
+                left: maximized ? leftOffset : win.x,
+                top: maximized ? topOffset : win.y,
+                width: maximized ? availableWidth : win.width,
+                height: maximized ? availableHeight : win.height,
                 zIndex: win.zIndex,
-                borderRadius: maximized ? 0 : 12
+                borderRadius: maximized ? 0 : 10
             }}
         >
             <div
@@ -68,26 +86,26 @@ export default function WindowFrame({ win }: Props) {
                     <div className="flex items-center gap-2">
                         <button
                             onClick={() => minimize(win.id)}
-                            className="p-1 rounded hover:bg-[var(--os-hover)]"
+                            className="p-1.5 hover:rounded-full hover:bg-[var(--os-hover)]"
                             aria-label="Minimize"
                         >
-                            <Minus size={17} />
+                            <Minus size={16} />
                         </button>
 
                         <button
                             onClick={() => maximize(win.id)}
-                            className="p-1.5 rounded hover:bg-[var(--os-hover)]"
+                            className="p-2 hover:rounded-full hover:bg-[var(--os-hover)]"
                             aria-label="Maximize"
                         >
-                            <Square size={13} />
+                            <Square size={11} />
                         </button>
 
                         <button
                             onClick={() => close(win.id)}
-                            className="p-1 rounded hover:bg-red-500/80"
+                            className="p-1.5 hover:rounded-full hover:bg-red-500/70"
                             aria-label="Close"
                         >
-                            <X size={16} />
+                            <X size={14} />
                         </button>
                     </div>
                 )}

@@ -20,7 +20,7 @@ export const THEMES: Record<SystemTheme, Record<string, string>> = {
         "--os-bg": "#ffffff",
         "--os-text": "#111827",
         "--os-hover": "rgba(17,24,39,0.18)",
-        "--os-border": "rgba(17,24,39,0.15)"
+        "--os-border": "rgba(17,24,39,0.20)"
     },
 
     dark: {

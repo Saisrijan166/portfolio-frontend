@@ -16,13 +16,15 @@ export default function DesktopShellClient() {
 
   return (
     <div
-      className="w-screen h-screen relative overflow-hidden select-none"
-      style={{
-        backgroundImage: `url(${WALLPAPER_PUBLIC_PATH})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center'
-      }}
-    >
+  className="w-screen relative overflow-hidden select-none"
+  style={{
+    height: isMobile ? '100dvh' : '100vh',
+    backgroundImage: `url(${WALLPAPER_PUBLIC_PATH})`,
+    backgroundSize: 'cover',
+    backgroundPosition: 'center'
+  }}
+>
+
 
       {/* LOADER OVERLAY */}
       {/* <DesktopLoader /> */}
@@ -51,7 +53,8 @@ export default function DesktopShellClient() {
           marginLeft: isMobile ? "" : DOCK_WIDTH,
           // paddingTop: TOPBAR_HEIGHT,
           // paddingBottom: isMobile ? M_DOCK_HEIGHT : "",
-          display: 'flex'
+          display: 'flex',
+          overflow: 'hidden'
         }}
       >
         <Desktop3DLayer />
@@ -60,7 +63,7 @@ export default function DesktopShellClient() {
       <DesktopQuickActions />
 
       {/* Window layer */}
-      <div className="absolute inset-0 z-50 pointer-events-none">
+      <div className="absolute inset-0 z-30 pointer-events-none">
         <WindowLayer />
       </div>
 

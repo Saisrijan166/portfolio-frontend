@@ -7,8 +7,10 @@ import { dockItems, dockShowApps } from '@/data/dock';
 import { motion } from 'framer-motion';
 import { useWindowManager } from '@/lib/windowManager';
 import { useSystemTheme } from '@/context/SystemThemeContext';
+import { useDeviceType } from "@/hooks";
 
 const Dock: React.FC = () => {
+  const { isMobile } = useDeviceType();
   const open = useWindowManager((s) => s.open);
   const { theme } = useSystemTheme();
   const LIGHT_THEME = [
@@ -59,7 +61,8 @@ const Dock: React.FC = () => {
 
   return (
     <aside className={`
-        h-full flex flex-col items-center py-4 px-2 gap-3 rounded-r-2xl
+        h-full flex flex-col items-center py-4 px-2 gap-3 
+        ${isMobile ? "rounded-r-2xl" : ""}
         ${LIGHT_THEME.includes(theme)
         ? "bg-gradient-to-b from-black/75 to-black/25"
         : ""

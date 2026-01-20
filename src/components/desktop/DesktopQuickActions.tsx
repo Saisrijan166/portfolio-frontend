@@ -32,7 +32,7 @@ export default function DesktopQuickActions() {
           data-tooltip="THEMES"
           className="
           group
-          fixed top-4/6 right-0 z-30
+          fixed top-4/6 right-0 z-50
           -translate-y-1/2
           px-0.5 py-4
           rounded-l-2xl
@@ -73,7 +73,7 @@ export default function DesktopQuickActions() {
           data-tooltip="CHAT"
           className="
           group
-          fixed top-5/6 right-0 z-30
+          fixed top-5/6 right-0 z-50
           -translate-y-1/2
           px-0.5 py-6
           rounded-l-2xl

@@ -38,6 +38,9 @@ type Store = {
   resize: (id: string, w: number, h: number) => void;
 };
 
+const clamp = (val: number, min: number, max: number) =>
+  Math.min(Math.max(val, min), max);
+
 export const useWindowManager = create<Store>((set, get) => ({
   windows: {},
   topZ: 10,
@@ -57,16 +60,16 @@ export const useWindowManager = create<Store>((set, get) => ({
       const z = s.topZ + 1;
       const isMobile = typeof window !== "undefined" && window.innerWidth <= 640;
       const isTablet = typeof window !== "undefined" && window.innerWidth <= 1024;
-      
+
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      
+
       const sizeConfig = windowSizeMap[appId];
-      
+
       const width = sizeConfig
         ? Math.max(sizeConfig.defaultSize.width * vw, sizeConfig.minSize?.width ?? 360)
         : Math.min(vw * 0.7, 800);
-      
+
       const height = sizeConfig
         ? Math.max(sizeConfig.defaultSize.height * vh, sizeConfig.minSize?.height ?? 300)
         : Math.min(vh * 0.6, 500);
@@ -96,7 +99,7 @@ export const useWindowManager = create<Store>((set, get) => ({
       if (!w[id]) return s;
 
       w[id].minimized = true;
-      w[id].maximized = false;
+      // w[id].maximized = false;
 
       return { windows: w };
     }),
@@ -108,18 +111,14 @@ export const useWindowManager = create<Store>((set, get) => ({
       if (!win) return s;
 
       if (!win.maximized) {
-        // MAXIMIZE
+        // ENTER MAXIMIZE
         win.prev = {
           x: win.x,
           y: win.y,
           width: win.width,
-          height: win.height,
+          height: win.height
         };
 
-        win.x = 0;
-        win.y = 0;
-        win.width = window.innerWidth;
-        win.height = window.innerHeight;
         win.maximized = true;
         win.minimized = false;
       } else {
@@ -130,6 +129,7 @@ export const useWindowManager = create<Store>((set, get) => ({
           win.width = win.prev.width;
           win.height = win.prev.height;
         }
+
         win.maximized = false;
       }
 
@@ -154,9 +154,18 @@ export const useWindowManager = create<Store>((set, get) => ({
   move: (id, x, y) =>
     set((s) => {
       const w = { ...s.windows };
-      if (w[id]) Object.assign(w[id], { x, y });
+      const win = w[id];
+      if (!win) return s;
+
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      win.x = clamp(x, 0, vw - 120);
+      win.y = clamp(y, 0, vh - 80);
+
       return { windows: w };
     }),
+
 
   resize: (id, width, height) =>
     set((s) => {

@@ -1,3 +1,4 @@
+// src/hooks/useDeviceType.ts
 "use client";
 
 import { useEffect, useState } from "react";
@@ -65,13 +66,5 @@ export function useDeviceType(): DeviceInfo {
         return () => window.removeEventListener("resize", update);
     }, []); 
     
-    useEffect(() => {
-        const update = () => setDevice(getType());
-        update();
-
-        window.addEventListener("resize", update, { passive: true });
-        return () => window.removeEventListener("resize", update);
-    }, []);
-
     return device;
 }

@@ -5,7 +5,7 @@ import { WALLPAPER_PUBLIC_PATH, TOPBAR_HEIGHT, DOCK_WIDTH, M_TOPBAR_HEIGHT, M_DO
 import { useDeviceType } from "@/hooks";
 import DesktopLoader from './DesktopLoader';
 const DesktopTopbar = dynamic(() => import('./TopBar'), { ssr: false });
-const DesktopDock = dynamic(() => import('./Dock'), { ssr: false });
+const Dock = dynamic(() => import('./Dock'), { ssr: false });
 const WindowLayer = dynamic(() => import('./WindowLayer'), { ssr: false });
 const Desktop3DLayer = dynamic(() => import('./Desktop3DLayer'), { ssr: false });
 const MobileDock = dynamic(() => import('../mobile/MobileDock'), { ssr: false });
@@ -25,10 +25,10 @@ export default function DesktopShellClient() {
     >
 
       {/* LOADER OVERLAY */}
-      <DesktopLoader />
+      {/* <DesktopLoader /> */}
 
       {/* Top bar */}
-      <div className="absolute top-0 left-0 right-0 z-40"
+      <div className="absolute top-0 left-0 right-0 z-100"
         style={{ height: isMobile ? M_TOPBAR_HEIGHT : TOPBAR_HEIGHT }}
       >
         <DesktopTopbar />
@@ -37,10 +37,10 @@ export default function DesktopShellClient() {
       {/* Left Dock */}
       {!isMobile &&
         <div
-          className="absolute top-0 left-0 bottom-0 z-30"
+          className="absolute top-0 left-0 bottom-0 z-90"
           style={{ width: DOCK_WIDTH }}
         >
-          <DesktopDock />
+          <Dock/>
         </div>
       }
 
@@ -49,8 +49,8 @@ export default function DesktopShellClient() {
         className="absolute inset-0 z-[20] pointer-events-auto"
         style={{
           marginLeft: isMobile ? "" : DOCK_WIDTH,
-          paddingTop: TOPBAR_HEIGHT,
-          paddingBottom: isMobile ? M_DOCK_HEIGHT : "",
+          // paddingTop: TOPBAR_HEIGHT,
+          // paddingBottom: isMobile ? M_DOCK_HEIGHT : "",
           display: 'flex'
         }}
       >

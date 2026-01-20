@@ -28,7 +28,6 @@ function ThemeSidebar({
                     onClick={onClose}
                     className="
             fixed inset-0
-            z-30
             bg-transparent
             pointer-events-auto
           "
@@ -37,7 +36,7 @@ function ThemeSidebar({
 
             <div
                 className={`
-            fixed z-40
+            fixed z-90
             transition-transform duration-300 ease-[cubic-bezier(.4,0,.2,1)]
             bg-[var(--os-bg)]
             shadow-2xl

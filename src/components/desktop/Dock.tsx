@@ -3,13 +3,13 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { dockItems } from '@/data/dock';
+import { dockItems, dockShowApps } from '@/data/dock';
 import { motion } from 'framer-motion';
 import { useWindowManager } from '@/lib/windowManager';
 import { useSystemTheme } from '@/context/SystemThemeContext';
 
 const Dock: React.FC = () => {
-  const openWindow = useWindowManager((s) => s.openWindow);
+  const open = useWindowManager((s) => s.open);
   const { theme } = useSystemTheme();
   const LIGHT_THEME = [
     "light"
@@ -81,38 +81,17 @@ const Dock: React.FC = () => {
             key={it.id}
             title={it.title}
             icon={it.icon}
-            onClick={() =>
-              openWindow({
-                id: it.appWindowId ?? `win-${it.id}`,
-                title: it.title,
-                x: 200,
-                y: 120,
-                width: 720,
-                height: 480,
-                zIndex: 0,
-                isOpen: true
-              })
-            }
+            onClick={() => open(it.id)}
           />
         ))}
       </div>
 
       <div className="mt-auto mb-4 flex flex-col gap-3 items-center">
         <DockIcon
-          title="Show Apps"
-          icon="/icons/show_apps.png"
-          onClick={() => {
-            openWindow({
-              id: 'win-app-grid',
-              title: 'Applications',
-              x: 150,
-              y: 90,
-              width: 900,
-              height: 600,
-              zIndex: 0,
-              isOpen: true
-            });
-          }}
+          key={dockShowApps.id}
+          title={dockShowApps.title}
+          icon={dockShowApps.icon}
+          onClick={() => open(dockShowApps.id)}
         />
       </div>
     </aside>

@@ -6,7 +6,7 @@ import { m_dockItems } from "@/data/dock";
 import { useWindowManager } from "@/lib/windowManager";
 
 export default function MobileMenuPopup({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
-  const openWindow = useWindowManager((s) => s.openWindow);
+  const openWindow = useWindowManager((s) => s.open);
 
   return (
     <AnimatePresence mode="wait">
@@ -40,16 +40,7 @@ export default function MobileMenuPopup({ isOpen, onClose }: { isOpen: boolean; 
                   whileTap={{ scale: 0.7 }}
                   onClick={() => {
                     onClose();
-                    openWindow({
-                      id: it.appWindowId ?? `win-${it.id}`,
-                      title: it.title,
-                      x: 40,
-                      y: 80,
-                      width: 350,
-                      height: 500,
-                      zIndex: 0,
-                      isOpen: true
-                    });
+                    openWindow(it.id);
                   }}
                 >
                   <div className="w-13 h-13 relative">

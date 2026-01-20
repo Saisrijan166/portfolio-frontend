@@ -9,7 +9,7 @@ import MobileMenuPopup from "./popups/MobileMenuPopup";
 
 export default function MobileDock() {
   const { isMobile } = useDeviceType();
-  const openWindow = useWindowManager((s) => s.openWindow);
+  const openWindow = useWindowManager((s) => s.open);
   const [menuOpen, setMenuOpen] = useState(false);
 
   if (!isMobile) return null;
@@ -45,16 +45,7 @@ export default function MobileDock() {
         iconSize={52}
         icon="/dock_icons/home_icon.png"
         onClick={() =>
-          openWindow({
-            id: "win-home",
-            title: "Home",
-            x: 40,
-            y: 80,
-            width: 350,
-            height: 500,
-            zIndex: 0,
-            isOpen: true
-          })
+          openWindow("win-home")
         }
       />
 
@@ -66,16 +57,7 @@ export default function MobileDock() {
         iconSize={48}
         icon="/dock_icons/settings_icon.png"
         onClick={() =>
-          openWindow({
-            id: "win-settings",
-            title: "Settings",
-            x: 40,
-            y: 80,
-            width: 350,
-            height: 500,
-            zIndex: 0,
-            isOpen: true
-          })
+          openWindow("win-settings")
         }
       />
     </div>

@@ -26,6 +26,16 @@ export type WindowInstance = {
   maximized: boolean;
 };
 
+export type WindowManagerFns = {
+  open: (appId: string) => void;
+  close: (id: string) => void;
+  focus: (id: string) => void;
+  minimize: (id: string) => void;
+  maximize: (id: string) => void;
+  restoreDown: (id: string) => void;
+  move: (id: string, x: number, y: number) => void;
+};
+
 export type WindowSizeConfig = {
   defaultSize: {
     width: number;

@@ -31,6 +31,13 @@ export const TOOLTIP = {
     CLOSE: "Close",
 
 
+    WINDOW_TITLE: "Title",
+    MINIMIZE: "Minimize",
+    MAXIMIZE: "Miximize",
+    RESTORE_DOWN: "Restore Down",
+
+
+
 
 
 

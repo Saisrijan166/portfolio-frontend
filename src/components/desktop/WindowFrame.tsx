@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { useWindowManager } from "@/lib/windowManager";
 import { windowRegistry } from "@/lib/windowRegistry";
 import { WindowInstance } from "@/lib/types";
-import { Minus, Square, X } from "lucide-react";
+import { Minus, X, Maximize2, Copy } from "lucide-react";
 import { useDeviceType } from "@/hooks/useDeviceType";
 import { TOPBAR_HEIGHT, DOCK_WIDTH, M_TOPBAR_HEIGHT, M_DOCK_HEIGHT } from '@/lib/constants';
 
@@ -13,54 +13,67 @@ interface Props {
 }
 
 export default function WindowFrame({ win }: Props) {
-    const { close, focus, minimize, maximize } = useWindowManager();
-    const { isMobile, isTablet } = useDeviceType();
+    const { close, focus, minimize, maximize, restoreDown } = useWindowManager();
+    const { isMobile } = useDeviceType();
     const app = windowRegistry[win.appId];
 
     if (!app || win.minimized) return null;
 
     const AppComponent = app.component;
 
-    // Mobile: always maximized
     const isForcedMax = isMobile;
     const maximized = win.maximized || isForcedMax;
 
     const leftOffset = isMobile ? 0 : DOCK_WIDTH;
     const topOffset = isMobile ? M_TOPBAR_HEIGHT : TOPBAR_HEIGHT;
+    const botOffsetM = isMobile ? M_DOCK_HEIGHT : "";
+    const hgtOffsetM = isMobile ? "" : `calc(100vh - ${topOffset}px)`;
 
-    const availableWidth =
-        typeof window !== "undefined"
-            ? window.innerWidth - leftOffset
-            : "100%";
-
-    const availableHeight =
-        typeof window !== "undefined"
-            ? window.innerHeight - topOffset
-            : "100%";
-
+    const style = maximized
+        ? {
+            left: leftOffset,
+            top: topOffset,
+            bottom: botOffsetM,
+            width: `calc(100vw - ${leftOffset}px)`,
+            height: hgtOffsetM
+        }
+        : {
+            left: win.x,
+            top: win.y,
+            width: win.width,
+            height: win.height
+        };
 
     return (
         <motion.div
             drag={!maximized && !isMobile}
             dragMomentum={false}
+            dragElastic={0.05}
+            animate={!maximized ? undefined : { x: 0, y: 0 }}
+            transition={{ duration: maximized ? 0 : 0.9, ease: [0.5, 0, 0, 1] }}
+            onDragEnd={(_, info) => {
+                if (maximized) return;
+                useWindowManager.getState().move(
+                    win.id,
+                    win.x + info.offset.x,
+                    win.y + info.offset.y
+                );
+            }}
             onMouseDown={() => focus(win.id)}
-            className={`absolute
-            pointer-events-auto
-            overflow-hidden
-            shadow-2xl
-            bg-[var(--os-bg)]
-            flex flex-col
-            ${  
-                maximized
+            className={`
+                absolute
+                pointer-events-auto
+                overflow-hidden
+                shadow-2xl
+                bg-[var(--os-bg)]
+                flex flex-col
+                ${maximized
                     ? "border-l border-[var(--os-border)]"
                     : "border border-[var(--os-border)]"
                 }
             `}
             style={{
-                left: maximized ? leftOffset : win.x,
-                top: maximized ? topOffset : win.y,
-                width: maximized ? availableWidth : win.width,
-                height: maximized ? availableHeight : win.height,
+                ...style,
                 zIndex: win.zIndex,
                 borderRadius: maximized ? 0 : 10
             }}
@@ -77,38 +90,59 @@ export default function WindowFrame({ win }: Props) {
               "
             >
                 {/* Title (LEFT) */}
-                <div className="flex-1 text-sm font-medium truncate">
+                <div data-tooltip="WINDOW_TITLE" className="flex-1 text-sm font-medium truncate">
                     {app.title}
                 </div>
 
                 {/* Controls (RIGHT) */}
-                {!isMobile && (
-                    <div className="flex items-center gap-2">
-                        <button
+                <div className="flex items-center gap-2">
+                    {!isMobile && (
+                        <motion.button
                             onClick={() => minimize(win.id)}
                             className="p-1.5 hover:rounded-full hover:bg-[var(--os-hover)]"
+                            data-tooltip="MINIMIZE"
+                            whileTap={{ scale: 0.7 }}
                             aria-label="Minimize"
                         >
                             <Minus size={16} />
-                        </button>
+                        </motion.button>
+                    )}
+                    {!isMobile && (
+                        !maximized ? (
+                            <motion.button
+                                onClick={() => maximize(win.id)}
+                                className="p-2 hover:rounded-full hover:bg-[var(--os-hover)]"
+                                whileTap={{ scale: 0.7 }}
+                                data-tooltip="MAXIMIZE"
+                                aria-label="Maximize"
+                            >
+                                <Maximize2 size={10} />
+                            </motion.button>
+                        ) : (
+                            <motion.button
+                                onClick={() => restoreDown(win.id)}
+                                className="p-2 hover:rounded-full hover:bg-[var(--os-hover)]"
+                                whileTap={{ scale: 0.7 }}
+                                data-tooltip="RESTORE_DOWN"
+                                aria-label="Restore"
+                            >
+                                <Copy size={11} />
 
-                        <button
-                            onClick={() => maximize(win.id)}
-                            className="p-2 hover:rounded-full hover:bg-[var(--os-hover)]"
-                            aria-label="Maximize"
-                        >
-                            <Square size={11} />
-                        </button>
+                            </motion.button>
+                        )
+                    )}
 
-                        <button
-                            onClick={() => close(win.id)}
-                            className="p-1.5 hover:rounded-full hover:bg-red-500/70"
-                            aria-label="Close"
-                        >
-                            <X size={14} />
-                        </button>
-                    </div>
-                )}
+                    <motion.button
+                        onClick={() => close(win.id)}
+                        className="p-1.5 hover:rounded-full hover:bg-red-500/70"
+                        whileTap={{ scale: 0.6 }}
+                        data-tooltip="CLOSE"
+                        aria-label="Close"
+                    >
+                        <X size={14} />
+                    </motion.button>
+                </div>
+
             </div>
 
             <div className="flex-1 overflow-auto bg-[var(--os-bg)] text-[var(--os-text)]/50">

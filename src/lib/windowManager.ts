@@ -2,41 +2,13 @@
 import { create } from "zustand";
 import { windowRegistry } from "./windowRegistry";
 import { windowSizeMap } from "@/data/windowSize";
-
-export type WindowInstance = {
-  id: string;
-  appId: string;
-
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-
-  // REQUIRED for restore
-  prev?: {
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-  };
-
-  zIndex: number;
-  minimized: boolean;
-  maximized: boolean;
-};
+import { WindowInstance, WindowManagerFns } from "./types";
+import { DOCK_WIDTH, TOPBAR_HEIGHT } from "@/lib/constants";
 
 type Store = {
   windows: Record<string, WindowInstance>;
   topZ: number;
-
-  open: (appId: string) => void;
-  close: (id: string) => void;
-  focus: (id: string) => void;
-  minimize: (id: string) => void;
-  maximize: (id: string) => void;
-  move: (id: string, x: number, y: number) => void;
-  resize: (id: string, w: number, h: number) => void;
-};
+} & WindowManagerFns;
 
 const clamp = (val: number, min: number, max: number) =>
   Math.min(Math.max(val, min), max);
@@ -59,7 +31,6 @@ export const useWindowManager = create<Store>((set, get) => ({
 
       const z = s.topZ + 1;
       const isMobile = typeof window !== "undefined" && window.innerWidth <= 640;
-      const isTablet = typeof window !== "undefined" && window.innerWidth <= 1024;
 
       const vw = window.innerWidth;
       const vh = window.innerHeight;
@@ -99,8 +70,6 @@ export const useWindowManager = create<Store>((set, get) => ({
       if (!w[id]) return s;
 
       w[id].minimized = true;
-      // w[id].maximized = false;
-
       return { windows: w };
     }),
 
@@ -110,28 +79,30 @@ export const useWindowManager = create<Store>((set, get) => ({
       const win = w[id];
       if (!win) return s;
 
-      if (!win.maximized) {
-        // ENTER MAXIMIZE
-        win.prev = {
-          x: win.x,
-          y: win.y,
-          width: win.width,
-          height: win.height
-        };
+      win.maximized = true;
+      win.minimized = false;
 
-        win.maximized = true;
-        win.minimized = false;
-      } else {
-        // RESTORE
-        if (win.prev) {
-          win.x = win.prev.x;
-          win.y = win.prev.y;
-          win.width = win.prev.width;
-          win.height = win.prev.height;
-        }
+      win.x = DOCK_WIDTH;
+      win.y = TOPBAR_HEIGHT;
 
-        win.maximized = false;
-      }
+      return { windows: w };
+    }),
+
+  restoreDown: (id: string) =>
+    set((s) => {
+      if (typeof window === "undefined") return s;
+
+      const w = { ...s.windows };
+      const win = w[id];
+      if (!win) return s;
+
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      win.maximized = false;
+
+      win.x = (vw - win.width) / 3;
+      win.y = (vh - win.height) / 2;
 
       return { windows: w };
     }),
@@ -145,32 +116,33 @@ export const useWindowManager = create<Store>((set, get) => ({
 
   focus: (id) =>
     set((s) => {
+      const win = s.windows[id];
+      if (!win) return s;
+
       const z = s.topZ + 1;
-      const w = { ...s.windows };
-      if (w[id]) w[id].zIndex = z;
-      return { windows: w, topZ: z };
+      win.zIndex = z;
+
+      return { windows: { ...s.windows }, topZ: z };
     }),
 
   move: (id, x, y) =>
     set((s) => {
+      if (typeof window === "undefined") return s;
+
       const w = { ...s.windows };
       const win = w[id];
-      if (!win) return s;
+      if (!win || win.maximized) return s;
 
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
+      const leftOffset = DOCK_WIDTH;
+      const topOffset = TOPBAR_HEIGHT;
 
-      win.x = clamp(x, 0, vw - 120);
-      win.y = clamp(y, 0, vh - 80);
+      const maxX = window.innerWidth - win.width;
+      const maxY = window.innerHeight - win.height;
+
+      win.x = clamp(x, leftOffset, maxX);
+      win.y = clamp(y, topOffset, maxY);
 
       return { windows: w };
     }),
 
-
-  resize: (id, width, height) =>
-    set((s) => {
-      const w = { ...s.windows };
-      if (w[id]) Object.assign(w[id], { width, height });
-      return { windows: w };
-    })
 }));

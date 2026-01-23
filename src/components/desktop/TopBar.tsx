@@ -2,10 +2,11 @@
 "use client";
 
 import { useSystemControls, useDeviceType, useSystemTime } from "@/hooks";
+import { useCalendarStore } from "@/store/useCalendarStore";
 
 import { APP_NAME } from "@/lib/constants";
 import { Wifi, WifiOff, Volume2, VolumeX, Bell, BatteryLowIcon } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { lazy, memo, Suspense, useEffect } from "react";
 
 const NotificationPopup = lazy(() =>
@@ -47,10 +48,11 @@ const TopBar = () => {
     setHasNotification,
     quotePopupOpen,
     setQuotePopupOpen
-  } = useSystemControls();
+  } = useSystemControls(); 
 
   const { isMobile } = useDeviceType();
-  const { date, time, dateTimeOpen, setDateTimeOpen } = useSystemTime();
+  const { dateTimeOpen, toggleCal } = useCalendarStore();
+  const { date, time } = useSystemTime();
 
   return (
     <motion.header
@@ -89,7 +91,7 @@ const TopBar = () => {
         `}
       >
         <div
-          onClick={() => setDateTimeOpen(!dateTimeOpen)}
+          onClick={toggleCal}
           data-tooltip="DATE_TIME"
           className={`
           hover:bg-[var(--os-hover)] rounded-full px-3 flex gap-3
@@ -99,7 +101,9 @@ const TopBar = () => {
           <span>{date}</span>
           <span>{time}</span>
         </div>
-        {dateTimeOpen && <MemoCalenderPopup setDateTimeOpen={setDateTimeOpen} />}
+        <AnimatePresence>
+          {dateTimeOpen && <MemoCalenderPopup />}
+        </AnimatePresence>
 
         <button
           onClick={() => setNotificationOpen(!notificationOpen)}

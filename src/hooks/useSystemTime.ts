@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 export const useSystemTime = () => {
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
-  const [dateTimeOpen, setDateTimeOpen] = useState(false);
 
   useEffect(() => {
     const update = () => {
@@ -32,5 +31,5 @@ export const useSystemTime = () => {
     return () => clearInterval(interval);
   }, []);
 
-  return { date, time, dateTimeOpen, setDateTimeOpen};
+  return { date, time};
 };

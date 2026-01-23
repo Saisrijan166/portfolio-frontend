@@ -1,17 +1,13 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useRef, type Dispatch, type SetStateAction } from "react";
+import { useRef } from "react";
 import Image from "next/image";
 
-import { useOutsideClick, useSystemTime, useDeviceType } from "@/hooks";
+import { useOutsideClick, useDeviceType } from "@/hooks";
+import { useCalendarStore } from "@/store/useCalendarStore";
 
-type DateTimePopupProps = {
-  setDateTimeOpen: Dispatch<SetStateAction<boolean>>;
-};
-
-const DateTimePopup = ({ setDateTimeOpen }: DateTimePopupProps) => {
-  const { time } = useSystemTime();
+const DateTimePopup = () => {
   const { isMobile } = useDeviceType();
 
   const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -19,6 +15,11 @@ const DateTimePopup = ({ setDateTimeOpen }: DateTimePopupProps) => {
     "January", "February", "March", "April", "May", "June",
     "July", "August", "September", "October", "November", "December"
   ];
+
+  const close = useCalendarStore((s) => s.close);
+
+  const datetimeref = useRef<HTMLDivElement | null>(null);
+  useOutsideClick(datetimeref, close);
 
   const today = new Date();
   const month = today.getMonth();
@@ -28,9 +29,6 @@ const DateTimePopup = ({ setDateTimeOpen }: DateTimePopupProps) => {
   // Calendar logic
   const firstDay = new Date(year, month, 1).getDay();
   const totalDays = new Date(year, month + 1, 0).getDate();
-
-  const datetimeref = useRef<HTMLDivElement | null>(null);
-  useOutsideClick(datetimeref, () => setDateTimeOpen(false));
 
   return (
     <motion.div
@@ -142,7 +140,10 @@ const DateTimePopup = ({ setDateTimeOpen }: DateTimePopupProps) => {
               ${isMobile ? "text-2xl" : "text-3xl"}
             `}
           >
-            {time}
+            {new Date().toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+            })}
           </div>
 
           <div className={`${isMobile ? "text-[13px]" : "text-[16px]"}`}>

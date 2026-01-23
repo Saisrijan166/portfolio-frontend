@@ -1,3 +1,5 @@
+// src/app/home/page.tsx
+
 import DesktopShell from '@/components/desktop/DesktopShell';
 
 export const metadata = {

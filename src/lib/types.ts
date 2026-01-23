@@ -46,3 +46,13 @@ export type WindowSizeConfig = {
     height: number;
   };
 };
+
+export type WindowLayoutMetrics = {
+  leftOffset: number;
+  topOffset: number;
+  bottomOffset?: number;
+  availableWidth: number;
+  availableHeight: number;
+  isMobile: boolean;
+  maximized: boolean;
+};

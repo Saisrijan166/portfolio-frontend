@@ -20,6 +20,7 @@ export const useWindowManager = create<Store>((set, get) => ({
   open: (appId) =>
     set((s) => {
       if (!windowRegistry[appId]) return s;
+      const shouldForceMaximize = appId === "settings";
 
       const id = `win-${appId}`;
       if (s.windows[id]) {
@@ -58,7 +59,7 @@ export const useWindowManager = create<Store>((set, get) => ({
             height,
             zIndex: z,
             minimized: false,
-            maximized: isMobile
+            maximized: isMobile || shouldForceMaximize
           }
         }
       };

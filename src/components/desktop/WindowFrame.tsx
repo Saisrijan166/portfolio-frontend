@@ -1,3 +1,5 @@
+// src/components/desktop/WindowFrame.tsx
+
 "use client";
 
 import { motion } from "framer-motion";
@@ -6,7 +8,7 @@ import { windowRegistry } from "@/lib/windowRegistry";
 import { WindowInstance } from "@/lib/types";
 import { Minus, X, Maximize2, Copy } from "lucide-react";
 import { useDeviceType } from "@/hooks/useDeviceType";
-import { TOPBAR_HEIGHT, DOCK_WIDTH, M_TOPBAR_HEIGHT, M_DOCK_HEIGHT } from '@/lib/constants';
+import { resolveWindowLayout } from "@/lib/WindowLayoutMetrics";
 
 interface Props {
     win: WindowInstance;
@@ -24,25 +26,12 @@ export default function WindowFrame({ win }: Props) {
     const isForcedMax = isMobile;
     const maximized = win.maximized || isForcedMax;
 
-    const leftOffset = isMobile ? 0 : DOCK_WIDTH;
-    const topOffset = isMobile ? M_TOPBAR_HEIGHT : TOPBAR_HEIGHT;
-    const botOffsetM = isMobile ? M_DOCK_HEIGHT : "";
-    const hgtOffsetM = isMobile ? "" : `calc(100vh - ${topOffset}px)`;
+    const { style, metrics } = resolveWindowLayout({
+        win,
+        isMobile,
+        maximized
+    });
 
-    const style = maximized
-        ? {
-            left: leftOffset,
-            top: topOffset,
-            bottom: botOffsetM,
-            width: `calc(100vw - ${leftOffset}px)`,
-            height: hgtOffsetM
-        }
-        : {
-            left: win.x,
-            top: win.y,
-            width: win.width,
-            height: win.height
-        };
 
     return (
         <motion.div

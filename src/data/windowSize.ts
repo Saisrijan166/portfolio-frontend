@@ -40,5 +40,10 @@ export const windowSizeMap: Record<string, WindowSizeConfig> = {
     defaultSize: { width: 0.7, height: 0.8 },
     minSize: { width: 900, height: 600 }
   },
+  settings: {
+    defaultSize: { width: 0.7, height: 0.8 },
+    minSize: { width: 900, height: 600 }
+  }
+
 };
 

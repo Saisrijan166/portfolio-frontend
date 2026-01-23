@@ -1,6 +1,7 @@
 // src/lib/windowRegistry.ts
 import dynamic from "next/dynamic";
 import { ComponentType } from "react";
+import SettingsApp from '@/components/settings/SettingsShell';
 
 export type WindowApp = {
     id: string;
@@ -57,6 +58,12 @@ export const windowRegistry: Record<string, WindowApp> = {
         id: "show_apps",
         title: "Show Apps",
         component: dynamic(() => import("@/components/apps/ShowAppsApp"), { ssr: false }),
+    },
+
+    settings: {
+        id: 'settings',
+        title: 'Settings',
+        component: dynamic(() => import("@/components/settings/SettingsShell"), { ssr: false }),
     }
 
 };

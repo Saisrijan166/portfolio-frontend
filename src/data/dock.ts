@@ -43,6 +43,12 @@ export const dockItems: DockItem[] = [
     title: 'Contact',
     icon: '/dock_icons/contact_icon.png',
     appWindowId: 'win-contact'
+  },
+  {
+    id: 'settings',
+    title: 'Settings',
+    icon: '/dock_icons/settings_icon.png',
+    appWindowId: 'win-settings'
   }
 ];
 

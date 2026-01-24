@@ -12,6 +12,23 @@ import { useDeviceType } from "@/hooks";
 const Dock: React.FC = () => {
   const { isMobile } = useDeviceType();
   const open = useWindowManager((s) => s.open);
+  const windows = useWindowManager((s) => s.windows);
+
+  const isAppRunning = (appId: string) =>
+    Object.values(windows).some(w => w.appId === appId);
+
+  const focusedAppId = React.useMemo(() => {
+    const visibleWindows = Object.values(windows).filter(w => !w.minimized);
+    if (!visibleWindows.length) return null;
+
+    const topWindow = visibleWindows.reduce((a, b) =>
+      a.zIndex > b.zIndex ? a : b
+    );
+
+    return topWindow.appId;
+  }, [windows]);
+
+
   const { theme } = useSystemTheme();
   const LIGHT_THEME = [
     "light"
@@ -82,19 +99,25 @@ const Dock: React.FC = () => {
         {dockItems.map((it) => (
           <DockIcon
             key={it.id}
+            appId={it.id}
             title={it.title}
             icon={it.icon}
             onClick={() => open(it.id)}
+            running={isAppRunning(it.id)}
+            focused={focusedAppId === it.id}
           />
         ))}
       </div>
 
       <div className="mt-auto mb-4 flex flex-col gap-3 items-center">
         <DockIcon
+          appId={dockShowApps.id}
           key={dockShowApps.id}
           title={dockShowApps.title}
           icon={dockShowApps.icon}
+          running={isAppRunning(dockShowApps.id)}
           onClick={() => open(dockShowApps.id)}
+          focused={focusedAppId === dockShowApps.id}
         />
       </div>
     </aside>
@@ -102,27 +125,69 @@ const Dock: React.FC = () => {
 };
 
 const DockIcon: React.FC<{
+  appId: string;
   title: string;
   icon: string;
+  running?: boolean;
+  focused?: boolean;
   onClick?: () => void;
-}> = ({ title, icon, onClick }) => {
+}> = ({ appId, title, icon, running, focused, onClick }) => {
 
   return (
     <motion.button
-      whileHover={{ scale: 1.08 }}
-      whileTap={{ scale: 0.96 }}
       onClick={onClick}
       data-tooltip="DOCK_ITEM"
+      data-tooltip-preview={running ? appId : undefined}
       data-tooltip-title={title}
       data-tooltip-mode="element"
       className="w-11 h-14 relative rounded-lg flex items-center justify-center"
+
     >
-      <Image
-        src={icon}
-        alt={title}
-        fill
-        className="object-contain"
-      />
+      {focused && (
+        <span
+          className="
+            absolute inset-0
+            rounded-2xl
+            pointer-events-none
+            w-[153%]
+            -left-3
+            bg-[var(--os-text)]/60
+            to-transparent
+            opacity-40
+            backdrop-blur-md
+          "
+        />
+      )}
+
+      <motion.div
+        whileHover={{ scale: 1.12 }}
+        whileTap={{ scale: 0.96 }}
+        transition={{ type: "spring", stiffness: 350, damping: 10 }}
+        className="relative w-full h-full"
+      >
+        <Image
+          src={icon}
+          alt={title}
+          fill
+          className="object-contain"
+        />
+      </motion.div>
+
+      {running && (
+        <span
+          className="
+            absolute
+            left-[-4px]
+            top-2/4
+            -translate-y-1/2
+            -translate-x-9/9
+            w-1.5
+            h-1.5
+            rounded-full
+            bg-[var(--os-text)]
+          "
+        />
+      )}
     </motion.button>
   );
 };

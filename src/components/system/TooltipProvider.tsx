@@ -1,3 +1,5 @@
+// src/components/system/TooltipProvider.tsx
+
 "use client";
 
 import React, { createContext, useContext, useState, useRef } from "react";
@@ -13,6 +15,7 @@ interface TooltipState {
   x: number;
   y: number;
   mode: TooltipMode;
+  hideArrow?: boolean
 }
 
 interface TooltipContextValue {
@@ -23,6 +26,7 @@ interface TooltipContextValue {
     mouseX?: number;
     mouseY?: number;
     delay?: number;
+    hideArrow?: boolean;
   }) => void;
   hideTooltip: () => void;
 }
@@ -47,7 +51,8 @@ export const TooltipProvider: React.FC<{ children: React.ReactNode }> = ({ child
     anchorRect,
     mouseX,
     mouseY,
-    delay = 0
+    delay = 0,
+    hideArrow = false,
   }) => {
     if (isMobile || isTablet) return;
 
@@ -67,7 +72,7 @@ export const TooltipProvider: React.FC<{ children: React.ReactNode }> = ({ child
         y = anchorRect.top + 12;
       }
 
-      setState({ visible: true, content, x, y, mode });
+      setState({ visible: true, content, x, y, mode, hideArrow });
     }, delay);
   };
 

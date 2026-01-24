@@ -1,3 +1,5 @@
+// src/components/system/Tooltip.tsx
+
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
@@ -9,12 +11,13 @@ interface Props {
   x: number; // mouseX OR anchorX
   y: number; // mouseY OR anchorY
   mode: "mouse" | "element";
+  hideArrow?: boolean;
 }
 
 const OFFSET = 12;
 const CURSOR_OFFSET = 14;
 
-const Tooltip: React.FC<Props> = ({ visible, content, x, y, mode }) => {
+const Tooltip: React.FC<Props> = ({ visible, content, x, y, mode, hideArrow }) => {
   const ref = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -104,7 +107,7 @@ const Tooltip: React.FC<Props> = ({ visible, content, x, y, mode }) => {
             "
           >
             {/* Arrow only for element mode */}
-            {mode === "element" && (
+            {mode === "element" && !hideArrow && (
               <>
                 <span
                   className="

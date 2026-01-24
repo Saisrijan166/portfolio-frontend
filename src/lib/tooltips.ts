@@ -21,7 +21,7 @@ export const TOOLTIP = {
 
     THEMES: "Themes",
     THEME_ITEM: (title: string) => title,
-    
+
     CHAT: "Chat Support",
 
     TODAY: "Today",
@@ -34,7 +34,7 @@ export const TOOLTIP = {
     MINIMIZE: "Minimize",
     MAXIMIZE: "Miximize",
     RESTORE_DOWN: "Restore Down",
-    
+
 
 
 
@@ -62,6 +62,11 @@ export const THEME_TOOLTIP: Record<SystemTheme, string> = {
 
     cyber: "Neon terminal",
     matrix: "Hacker style",
+};
+
+export type TooltipPayload = {
+    title?: string;
+    previewWindowId?: string;
 };
 
 

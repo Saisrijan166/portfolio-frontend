@@ -24,11 +24,11 @@ export default function WindowPreview({ appId }: { appId: string }) {
             shadow-xl
         "
         >
-            <div className="h-6 px-2 text-xs flex items-center bg-[var(--os-hover)]">
+            <div className="h-6 px-2 text-xs flex items-center text-[var(--os-text)] bg-[var(--os-hover)]/60 border-b border-[var(--os-border)]">
                 {windowRegistry[appId].title}
             </div>
 
-            <div className="scale-[0.4] origin opacity-60 pointer-events-none">
+            <div className="scale-[0.4] origin opacity-50 pointer-events-none">
                 <App />
             </div>
         </div>

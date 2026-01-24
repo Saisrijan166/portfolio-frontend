@@ -16,6 +16,9 @@ interface Props {
 
 const OFFSET = 12;
 const CURSOR_OFFSET = 14;
+const PREVIEW_SHIFT_X = 0; // tweak if needed
+const PREVIEW_SHIFT_Y = -64;
+
 
 const Tooltip: React.FC<Props> = ({ visible, content, x, y, mode, hideArrow }) => {
   const ref = useRef<HTMLDivElement>(null);
@@ -61,15 +64,23 @@ const Tooltip: React.FC<Props> = ({ visible, content, x, y, mode, hideArrow }) =
         );
       }
 
-      // ELEMENT MODE — unchanged behavior
+      // ELEMENT MODE
       if (mode === "element") {
+        let nextX = x;
+        let nextY = y;
+
+        if (hideArrow) {
+          nextX += PREVIEW_SHIFT_X;
+          nextY += PREVIEW_SHIFT_Y;
+        }
+
         finalX = Math.min(
-          Math.max(x, OFFSET),
+          Math.max(nextX, OFFSET),
           vw - rect.width - OFFSET
         );
 
         finalY = Math.min(
-          Math.max(y, OFFSET),
+          Math.max(nextY, OFFSET),
           vh - rect.height - OFFSET
         );
       }
@@ -77,7 +88,7 @@ const Tooltip: React.FC<Props> = ({ visible, content, x, y, mode, hideArrow }) =
       el.style.left = `${finalX}px`;
       el.style.top = `${finalY}px`;
     });
-  }, [visible, x, y, mode]);
+  }, [visible, x, y, mode, hideArrow]);
 
   if (!content) return null;
 

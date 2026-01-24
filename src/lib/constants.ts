@@ -1,4 +1,4 @@
-export const APP_NAME = 'sssssss';
+export const APP_NAME = 'SAISRIJAN REDDY';
 
 // Desktop constants
 export const TOPBAR_HEIGHT = 28; // px

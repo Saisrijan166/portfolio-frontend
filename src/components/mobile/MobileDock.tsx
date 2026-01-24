@@ -17,7 +17,7 @@ export default function MobileDock() {
   return (
     <div className="
       fixed bottom-0 left-0 right-0 
-      z-50
+      z-100
       h-18 
       border-t-2 border-[var(--os-border)]
       bg-[var(--os-bg)]  

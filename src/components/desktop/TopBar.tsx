@@ -8,6 +8,8 @@ import { APP_NAME } from "@/lib/constants";
 import { Wifi, WifiOff, Volume2, VolumeX, Bell, BatteryLowIcon } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { lazy, memo, Suspense, useEffect } from "react";
+import { useWindowManager } from '@/lib/windowManager';
+import { useActivitiesStore } from "@/store/useActivitiesStore";
 
 const NotificationPopup = lazy(() =>
   import("./popups/NotificationPopup")
@@ -48,11 +50,16 @@ const TopBar = () => {
     setHasNotification,
     quotePopupOpen,
     setQuotePopupOpen
-  } = useSystemControls(); 
+  } = useSystemControls();
 
   const { isMobile } = useDeviceType();
   const { dateTimeOpen, toggleCal } = useCalendarStore();
   const { date, time } = useSystemTime();
+
+  const runningCount = useWindowManager(
+    s => Object.values(s.windows).length
+  );
+  const toggleActivities = useActivitiesStore(s => s.toggleActivities);
 
   return (
     <motion.header
@@ -69,18 +76,40 @@ const TopBar = () => {
 
       {/* Left */}
       <div className={`
-          flex items-center gap-3
-          ${isMobile ? "text-[15px]" : "text-[18px] w-1/3"}
+          flex items-center gap-4
+          ${isMobile ? "text-[15px]" : "text-[16px] w-1/3"}
         `}
 
       >
         <button
+          onClick={toggleActivities}
           data-tooltip="ACTIVITIES"
-          aria-label="Activities"
-          className="flex items-center gap-2 px-3 py-1 rounded"
+          className="
+            flex items-center gap-1
+            px-0.5  rounded
+            hover:bg-[var(--os-text)]/35
+            -ml-3.5
+            rounded-full
+            bg-[var(--os-text)]/50
+            text-[var(--os-bg)]
+            border border-[var(--os-border)]
+            text-xs tracking-wide 
+            opacity-95
+            transition
+          "
+        >
+          <span className="font-medium text-[12px]">Activities</span>
+          <span className="text-[12px] font-semibold opacity-80">
+            {runningCount > 0 ? runningCount : "0"}
+          </span>
+        </button>
+
+        <button
+          className="flex items-center gap-2 px-2 py-1 hover:opacity-200 opacity-85 tracking-wide"
         >
           <span className="font-semibold">{APP_NAME}</span>
         </button>
+
       </div>
 
 

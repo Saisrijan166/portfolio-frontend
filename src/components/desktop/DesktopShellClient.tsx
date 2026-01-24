@@ -4,6 +4,8 @@ import dynamic from 'next/dynamic';
 import { WALLPAPER_PUBLIC_PATH, TOPBAR_HEIGHT, DOCK_WIDTH, M_TOPBAR_HEIGHT } from '@/lib/constants';
 import { useDeviceType } from "@/hooks";
 import DesktopLoader from './DesktopLoader';
+import ActivitiesOverlay from "./ActivitiesOverlay";
+
 const DesktopTopbar = dynamic(() => import('./TopBar'), { ssr: false });
 const Dock = dynamic(() => import('./Dock'), { ssr: false });
 const WindowLayer = dynamic(() => import('./WindowLayer'), { ssr: false });
@@ -16,14 +18,14 @@ export default function DesktopShellClient() {
 
   return (
     <div
-  className="w-screen relative overflow-hidden select-none"
-  style={{
-    height: isMobile ? '100dvh' : '100vh',
-    backgroundImage: `url(${WALLPAPER_PUBLIC_PATH})`,
-    backgroundSize: 'cover',
-    backgroundPosition: 'center'
-  }}
->
+      className="w-screen relative overflow-hidden select-none"
+      style={{
+        height: isMobile ? '100dvh' : '100vh',
+        backgroundImage: `url(${WALLPAPER_PUBLIC_PATH})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center'
+      }}
+    >
 
 
       {/* LOADER OVERLAY */}
@@ -39,10 +41,10 @@ export default function DesktopShellClient() {
       {/* Left Dock */}
       {!isMobile &&
         <div
-          className="absolute top-0 left-0 bottom-0 z-90"
+          className="absolute top-0 left-0 bottom-0 z-99"
           style={{ width: DOCK_WIDTH }}
         >
-          <Dock/>
+          <Dock />
         </div>
       }
 
@@ -67,6 +69,8 @@ export default function DesktopShellClient() {
         <WindowLayer />
       </div>
 
+      {/* Activities Overlay */}
+      <ActivitiesOverlay />
 
       {isMobile &&
         <div>

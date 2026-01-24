@@ -146,4 +146,13 @@ export const useWindowManager = create<Store>((set, get) => ({
       return { windows: w };
     }),
 
+  getRunningApps: () => {
+    const windows = get().windows;
+    return Object.values(windows);
+  },
+
+  getActiveApps: () => {
+    return Object.values(get().windows).filter(w => !w.minimized);
+  }
+
 }));

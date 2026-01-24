@@ -1,0 +1,100 @@
+// src/lib/appRegistry.ts
+import dynamic from "next/dynamic";
+import { ComponentType } from "react";
+
+export type AppDefinition = {
+  id: string;
+  title: string;
+  icon: string;
+  component: ComponentType<Record<string, unknown>>;
+  defaultSize?: { width: number; height: number };
+  resizable?: boolean;
+  showInDock?: boolean;
+  showInAppSwitcher?: boolean;
+};
+
+export const appRegistry: Record<string, AppDefinition> = {
+  home: {
+    id: "home",
+    title: "Home",
+    icon: "/dock_icons/home_icon.png",
+    component: dynamic(() => import("@/components/apps/HomeApp"), { ssr: false }),
+    defaultSize: { width: 900, height: 600 },
+    showInDock: true,
+    showInAppSwitcher: true,
+  },
+
+  about: {
+    id: "about",
+    title: "About",
+    icon: "/dock_icons/about_iconn.png",
+    component: dynamic(() => import("@/components/apps/AboutApp"), { ssr: false }),
+    showInDock: true,
+    showInAppSwitcher: true,
+  },
+
+  experience: {
+    id: "experience",
+    title: "Experience",
+    icon: "/dock_icons/experience_iconn.png",
+    component: dynamic(() => import("@/components/apps/ExperienceApp"), { ssr: false }),
+    showInDock: true,
+    showInAppSwitcher: true,
+  },
+
+  projects: {
+    id: "projects",
+    title: "Projects",
+    icon: "/dock_icons/projects_icon.png",
+    component: dynamic(() => import("@/components/apps/ProjectsApp"), { ssr: false }),
+    showInDock: true,
+    showInAppSwitcher: true,
+  },
+
+  skills: {
+    id: "skills",
+    title: "Skills",
+    icon: "/dock_icons/skills_icon.png",
+    component: dynamic(() => import("@/components/apps/SkillsApp"), { ssr: false }),
+    showInDock: true,
+    showInAppSwitcher: true,
+  },
+
+  resume: {
+    id: "resume",
+    title: "Resume",
+    icon: "/dock_icons/resume_icon.png",
+    component: dynamic(() => import("@/components/apps/ResumeApp"), { ssr: false }),
+    showInDock: true,
+    showInAppSwitcher: true,
+  },
+
+  contact: {
+    id: "contact",
+    title: "Contact",
+    icon: "/dock_icons/contact_icon.png",
+    component: dynamic(() => import("@/components/apps/ContactApp"), { ssr: false }),
+    showInDock: true,
+    showInAppSwitcher: true,
+  },
+
+  settings: {
+    id: "settings",
+    title: "Settings",
+    icon: "/dock_icons/settings_icon.png",
+    component: dynamic(() => import("@/components/settings/SettingsShell"), { ssr: false }),
+    defaultSize: { width: 1000, height: 700 },
+    showInDock: true,
+    showInAppSwitcher: false,
+  },
+
+  show_apps: {
+    id: "show_apps",
+    title: "Show Apps",
+    icon: "/icons/show_apps.png",
+    component: dynamic(() => import("@/components/apps/ShowAppsApp"), { ssr: false }),
+    showInDock: false,
+    showInAppSwitcher: false,
+  },
+  
+};

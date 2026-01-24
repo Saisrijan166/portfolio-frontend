@@ -8,6 +8,7 @@ import { motion } from 'framer-motion';
 import { useWindowManager } from '@/lib/windowManager';
 import { useSystemTheme } from '@/context/SystemThemeContext';
 import { useDeviceType } from "@/hooks";
+import { useActivitiesStore } from '@/store/useActivitiesStore';
 
 const Dock: React.FC = () => {
   const { isMobile } = useDeviceType();
@@ -27,6 +28,8 @@ const Dock: React.FC = () => {
 
     return topWindow.appId;
   }, [windows]);
+
+  const closeActivities = useActivitiesStore((s) => s.closeActivities);
 
 
   const { theme } = useSystemTheme();
@@ -102,7 +105,7 @@ const Dock: React.FC = () => {
             appId={it.id}
             title={it.title}
             icon={it.icon}
-            onClick={() => open(it.id)}
+            onClick={() => { open(it.id); closeActivities(); }}
             running={isAppRunning(it.id)}
             focused={focusedAppId === it.id}
           />
@@ -116,7 +119,10 @@ const Dock: React.FC = () => {
           title={dockShowApps.title}
           icon={dockShowApps.icon}
           running={isAppRunning(dockShowApps.id)}
-          onClick={() => open(dockShowApps.id)}
+          onClick={() => {
+            open(dockShowApps.id);
+            closeActivities();
+          }}
           focused={focusedAppId === dockShowApps.id}
         />
       </div>

@@ -88,34 +88,34 @@ export default function WindowFrame({ win }: Props) {
                     {!isMobile && (
                         <motion.button
                             onClick={() => minimize(win.id)}
-                            className="p-1.5 hover:rounded-full hover:bg-[var(--os-hover)]"
+                            className="p-0.5 hover:rounded-full hover:bg-[var(--os-hover)]"
                             data-tooltip="MINIMIZE"
                             whileTap={{ scale: 0.7 }}
                             aria-label="Minimize"
                         >
-                            <Minus size={16} />
+                            <Minus size={22} />
                         </motion.button>
                     )}
                     {!isMobile && (
                         !maximized ? (
                             <motion.button
                                 onClick={() => maximize(win.id)}
-                                className="p-2 hover:rounded-full hover:bg-[var(--os-hover)]"
+                                className="p-1.5 hover:rounded-full hover:bg-[var(--os-hover)]"
                                 whileTap={{ scale: 0.7 }}
                                 data-tooltip="MAXIMIZE"
                                 aria-label="Maximize"
                             >
-                                <Maximize2 size={10} />
+                                <Maximize2 size={13} />
                             </motion.button>
                         ) : (
                             <motion.button
                                 onClick={() => restoreDown(win.id)}
-                                className="p-2 hover:rounded-full hover:bg-[var(--os-hover)]"
+                                className="p-1.5 hover:rounded-full hover:bg-[var(--os-hover)]"
                                 whileTap={{ scale: 0.7 }}
                                 data-tooltip="RESTORE_DOWN"
                                 aria-label="Restore"
                             >
-                                <Copy size={11} />
+                                <Copy size={14} />
 
                             </motion.button>
                         )
@@ -123,12 +123,12 @@ export default function WindowFrame({ win }: Props) {
 
                     <motion.button
                         onClick={() => close(win.id)}
-                        className="p-1.5 hover:rounded-full hover:bg-red-500/70"
+                        className="p-0.5 hover:rounded-full hover:bg-red-500/70"
                         whileTap={{ scale: 0.6 }}
                         data-tooltip="CLOSE"
                         aria-label="Close"
                     >
-                        <X size={14} />
+                        <X size={20} />
                     </motion.button>
                 </div>
 

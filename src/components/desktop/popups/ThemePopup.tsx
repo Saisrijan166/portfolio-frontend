@@ -61,6 +61,7 @@ export default function ThemePopup({ onClose }: { onClose: () => void }) {
                     text-xs px-2 py-1 rounded-md
                     hover:bg-[var(--os-hover)]
                     transition
+                    cursor-pointer
                   "
                 >
                     Close
@@ -92,6 +93,7 @@ export default function ThemePopup({ onClose }: { onClose: () => void }) {
                                             ? "border-[var(--os-text)]"
                                             : "border-transparent"
                                         }
+                                        cursor-pointer
                                     `}
                                 >
                                     {/* Color Preview */}

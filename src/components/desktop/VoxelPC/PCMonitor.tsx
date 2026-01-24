@@ -31,6 +31,8 @@ export default function PCMonitor({ zoomed, setZoomed }: PCMonitorProps) {
       ref={monitorRef}
       position={[0.16, 1.6, 0.16]}
       onClick={() => setZoomed(!zoomed)}
+      onPointerOver={() => (document.body.style.cursor = "pointer")}
+      onPointerOut={() => (document.body.style.cursor = "default")}
     >
       {/* MAIN MONITOR BODY */}
       <RoundedBox

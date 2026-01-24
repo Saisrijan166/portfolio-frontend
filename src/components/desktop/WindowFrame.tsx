@@ -88,7 +88,7 @@ export default function WindowFrame({ win }: Props) {
                     {!isMobile && (
                         <motion.button
                             onClick={() => minimize(win.id)}
-                            className="p-0.5 hover:rounded-full hover:bg-[var(--os-hover)]"
+                            className="p-0.5 hover:rounded-full hover:bg-[var(--os-hover)] cursor-pointer"
                             data-tooltip="MINIMIZE"
                             whileTap={{ scale: 0.7 }}
                             aria-label="Minimize"
@@ -100,7 +100,7 @@ export default function WindowFrame({ win }: Props) {
                         !maximized ? (
                             <motion.button
                                 onClick={() => maximize(win.id)}
-                                className="p-1.5 hover:rounded-full hover:bg-[var(--os-hover)]"
+                                className="p-1.5 hover:rounded-full hover:bg-[var(--os-hover)] cursor-pointer"
                                 whileTap={{ scale: 0.7 }}
                                 data-tooltip="MAXIMIZE"
                                 aria-label="Maximize"
@@ -110,7 +110,7 @@ export default function WindowFrame({ win }: Props) {
                         ) : (
                             <motion.button
                                 onClick={() => restoreDown(win.id)}
-                                className="p-1.5 hover:rounded-full hover:bg-[var(--os-hover)]"
+                                className="p-1.5 hover:rounded-full hover:bg-[var(--os-hover)] cursor-pointer"
                                 whileTap={{ scale: 0.7 }}
                                 data-tooltip="RESTORE_DOWN"
                                 aria-label="Restore"
@@ -123,7 +123,7 @@ export default function WindowFrame({ win }: Props) {
 
                     <motion.button
                         onClick={() => close(win.id)}
-                        className="p-0.5 hover:rounded-full hover:bg-red-500/70"
+                        className="p-0.5 hover:rounded-full hover:bg-red-500/70 cursor-pointer"
                         whileTap={{ scale: 0.6 }}
                         data-tooltip="CLOSE"
                         aria-label="Close"

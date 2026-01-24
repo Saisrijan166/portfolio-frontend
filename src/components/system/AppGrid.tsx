@@ -116,6 +116,7 @@ export default function AppGrid({
                                                 bg-[var(--os-text)]/50
                                                 text-[var(--os-bg)]
                                                 hover:bg-red-500
+                                                cursor-pointer
                                             "
                                         >
                                             <X size={24} />

@@ -32,7 +32,7 @@ export default function DesktopQuickActions() {
           data-tooltip="THEMES"
           className="
           group
-          fixed top-4/6 right-0 z-500
+          fixed top-4/6 right-0 z-50
           -translate-y-1/2
           px-0.5 py-4
           rounded-l-2xl
@@ -48,6 +48,7 @@ export default function DesktopQuickActions() {
           hover:px-3
           hover:py-8
           transition-all
+          cursor-pointer
         "
         >
           <Image
@@ -89,6 +90,7 @@ export default function DesktopQuickActions() {
           hover:px-3
           hover:py-10
           transition-all
+          cursor-pointer
         "
         >
           <Image

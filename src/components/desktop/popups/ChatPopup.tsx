@@ -36,6 +36,7 @@ export default function ChatPopup({ onClose }: { onClose: () => void }) {
             text-xs px-2 py-1 rounded-md
             hover:bg-[var(--os-hover)]
             transition
+            cursor-pointer
           "
         >
           Close
@@ -78,6 +79,7 @@ export default function ChatPopup({ onClose }: { onClose: () => void }) {
               text-sm
               hover:opacity-50
               transition
+              cursor-pointer
             "
           >
             Send

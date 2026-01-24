@@ -49,14 +49,14 @@ export default function NotificationPopup({
             setHasNotification(false);
             setNotificationOpen(false);
           }}
-          className="px-3 py-1 text-xs bg-blue-500/30 hover:bg-blue-500/50 rounded"
+          className="px-3 py-1 text-xs bg-blue-500/30 hover:bg-blue-500/50 rounded cursor-pointer"
           data-tooltip="NOTIF_OPEN"
         >
           Open
         </button>
         <button
           onClick={() => setNotificationOpen(false)}
-          className="px-3 py-1 text-xs bg-red-500/30 hover:bg-red-500/50 rounded"
+          className="px-3 py-1 text-xs bg-red-500/30 hover:bg-red-500/50 rounded cursor-pointer"
           data-tooltip="NOTIF_DISMISS"
         >
           Dismiss

@@ -96,6 +96,7 @@ const TopBar = () => {
             text-xs tracking-wide 
             opacity-95
             transition
+            cursor-pointer
           "
         >
           <span className="font-medium text-[12px]">Activities</span>
@@ -105,7 +106,7 @@ const TopBar = () => {
         </button>
 
         <button
-          className="flex items-center gap-2 px-2 py-1 hover:opacity-200 opacity-85 tracking-wide"
+          className="flex items-center gap-2 px-2 py-1 hover:opacity-200 opacity-85 tracking-wide cursor-pointer"
         >
           <span className="font-semibold">{APP_NAME}</span>
         </button>
@@ -137,7 +138,7 @@ const TopBar = () => {
         <button
           onClick={() => setNotificationOpen(!notificationOpen)}
           data-tooltip="NOTIFICATIONS"
-          className={`relative flex items-center justify-center p-1 hover:bg-[var(--os-hover)] rounded-full ${isMobile ? "bg-[var(--os-bg)]" : ""}`}
+          className={`relative flex items-center justify-center p-1 hover:bg-[var(--os-hover)] rounded-full cursor-pointer ${isMobile ? "bg-[var(--os-bg)]" : ""}`}
         >
           <Bell size={isMobile ? 13 : 15} />
           {hasNotification && (
@@ -162,7 +163,7 @@ const TopBar = () => {
       {/* Right */}
       {!isMobile && (<div className="flex justify-end items-center gap-3 w-1/3">
         <div className="flex items-center gap-3 pr-2">
-          <button onClick={toggleWifi} data-tooltip={wifi ? "WIFI_ON" : "WIFI_OFF"}>
+          <button className="cursor-pointer" onClick={toggleWifi} data-tooltip={wifi ? "WIFI_ON" : "WIFI_OFF"}>
             {wifi ? <Wifi size={16} /> : <WifiOff size={16} />}
           </button>
 
@@ -240,7 +241,7 @@ const TopBar = () => {
                 closeLowBatteryPopup();
               }}
               data-tooltip="CHARGE_BATTERY"
-              className="ml-2 bg-white/100 hover:bg-white/60 text-black px-1 py-0 rounded-sm text-[12px]"
+              className="ml-2 bg-white/100 hover:bg-white/60 text-black px-1 py-0 rounded-sm text-[12px] cursor-pointer"
             >
               Charge
             </button>

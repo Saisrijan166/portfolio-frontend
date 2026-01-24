@@ -146,7 +146,7 @@ const DockIcon: React.FC<{
       data-tooltip-preview={running ? appId : undefined}
       data-tooltip-title={title}
       data-tooltip-mode="element"
-      className="w-11 h-14 relative rounded-lg flex items-center justify-center"
+      className="w-11 h-14 relative rounded-lg flex items-center justify-center cursor-pointer"
 
     >
       {focused && (

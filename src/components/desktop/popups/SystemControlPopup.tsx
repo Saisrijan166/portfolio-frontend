@@ -135,7 +135,7 @@ export default function SystemControlPopup({
 
                 {/* Brightness */}
                 <div className="flex items-center gap-3">
-                    <SunMedium size={18} />
+                    <SunMedium size={20} />
                     <input
                         type="range"
                         min={30}

@@ -8,11 +8,6 @@ export const TOOLTIP = {
     DATE_TIME: "Date & Time",
     NOTIFICATIONS: "Notifications",
 
-    SETTINGS: "Change settings",
-
-    WIFI_ON: "Wi-Fi on",
-    WIFI_OFF: "Wi-Fi off",
-
     SOUND_MUTE: "Mute",
     SOUND_UNMUTE: "Sound",
 
@@ -37,8 +32,26 @@ export const TOOLTIP = {
     MAXIMIZE: "Miximize",
     RESTORE_DOWN: "Restore Down",
 
+    SYSTEM_CONTROLS: "System Controls",
+    SETTINGS: "Open settings",
     POWER: "Power Off",
+
+    WIFI_ON: "Wi-Fi on",
+    WIFI_OFF: "Wi-Fi off",
+
     BLUETOOTH_ON: "Bluetooth on",
+    BLUETOOTH_OFF: "Bluetooth off",
+
+    NIGHT_LIGHT_ON: "Night light on",
+    NIGHT_LIGHT_OFF: "Night light off",
+
+    DARK_MODE_ON: "Dark mode on",
+    DARK_MODE_OFF: "Dark mode off",
+
+    AIRPLANE_MODE: "Disable wireless connections",
+
+    POWER_MODE_ON: "Power mode on",
+    POWER_MODE_OFF: "Power mode off",
 
 
 

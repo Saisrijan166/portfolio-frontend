@@ -5,7 +5,7 @@ import { useSystemControls, useDeviceType, useSystemTime } from "@/hooks";
 import { useCalendarStore } from "@/store/useCalendarStore";
 
 import { APP_NAME } from "@/lib/constants";
-import { Wifi, WifiOff, Volume2, VolumeX, Bell, BatteryLowIcon, Bluetooth, SlidersHorizontal, Gauge, Equalizer, Settings2, AdjustmentsHorizontal, PanelTop, Cpu } from "lucide-react";
+import { Wifi, WifiOff, Volume2, VolumeX, Bell, BatteryLowIcon, Bluetooth, Settings2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { lazy, memo, Suspense, useEffect, useState } from "react";
 import { useWindowManager } from '@/lib/windowManager';
@@ -92,7 +92,7 @@ const TopBar = () => {
           data-tooltip="ACTIVITIES"
           className="
             flex items-center gap-1
-            px-0.5  rounded
+            px-0.5 rounded
             hover:bg-[var(--os-text)]/35
             -ml-3.5
             rounded-full
@@ -130,11 +130,13 @@ const TopBar = () => {
           onClick={toggleCal}
           data-tooltip="DATE_TIME"
           className={`
-          hover:bg-[var(--os-hover)] rounded-full px-3 flex gap-3
-          ${isMobile ? "bg-[var(--os-bg)]" : ""}
+          hover:bg-[var(--os-hover)] rounded-full  flex 
+          ${isMobile ? "bg-[var(--os-bg)] border-[var(--os-text)]/50 border px-1 gap-0 ml-2 -mr-1" : "px-3 gap-3"}
         `}
         >
-          <span>{date}</span>
+          {!isMobile &&
+            <span>{date}</span>
+          }
           <span>{time}</span>
         </div>
         <AnimatePresence>
@@ -144,7 +146,7 @@ const TopBar = () => {
         <button
           onClick={() => setNotificationOpen(!notificationOpen)}
           data-tooltip="NOTIFICATIONS"
-          className={`relative flex items-center justify-center p-1 hover:bg-[var(--os-hover)] rounded-full cursor-pointer ${isMobile ? "bg-[var(--os-bg)]" : ""}`}
+          className={`relative flex items-center justify-center p-1 hover:bg-[var(--os-hover)] rounded-full cursor-pointer ${isMobile ? "border-[var(--os-text)]/50 border -mr-4 ml-1" : ""}`}
         >
           <Bell size={isMobile ? 13 : 15} />
           {hasNotification && (
@@ -167,24 +169,7 @@ const TopBar = () => {
 
       {/* Right */}
       {!isMobile && (<div className="flex justify-end items-center gap-3 w-1/3">
-        <div className="flex items-center gap-3 pr-2">
-
-          <button
-            className="cursor-pointer hover:opacity-90"
-            data-tooltip="SYSTEM_CONTROLS"
-            onClick={() => setSystemPopupOpen(v => !v)}
-          >
-            <AdjustmentsHorizontal size={16} />
-          </button>
-          <AnimatePresence>
-            {systemPopupOpen && (
-              <Suspense fallback={null}>
-                <MemoSystemControlPopup
-                  onClose={() => setSystemPopupOpen(false)}
-                />
-              </Suspense>
-            )}
-          </AnimatePresence>
+        <div className="flex items-center gap-3 pr-2 px-2 py-0.5">
 
           {bluetooth && (
             <button
@@ -195,12 +180,12 @@ const TopBar = () => {
             </button>
           )}
 
-          <button className="cursor-pointer" onClick={toggleWifi} data-tooltip={wifi ? "WIFI_ON" : "WIFI_OFF"}>
+          <button className="cursor-pointer mr-0.5" onClick={toggleWifi} data-tooltip={wifi ? "WIFI_ON" : "WIFI_OFF"}>
             {wifi ? <Wifi size={16} /> : <WifiOff size={16} />}
           </button>
 
           <div
-            className="flex items-center gap-1 cursor-pointer"
+            className="flex items-center gap-1.5 cursor-pointer -mr-0.5"
             onClick={toggleSound}
             data-tooltip={soundMuted ? "SOUND_MUTE" : "SOUND_UNMUTE"}
           >
@@ -223,12 +208,12 @@ const TopBar = () => {
                   height="10"
                   viewBox="0 0 22 22"
                   fill="currentColor"
-                  className="text-yellow-400 mr-[-5px]"
+                  className="text-yellow-400 mr-[-6px]"
                 >
                   <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" />
                 </svg>
               )}
-              <div className="relative w-2.5 h-3.5 border rounded-sm overflow-hidden">
+              <div className="relative w-2.5 h-3.5 mr-[-2px] border rounded-sm overflow-hidden">
                 <div
                   className={`absolute bottom-0 left-0 w-full transition-all duration-300
                     ${battery <= 25
@@ -248,14 +233,31 @@ const TopBar = () => {
               <span className="text-xs">{battery}%</span>
             </div>
           </div>
+
         </div>
       </div>
       )}
+      <button
+        className="cursor-pointer hover:opacity-90 bg-orange-500 rounded-full px-3 py-0.5 ml-1 -mr-1.5"
+        data-tooltip="SYSTEM_CONTROLS"
+        onClick={() => setSystemPopupOpen(v => !v)}
+      >
+        <Settings2 size={15} />
+      </button>
+      <AnimatePresence>
+        {systemPopupOpen && (
+          <Suspense fallback={null}>
+            <MemoSystemControlPopup
+              onClose={() => setSystemPopupOpen(false)}
+            />
+          </Suspense>
+        )}
+      </AnimatePresence>
 
       {!isMobile && lowBatteryPopup && (
         <div
           className={`
-                fixed right-4 top-10
+                fixed right-2 top-10
                 bg-[#E94F4F] text-white px-3 py-2 rounded-lg shadow-lg
                 transition-all duration-300 
                 ${popupAnimate ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"}

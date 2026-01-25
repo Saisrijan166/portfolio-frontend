@@ -20,7 +20,7 @@ const Dock: React.FC = () => {
 
   const focusedAppId = React.useMemo(() => {
     const visibleWindows = Object.values(windows).filter(w => !w.minimized);
-    if (!visibleWindows.length) return null;
+    if (!visibleWindows.length) return "home";
 
     const topWindow = visibleWindows.reduce((a, b) =>
       a.zIndex > b.zIndex ? a : b
@@ -30,7 +30,7 @@ const Dock: React.FC = () => {
   }, [windows]);
 
   const closeActivities = useActivitiesStore((s) => s.closeActivities);
-
+  const minimizeAll = useWindowManager((s) => s.minimizeAll);
 
   const { theme } = useSystemTheme();
   const LIGHT_THEME = [
@@ -105,7 +105,16 @@ const Dock: React.FC = () => {
             appId={it.id}
             title={it.title}
             icon={it.icon}
-            onClick={() => { open(it.id); closeActivities(); }}
+            onClick={() => {
+              if (it.id === "home") {
+                minimizeAll();
+                closeActivities();
+                return;
+              }
+            
+              open(it.id);
+              closeActivities();
+            }}
             running={isAppRunning(it.id)}
             focused={focusedAppId === it.id}
           />

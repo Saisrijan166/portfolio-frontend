@@ -6,7 +6,7 @@ export type AppDefinition = {
   id: string;
   title: string;
   icon: string;
-  component: ComponentType<Record<string, unknown>>;
+  component?: ComponentType<Record<string, unknown>>;
   defaultSize?: { width: number; height: number };
   resizable?: boolean;
   showInDock?: boolean;
@@ -18,7 +18,6 @@ export const appRegistry: Record<string, AppDefinition> = {
     id: "home",
     title: "Home",
     icon: "/dock_icons/home_icon.png",
-    component: dynamic(() => import("@/components/apps/HomeApp"), { ssr: false }),
     defaultSize: { width: 900, height: 600 },
     showInDock: true,
     showInAppSwitcher: true,

@@ -36,6 +36,7 @@ export type WindowManagerFns = {
   move: (id: string, x: number, y: number) => void;
   getRunningApps: () => void;
   getActiveApps: () => void;
+  minimizeAll: () => void;
 };
 
 export type WindowSizeConfig = {

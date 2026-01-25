@@ -153,6 +153,17 @@ export const useWindowManager = create<Store>((set, get) => ({
 
   getActiveApps: () => {
     return Object.values(get().windows).filter(w => !w.minimized);
-  }
+  },
+
+  minimizeAll: () =>
+  set((s) => {
+    const w = { ...s.windows };
+
+    Object.values(w).forEach((win) => {
+      win.minimized = true;
+    });
+
+    return { windows: w };
+  }),
 
 }));

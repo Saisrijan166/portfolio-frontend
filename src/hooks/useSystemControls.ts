@@ -1,82 +1,58 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { useDeviceType } from "@/hooks";
+import { useSystemControlsStore } from "@/store/useSystemControlsStore";
 
 export const useSystemControls = () => {
-  const [wifi, setWifi] = useState(true);
-  const [sound, setSound] = useState(50);
-  const [soundMuted, setSoundMuted] = useState(true);
-  const [battery, setBattery] = useState(100);
-  const [charging, setCharging] = useState(false);
-  const [lowBatteryPopup, setLowBatteryPopup] = useState(false);
-  const [popupAnimate, setPopupAnimate] = useState(false);
-  const [notificationOpen, setNotificationOpen] = useState(false);
-  const [hasNotification, setHasNotification] = useState(true);
-  const [quotePopupOpen, setQuotePopupOpen] = useState(false);
-
-  // const playLowBatterySound = () => {
-  //   const audio = new Audio("/low-battery.mp3");
-  //   audio.volume = 0.7;
-  //   audio.play();
-  // };
-
+  const store = useSystemControlsStore();
   const { isMobile } = useDeviceType();
 
-  const closeLowBatteryPopup = () => {
-    setPopupAnimate(false);
-    setTimeout(() => setLowBatteryPopup(false), 300);
-  };
-
+  // Battery ticking (desktop only)
   useEffect(() => {
     if (isMobile) return;
 
-    if (charging && lowBatteryPopup) {
-      setTimeout(() => closeLowBatteryPopup(), 0);
-    }
-
-    const interval = setInterval(() => {
-      setBattery(prev => {
-        if (charging) return prev < 100 ? prev + 1 : 100;
-        else return prev > 1 ? prev - 1 : 1;
-      });
+    const i = setInterval(() => {
+      store.tickBattery();
     }, 5000);
 
-    return () => clearInterval(interval);
-  }, [isMobile, charging, lowBatteryPopup]);
-
-  useEffect(() => {
-    if (isMobile) return;
-
-    if (!charging && battery < 25) {
-      setTimeout(() => setLowBatteryPopup(true), 0);
-      setTimeout(() => setPopupAnimate(true), 50);
-    }
-  }, [isMobile, battery, charging]);
+    return () => clearInterval(i);
+  }, [isMobile]);
 
   return {
-    wifi,
-    toggleWifi: () => setWifi(v => !v),
+    wifi: store.wifi,
+    toggleWifi: store.toggleWifi,
 
-    sound,
-    setSound,
-    soundMuted,
-    toggleSound: () => setSoundMuted(m => !m),
+    bluetooth: store.bluetooth,
+    toggleBluetooth: store.toggleBluetooth,
 
-    battery,
-    charging,
-    toggleCharging: () => setCharging(c => !c),
+    sound: store.sound,
+    soundMuted: store.soundMuted,
+    setSound: store.setSound,
+    toggleSound: store.toggleSound,
 
-    lowBatteryPopup,
-    popupAnimate,
-    closeLowBatteryPopup,
+    brightness: store.brightness,
+    setBrightness: store.setBrightness,
 
-    notificationOpen,
-    setNotificationOpen,
-    hasNotification,
-    setHasNotification,
+    battery: store.battery,
+    charging: store.charging,
+    toggleCharging: store.toggleCharging,
 
-    quotePopupOpen,
-    setQuotePopupOpen
+    lowBatteryPopup: store.battery <= 25 && !store.charging,
+    popupAnimate: true,
+    closeLowBatteryPopup: () => { },
+
+    nightLight: store.nightLight,
+    toggleNightLight: store.toggleNightLight,
+
+    notificationOpen: store.notificationOpen,
+    setNotificationOpen: store.setNotificationOpen,
+
+    hasNotification: store.hasNotification,
+    setHasNotification: store.setHasNotification,
+
+    quotePopupOpen: store.quotePopupOpen,
+    setQuotePopupOpen: store.setQuotePopupOpen,
+
   };
 };

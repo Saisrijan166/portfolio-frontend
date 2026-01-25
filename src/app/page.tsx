@@ -1,3 +1,5 @@
+// src/app/page.tsx
+
 export default function LandingPage() {
   return (
     <div className="flex items-center justify-center h-screen flex-col text-black">

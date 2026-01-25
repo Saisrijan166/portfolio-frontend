@@ -1,11 +1,5 @@
 import { create } from "zustand";
-
-type CalendarState = {
-  dateTimeOpen: boolean;
-  open: () => void;
-  close: () => void;
-  toggleCal: () => void;
-};
+import { CalendarState } from "@/lib/types";
 
 export const useCalendarStore = create<CalendarState>((set) => ({
   dateTimeOpen: false,

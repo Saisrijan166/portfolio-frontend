@@ -1,19 +1,7 @@
 // src/store/useActivitiesStore.ts
 import { create } from "zustand";
 import { useWindowManager } from "@/lib/windowManager";
-
-type ActivitiesState = {
-  open: boolean;
-
-  openActivities: () => void;
-  closeActivities: () => void;
-  toggleActivities: () => void;
-
-  openApp: (appId: string) => void;
-  closeApp: (appId: string) => void;
-
-  closeAll: () => void;
-};
+import { ActivitiesState } from "@/lib/types";
 
 export const useActivitiesStore = create<ActivitiesState>((set) => ({
   open: false,

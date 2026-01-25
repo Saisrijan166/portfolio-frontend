@@ -8,6 +8,8 @@ export const TOOLTIP = {
     DATE_TIME: "Date & Time",
     NOTIFICATIONS: "Notifications",
 
+    SETTINGS: "Change settings",
+
     WIFI_ON: "Wi-Fi on",
     WIFI_OFF: "Wi-Fi off",
 
@@ -35,6 +37,8 @@ export const TOOLTIP = {
     MAXIMIZE: "Miximize",
     RESTORE_DOWN: "Restore Down",
 
+    POWER: "Power Off",
+    BLUETOOTH_ON: "Bluetooth on",
 
 
 

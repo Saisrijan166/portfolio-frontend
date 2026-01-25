@@ -1,3 +1,5 @@
+// src/components/desktop/DesktopShellClient.tsx
+
 "use client";
 
 import dynamic from 'next/dynamic';
@@ -5,6 +7,7 @@ import { WALLPAPER_PUBLIC_PATH, TOPBAR_HEIGHT, DOCK_WIDTH, M_TOPBAR_HEIGHT } fro
 import { useDeviceType } from "@/hooks";
 import DesktopLoader from './DesktopLoader';
 import ActivitiesOverlay from "./ActivitiesOverlay";
+import SystemVisualEffects from '../system/SystemVisualEffects';
 
 const DesktopTopbar = dynamic(() => import('./TopBar'), { ssr: false });
 const Dock = dynamic(() => import('./Dock'), { ssr: false });
@@ -26,7 +29,7 @@ export default function DesktopShellClient() {
         backgroundPosition: 'center'
       }}
     >
-
+      <SystemVisualEffects />
 
       {/* LOADER OVERLAY */}
       {/* <DesktopLoader /> */}

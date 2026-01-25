@@ -5,9 +5,9 @@ import { useSystemControls, useDeviceType, useSystemTime } from "@/hooks";
 import { useCalendarStore } from "@/store/useCalendarStore";
 
 import { APP_NAME } from "@/lib/constants";
-import { Wifi, WifiOff, Volume2, VolumeX, Bell, BatteryLowIcon } from "lucide-react";
+import { Wifi, WifiOff, Volume2, VolumeX, Bell, BatteryLowIcon, Bluetooth, SlidersHorizontal, Gauge, Equalizer, Settings2, AdjustmentsHorizontal, PanelTop, Cpu } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { lazy, memo, Suspense, useEffect } from "react";
+import { lazy, memo, Suspense, useEffect, useState } from "react";
 import { useWindowManager } from '@/lib/windowManager';
 import { useActivitiesStore } from "@/store/useActivitiesStore";
 
@@ -18,6 +18,10 @@ const QuotePopup = lazy(() =>
   import("./popups/QuotePopup")
 );
 const CalenderPopup = lazy(() => import("./popups/CalenderPopup"));
+const SystemControlPopup = lazy(
+  () => import("./popups/SystemControlPopup")
+);
+const MemoSystemControlPopup = memo(SystemControlPopup);
 
 const MemoCalenderPopup = memo(CalenderPopup);
 const MemoNotificationPopup = memo(NotificationPopup);
@@ -49,7 +53,8 @@ const TopBar = () => {
     hasNotification,
     setHasNotification,
     quotePopupOpen,
-    setQuotePopupOpen
+    setQuotePopupOpen,
+    bluetooth,
   } = useSystemControls();
 
   const { isMobile } = useDeviceType();
@@ -60,6 +65,8 @@ const TopBar = () => {
     s => Object.values(s.windows).length
   );
   const toggleActivities = useActivitiesStore(s => s.toggleActivities);
+
+  const [systemPopupOpen, setSystemPopupOpen] = useState(false);
 
   return (
     <motion.header
@@ -105,7 +112,7 @@ const TopBar = () => {
         </button>
 
         <button
-          className="flex items-center gap-2 px-2 py-1 hover:opacity-200 opacity-85 tracking-wide capitalize cursor-pointer"
+          className="flex items-center gap-2 px-2 py-0 hover:opacity-200 opacity-85 tracking-wide capitalize cursor-pointer"
         >
           <span className="font-semibold">{APP_NAME}</span>
         </button>
@@ -141,7 +148,7 @@ const TopBar = () => {
         >
           <Bell size={isMobile ? 13 : 15} />
           {hasNotification && (
-            <span className="absolute top-[3px] right-[3.5px] w-2 h-2 bg-red-500 rounded-full" />
+            <span className="absolute top-[3px] right-[3.5px] w-2 h-2 bg-red-500 rounded-full"></span>
           )}
         </button>
         <Suspense fallback={<></>}>
@@ -158,10 +165,36 @@ const TopBar = () => {
         </Suspense>
       </div>
 
-
       {/* Right */}
       {!isMobile && (<div className="flex justify-end items-center gap-3 w-1/3">
         <div className="flex items-center gap-3 pr-2">
+
+          <button
+            className="cursor-pointer hover:opacity-90"
+            data-tooltip="SYSTEM_CONTROLS"
+            onClick={() => setSystemPopupOpen(v => !v)}
+          >
+            <AdjustmentsHorizontal size={16} />
+          </button>
+          <AnimatePresence>
+            {systemPopupOpen && (
+              <Suspense fallback={null}>
+                <MemoSystemControlPopup
+                  onClose={() => setSystemPopupOpen(false)}
+                />
+              </Suspense>
+            )}
+          </AnimatePresence>
+
+          {bluetooth && (
+            <button
+              className="cursor-pointer"
+              data-tooltip="BLUETOOTH_ON"
+            >
+              <Bluetooth size={15} />
+            </button>
+          )}
+
           <button className="cursor-pointer" onClick={toggleWifi} data-tooltip={wifi ? "WIFI_ON" : "WIFI_OFF"}>
             {wifi ? <Wifi size={16} /> : <WifiOff size={16} />}
           </button>

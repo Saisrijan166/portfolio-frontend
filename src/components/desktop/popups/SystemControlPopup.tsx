@@ -1,0 +1,239 @@
+// src/components/desktop/popups/SystemControlPopup.tsx
+
+"use client";
+
+import { motion } from "framer-motion";
+import {
+    Wifi,
+    Bluetooth,
+    Moon,
+    Sun,
+    Power,
+    Zap,
+    Volume2,
+    SunMedium,
+    Lock,
+    Settings,
+    Plane,
+    BatteryFull,
+    BatteryMedium,
+    BatteryLow,
+    BatteryCharging,
+} from "lucide-react";
+import { useRef } from "react";
+import { useOutsideClick } from "@/hooks";
+import { useSystemControls, useDeviceType } from "@/hooks";
+import { useSystemTheme } from "@/context/SystemThemeContext";
+import { useRouter } from "next/navigation";
+import { useWindowManager } from '@/lib/windowManager';
+import { useActivitiesStore } from "@/store/useActivitiesStore";
+
+export default function SystemControlPopup({
+    onClose,
+}: {
+    onClose: () => void;
+}) {
+    const ref = useRef<HTMLDivElement>(null);
+    const { isMobile } = useDeviceType();
+    useOutsideClick(ref, onClose);
+
+    const {
+        wifi,
+        toggleWifi,
+        bluetooth,
+        toggleBluetooth,
+        sound,
+        setSound,
+        soundMuted,
+        brightness,
+        setBrightness,
+        battery,
+        nightLight,
+        toggleNightLight,
+        charging,
+        toggleCharging
+    } = useSystemControls();
+
+    const { theme, setTheme } = useSystemTheme();
+    const router = useRouter();
+    const openSettings = useWindowManager(s => s.open);
+    const closeActivities = useActivitiesStore(s => s.closeActivities);
+
+    const isDark = theme === "dark";
+
+    return (
+        <motion.div
+            ref={ref}
+            initial={{ opacity: 0, y: -10, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.96 }}
+            transition={{ duration: 0.2 }}
+            className={`
+                px-1 py-1
+                fixed z-110
+                top-10 right-2
+                w-[360px]
+                max-w-[95vw]
+                rounded-2xl
+                bg-[var(--os-bg)]
+                text-[var(--os-text)]
+                border border-[var(--os-border)]
+                shadow-2xl
+                overflow-hidden
+                ${isMobile ? "right-2 left-2 mx-auto" : ""}
+              `}
+        >
+            {/* HEADER */}
+            <div className="mt-2 flex items-center justify-between px-4 py-2">
+                <div className="flex items-center gap-2 text-sm font-semibold px-4 py-1 rounded-2xl bg-[var(--os-border)]/80">
+                    <BatteryIcon level={battery} charging={charging} />
+                    <span>{battery}%</span>
+                </div>
+
+                <div className="flex items-center gap-3">
+                    {/* <Lock size={16} /> */}
+                    <button
+                        className="cursor-pointer px-2 py-2 rounded-full bg-[var(--os-border)] hover:bg-[var(--os-text)]/30"
+                        data-tooltip="SETTINGS"
+                        onClick={() => {
+                            openSettings("settings");
+                            closeActivities();
+                        }}
+                    >
+                        <Settings size={16} />
+                    </button>
+
+                    <button
+                        className="px-2 py-2 rounded-full bg-[var(--os-border)] hover:bg-[var(--os-text)]/30"
+                    >
+                        <Power
+                            size={16}
+                            className="cursor-pointer hover:text-red-500"
+                            data-tooltip="POWER"
+                            onClick={() => router.push("/")}
+                        />
+                    </button>
+
+                </div>
+            </div>
+
+            {/* SLIDERS */}
+            <div className="px-4 py-4 space-y-4 -mt-1 mr-0.5 ml-0.5 mb-2">
+                {/* Volume */}
+                <div className="flex items-center gap-3">
+                    <Volume2 size={18} />
+                    <input
+                        type="range"
+                        min={0}
+                        max={100}
+                        value={soundMuted ? 0 : sound}
+                        onChange={(e) => setSound(Number(e.target.value))}
+                        className="w-full cursor-grabbing"
+                        style={{ accentColor: "var(--os-text)" }}
+                    />
+                </div>
+
+                {/* Brightness */}
+                <div className="flex items-center gap-3">
+                    <SunMedium size={18} />
+                    <input
+                        type="range"
+                        min={30}
+                        max={100}
+                        value={brightness}
+                        onChange={(e) => setBrightness(Number(e.target.value))}
+                        className="w-full cursor-grabbing"
+                        style={{ accentColor: "var(--os-text)" }}
+                    />
+                </div>
+            </div>
+
+            {/* QUICK TOGGLES */}
+            <div className="px-3.5 pb-4">
+                <div className="grid grid-cols-2 gap-3">
+                    <Toggle
+                        label="Wi-Fi"
+                        icon={<Wifi size={20} />}
+                        active={wifi}
+                        onClick={toggleWifi}
+                    />
+                    <Toggle
+                        label="Bluetooth"
+                        icon={<Bluetooth size={20} />}
+                        active={bluetooth}
+                        onClick={toggleBluetooth}
+                    />
+                    <Toggle
+                        label="Night Light"
+                        icon={<Moon size={20} />}
+                        active={nightLight}
+                        onClick={toggleNightLight}
+                    />
+                    <Toggle
+                        label="Dark Style"
+                        icon={<Sun size={20} />}
+                        active={isDark}
+                        onClick={() => setTheme(isDark ? "light" : "dark")}
+                    />
+                    <Toggle
+                        label="Airplane"
+                        icon={<Plane size={20} />}
+                        onClick={() => {
+                            if (wifi) toggleWifi();
+                            if (bluetooth) toggleBluetooth();
+                        }}
+                    />
+                    <Toggle
+                        label="Power Mode"
+                        icon={<Zap size={20} />}
+                        active={charging}
+                        onClick={toggleCharging}
+                    />
+                </div>
+            </div>
+        </motion.div>
+    );
+}
+
+function Toggle({
+    icon,
+    label,
+    active,
+    onClick,
+}: {
+    icon: React.ReactNode;
+    label: string;
+    active?: boolean;
+    onClick?: () => void;
+}) {
+    return (
+        <button
+            onClick={onClick}
+            className={`
+                flex items-center gap-3
+                rounded-full
+                transition
+                cursor-pointer px-6 py-3 bg-[var(--os-border)]
+                ${active
+                    ? "bg-orange-500"
+                    : "bg-[var(--os-hover)] hover:bg-[var(--os-text)]/30"}
+              `}
+        >
+            <div className="text-lg">{icon}</div>
+            <span className="text-xs font-medium whitespace-nowrap tracking-wide">{label}</span>
+        </button>
+    );
+}
+
+function BatteryIcon({
+    level,
+    charging = false,
+}: {
+    level: number;
+    charging?: boolean;
+}) {
+    if (charging) return <BatteryCharging size={20} />;
+    if (level > 60) return <BatteryFull size={20} />;
+    if (level > 25) return <BatteryMedium size={20} />;
+    return <BatteryLow size={20} />;
+}

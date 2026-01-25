@@ -59,3 +59,48 @@ export type WindowLayoutMetrics = {
   isMobile: boolean;
   maximized: boolean;
 };
+
+export type SystemControlsState = {
+  wifi: boolean;
+  bluetooth: boolean;
+  sound: number;
+  soundMuted: boolean;
+  brightness: number;
+  battery: number;
+  charging: boolean;
+  notificationOpen: boolean;
+  hasNotification: boolean;
+  quotePopupOpen: boolean;
+  // actions
+  setSound: (v: number) => void;
+  toggleSound: () => void;
+  setBrightness: (v: number) => void;
+  toggleWifi: () => void;
+  toggleBluetooth: () => void;
+  toggleCharging: () => void;
+  tickBattery: () => void;
+  nightLight: boolean;
+  toggleNightLight: () => void;
+  setNotificationOpen: (v: boolean) => void;
+  setHasNotification: (v: boolean) => void;
+  setQuotePopupOpen: (v: boolean) => void;
+};
+
+export type CalendarState = {
+  dateTimeOpen: boolean;
+
+  open: () => void;
+  close: () => void;
+  toggleCal: () => void;
+};
+
+export type ActivitiesState = {
+  open: boolean;
+
+  openActivities: () => void;
+  closeActivities: () => void;
+  toggleActivities: () => void;
+  openApp: (appId: string) => void;
+  closeApp: (appId: string) => void;
+  closeAll: () => void;
+};

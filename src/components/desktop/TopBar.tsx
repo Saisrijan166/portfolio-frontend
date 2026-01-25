@@ -76,10 +76,9 @@ const TopBar = () => {
 
       {/* Left */}
       <div className={`
-          flex items-center gap-4
-          ${isMobile ? "text-[15px]" : "text-[16px] w-1/3"}
+          flex items-center 
+          ${isMobile ? "text-[13px] gap-2" : "gap-4 text-[16px] w-1/3"}
         `}
-
       >
         <button
           onClick={toggleActivities}
@@ -99,14 +98,14 @@ const TopBar = () => {
             cursor-pointer
           "
         >
-          <span className="font-medium text-[12px]">Activities</span>
-          <span className="text-[12px] font-semibold opacity-80">
+          <span className={`font-medium  ${isMobile ? "text-[10px]" : "text-[12px]"}`}>Activities</span>
+          <span className={`${isMobile ? "text-[10px]" : "text-[12px]"} font-semibold opacity-80`}>
             {runningCount > 0 ? runningCount : "0"}
           </span>
         </button>
 
         <button
-          className="flex items-center gap-2 px-2 py-1 hover:opacity-200 opacity-85 tracking-wide cursor-pointer"
+          className="flex items-center gap-2 px-2 py-1 hover:opacity-200 opacity-85 tracking-wide capitalize cursor-pointer"
         >
           <span className="font-semibold">{APP_NAME}</span>
         </button>

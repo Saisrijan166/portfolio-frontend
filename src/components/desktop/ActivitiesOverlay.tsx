@@ -70,6 +70,7 @@ export default function ActivitiesOverlay() {
                 cursor-pointer
                 select-none
                 font-semi-bold
+                tracking-widest
               "
               onClick={closeActivities}
               whileHover={{ opacity: 0.9 }}

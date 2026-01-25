@@ -98,7 +98,7 @@ const Dock: React.FC = () => {
 
       {/* <div className="flex-1" /> */}
 
-      <div className="flex flex-col gap-4 mt-8">
+      <div className="flex flex-col gap-4 mt-8 md:overflow-y-auto lg:overflow-visible">
         {dockItems.map((it) => (
           <DockIcon
             key={it.id}

@@ -40,7 +40,7 @@ export default function AppGrid({
         <div className="w-full h-full flex flex-col">
             {/* HEADING */}
             <div className="pt-2 pb-2 lg:pt-6 lg:pb-4 text-center">
-                <h2 className="text-2xl font-semi-bold tracking-wide text-[var(--os-bg)]/80">
+                <h2 className="text-2xl font-semi-bold tracking-wide text-[var(--os-bg)]/80 underline">
                     {mode === "active" ? "Active Apps" : "All Apps"}
                 </h2>
             </div>

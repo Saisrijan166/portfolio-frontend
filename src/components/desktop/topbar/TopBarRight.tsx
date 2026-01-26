@@ -12,6 +12,7 @@ import {
     Bluetooth,
     Settings2,
     Zap,
+    Plane
 } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 import { useDeviceType } from "@/hooks";
@@ -46,6 +47,7 @@ const TopBarRight = () => {
     const closeLowBatteryPopup = useSystemControlsStore(
         s => s.closeLowBatteryPopup
     );
+    const isAirPlaneMode = useSystemControlsStore(s => s.isAirPlaneMode);
 
     return (
         <>
@@ -54,6 +56,15 @@ const TopBarRight = () => {
                 <div className="flex justify-end items-center gap-3 w-1/3">
                     <div className="flex items-center gap-3 pr-2 px-2 py-0.5">
 
+                        {/* Airplane Mode */}
+                        {isAirPlaneMode && (
+                            <button
+                                className="cursor-pointer"
+                                data-tooltip="AIRPLANE_MODE_ON"
+                            >
+                                <Plane size={15} />
+                            </button>
+                        )}
                         {/* Bluetooth */}
                         {bluetooth && (
                             <button
@@ -161,7 +172,7 @@ const TopBarRight = () => {
             {/* Low battery popup */}
             {!isMobile && lowBatteryPopup && (
                 <div
-                className={`
+                    className={`
                     fixed right-2 top-10
                     bg-[#E94F4F] text-[[var(--os-text)]]
                     px-3 py-2 rounded-full shadow-lg

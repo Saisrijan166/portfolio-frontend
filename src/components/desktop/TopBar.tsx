@@ -5,7 +5,7 @@ import { useSystemControls, useDeviceType, useSystemTime } from "@/hooks";
 import { useCalendarStore } from "@/store/useCalendarStore";
 
 import { APP_NAME } from "@/lib/constants";
-import { Wifi, WifiOff, Volume2, VolumeX, Bell, BatteryLowIcon, Bluetooth, Settings2 } from "lucide-react";
+import { Wifi, WifiOff, Volume2, VolumeX, Bell, BatteryLowIcon, Bluetooth, Settings2, Zap } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { lazy, memo, Suspense, useEffect, useState } from "react";
 import { useWindowManager } from '@/lib/windowManager';
@@ -258,7 +258,7 @@ const TopBar = () => {
         <div
           className={`
                 fixed right-2 top-10
-                bg-[#E94F4F] text-white px-3 py-2 rounded-lg shadow-lg
+                bg-[#E94F4F] text-[[var(--os-text)]] px-3 py-2 rounded-full shadow-lg
                 transition-all duration-300 
                 ${popupAnimate ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"}
               `}
@@ -267,7 +267,7 @@ const TopBar = () => {
             <BatteryLowIcon
               size={18}
             />
-            <span className="text-[12px]">Low battery !</span>
+            <span className="text-[12px]">Low battery</span>
 
             <button
               onClick={() => {
@@ -275,9 +275,11 @@ const TopBar = () => {
                 closeLowBatteryPopup();
               }}
               data-tooltip="CHARGE_BATTERY"
-              className="ml-2 bg-white/100 hover:bg-white/60 text-black px-1 py-0 rounded-sm text-[12px] cursor-pointer"
+              className="ml-2 bg-[var(--os-bg)]/80 hover:bg-[var(--os-bg)]/40 text-[[var(--os-text)]] px-3 py-0.5 rounded-full text-[12px] cursor-pointer "
             >
-              Charge
+              <Zap
+                size={16}
+              />
             </button>
           </div>
         </div>

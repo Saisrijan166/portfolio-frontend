@@ -9,12 +9,12 @@ export const TOOLTIP = {
     NOTIFICATIONS: "Notifications",
 
     SOUND_MUTE: "Mute",
-    SOUND_UNMUTE: "Sound",
+    SOUND_UNMUTE: "Sound On",
 
     BATTERY_STATUS: "Battery Status",
     BATTERY_CHARGING: "Battery (Charging)",
-    LOW_BATTERY: "Low battery",
-    CHARGE_BATTERY: "Charge battery",
+    LOW_BATTERY: "Low Power",
+    CHARGE_BATTERY: "Plug In",
 
     THEMES: "Themes",
     THEME_ITEM: (title: string) => title,

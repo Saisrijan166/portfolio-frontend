@@ -1,0 +1,81 @@
+"use client";
+
+import { useSettingsStore } from "@/store/useSettingsStore";
+import { ChevronRight } from "lucide-react";
+import SettingRow from "@/components/settings/ui/SettingRow";
+import Toggle from "@/components/settings/ui/Toggle";
+
+
+export default function WindowSettings() {
+    const {
+        draggableWindows,
+        toggleDraggable,
+        dockWindowPreviews,
+        toggleDockPreviews
+    } = useSettingsStore();
+
+    return (
+        <div
+            className="
+                max-w-3xl
+                mx-auto
+                space-y-8
+                mt-4
+            "
+        >
+            {/* HEADER */}
+            <header className="space-y-1">
+                <h2 className="text-lg lg:text-xl font-semibold">Window Management</h2>
+                <p className="text-xs lg:text-sm text-[var(--os-text)]/60">
+                    Control how application windows behave
+                </p>
+            </header>
+
+            {/* SETTINGS GROUP */}
+            <section
+                className="
+                    rounded-xl
+                    border
+                    border-[var(--os-border)]
+                    bg-[var(--os-bg)]/60
+                    backdrop-blur-md
+                    divide-y
+                    divide-[var(--os-border)]
+                "
+            >
+                {/* DRAGGABLE WINDOWS */}
+                <SettingRow
+                    title="Draggable Windows"
+                    description="Allow windows to be moved by dragging their title bar"
+                    control={
+                        <Toggle
+                            checked={draggableWindows}
+                            onChange={toggleDraggable}
+                        />
+                    }
+                />
+
+                {/* RESET WINDOW LAYOUT */}
+                <SettingRow
+                    title="Reset Window Layout"
+                    description="Restore all windows to their default positions"
+                    control={<ChevronRight size={24} />}
+                    clickable
+                    disabled
+                />
+
+                <SettingRow
+                    title="Show Window Previews"
+                    description="Display previews of open applications when hovering over dashboard"
+                    control={
+                        <Toggle
+                            checked={dockWindowPreviews}
+                            onChange={toggleDockPreviews}
+                        />
+                    }
+                />
+
+            </section>
+        </div>
+    );
+}

@@ -9,6 +9,7 @@ import { useWindowManager } from '@/lib/windowManager';
 import { useSystemTheme } from '@/context/SystemThemeContext';
 import { useDeviceType } from "@/hooks";
 import { useActivitiesStore } from '@/store/useActivitiesStore';
+import { useSettingsStore } from '@/store/useSettingsStore';
 
 const Dock: React.FC = () => {
   const { isMobile } = useDeviceType();
@@ -111,7 +112,7 @@ const Dock: React.FC = () => {
                 closeActivities();
                 return;
               }
-            
+
               open(it.id);
               closeActivities();
             }}
@@ -148,11 +149,15 @@ const DockIcon: React.FC<{
   onClick?: () => void;
 }> = ({ appId, title, icon, running, focused, onClick }) => {
 
+  const previewsEnabled = useSettingsStore(
+    s => s.dockWindowPreviews
+  );
+
   return (
     <motion.button
       onClick={onClick}
       data-tooltip="DOCK_ITEM"
-      data-tooltip-preview={running ? appId : undefined}
+      data-tooltip-preview={previewsEnabled && running ? appId : undefined}
       data-tooltip-title={title}
       data-tooltip-mode="element"
       className="w-11 h-14 relative rounded-lg flex items-center justify-center cursor-pointer"

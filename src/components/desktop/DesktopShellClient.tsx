@@ -12,7 +12,7 @@ import SystemVisualEffects from '../system/SystemVisualEffects';
 const DesktopTopbar = dynamic(() => import('./topbar/TopBar'), { ssr: false });
 const Dock = dynamic(() => import('./dock/Dock'), { ssr: false });
 const WindowLayer = dynamic(() => import('./window/WindowLayer'), { ssr: false });
-const Desktop3DLayer = dynamic(() => import('./Desktop3DLayer'), { ssr: false });
+const WallpaperLayer = dynamic(() => import('./wallpaper/WallpaperLayer'), { ssr: false });
 const MobileDock = dynamic(() => import('../mobile/MobileDock'), { ssr: false });
 const DesktopQuickActions = dynamic(() => import('./DesktopQuickActions'), { ssr: false });
 
@@ -24,9 +24,6 @@ export default function DesktopShellClient() {
       className="w-screen relative overflow-hidden select-none"
       style={{
         height: isMobile ? '100dvh' : '100vh',
-        backgroundImage: `url(${WALLPAPER_PUBLIC_PATH})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center'
       }}
     >
       <SystemVisualEffects />
@@ -62,7 +59,7 @@ export default function DesktopShellClient() {
           overflow: 'hidden'
         }}
       >
-        <Desktop3DLayer />
+        <WallpaperLayer />
       </main>
 
       <DesktopQuickActions />

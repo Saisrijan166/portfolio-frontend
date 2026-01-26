@@ -16,7 +16,7 @@ interface Props {
 
 const OFFSET = 12;
 const CURSOR_OFFSET = 14;
-const PREVIEW_SHIFT_X = 0; // tweak if needed
+const PREVIEW_SHIFT_X = 0;
 const PREVIEW_SHIFT_Y = -64;
 
 

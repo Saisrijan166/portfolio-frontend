@@ -42,21 +42,16 @@ export const TOOLTIP = {
     BLUETOOTH_ON: "Bluetooth on",
     BLUETOOTH_OFF: "Bluetooth off",
 
-    NIGHT_LIGHT_ON: "Night light on",
-    NIGHT_LIGHT_OFF: "Night light off",
+    AIRPLANE_MODE_ON: "Airplane mode",
 
-    DARK_MODE_ON: "Dark mode on",
-    DARK_MODE_OFF: "Dark mode off",
+    CUR_BG:"In use",
+    NOT_CUR_BG:"Click to apply",
 
-    AIRPLANE_MODE: "Disable wireless connections",
-
-    POWER_MODE_ON: "Power mode on",
-    POWER_MODE_OFF: "Power mode off",
 
 
 
     // Dock / element tooltips
-
+    
     DOCK_ITEM: (title: string) => title,
 
 } as const;

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 
-const VoxelSceneFull = dynamic(() => import("./DesktopVoxelScenebkp"), { ssr: false });
+const VoxelSceneFull = dynamic(() => import("./wallpaper/3dwallpapers/DesktopVoxelScenebkp"), { ssr: false });
 // const VoxelFallback = dynamic(() => import("./voxel/VoxelFallback"), { ssr: false });
 
 export default function DesktopVoxelScene() {

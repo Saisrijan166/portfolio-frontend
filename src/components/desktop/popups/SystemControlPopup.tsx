@@ -213,6 +213,8 @@ function Toggle({
     return (
         <button
             onClick={onClick}
+            data-tooltip="THEME_ITEM"
+            data-tooltip-title={active ? "Enabled" : "Disabled"}
             className={`
                 flex items-center gap-3
                 rounded-full

@@ -9,6 +9,7 @@ import { WindowInstance } from "@/lib/types";
 import { Minus, X, Maximize2, Copy } from "lucide-react";
 import { useDeviceType } from "@/hooks/useDeviceType";
 import { resolveWindowLayout } from "@/lib/WindowLayoutMetrics";
+import { useSettingsStore } from "@/store/useSettingsStore";
 
 interface Props {
     win: WindowInstance;
@@ -17,25 +18,25 @@ interface Props {
 export default function WindowFrame({ win }: Props) {
     const { close, focus, minimize, maximize, restoreDown } = useWindowManager();
     const { isMobile } = useDeviceType();
+    const draggable = useSettingsStore(s => s.draggableWindows);
+    const isForcedMax = isMobile;
+    
     const app = windowRegistry[win.appId];
-
     if (!app || win.minimized) return null;
 
     const AppComponent = app.component as React.ComponentType<object>;
 
-    const isForcedMax = isMobile;
     const maximized = win.maximized || isForcedMax;
 
-    const { style, metrics } = resolveWindowLayout({
+    const { style } = resolveWindowLayout({
         win,
         isMobile,
         maximized
     });
 
-
     return (
         <motion.div
-            drag={!maximized && !isMobile}
+            drag={draggable && !maximized && !isMobile}
             dragMomentum={false}
             dragElastic={0.05}
             animate={!maximized ? undefined : { x: 0, y: 0 }}

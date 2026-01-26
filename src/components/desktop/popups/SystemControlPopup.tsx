@@ -51,7 +51,9 @@ export default function SystemControlPopup({
         nightLight,
         toggleNightLight,
         charging,
-        toggleCharging
+        toggleCharging,
+        isAirPlaneMode,
+        toggleAPMode
     } = useSystemControls();
 
     const { theme, setTheme } = useSystemTheme();
@@ -178,10 +180,8 @@ export default function SystemControlPopup({
                     <Toggle
                         label="Airplane"
                         icon={<Plane size={20} />}
-                        onClick={() => {
-                            if (wifi) toggleWifi();
-                            if (bluetooth) toggleBluetooth();
-                        }}
+                        active={isAirPlaneMode}
+                        onClick={() => toggleAPMode(!isAirPlaneMode)}
                     />
                     <Toggle
                         label="Power Mode"

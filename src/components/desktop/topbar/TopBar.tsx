@@ -1,4 +1,4 @@
-// src/components/desktop/TopBar.tsx
+// src/components/desktop/topbar/TopBar.tsx
 "use client";
 
 import { useSystemControls, useDeviceType, useSystemTime } from "@/hooks";
@@ -12,14 +12,14 @@ import { useWindowManager } from '@/lib/windowManager';
 import { useActivitiesStore } from "@/store/useActivitiesStore";
 
 const NotificationPopup = lazy(() =>
-  import("./popups/NotificationPopup")
+  import("../popups/NotificationPopup")
 );
 const QuotePopup = lazy(() =>
-  import("./popups/QuotePopup")
+  import("../popups/QuotePopup")
 );
-const CalenderPopup = lazy(() => import("./popups/CalenderPopup"));
+const CalenderPopup = lazy(() => import("../popups/CalenderPopup"));
 const SystemControlPopup = lazy(
-  () => import("./popups/SystemControlPopup")
+  () => import("../popups/SystemControlPopup")
 );
 const MemoSystemControlPopup = memo(SystemControlPopup);
 
@@ -30,9 +30,9 @@ const MemoQuotePopup = memo(QuotePopup);
 const TopBar = () => {
   useEffect(() => {
     Promise.all([
-      import("./popups/NotificationPopup"),
-      import("./popups/QuotePopup"),
-      import("./popups/CalenderPopup")
+      import("../popups/NotificationPopup"),
+      import("../popups/QuotePopup"),
+      import("../popups/CalenderPopup")
     ])
   }, []);
 

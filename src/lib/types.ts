@@ -71,6 +71,7 @@ export type SystemControlsState = {
   notificationOpen: boolean;
   hasNotification: boolean;
   quotePopupOpen: boolean;
+  isAirPlaneMode: boolean;
   // actions
   setSound: (v: number) => void;
   toggleSound: () => void;
@@ -84,6 +85,7 @@ export type SystemControlsState = {
   setNotificationOpen: (v: boolean) => void;
   setHasNotification: (v: boolean) => void;
   setQuotePopupOpen: (v: boolean) => void;
+  toggleAPMode: (v: boolean) => void;
 };
 
 export type CalendarState = {

@@ -1,4 +1,4 @@
-// src/components/desktop/Dock.tsx
+// src/components/desktop/dock/Dock.tsx
 'use client';
 
 import React from 'react';

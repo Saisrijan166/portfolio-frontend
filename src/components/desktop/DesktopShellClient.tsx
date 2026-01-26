@@ -9,9 +9,9 @@ import DesktopLoader from './DesktopLoader';
 import ActivitiesOverlay from "./ActivitiesOverlay";
 import SystemVisualEffects from '../system/SystemVisualEffects';
 
-const DesktopTopbar = dynamic(() => import('./TopBar'), { ssr: false });
-const Dock = dynamic(() => import('./Dock'), { ssr: false });
-const WindowLayer = dynamic(() => import('./WindowLayer'), { ssr: false });
+const DesktopTopbar = dynamic(() => import('./topbar/TopBar'), { ssr: false });
+const Dock = dynamic(() => import('./dock/Dock'), { ssr: false });
+const WindowLayer = dynamic(() => import('./window/WindowLayer'), { ssr: false });
 const Desktop3DLayer = dynamic(() => import('./Desktop3DLayer'), { ssr: false });
 const MobileDock = dynamic(() => import('../mobile/MobileDock'), { ssr: false });
 const DesktopQuickActions = dynamic(() => import('./DesktopQuickActions'), { ssr: false });

@@ -1,4 +1,4 @@
-// src/components/desktop/WindowLayer.tsx
+// src/components/desktop/window/WindowLayer.tsx
 "use client";
 
 import { useWindowManager } from "@/lib/windowManager";

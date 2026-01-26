@@ -5,7 +5,7 @@
 import { useEffect } from "react";
 import { TOOLTIP, TooltipKey } from "@/lib/tooltips";
 import { useTooltipContext } from "./TooltipProvider";
-import WindowPreview from "@/components/desktop/WindowPreview";
+import WindowPreview from "@/components/desktop/window/WindowPreview";
 
 export const TooltipListener = () => {
   const { showTooltip, hideTooltip } = useTooltipContext();

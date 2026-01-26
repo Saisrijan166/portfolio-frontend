@@ -1,4 +1,4 @@
-// src/components/desktop/WindowFrame.tsx
+// src/components/desktop/window/WindowFrame.tsx
 
 "use client";
 
@@ -21,7 +21,7 @@ export default function WindowFrame({ win }: Props) {
 
     if (!app || win.minimized) return null;
 
-    const AppComponent = app.component;
+    const AppComponent = app.component as React.ComponentType<object>;
 
     const isForcedMax = isMobile;
     const maximized = win.maximized || isForcedMax;

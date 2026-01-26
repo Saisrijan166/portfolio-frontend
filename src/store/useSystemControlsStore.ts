@@ -3,6 +3,7 @@ import { SystemControlsState } from "@/lib/types";
 
 export const useSystemControlsStore = create<SystemControlsState>((set) => ({
     wifi: true,
+
     bluetooth: false,
 
     sound: 50,
@@ -15,9 +16,10 @@ export const useSystemControlsStore = create<SystemControlsState>((set) => ({
 
     nightLight: false,
 
+    isAirPlaneMode: false,
+
     notificationOpen: false,
     hasNotification: true,
-
     quotePopupOpen: false,
 
     setSound: (v) =>
@@ -35,10 +37,35 @@ export const useSystemControlsStore = create<SystemControlsState>((set) => ({
         set({ brightness: v }),
 
     toggleWifi: () =>
-        set((s) => ({ wifi: !s.wifi })),
+        set((s) => {
+            const nextWifi = !s.wifi;
+
+            return {
+                wifi: nextWifi,
+                isAirPlaneMode: nextWifi ? false : s.isAirPlaneMode,
+            };
+        }),
 
     toggleBluetooth: () =>
-        set((s) => ({ bluetooth: !s.bluetooth })),
+        set((s) => {
+            const nextBluetooth = !s.bluetooth;
+
+            return {
+                bluetooth: nextBluetooth,
+                isAirPlaneMode: nextBluetooth ? false : s.isAirPlaneMode,
+            };
+        }),
+
+    toggleAPMode: () =>
+        set((s) => {
+            const nextAP = !s.isAirPlaneMode;
+
+            return {
+                isAirPlaneMode: nextAP,
+                wifi: nextAP ? false : s.wifi,
+                bluetooth: nextAP ? false : s.bluetooth,
+            };
+        }),
 
     toggleCharging: () =>
         set((s) => ({ charging: !s.charging })),

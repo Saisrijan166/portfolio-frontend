@@ -45,6 +45,9 @@ export const useSystemControls = () => {
     nightLight: store.nightLight,
     toggleNightLight: store.toggleNightLight,
 
+    isAirPlaneMode: store.isAirPlaneMode,
+    toggleAPMode: store.toggleAPMode,
+
     notificationOpen: store.notificationOpen,
     setNotificationOpen: store.setNotificationOpen,
 

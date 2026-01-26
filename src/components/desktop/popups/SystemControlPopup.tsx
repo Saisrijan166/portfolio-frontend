@@ -22,11 +22,12 @@ import {
 } from "lucide-react";
 import { useRef } from "react";
 import { useOutsideClick } from "@/hooks";
-import { useSystemControls, useDeviceType } from "@/hooks";
+import { useDeviceType } from "@/hooks";
 import { useSystemTheme } from "@/context/SystemThemeContext";
 import { useRouter } from "next/navigation";
 import { useWindowManager } from '@/lib/windowManager';
 import { useActivitiesStore } from "@/store/useActivitiesStore";
+import { useSystemControlsStore } from "@/store/useSystemControlsStore";
 
 export default function SystemControlPopup({
     onClose,
@@ -37,24 +38,27 @@ export default function SystemControlPopup({
     const { isMobile } = useDeviceType();
     useOutsideClick(ref, onClose);
 
-    const {
-        wifi,
-        toggleWifi,
-        bluetooth,
-        toggleBluetooth,
-        sound,
-        setSound,
-        soundMuted,
-        brightness,
-        setBrightness,
-        battery,
-        nightLight,
-        toggleNightLight,
-        charging,
-        toggleCharging,
-        isAirPlaneMode,
-        toggleAPMode
-    } = useSystemControls();
+    const wifi = useSystemControlsStore(s => s.wifi);
+    const toggleWifi = useSystemControlsStore(s => s.toggleWifi);
+
+    const bluetooth = useSystemControlsStore(s => s.bluetooth);
+    const toggleBluetooth = useSystemControlsStore(s => s.toggleBluetooth);
+
+    const sound = useSystemControlsStore(s => s.sound);
+    const soundMuted = useSystemControlsStore(s => s.soundMuted);
+
+    const battery = useSystemControlsStore(s => s.battery);
+    const charging = useSystemControlsStore(s => s.charging);
+    const toggleCharging = useSystemControlsStore(s => s.toggleCharging);
+
+    const brightness = useSystemControlsStore(s => s.brightness);
+    const nightLight = useSystemControlsStore(s => s.nightLight);
+    const isAirPlaneMode = useSystemControlsStore(s => s.isAirPlaneMode);
+
+    const setSound = useSystemControlsStore(s => s.setSound);
+    const setBrightness = useSystemControlsStore(s => s.setBrightness);
+    const toggleNightLight = useSystemControlsStore(s => s.toggleNightLight);
+    const toggleAPMode = useSystemControlsStore(s => s.toggleAPMode);
 
     const { theme, setTheme } = useSystemTheme();
     const router = useRouter();

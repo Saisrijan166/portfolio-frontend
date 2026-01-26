@@ -1,3 +1,5 @@
+// src/store/useSystemControlsStore.ts
+
 import { create } from "zustand";
 import { SystemControlsState } from "@/lib/types";
 
@@ -13,6 +15,8 @@ export const useSystemControlsStore = create<SystemControlsState>((set) => ({
 
     battery: 100,
     charging: false,
+    lowBatteryPopup: false,
+    popupAnimate: false,
 
     nightLight: false,
 
@@ -68,15 +72,38 @@ export const useSystemControlsStore = create<SystemControlsState>((set) => ({
         }),
 
     toggleCharging: () =>
-        set((s) => ({ charging: !s.charging })),
+        set((s) => {
+            const nextCharging = !s.charging;
+            return {
+                charging: nextCharging,
+
+                lowBatteryPopup: nextCharging ? false : s.lowBatteryPopup,
+                popupAnimate: nextCharging ? false : s.popupAnimate,
+            };
+        }),
+
 
     tickBattery: () =>
         set((s) => {
-            if (s.charging) {
-                return { battery: Math.min(100, s.battery + 1) };
+            const nextBattery = s.charging
+                ? Math.min(100, s.battery + 1)
+                : Math.max(1, s.battery - 1);
+
+            if (
+                nextBattery <= 25 &&
+                !s.lowBatteryPopup &&
+                !s.charging
+            ) {
+                return {
+                    battery: nextBattery,
+                    lowBatteryPopup: true,
+                    popupAnimate: true,
+                };
             }
-            return { battery: Math.max(1, s.battery - 1) };
+
+            return { battery: nextBattery };
         }),
+
 
     toggleNightLight: () =>
         set((s) => ({ nightLight: !s.nightLight })),
@@ -85,5 +112,11 @@ export const useSystemControlsStore = create<SystemControlsState>((set) => ({
     setHasNotification: (v) => set({ hasNotification: v }),
 
     setQuotePopupOpen: (v) => set({ quotePopupOpen: v }),
+
+    closeLowBatteryPopup: () =>
+        set({
+            lowBatteryPopup: false,
+            popupAnimate: false,
+        }),
 
 }));

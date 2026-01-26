@@ -1,0 +1,60 @@
+// src/components/desktop/topbar/TopBarLeft.tsx
+
+"use client";
+
+import { memo } from "react";
+import { useWindowManager } from "@/lib/windowManager";
+import { useActivitiesStore } from "@/store/useActivitiesStore";
+import { useDeviceType } from "@/hooks";
+import { APP_NAME } from "@/lib/constants";
+
+const TopBarLeft = () => {
+    const { isMobile } = useDeviceType();
+    const runningCount = useWindowManager(
+        s => Object.values(s.windows).length
+    );
+    const toggleActivities = useActivitiesStore(s => s.toggleActivities);
+
+    return (
+        <div
+            className={`
+        flex items-center 
+        ${isMobile ? "text-[13px] gap-2" : "gap-4 text-[16px] w-1/3"}
+      `}
+        >
+            <button
+                onClick={toggleActivities}
+                data-tooltip="ACTIVITIES"
+                className="
+                    flex items-center gap-1
+                    px-0.5
+                    hover:bg-[var(--os-text)]/35
+                    -ml-3.5
+                    rounded-full
+                    bg-[var(--os-text)]/50
+                    text-[var(--os-bg)]
+                    border border-[var(--os-border)]
+                    text-xs tracking-wide 
+                    opacity-95
+                    transition
+                    cursor-pointer
+                "
+            >
+                <span className={`font-medium ${isMobile ? "text-[10px]" : "text-[12px]"}`}>
+                    Activities
+                </span>
+                <span className={`${isMobile ? "text-[10px]" : "text-[12px]"} font-semibold opacity-80`}>
+                    {runningCount || "0"}
+                </span>
+            </button>
+
+            <button
+                className="flex items-center gap-2 px-2 py-0 hover:opacity-200 opacity-85 tracking-wide capitalize cursor-pointer"
+            >
+                <span className="font-semibold">{APP_NAME}</span>
+            </button>
+        </div>
+    );
+};
+
+export default memo(TopBarLeft);

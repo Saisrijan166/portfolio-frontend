@@ -68,6 +68,8 @@ export type SystemControlsState = {
   brightness: number;
   battery: number;
   charging: boolean;
+  lowBatteryPopup: boolean;
+  popupAnimate: boolean;
   notificationOpen: boolean;
   hasNotification: boolean;
   quotePopupOpen: boolean;
@@ -86,6 +88,7 @@ export type SystemControlsState = {
   setHasNotification: (v: boolean) => void;
   setQuotePopupOpen: (v: boolean) => void;
   toggleAPMode: (v: boolean) => void;
+  closeLowBatteryPopup: () => void;
 };
 
 export type CalendarState = {

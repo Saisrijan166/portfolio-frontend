@@ -20,6 +20,7 @@ export default function AppGrid({
 
     const openApp = useActivitiesStore((s) => s.openApp);
     const closeApp = useActivitiesStore((s) => s.closeApp);
+    const minimizeAll = useWindowManager((s) => s.minimizeAll);
 
     const apps =
         mode === "active"
@@ -100,6 +101,11 @@ export default function AppGrid({
                                         shadow-xl
                                     `}
                                     onClick={() => {
+                                        if (appId === "home") {
+                                            minimizeAll();
+                                            return;
+                                        }
+                                        
                                         openApp(appId);
                                         onAppOpen?.();
                                     }}

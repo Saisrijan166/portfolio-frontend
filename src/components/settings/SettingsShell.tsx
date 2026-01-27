@@ -10,7 +10,7 @@ import { useDeviceType } from "@/hooks/useDeviceType";
 import ProfileSettings from "./sections/ProfileSettings";
 import WindowSettings from "./sections/WindowSettings";
 import AppearanceSettings from "./sections/AppearanceSettings";
-// import InputSettings from "./sections/InputSettings";
+import InputControlsSettings from "./sections/InputControlsSettings";
 import NotificationSettings from "./sections/NotificationSettings";
 // import SystemSettings from "./sections/SystemSettings";
 import FeedbackSettings from "./sections/FeedbackSettings";
@@ -19,7 +19,7 @@ const SECTION_MAP: Record<string, JSX.Element> = {
   profile: <ProfileSettings />,
   window: <WindowSettings />,
   appearance: <AppearanceSettings />,
-  // input: <InputSettings />,
+  input: <InputControlsSettings />,
   notifications: <NotificationSettings />,
   // system: <SystemSettings />,
   feedback: <FeedbackSettings />,

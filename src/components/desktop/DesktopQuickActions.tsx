@@ -30,7 +30,7 @@ export default function DesktopQuickActions() {
   return (
     <>
       {/* WALLPAPER */}
-      {!isMobile && (
+      { (
         <button
           onClick={() => setShowWallpaper(v => !v)}
           data-tooltip="WALLPAPER"
@@ -70,7 +70,7 @@ export default function DesktopQuickActions() {
       )}
 
       {/* RIGHT EDGE TOGGLE (Desktop only) */}
-      {!isMobile && (
+      {(
         <button
           onClick={() => setShowTheme(true)}
           data-tooltip="THEMES"
@@ -112,7 +112,7 @@ export default function DesktopQuickActions() {
         </button>
       )}
 
-      {!isMobile && (
+      {(
         <button
           onClick={() => setShowChat(v => !v)}
           data-tooltip="CHAT"

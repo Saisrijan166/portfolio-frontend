@@ -52,7 +52,7 @@ const Tooltip: React.FC<Props> = ({ visible, content, x, y, mode, hideArrow }) =
           nextY = y - rect.height - CURSOR_OFFSET;
         }
 
-        // Hard clamp (safety)
+        // Hard clamp
         finalX = Math.min(
           Math.max(nextX, OFFSET),
           vw - rect.width - OFFSET

@@ -3,12 +3,13 @@
 "use client";
 
 import { memo, lazy, Suspense } from "react";
-import { Bell } from "lucide-react";
+import { Bell, BellOff } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 
 import { useSystemTime, useDeviceType } from "@/hooks";
 import { useCalendarStore } from "@/store/useCalendarStore";
 import { useSystemControlsStore } from "@/store/useSystemControlsStore";
+import { useSettingsStore } from "@/store/useSettingsStore";
 
 const CalenderPopup = lazy(() => import("./../popups/CalenderPopup"));
 const NotificationPopup = lazy(() => import("./../popups/NotificationPopup"));
@@ -31,6 +32,7 @@ const TopBarCenter = () => {
   const quotePopupOpen = useSystemControlsStore(s => s.quotePopupOpen);
   const setQuotePopupOpen = useSystemControlsStore(s => s.setQuotePopupOpen);
   const setHasNotification = useSystemControlsStore(s => s.setHasNotification);
+  const doNotDisturb = useSettingsStore(s => s.doNotDisturb);
 
   return (
     <div
@@ -62,8 +64,12 @@ const TopBarCenter = () => {
         data-tooltip="NOTIFICATIONS"
         className={`relative flex items-center justify-center p-1 hover:bg-[var(--os-hover)] rounded-full cursor-pointer ${isMobile ? "border-[var(--os-text)]/50 border -mr-4 ml-1" : ""}`}
       >
-        <Bell size={isMobile ? 13 : 15} />
-        {hasNotification && (
+        {doNotDisturb ? (
+          <BellOff size={isMobile ? 13 : 15} />
+        ) : (
+          <Bell size={isMobile ? 13 : 15} />
+        )}
+        {!doNotDisturb && hasNotification && (
           <span className="absolute top-[3px] right-[3.5px] w-2 h-2 bg-red-500 rounded-full" />
         )}
       </button>

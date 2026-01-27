@@ -13,7 +13,7 @@ export const TOOLTIP = {
 
     BATTERY_STATUS: "Battery Status",
     BATTERY_CHARGING: "Battery (Charging)",
-    LOW_BATTERY: "Low Power",
+    LOW_BATTERY: "Low Battery",
     CHARGE_BATTERY: "Plug In",
 
     THEMES: "Themes",
@@ -47,6 +47,7 @@ export const TOOLTIP = {
     CUR_BG:"In use",
     NOT_CUR_BG:"Click to apply",
 
+    TEMP_DIS: "Currently not available",
 
 
 

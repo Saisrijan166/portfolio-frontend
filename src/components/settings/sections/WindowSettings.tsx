@@ -25,7 +25,7 @@ export default function WindowSettings() {
         >
             {/* HEADER */}
             <header className="space-y-1">
-                <h2 className="text-lg lg:text-xl font-semibold">Window Management</h2>
+                <h2 className="text-base lg:text-[18px] font-semibold font-semibold tracking-wide opacity-80">Window Management</h2>
                 <p className="text-xs lg:text-sm text-[var(--os-text)]/60">
                     Control how application windows behave
                 </p>

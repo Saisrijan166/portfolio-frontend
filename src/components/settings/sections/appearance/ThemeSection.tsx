@@ -21,7 +21,7 @@ export default function ThemeSection() {
 
     return (
         <section className="space-y-2">
-            <h3 className="text-[14px] font-semibold uppercase tracking-wide opacity-80">
+            <h3 className="text-[13px] font-semibold uppercase tracking-wide opacity-80">
                 Theme
             </h3>
 

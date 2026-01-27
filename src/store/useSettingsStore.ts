@@ -30,6 +30,9 @@ type SettingsState = {
     
     wallpaper: WallpaperType;
     setWallpaper: (wp: WallpaperType) => void;
+
+    doNotDisturb: boolean;
+    toggleDoNotDisturb: () => void;
 };
 
 export const useSettingsStore = create<SettingsState>((set) => ({
@@ -67,6 +70,11 @@ export const useSettingsStore = create<SettingsState>((set) => ({
         id: "default",
     },
     setWallpaper: (wp) => set({ wallpaper: wp }),
+
+    doNotDisturb: false,
+    toggleDoNotDisturb: () => {
+        set((s) => ({doNotDisturb: !s.doNotDisturb}))
+    }
 }));
 
 type WallpaperType = 

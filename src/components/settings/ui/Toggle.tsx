@@ -1,3 +1,5 @@
+// src/components/settings/ui/Toggle.tsx
+
 type ToggleProps = {
   checked: boolean;
   onChange: () => void;

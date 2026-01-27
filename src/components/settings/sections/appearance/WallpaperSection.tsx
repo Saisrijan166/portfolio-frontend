@@ -13,7 +13,7 @@ export default function WallpaperSection() {
 
     return (
         <section className="space-y-3">
-            <h3 className="text-[14px] font-semibold uppercase tracking-wide opacity-80">
+            <h3 className="text-[13px] font-semibold uppercase tracking-wide opacity-80">
                 Background
             </h3>
 

@@ -1,3 +1,5 @@
+// src/components/settings/ui/SettingRow.tsx
+
 import React from "react";
 
 type Props = {
@@ -20,6 +22,7 @@ export default function SettingRow({
   return (
     <div
       onClick={onClick}
+      data-tooltip={disabled ? "TEMP_DIS": ""}
       className={`
         flex
         items-center

@@ -16,16 +16,16 @@ export default function WallpaperSidebar({
     <AnimatePresence>
       {open && (
         <motion.div
-          initial={{ x: 400, opacity: 0 }}
+          initial={{ x: 120, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
-          exit={{ x: 400, opacity: 0 }}
-          transition={{ type: "spring", damping: 25, stiffness: 300 }}
+          exit={{ x: 50, opacity: 0 }}
+          transition={{ type: "spring", damping: 25, stiffness: 250 }}
           className="
             fixed bottom-0 right-0 z-[60]
-            h-1/2 w-[360px] lg:w-[420px]
+            h-[48%] w-[360px] lg:w-[35%]
             bg-[var(--os-bg)]
             border-l border-t border-[var(--os-border)]
-            rounded-tl-2xl
+            rounded-tl-xl
             backdrop-blur-xl
             shadow-2xl
             overflow-hidden

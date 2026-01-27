@@ -34,7 +34,8 @@ export default function DesktopQuickActions() {
         <button
           onClick={() => setShowWallpaper(v => !v)}
           data-tooltip="WALLPAPER"
-          className="group fixed top-[57%] right-0 z-50 
+          className="group fixed top-[58%] 
+            right-0 z-50 
             -translate-y-1/2
             px-0.5 py-4
             rounded-l-2xl
@@ -73,9 +74,9 @@ export default function DesktopQuickActions() {
         <button
           onClick={() => setShowTheme(true)}
           data-tooltip="THEMES"
-          className="
+          className="top-[70%]
           group
-          fixed top-[69%] right-0 z-50
+          fixed  right-0 z-50
           -translate-y-1/2
           px-0.5 py-4
           rounded-l-2xl
@@ -115,11 +116,11 @@ export default function DesktopQuickActions() {
         <button
           onClick={() => setShowChat(v => !v)}
           data-tooltip="CHAT"
-          className="
+          className=" top-[82%]
           group
-          fixed top-5/6 right-0 z-50
+          fixed  right-0 z-50
           -translate-y-1/2
-          px-0.5 py-6
+          px-0.5 py-4
           rounded-l-2xl
           bg-[color:var(--os-bg,#ffffff)]
           border-l-3 border-[var(--os-border)]
@@ -131,7 +132,7 @@ export default function DesktopQuickActions() {
           shadow-lg
           hover:bg-[color:color-mix(in_srgb,var(--os-bg,#ffffff)_90%,var(--os-text,#000000))]
           hover:px-3
-          hover:py-10
+          hover:py-8
           transition-all
           cursor-pointer
         "

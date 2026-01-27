@@ -17,6 +17,7 @@ export const TOOLTIP = {
     CHARGE_BATTERY: "Plug In",
 
     THEMES: "Themes",
+    WALLPAPER: "Wallpapers",
     THEME_ITEM: (title: string) => title,
 
     CHAT: "Chat Support",
@@ -25,16 +26,16 @@ export const TOOLTIP = {
     NOTIF_OPEN: "Read",
     NOTIF_DISMISS: "Later",
 
-    CLOSE: "Close",
+    CLOSE: "Close window",
 
     WINDOW_TITLE: "Title",
     MINIMIZE: "Minimize",
     MAXIMIZE: "Miximize",
-    RESTORE_DOWN: "Restore Down",
+    RESTORE_DOWN: "Restore down",
 
     SYSTEM_CONTROLS: "System Controls",
     SETTINGS: "Open settings",
-    POWER: "Power Off",
+    POWER: "Power off",
 
     WIFI_ON: "Wi-Fi on",
     WIFI_OFF: "Wi-Fi off",

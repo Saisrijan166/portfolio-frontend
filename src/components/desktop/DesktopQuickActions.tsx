@@ -6,25 +6,68 @@ import Image from "next/image";
 
 const ThemeSidebar = lazy(() => import("./popups/ThemeSidebar"));
 const ChatSidebar = lazy(() => import("./popups/ChatSidebar"));
+const WallpaperSidebar = lazy(() => import("./popups/WallpaperSidebar"));
 
 const MemoThemeSidebar = memo(ThemeSidebar);
 const MemoChatSidebar = memo(ChatSidebar);
+const MemoWallpaperSidebar = memo(WallpaperSidebar);
 
 export default function DesktopQuickActions() {
   const { isMobile } = useDeviceType();
 
   const [showTheme, setShowTheme] = useState(false);
   const [showChat, setShowChat] = useState(false);
+  const [showWallpaper, setShowWallpaper] = useState(false);
 
   useEffect(() => {
     Promise.all([
       import("./popups/ThemeSidebar"),
       import("./popups/ChatSidebar"),
+      import("./popups/WallpaperSidebar"),
     ]);
   }, []);
 
   return (
     <>
+      {/* WALLPAPER */}
+      {!isMobile && (
+        <button
+          onClick={() => setShowWallpaper(v => !v)}
+          data-tooltip="WALLPAPER"
+          className="group fixed top-[57%] right-0 z-50 
+            -translate-y-1/2
+            px-0.5 py-4
+            rounded-l-2xl
+            bg-[color:var(--os-bg,#ffffff)]
+            border-l-3 border-[var(--os-border)]
+            border-r-0
+            border-t
+            border-b
+            backdrop-blur-lg
+            text-[var(--os-text)]
+            shadow-lg
+            hover:bg-[color:color-mix(in_srgb,var(--os-bg,#ffffff)_90%,var(--os-text,#000000))]
+            hover:px-3
+            hover:py-8
+            transition-all
+            cursor-pointer"
+        >
+          <Image
+            src="/icons/wallpaper_icon.png"
+            alt="Theme"
+            width={35}
+            height={40}
+            className="
+            object-contain
+            transition-transform duration-300 ease-out
+            group-hover:scale-160
+            group-hover:rotate-89
+            will-change-transform
+          "
+          />
+        </button>
+      )}
+
       {/* RIGHT EDGE TOGGLE (Desktop only) */}
       {!isMobile && (
         <button
@@ -32,7 +75,7 @@ export default function DesktopQuickActions() {
           data-tooltip="THEMES"
           className="
           group
-          fixed top-4/6 right-0 z-50
+          fixed top-[69%] right-0 z-50
           -translate-y-1/2
           px-0.5 py-4
           rounded-l-2xl
@@ -52,7 +95,7 @@ export default function DesktopQuickActions() {
         "
         >
           <Image
-            src="/icons/themes_icon.png"
+            src="/icons/themess_icon.png"
             alt="Theme"
             width={35}
             height={40}
@@ -109,6 +152,11 @@ export default function DesktopQuickActions() {
 
         </button>
       )}
+
+      <MemoWallpaperSidebar
+        open={showWallpaper}
+        onClose={() => setShowWallpaper(false)}
+      />
 
       {/* THEME SIDEBAR */}
       <MemoThemeSidebar

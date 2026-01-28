@@ -30,7 +30,7 @@ export default function DesktopQuickActions() {
   return (
     <>
       {/* WALLPAPER */}
-      { (
+      {(
         <button
           onClick={() => setShowWallpaper(v => !v)}
           data-tooltip="WALLPAPER"

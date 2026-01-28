@@ -18,7 +18,7 @@ export default function WallpaperPopup({ onClose }: { onClose: () => void }) {
       <div className="flex items-center justify-between px-5 py-2 border-b border-[var(--os-border)] bg-[var(--os-border)]/40">
         <button
           onClick={onClose}
-          data-tooltip="CLOSE"
+          data-tooltip="CLOSE_POP_UP"
           className="text-xs px-2 py-1 rounded-md hover:bg-[var(--os-hover)] bg-[var(--os-hover)]/50 transition cursor-pointer"
         >
           Close

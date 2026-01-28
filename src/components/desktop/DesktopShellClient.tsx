@@ -3,11 +3,12 @@
 "use client";
 
 import dynamic from 'next/dynamic';
-import { WALLPAPER_PUBLIC_PATH, TOPBAR_HEIGHT, DOCK_WIDTH, M_TOPBAR_HEIGHT } from '@/lib/constants';
+import { TOPBAR_HEIGHT, DOCK_WIDTH, M_TOPBAR_HEIGHT } from '@/lib/constants';
 import { useDeviceType } from "@/hooks";
 import DesktopLoader from './DesktopLoader';
 import ActivitiesOverlay from "./ActivitiesOverlay";
 import SystemVisualEffects from '../system/SystemVisualEffects';
+import { useKeyboardShortcuts } from "@/lib/useKeyboardShortcuts";
 
 const DesktopTopbar = dynamic(() => import('./topbar/TopBar'), { ssr: false });
 const Dock = dynamic(() => import('./dock/Dock'), { ssr: false });
@@ -18,6 +19,7 @@ const DesktopQuickActions = dynamic(() => import('./DesktopQuickActions'), { ssr
 
 export default function DesktopShellClient() {
   const { isMobile } = useDeviceType();
+  useKeyboardShortcuts();
 
   return (
     <div

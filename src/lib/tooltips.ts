@@ -22,16 +22,17 @@ export const TOOLTIP = {
 
     CHAT: "Chat Support",
 
+    CLOSE_POP_UP: "Close window",
+
     TODAY: "Today",
     NOTIF_OPEN: "Read",
     NOTIF_DISMISS: "Later",
 
-    CLOSE: "Close window",
-
     WINDOW_TITLE: "Title",
-    MINIMIZE: "Minimize",
-    MAXIMIZE: "Miximize",
-    RESTORE_DOWN: "Restore down",
+    MINIMIZE: "Minimize ( ⇧ + M )",
+    MAXIMIZE: "Maximize (⇧ + ↑)",
+    RESTORE_DOWN: "Restore down (⇧ + ↓)",
+    CLOSE: "Close window (⇧ + W )",
 
     SYSTEM_CONTROLS: "System Controls",
     SETTINGS: "Open settings",
@@ -45,15 +46,15 @@ export const TOOLTIP = {
 
     AIRPLANE_MODE_ON: "Airplane mode",
 
-    CUR_BG:"In use",
-    NOT_CUR_BG:"Click to apply",
+    CUR_BG: "In use",
+    NOT_CUR_BG: "Click to apply",
 
     TEMP_DIS: "Currently not available",
 
 
 
     // Dock / element tooltips
-    
+
     DOCK_ITEM: (title: string) => title,
 
 } as const;

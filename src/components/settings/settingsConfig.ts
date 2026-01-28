@@ -11,6 +11,6 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
   { id: "notifications", title: "Notifications" },
   { id: "widgets", title: "Widgets" },
   { id: "system", title: "System" },
-  { id: "feedback", title: "Feedback / Tell Us" },
+  { id: "feedback", title: "Feedback / Tell Me" },
   { id: "help", title: "Help" },
 ];

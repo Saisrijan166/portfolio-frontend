@@ -1,4 +1,6 @@
 import { create } from "zustand";
+import { KeyboardShortcut } from "@/lib/types";
+import { DEFAULT_SHORTCUTS } from "@/lib/shortcutRegistry";
 
 type SettingsState = {
     // PROFILE
@@ -12,10 +14,6 @@ type SettingsState = {
 
     // APPEARANCE
     theme: string;
-
-    // INPUT
-    keyboardShortcuts: boolean;
-    spotlightShortcut: string;
 
     // NOTIFICATIONS
     notificationsEnabled: boolean;
@@ -33,6 +31,8 @@ type SettingsState = {
 
     doNotDisturb: boolean;
     toggleDoNotDisturb: () => void;
+
+    keyboardShortcuts: KeyboardShortcut[];
 };
 
 export const useSettingsStore = create<SettingsState>((set) => ({
@@ -43,9 +43,6 @@ export const useSettingsStore = create<SettingsState>((set) => ({
     draggableWindows: true,
 
     theme: "light",
-
-    keyboardShortcuts: true,
-    spotlightShortcut: "Cmd + K",
 
     notificationsEnabled: true,
 
@@ -74,7 +71,10 @@ export const useSettingsStore = create<SettingsState>((set) => ({
     doNotDisturb: false,
     toggleDoNotDisturb: () => {
         set((s) => ({doNotDisturb: !s.doNotDisturb}))
-    }
+    },
+
+    keyboardShortcuts: DEFAULT_SHORTCUTS,
+    
 }));
 
 type WallpaperType = 

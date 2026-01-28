@@ -1,56 +1,53 @@
+// src/components/settings/sections/InputControlsSettings.tsx
+
 "use client";
 
-import SettingRow from "@/components/settings/ui/SettingRow";
 import { useSettingsStore } from "@/store/useSettingsStore";
-
-const ACTION_LABELS: Record<string, string> = {
-  "window.minimize": "Minimize Window",
-  "window.maximize": "Maximize Window",
-  "window.restore": "Restore Window",
-  "window.close": "Close Window",
-};
+import SettingRow from "@/components/settings/ui/SettingRow";
 
 export default function InputControlsSettings() {
-  const shortcuts = useSettingsStore(s => s.shortcuts);
+  const shortcuts = useSettingsStore(s => s.keyboardShortcuts);
 
   return (
-    <section className="space-y-4">
-      <header className="px-2">
-        <h3 className="text-[14px] font-semibold uppercase tracking-wide opacity-80">
-          Keyboard Shortcuts
-        </h3>
-        <p className="text-xs text-[var(--os-text)]/60 mt-1">
-          Configure system keyboard shortcuts
+    <div
+      className="
+        max-w-3xl
+        mx-auto
+        space-y-8
+        mt-4
+    ">
+      {/* HEADER */}
+      <header className="space-y-1">
+        <h2 className="text-base lg:text-[18px] font-semibold font-semibold tracking-wide opacity-80">Keyboard Shortcuts</h2>
+        <p className="text-xs lg:text-sm text-[var(--os-text)]/60">
+          Keyboard shortcuts for window management
         </p>
       </header>
 
-      <div className="rounded-2xl border border-[var(--os-border)] overflow-hidden divide-y">
-        {shortcuts.map(sc => (
+      <div
+        className="
+            rounded-xl
+            border
+            border-[var(--os-border)]
+            bg-[var(--os-bg)]/60
+            backdrop-blur-md
+            divide-y
+            divide-[var(--os-border)]
+        "
+      >
+        {shortcuts.map((s) => (
           <SettingRow
-            key={sc.action}
-            title={ACTION_LABELS[sc.action]}
-            description="Press keys to change shortcut"
+            key={s.action}
+            title={s.title}
+            description={s.description}
             control={
-              <div className="text-xs px-2 py-1 rounded-md border border-[var(--os-border)]">
-                {formatCombo(sc.combo)}
-              </div>
+              <kbd className="px-3 py-1 text-xs text-[var(--os-text)]/70 rounded bg-[var(--os-hover)]/40 border border-[var(--os-border)]">
+                Shift + {s.combo.key.toUpperCase()}
+              </kbd>
             }
-            clickable
           />
         ))}
       </div>
-    </section>
+    </div>
   );
-}
-
-function formatCombo(combo: any) {
-  return [
-    combo.meta && "Meta",
-    combo.ctrl && "Ctrl",
-    combo.shift && "Shift",
-    combo.alt && "Alt",
-    combo.key.toUpperCase(),
-  ]
-    .filter(Boolean)
-    .join(" + ");
 }

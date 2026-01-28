@@ -57,6 +57,7 @@ export default function WindowFrame({ win }: Props) {
                 shadow-2xl
                 bg-[var(--os-bg)]
                 flex flex-col
+                ${isMobile ? "pb-4": ""}
                 ${maximized
                     ? "border-l border-[var(--os-border)]"
                     : "border border-[var(--os-border)]"

@@ -34,8 +34,8 @@ export type WindowManagerFns = {
   maximize: (id: string) => void;
   restoreDown: (id: string) => void;
   move: (id: string, x: number, y: number) => void;
-  getRunningApps: () => void;
-  getActiveApps: () => void;
+  getRunningApps: () => WindowInstance[];
+  getActiveApps: () => WindowInstance[];
   minimizeAll: () => void;
 };
 
@@ -108,4 +108,22 @@ export type ActivitiesState = {
   openApp: (appId: string) => void;
   closeApp: (appId: string) => void;
   closeAll: () => void;
+};
+
+export type ShortcutAction =
+  | "WINDOW_MINIMIZE"
+  | "WINDOW_MAXIMIZE"
+  | "WINDOW_RESTORE"
+  | "WINDOW_CLOSE"
+  | "MOVE_BTW_WINDOWS"
+  | "WINDOW_RECENT";
+  
+export type KeyboardShortcut = {
+  action: ShortcutAction;
+  combo: {
+    shift?: boolean;
+    key: string;
+  };
+  title: string;
+  description: string;
 };

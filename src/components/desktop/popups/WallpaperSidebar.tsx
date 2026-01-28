@@ -26,7 +26,7 @@ export default function WallpaperSidebar({
           transition={{ type: "spring", damping: 25, stiffness: 250 }}
           className={`
             fixed bottom-0 right-0 z-[60]
-            h-[48%] w-full lg:w-[360px] lg:w-[35%]
+            h-[48%] w-full lg:w-[35%]
             bg-[var(--os-bg)]
             border-l border-t border-[var(--os-border)]
             ${isMobile ? "" : "rounded-tl-xl"}

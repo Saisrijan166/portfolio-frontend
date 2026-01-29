@@ -26,17 +26,17 @@ export default function ActivitiesOverlay() {
         <motion.div
           className="fixed z-98 pointer-events-auto"
           style={style}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          initial={{ opacity: 0, scale: 1 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 1 }}
         >
           {/* BACKDROP */}
           <motion.div
-            className="absolute inset-0 bg-[var(--os-text)]/50 border-l border-t border-[var(--os-border)]"
+            className="absolute inset-0 bg-[var(--os-text)]/100 border-l border-t border-[var(--os-border)]"
             initial={{ opacity: 0, backdropFilter: "blur(16px)" }}
             animate={{ opacity: 1, backdropFilter: "blur(16px)" }}
             exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
-            transition={{ duration: 1, ease: "easeOut" }}
+            transition={{ duration: 0.3, ease: "easeOut" }}
           />
 
           {/* SURFACE (WINDOW-LIKE) */}
@@ -50,14 +50,14 @@ export default function ActivitiesOverlay() {
             "
           >
             {/* CONTENT AREA */}
-            <div className="flex-1 overflow-auto pt-10">
+            <div className="flex-1 overflow-auto pt-4 lg:pt-4">
               <AppGrid mode="active" />
             </div>
 
             {/* CLOSE STRIP */}
             <motion.div
               className="
-                h-18 lg:h-28
+                h-18 lg:h-24
                 bg-gradient-to-t
                 from-orange-500/50
                 to-transparent

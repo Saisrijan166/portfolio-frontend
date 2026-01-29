@@ -1,36 +1,59 @@
+// src/components/desktop/window/WindowPreview.tsx
+
 import { useWindowManager } from "@/lib/windowManager";
 import { windowRegistry } from "@/lib/windowRegistry";
 
 export default function WindowPreview({ appId }: { appId: string }) {
     const windows = useWindowManager(s => s.windows);
-
     const win = Object.values(windows).find(w => w.appId === appId);
     if (!win) return null;
 
-    const App = windowRegistry[appId]?.component;
-    if (!App) return null;
+    const entry = windowRegistry[appId];
+    if (!entry?.component) return null;
+
+    const App = entry.component;
+
+    const width = entry.defaultSize?.width ?? 900;
+    const height = entry.defaultSize?.height ?? 600;
+
+    const scale = 0.24;
 
     return (
         <div
-        className="
-            m-1
-            -mx-1
-            w-60 h-40
-            rounded-lg
-            overflow-hidden
-            border
-            bg-[var(--os-bg)]
-            border-[var(--os-border)]
-            shadow-xl
-        "
+            className="
+                m-1 w-60 h-40
+                rounded-lg overflow-hidden
+                border bg-[var(--os-bg)]
+                border-[var(--os-border)]
+                shadow-xl
+            "
         >
-            <div className="h-6 px-2 text-xs flex items-center text-[var(--os-text)] bg-[var(--os-hover)]/60 border-b border-[var(--os-border)]">
-                {windowRegistry[appId].title}
+            {/* title bar */}
+            <div className="h-6 px-2 text-xs flex items-center bg-[var(--os-hover)]/60 border-b">
+                {entry.title}
             </div>
 
-            <div className="scale-[0.4] origin opacity-50 pointer-events-none">
-                <App />
+            {/* SCALE WRAPPER */}
+            <div
+                className="origin-top-left pointer-events-none opacity-70"
+                style={{
+                    transform: `scale(${scale})`,
+                    width: width,
+                    height: height,
+                }}
+            >
+                {/* REAL WINDOW VIEWPORT */}
+                <div
+                    className="text-xl bg-[var(--os-bg)] overflow-hidden"
+                    style={{
+                        width,
+                        height,
+                    }}
+                >
+                    <App appId={entry.id} />
+                </div>
             </div>
         </div>
     );
 }
+

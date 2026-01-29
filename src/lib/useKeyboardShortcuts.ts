@@ -22,6 +22,8 @@ export function useKeyboardShortcuts() {
                 return;
             }
 
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            
             if (!e.shiftKey) {
                 cycleIndexRef.current = null;
                 return;
@@ -42,29 +44,32 @@ export function useKeyboardShortcuts() {
                 (a, b) => b.zIndex - a.zIndex
             );
 
-            e.preventDefault();
-
+            let handled = false;
             switch (shortcut.action) {
                 case "WINDOW_MINIMIZE": {
                     wm.minimize(sorted[0].id);
+                    handled = true;
                     cycleIndexRef.current = null;
                     break;
                 }
 
                 case "WINDOW_MAXIMIZE": {
                     wm.maximize(sorted[0].id);
+                    handled = true;
                     cycleIndexRef.current = null;
                     break;
                 }
 
                 case "WINDOW_RESTORE": {
                     wm.restoreDown(sorted[0].id);
+                    handled = true;
                     cycleIndexRef.current = null;
                     break;
                 }
 
                 case "WINDOW_CLOSE": {
                     wm.close(sorted[0].id);
+                    handled = true;
                     cycleIndexRef.current = null;
                     break;
                 }
@@ -78,6 +83,7 @@ export function useKeyboardShortcuts() {
                         (cycleIndexRef.current + 1) % sorted.length;
 
                     wm.focus(sorted[cycleIndexRef.current].id);
+                    handled = true;
                     break;
                 }
 
@@ -90,8 +96,13 @@ export function useKeyboardShortcuts() {
                         (cycleIndexRef.current - 1 + sorted.length) % sorted.length;
 
                     wm.focus(sorted[cycleIndexRef.current].id);
+                    handled = true;
                     break;
                 }
+            }
+
+            if (handled) {
+                e.preventDefault();
             }
         }
 

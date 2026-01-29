@@ -6,6 +6,7 @@ import { X } from "lucide-react";
 import { appRegistry } from "@/lib/appRegistry";
 import { useWindowManager } from "@/lib/windowManager";
 import { useActivitiesStore } from "@/store/useActivitiesStore";
+import ActivityWindowPreview from "@/components/desktop/window/ActivityWindowPreview";
 
 type Mode = "active" | "all";
 
@@ -77,10 +78,11 @@ export default function AppGrid({
                             }}
                             className="
                                 grid
-                                grid-cols-2
+                                grid-cols-1
                                 md:grid-cols-3
                                 lg:grid-cols-3
-                                gap-5
+                                gap-3
+                                lg:gap-5
                                 px-4
                                 py-6
                             "
@@ -113,14 +115,13 @@ export default function AppGrid({
                                         whileTap={{ scale: 0.97 }}
                                         className={`
                                             relative group
-                                            ${mode === "active" ? "rounded-xl" : "rounded-full"}
+                                            ${mode === "active" ? "rounded-lg" : "rounded-full p-4"}
                                             bg-[var(--os-bg)]/80
                                             backdrop-blur-md
                                             border border-[var(--os-border)]
                                             text-[var(--os-text)]
                                             hover:bg-[var(--os-hover)]/50
                                             hover:border-[var(--os-hover)]
-                                            p-4
                                             cursor-pointer
                                             shadow-xl
                                         `}
@@ -142,31 +143,39 @@ export default function AppGrid({
                                                 className="
                                                     absolute -top-4 -right-3
                                                     p-1 rounded-full
-                                                    bg-[var(--os-text)]/50
+                                                    bg-[var(--os-text)]/60
                                                     text-[var(--os-bg)]
                                                     hover:bg-red-500
-                                                    opacity-0 scale-90
-                                                    group-hover:opacity-100
-                                                    group-hover:scale-100
                                                     cursor-pointer
+                                                    transition-all duration-150
+                                                    opacity-100 scale-90
+                                                    lg:opacity-0 lg:scale-90
+                                                    lg:group-hover:opacity-100
+                                                    lg:group-hover:scale-100
                                                 "
                                             >
                                                 <X size={24} />
                                             </button>
                                         )}
 
-                                        <div className={`w-full ${mode === "active" ? "h-25" : "h-10"} relative`}>
-                                            <Image
-                                                src={app.icon}
-                                                alt={app.title}
-                                                fill
-                                                className="object-contain"
-                                            />
+                                        <div className=" flex justify-center">
+                                            {mode === "active" ? (
+                                                <ActivityWindowPreview appId={appId} />
+                                            ) : (
+                                                <div className="w-10 h-10 relative">
+                                                    <Image
+                                                        src={app.icon}
+                                                        alt={app.title}
+                                                        fill
+                                                        className="object-contain"
+                                                    />
+                                                </div>
+                                            )}
                                         </div>
 
-                                        <div className="mt-3 text-center text-sm font-medium truncate">
+                                        {/* <div className="mt-3 text-center text-sm font-medium truncate">
                                             {app.title}
-                                        </div>
+                                        </div> */}
                                     </motion.div>
                                 );
                             })}
@@ -187,6 +196,7 @@ export default function AppGrid({
                         No active apps
                     </motion.div>
                 )}
-            </motion.div>        </div>
+            </motion.div>
+        </div>
     );
 }

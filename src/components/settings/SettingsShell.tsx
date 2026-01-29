@@ -2,10 +2,11 @@
 
 "use client";
 
-import { useState, JSX } from "react";
+import { JSX } from "react";
 import { ChevronLeft } from "lucide-react";
 import { SETTINGS_SECTIONS } from "./settingsConfig";
 import { useDeviceType } from "@/hooks/useDeviceType";
+import { useWindowUIState } from "@/store/useWindowUIState";
 
 import ProfileSettings from "./sections/ProfileSettings";
 import WindowSettings from "./sections/WindowSettings";
@@ -25,10 +26,23 @@ const SECTION_MAP: Record<string, JSX.Element> = {
   feedback: <FeedbackSettings />,
 };
 
-export default function SettingsShell() {
+type SettingsUI = {
+  active: string;
+  mobileView: "list" | "content";
+};
+const SETTINGS_UI_DEFAULTS: SettingsUI = {
+  active: "profile",
+  mobileView: "list",
+};
+
+export default function SettingsShell({ appId }: { appId: string }) {
   const { isMobile } = useDeviceType();
-  const [active, setActive] = useState("profile");
-  const [mobileView, setMobileView] = useState<"list" | "content">("list");
+
+  const uiKey = `app:${appId}`;
+  const { active, mobileView } = useWindowUIState(
+    s => s.getUI<SettingsUI>(uiKey, SETTINGS_UI_DEFAULTS)
+  );
+  const setUI = useWindowUIState(s => s.setUI);
 
   if (!isMobile) {
 
@@ -41,7 +55,7 @@ export default function SettingsShell() {
               {SETTINGS_SECTIONS.map((s) => (
                 <li
                   key={s.id}
-                  onClick={() => setActive(s.id)}
+                  onClick={() => setUI(uiKey, { active: s.id })}
                   className={`
                   px-3 py-2 rounded-lg cursor-pointer
                   ${active === s.id
@@ -74,8 +88,10 @@ export default function SettingsShell() {
               <li
                 key={s.id}
                 onClick={() => {
-                  setActive(s.id);
-                  setMobileView("content");
+                  setUI(uiKey, {
+                    active: s.id,
+                    mobileView: "content",
+                  });
                 }}
                 className="
                   px-4 py-3 rounded-lg  border-[var(--os-border)]
@@ -97,7 +113,7 @@ export default function SettingsShell() {
           {/* HEADER */}
           <div className="flex items-center gap-2 px-2 py-2 border-[var(--os-border)]">
             <button
-              onClick={() => setMobileView("list")}
+              onClick={() => setUI(uiKey, { mobileView: "list" })}
               className="p-2 rounded-md hover:bg-[var(--os-hover)]"
             >
               <ChevronLeft size={26} />

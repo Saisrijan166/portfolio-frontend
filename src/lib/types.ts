@@ -127,3 +127,7 @@ export type KeyboardShortcut = {
   title: string;
   description: string;
 };
+
+export type AppBaseProps = {
+  appId: string;
+};

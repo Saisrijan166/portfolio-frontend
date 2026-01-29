@@ -1,12 +1,13 @@
 // src/lib/appRegistry.ts
 import dynamic from "next/dynamic";
 import { ComponentType } from "react";
+import { AppBaseProps } from "@/lib/types";
 
 export type AppDefinition = {
   id: string;
   title: string;
   icon: string;
-  component?: ComponentType<Record<string, unknown>>;
+  component?: ComponentType<AppBaseProps>;
   defaultSize?: { width: number; height: number };
   resizable?: boolean;
   showInDock?: boolean;

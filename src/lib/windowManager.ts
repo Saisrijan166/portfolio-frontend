@@ -4,6 +4,7 @@ import { windowRegistry } from "./windowRegistry";
 import { windowSizeMap } from "@/data/windowSize";
 import { WindowInstance, WindowManagerFns } from "./types";
 import { DOCK_WIDTH, TOPBAR_HEIGHT } from "@/lib/constants";
+import { useWindowUIState } from "@/store/useWindowUIState";
 
 type Store = {
   windows: Record<string, WindowInstance>;
@@ -111,6 +112,14 @@ export const useWindowManager = create<Store>((set, get) => ({
   close: (id) =>
     set((s) => {
       const w = { ...s.windows };
+      const win = w[id];
+
+      if (win) {
+        useWindowUIState
+          .getState()
+          .resetUI(`app:${win.appId}`);
+      }
+
       delete w[id];
       return { windows: w };
     }),
@@ -156,14 +165,14 @@ export const useWindowManager = create<Store>((set, get) => ({
   },
 
   minimizeAll: () =>
-  set((s) => {
-    const w = { ...s.windows };
+    set((s) => {
+      const w = { ...s.windows };
 
-    Object.values(w).forEach((win) => {
-      win.minimized = true;
-    });
+      Object.values(w).forEach((win) => {
+        win.minimized = true;
+      });
 
-    return { windows: w };
-  }),
+      return { windows: w };
+    }),
 
 }));

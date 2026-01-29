@@ -24,7 +24,7 @@ export default function WindowFrame({ win }: Props) {
     const app = windowRegistry[win.appId];
     if (!app || win.minimized) return null;
 
-    const AppComponent = app.component as React.ComponentType<object>;
+    const AppComponent = app.component;
 
     const maximized = win.maximized || isForcedMax;
 
@@ -137,7 +137,7 @@ export default function WindowFrame({ win }: Props) {
             </div>
 
             <div className="flex-1 overflow-auto bg-[var(--os-bg)] text-[var(--os-text)]/50">
-                <AppComponent />
+               {AppComponent && <AppComponent appId={win.appId} />}
             </div>
         </motion.div>
     );

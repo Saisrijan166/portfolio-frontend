@@ -22,6 +22,9 @@ export default function AppGrid({
     const openApp = useActivitiesStore((s) => s.openApp);
     const closeApp = useActivitiesStore((s) => s.closeApp);
     const minimizeAll = useWindowManager((s) => s.minimizeAll);
+    const runningCount = useWindowManager(
+        s => Object.values(s.windows).length
+    );
 
     const apps =
         mode === "active"
@@ -43,7 +46,11 @@ export default function AppGrid({
             {/* HEADING */}
             <div className="pb-4 lg:pt-4 lg:pb-8 text-center">
                 <h2 className="text-base lg:text-xl font-semi-bold tracking-wide text-[var(--os-bg)]/80">
-                    {mode === "active" ? "Active Apps" : "All Apps"}
+                    {mode === "active"
+                        ? runningCount === 0
+                            ? "No Active Windows"
+                            : `${runningCount} Active Window${runningCount > 1 ? "s" : ""}`
+                        : "All Apps"}
                 </h2>
             </div>
 
@@ -184,16 +191,38 @@ export default function AppGrid({
                 ) : (
                     /* EMPTY STATE */
                     <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
+                        initial={{ opacity: 0, scale: 0.96 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 0.2 }}
                         className="
+                            flex-1
+                            flex
+                            flex-col
+                            items-center
+                            justify-center
                             text-center
-                            text-xl
-                            tracking-wide
-                            text-[var(--os-bg)]/70
+                            gap-4
+                            text-[var(--os-text)]/70
                         "
                     >
-                        No active apps
+                        <div className="w-14 h-14 opacity-60">
+                            <Image
+                                src="/icons/empty_icon.png"
+                                alt="No apps"
+                                width={56}
+                                height={56}
+                            />
+                        </div>
+
+                        {/* <div className="text-sm lg:text-lg font-medium tracking-wide">
+                            {mode === "active" ? "Nothing Running" : "No Apps Available"}
+                        </div> */}
+
+                        <div className="text-xs lg:text-sm opacity-70 font-medium tracking-wide">
+                            {mode === "active"
+                                ? "Open an app to see it here"
+                                : "There are no apps to display"}
+                        </div>
                     </motion.div>
                 )}
             </motion.div>

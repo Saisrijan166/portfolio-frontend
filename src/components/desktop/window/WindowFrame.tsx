@@ -20,7 +20,7 @@ export default function WindowFrame({ win }: Props) {
     const { isMobile } = useDeviceType();
     const draggable = useSettingsStore(s => s.draggableWindows);
     const isForcedMax = isMobile;
-    
+
     const app = windowRegistry[win.appId];
     if (!app || win.minimized) return null;
 
@@ -57,7 +57,7 @@ export default function WindowFrame({ win }: Props) {
                 shadow-2xl
                 bg-[var(--os-bg)]
                 flex flex-col
-                ${isMobile ? "pb-4": ""}
+                ${isMobile ? "pb-4" : ""}
                 ${maximized
                     ? "border-l border-[var(--os-border)]"
                     : "border border-[var(--os-border)]"
@@ -87,17 +87,16 @@ export default function WindowFrame({ win }: Props) {
 
                 {/* Controls (RIGHT) */}
                 <div className="flex items-center gap-2">
-                    {!isMobile && (
-                        <motion.button
-                            onClick={() => minimize(win.id)}
-                            className="p-0.5 hover:rounded-full hover:bg-[var(--os-hover)] cursor-pointer"
-                            data-tooltip="MINIMIZE"
-                            whileTap={{ scale: 0.7 }}
-                            aria-label="Minimize"
-                        >
-                            <Minus size={22} />
-                        </motion.button>
-                    )}
+                    <motion.button
+                        onClick={() => minimize(win.id)}
+                        className="p-0.5 hover:rounded-full hover:bg-[var(--os-hover)] cursor-pointer"
+                        data-tooltip="MINIMIZE"
+                        whileTap={{ scale: 0.7 }}
+                        aria-label="Minimize"
+                    >
+                        <Minus size={22} />
+                    </motion.button>
+
                     {!isMobile && (
                         !maximized ? (
                             <motion.button
@@ -137,7 +136,7 @@ export default function WindowFrame({ win }: Props) {
             </div>
 
             <div className="flex-1 overflow-auto bg-[var(--os-bg)] text-[var(--os-text)]/50">
-               {AppComponent && <AppComponent appId={win.appId} />}
+                {AppComponent && <AppComponent appId={win.appId} />}
             </div>
         </motion.div>
     );

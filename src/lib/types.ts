@@ -74,6 +74,8 @@ export type SystemControlsState = {
   hasNotification: boolean;
   quotePopupOpen: boolean;
   isAirPlaneMode: boolean;
+  nightLight: boolean;
+  nightLightBrightnessBackup: number,
   // actions
   setSound: (v: number) => void;
   toggleSound: () => void;
@@ -82,7 +84,6 @@ export type SystemControlsState = {
   toggleBluetooth: () => void;
   toggleCharging: () => void;
   tickBattery: () => void;
-  nightLight: boolean;
   toggleNightLight: () => void;
   setNotificationOpen: (v: boolean) => void;
   setHasNotification: (v: boolean) => void;

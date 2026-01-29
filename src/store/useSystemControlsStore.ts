@@ -19,6 +19,7 @@ export const useSystemControlsStore = create<SystemControlsState>((set) => ({
     popupAnimate: false,
 
     nightLight: false,
+    nightLightBrightnessBackup: 90,
 
     isAirPlaneMode: false,
 
@@ -38,7 +39,12 @@ export const useSystemControlsStore = create<SystemControlsState>((set) => ({
         })),
 
     setBrightness: (v) =>
-        set({ brightness: v }),
+        set((s) => ({
+            brightness: v,
+            nightLightBrightnessBackup: s.nightLight
+                ? s.nightLightBrightnessBackup
+                : v,
+        })),
 
     toggleWifi: () =>
         set((s) => {
@@ -104,9 +110,20 @@ export const useSystemControlsStore = create<SystemControlsState>((set) => ({
             return { battery: nextBattery };
         }),
 
-
     toggleNightLight: () =>
-        set((s) => ({ nightLight: !s.nightLight })),
+        set((s) => {
+            if (!s.nightLight) {
+                return {
+                    nightLight: true,
+                    brightness: 90,
+                };
+            }
+
+            return {
+                nightLight: false,
+                brightness: 100,
+            };
+        }),
 
     setNotificationOpen: (v) => set({ notificationOpen: v }),
     setHasNotification: (v) => set({ hasNotification: v }),

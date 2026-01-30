@@ -4,7 +4,7 @@ import { useSettingsStore } from "@/store/useSettingsStore";
 import { ChevronRight } from "lucide-react";
 import SettingRow from "@/components/settings/ui/SettingRow";
 import Toggle from "@/components/settings/ui/Toggle";
-
+import DeviceRestriction from "@/components/settings/ui/DeviceRestriction"
 
 export default function WindowSettings() {
     const {
@@ -25,7 +25,10 @@ export default function WindowSettings() {
         >
             {/* HEADER */}
             <header className="space-y-1">
-                <h2 className="text-base lg:text-[18px] font-semibold font-semibold tracking-wide opacity-80">Window Management</h2>
+                <DeviceRestriction hideOn={"mobile"}>
+                    <h2 className="text-base lg:text-[18px] font-semibold font-semibold tracking-wide opacity-80">Window Management</h2>
+                </DeviceRestriction>
+
                 <p className="text-xs lg:text-sm text-[var(--os-text)]/60">
                     Control how application windows behave
                 </p>

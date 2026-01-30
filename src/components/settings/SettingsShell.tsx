@@ -15,6 +15,7 @@ import InputControlsSettings from "./sections/InputControlsSettings";
 import NotificationSettings from "./sections/NotificationSettings";
 // import SystemSettings from "./sections/SystemSettings";
 import FeedbackSettings from "./sections/FeedbackSettings";
+import DeviceRestriction from "@/components/settings/ui/DeviceRestriction"
 
 const SECTION_MAP: Record<string, JSX.Element> = {
   profile: <ProfileSettings />,
@@ -100,7 +101,9 @@ export default function SettingsShell({ appId }: { appId: string }) {
                   active:bg-[var(--os-hover)]/40
                 "
               >
-                {s.title}
+                <DeviceRestriction hideOn={s.desktopOnly ? "mobile" : undefined}>
+                  {s.title}
+                </DeviceRestriction>
               </li>
             ))}
           </ul>

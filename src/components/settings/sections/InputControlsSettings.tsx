@@ -4,6 +4,7 @@
 
 import { useSettingsStore } from "@/store/useSettingsStore";
 import SettingRow from "@/components/settings/ui/SettingRow";
+import DeviceRestriction from "@/components/settings/ui/DeviceRestriction"
 
 export default function InputControlsSettings() {
   const shortcuts = useSettingsStore(s => s.keyboardShortcuts);
@@ -18,7 +19,9 @@ export default function InputControlsSettings() {
     ">
       {/* HEADER */}
       <header className="space-y-1">
-        <h2 className="text-base lg:text-[18px] font-semibold font-semibold tracking-wide opacity-80">Keyboard Shortcuts</h2>
+        <DeviceRestriction hideOn={"mobile"}>
+          <h2 className="text-base lg:text-[18px] font-semibold font-semibold tracking-wide opacity-80">Keyboard Shortcuts</h2>
+        </DeviceRestriction>
         <p className="text-xs lg:text-sm text-[var(--os-text)]/60">
           Keyboard shortcuts for window management
         </p>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useDesktopUIStore } from "@/store/useDesktopUIStore";
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 
@@ -26,11 +27,16 @@ export default function PCMonitor({ zoomed, setZoomed }: PCMonitorProps) {
     monitorRef.current.position.lerp(target, 0.08);
   });
 
+  const setPCZoomed = useDesktopUIStore((s) => s.setPCZoomed);
+
   return (
     <group
       ref={monitorRef}
       position={[0.16, 1.6, 0.16]}
-      onClick={() => setZoomed(!zoomed)}
+      onClick={() => {
+        setZoomed(!zoomed);
+        setPCZoomed(!zoomed);
+      }}
       onPointerOver={() => (document.body.style.cursor = "pointer")}
       onPointerOut={() => (document.body.style.cursor = "default")}
     >

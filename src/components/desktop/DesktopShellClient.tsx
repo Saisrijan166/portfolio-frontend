@@ -16,6 +16,13 @@ const WindowLayer = dynamic(() => import('./window/WindowLayer'), { ssr: false }
 const WallpaperLayer = dynamic(() => import('./wallpaper/WallpaperLayer'), { ssr: false });
 const MobileDock = dynamic(() => import('../mobile/MobileDock'), { ssr: false });
 const DesktopQuickActions = dynamic(() => import('./DesktopQuickActions'), { ssr: false });
+// DesktopShellClient.tsx
+
+const DesktopWidgetLayer = dynamic(
+  () => import("./widgets/DesktopWidgetLayer"),
+  { ssr: false }
+);
+
 
 export default function DesktopShellClient() {
   const { isMobile } = useDeviceType();
@@ -62,6 +69,7 @@ export default function DesktopShellClient() {
         }}
       >
         <WallpaperLayer />
+        <DesktopWidgetLayer />
       </main>
 
       <DesktopQuickActions />

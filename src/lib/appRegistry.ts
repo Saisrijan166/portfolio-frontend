@@ -104,7 +104,7 @@ export const appRegistry: Record<string, AppDefinition> = {
     component: dynamic(() => import("@/components/apps/ProfileApp")),
     showInAppSwitcher: true,
   },
-  
+
   appearance: {
     id: "appearance",
     title: "Appearance",
@@ -113,5 +113,12 @@ export const appRegistry: Record<string, AppDefinition> = {
     showInAppSwitcher: true,
   },
 
+  feedback: {
+    id: "feedback",
+    title: "Feedback",
+    icon: "/icons/thems_icon.png",
+    component: dynamic(() => import("@/components/apps/FeedbackApp"), { ssr: false }),
+    showInAppSwitcher: true,
+  },
 
 };

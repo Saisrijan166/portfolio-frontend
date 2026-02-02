@@ -86,24 +86,31 @@ export default function RotatingValuesWidget({
                             {active.title}
                         </h3>
 
-                        {/* Points */}
-                        <ul className="space-y-0.5">
-                            {active.points.map((point) => (
-                                <li
-                                    key={point}
-                                    className={`flex items-center gap-2 ${theme === "light" ? "text-[var(--os-bg)]/50" : "text-[var(--os-text)]/50"}`}
-                                    style={{
-                                        fontSize: isMobile ? 11 : 13,
-                                    }}
-                                >
-                                    <TrendingUp
-                                        size={isMobile ? 11 : 13}
-                                        className={`${theme === "light" ? "text-[var(--os-bg)]" : "text-[var(--os-text)]"} shrink-0 opacity-60`}
-                                    />
-                                    <span>{point}</span>
-                                </li>
-                            ))}
-                        </ul>
+                        <div
+                            className="overflow-y-auto overscroll-contain"
+                            style={{
+                                maxHeight: isMobile ? 46 : 63,
+                            }}
+                        >
+                            {/* Points */}
+                            <ul className="space-y-0.5 pr-1">
+                                {active.points.map((point) => (
+                                    <li
+                                        key={point}
+                                        className={`flex items-center gap-2 ${theme === "light" ? "text-[var(--os-bg)]/50" : "text-[var(--os-text)]/50"}`}
+                                        style={{
+                                            fontSize: isMobile ? 11 : 13,
+                                        }}
+                                    >
+                                        <TrendingUp
+                                            size={isMobile ? 11 : 13}
+                                            className={`${theme === "light" ? "text-[var(--os-bg)]" : "text-[var(--os-text)]"} shrink-0 opacity-60`}
+                                        />
+                                        <span>{point}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
                     </motion.div>
                 </AnimatePresence>
             </div>

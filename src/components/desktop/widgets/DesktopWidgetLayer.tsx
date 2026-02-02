@@ -21,6 +21,9 @@ export default function DesktopWidgetLayer() {
     const lastUpdateWidget = useSettingsStore(
         (s) => s.lastUpdateWidget
     );
+    const activitieseWidget = useSettingsStore(
+        (s) => s.activitieseWidget
+    );
 
     return (
         <div
@@ -42,7 +45,7 @@ export default function DesktopWidgetLayer() {
                 {/* Why This OS */}
             </div>
 
-            {<div className="absolute left-2 bottom-15 mb-4 lg:mb-16 lg:left-5 lg:bottom-26">
+            {activitieseWidget && <div className="absolute left-2 bottom-15 mb-4 lg:mb-16 lg:left-5 lg:bottom-26">
                 <ActivitiesWidget />
             </div>}
 

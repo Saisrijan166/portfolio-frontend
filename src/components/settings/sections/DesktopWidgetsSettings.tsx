@@ -12,21 +12,20 @@ export default function DesktopWidgetsSettings() {
         rotatingValuesWidget,
         personalStatusWidget,
         lastUpdateWidget,
+        activitieseWidget,
         toggleRotatingValuesWidget,
         togglePersonalStatusWidget,
         togglelastUpdateWidget,
+        toggleActivitieseWidget,
     } = useSettingsStore();
 
     return (
         <div className="max-w-3xl mx-auto space-y-8 mt-4">
             {/* HEADER */}
+
             <header className="space-y-1">
-                <DeviceRestriction hideOn="mobile">
-                    <h2 className="text-[18px] font-semibold tracking-wide opacity-80">
-                        Desktop Widgets
-                    </h2>
-                </DeviceRestriction>
-                <p className="text-sm text-[var(--os-text)]/60">
+                <h2 className="text-base lg:text-[18px] font-semibold font-semibold tracking-wide opacity-80">Desktop Widgets</h2>
+                <p className="text-xs lg:text-sm text-[var(--os-text)]/60">
                     Control which widgets appear on the desktop
                 </p>
             </header>
@@ -67,6 +66,18 @@ export default function DesktopWidgetsSettings() {
                     }
                 />
 
+                {/* Activities */}
+                <SettingRow
+                    title="Activities Widget"
+                    description="Shows quick access to currently open applications ( MID - LEFT )"
+                    control={
+                        <Toggle
+                            checked={activitieseWidget}
+                            onChange={toggleActivitieseWidget}
+                        />
+                    }
+                />
+
                 {/* LAST UPDATED */}
                 <SettingRow
                     title="Portfolio Activity Widget"
@@ -78,6 +89,7 @@ export default function DesktopWidgetsSettings() {
                         />
                     }
                 />
+
             </section>
         </div>
     );

@@ -17,7 +17,7 @@ type SettingsState = {
 
     // NOTIFICATIONS
     notificationsEnabled: boolean;
-    dockWindowPreviews: boolean,
+    dockWindowPreviews: boolean;
 
     // SETTERS
     setProfile: (p: Partial<SettingsState["profile"]>) => void;
@@ -25,7 +25,7 @@ type SettingsState = {
     toggleDraggable: () => void;
     toggleNotifications: () => void;
     toggleDockPreviews: () => void,
-    
+
     wallpaper: WallpaperType;
     setWallpaper: (wp: WallpaperType) => void;
 
@@ -33,6 +33,15 @@ type SettingsState = {
     toggleDoNotDisturb: () => void;
 
     keyboardShortcuts: KeyboardShortcut[];
+
+    rotatingValuesWidget: boolean;
+    personalStatusWidget: boolean;
+    lastUpdateWidget: boolean;
+    activitieseWidget: boolean;
+    toggleRotatingValuesWidget: () => void;
+    togglePersonalStatusWidget: () => void;
+    togglelastUpdateWidget: () => void;
+    toggleActivitieseWidget: () => void;
 };
 
 export const useSettingsStore = create<SettingsState>((set) => ({
@@ -70,13 +79,38 @@ export const useSettingsStore = create<SettingsState>((set) => ({
 
     doNotDisturb: false,
     toggleDoNotDisturb: () => {
-        set((s) => ({doNotDisturb: !s.doNotDisturb}))
+        set((s) => ({ doNotDisturb: !s.doNotDisturb }))
     },
 
     keyboardShortcuts: DEFAULT_SHORTCUTS,
-    
+
+    rotatingValuesWidget: true,
+    personalStatusWidget: true,
+    lastUpdateWidget: true,
+    activitieseWidget: true,
+
+    toggleRotatingValuesWidget: () =>
+        set((s) => ({
+            rotatingValuesWidget: !s.rotatingValuesWidget,
+        })),
+
+    togglePersonalStatusWidget: () =>
+        set((s) => ({
+            personalStatusWidget: !s.personalStatusWidget,
+        })),
+
+    togglelastUpdateWidget: () =>
+        set((s) => ({
+            lastUpdateWidget: !s.lastUpdateWidget,
+        })),
+
+    toggleActivitieseWidget: () => set(
+        (s) => ({
+            activitieseWidget: !s.activitieseWidget,
+        })),
+
 }));
 
-type WallpaperType = 
-  | { kind: "image"; src: string }
-  | { kind: "3d"; id: "default" | "voxel" | "nebula" };
+type WallpaperType =
+    | { kind: "image"; src: string }
+    | { kind: "3d"; id: "default" | "voxel" | "nebula" };

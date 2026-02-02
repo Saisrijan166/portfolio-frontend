@@ -13,6 +13,7 @@ import WindowSettings from "./sections/WindowSettings";
 import AppearanceSettings from "./sections/AppearanceSettings";
 import InputControlsSettings from "./sections/InputControlsSettings";
 import NotificationSettings from "./sections/NotificationSettings";
+import DesktopWidgetsSettings from "./sections/DesktopWidgetsSettings";
 // import SystemSettings from "./sections/SystemSettings";
 import FeedbackSettings from "./sections/FeedbackSettings";
 import DeviceRestriction from "@/components/settings/ui/DeviceRestriction"
@@ -23,6 +24,7 @@ const SECTION_MAP: Record<string, JSX.Element> = {
   appearance: <AppearanceSettings />,
   input: <InputControlsSettings />,
   notifications: <NotificationSettings />,
+  widgets: <DesktopWidgetsSettings />,
   // system: <SystemSettings />,
   feedback: <FeedbackSettings />,
 };

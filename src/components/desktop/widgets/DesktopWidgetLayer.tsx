@@ -6,10 +6,21 @@ import NameDesignation3DWidget from "./identity/NameDesignationWidget";
 import PersonalStatusWidget from "./identity/PersonalStatusWidget";
 import SystemUpdateWidget from "./SystemUpdateWidget";
 import RotatingValuesWidget from "./RotatingValuesWidget";
+import ActivitiesWidget from "./ActivitiesWidget";
 import { useDeviceType } from "@/hooks";
+import { useSettingsStore } from "@/store/useSettingsStore";
 
 export default function DesktopWidgetLayer() {
     const { isMobile } = useDeviceType();
+    const rotatingValuesWidget = useSettingsStore(
+        (s) => s.rotatingValuesWidget
+    );
+    const personalStatusWidget = useSettingsStore(
+        (s) => s.personalStatusWidget
+    );
+    const lastUpdateWidget = useSettingsStore(
+        (s) => s.lastUpdateWidget
+    );
 
     return (
         <div
@@ -22,24 +33,28 @@ export default function DesktopWidgetLayer() {
             </div>
 
             {/* Top right status */}
-            <div className={`absolute ${isMobile ? "top-10" : "top-15"} right-2`}>
+            {personalStatusWidget && <div className={`absolute ${isMobile ? "top-10" : "top-15"} right-2`}>
                 <PersonalStatusWidget />
-            </div>
+            </div>}
 
             {/* Above PC / center area */}
             <div className="absolute top-[30%] left-1/2 -translate-x-1/2">
                 {/* Why This OS */}
             </div>
 
+            {<div className="absolute left-2 bottom-15 mb-4 lg:mb-16 lg:left-5 lg:bottom-26">
+                <ActivitiesWidget />
+            </div>}
+
             {/* Left side down rotating */}
-            <div className="absolute left-2 bottom-15 mb-4 lg:mb-0 lg:left-5 lg:-bottom-2">
+            {rotatingValuesWidget && <div className="absolute left-2 bottom-15 mb-4 lg:mb-0 lg:left-5 lg:-bottom-2">
                 <RotatingValuesWidget />
-            </div>
+            </div>}
 
             {/* Bottom right */}
-            <div className="absolute bottom-4 right-1">
+            {lastUpdateWidget &&<div className="absolute bottom-4 right-1">
                 <SystemUpdateWidget />
-            </div>
+            </div>}
         </div>
     );
 }

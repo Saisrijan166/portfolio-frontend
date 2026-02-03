@@ -138,3 +138,14 @@ export type HelpItem = {
     title: string;
     content: React.ReactNode;
 };
+
+export type SystemInfoRow = {
+  label: string;
+  value: string;
+};
+
+export type SystemInfoSection = {
+  id: string;
+  title: string;
+  rows: SystemInfoRow[];
+};

@@ -132,3 +132,9 @@ export type KeyboardShortcut = {
 export type AppBaseProps = {
   appId?: string;
 };
+
+export type HelpItem = {
+    id: string;
+    title: string;
+    content: React.ReactNode;
+};

@@ -16,6 +16,7 @@ import NotificationSettings from "./sections/NotificationSettings";
 import DesktopWidgetsSettings from "./sections/DesktopWidgetsSettings";
 import SystemSettings from "./sections/SystemSettings";
 import FeedbackSettings from "./sections/FeedbackSettings";
+import HelpSettings from "./sections/HelpSettings";
 import DeviceRestriction from "@/components/settings/ui/DeviceRestriction"
 
 const SECTION_MAP: Record<string, JSX.Element> = {
@@ -27,6 +28,7 @@ const SECTION_MAP: Record<string, JSX.Element> = {
   widgets: <DesktopWidgetsSettings />,
   system: <SystemSettings />,
   feedback: <FeedbackSettings />,
+  help: <HelpSettings />
 };
 
 type SettingsUI = {
@@ -53,7 +55,7 @@ export default function SettingsShell({ appId }: { appId: string }) {
       <div className="w-full h-full flex bg-[var(--os-bg)] text-[var(--os-text)]">
         {/* SIDEBAR */}
         {!isMobile && (
-          <aside className="w-64 p-4 border-r bg-[var(--os-hover)]/80 border-[var(--os-border)] overflow-auto">
+          <aside className="w-64 p-4 border-r bg-[var(--os-hover)]/80 border-[var(--os-border)] overflow-auto no-scrollbar">
             <ul className="space-y-4">
               {SETTINGS_SECTIONS.map((s) => (
                 <li
@@ -74,7 +76,7 @@ export default function SettingsShell({ appId }: { appId: string }) {
         )}
 
         {/* CONTENT */}
-        <main className="flex-1 p-6 overflow-auto">
+        <main className="flex-1 p-6 overflow-auto no-scrollbar">
           {SECTION_MAP[active] ?? <div>Select a setting</div>}
         </main>
       </div>
@@ -85,7 +87,7 @@ export default function SettingsShell({ appId }: { appId: string }) {
     <div className="w-full h-full flex flex-col bg-[var(--os-bg)] text-[var(--os-text)]">
       {/* SETTINGS LIST */}
       {mobileView === "list" && (
-        <div className="flex-1 overflow-auto">
+        <div className="flex-1 overflow-auto no-scrollbar">
           <ul className="p-4 space-y-2">
             {SETTINGS_SECTIONS.map((s) => (
               <li
@@ -126,7 +128,7 @@ export default function SettingsShell({ appId }: { appId: string }) {
           </div>
 
           {/* CONTENT */}
-          <div className="flex-1 overflow-auto px-5">
+          <div className="flex-1 overflow-auto px-5 no-scrollbar">
             {SECTION_MAP[active]}
           </div>
         </div>

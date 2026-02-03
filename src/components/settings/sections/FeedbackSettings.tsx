@@ -7,7 +7,7 @@ import StarRating from "@/components/settings/sections/feedback/StarRating";
 export default function FeedbackSettings() {
 
   return (
-    <div className="max-w-xl space-y-10 p-2 lg:p-4 pt-2">
+    <div className="max-w-xl space-y-10 p-2 lg:p-2 pt-2 lg:pl-10">
 
       {/* HEADER */}
       <header className="space-y-1">

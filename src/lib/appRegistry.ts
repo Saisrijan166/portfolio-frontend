@@ -121,4 +121,11 @@ export const appRegistry: Record<string, AppDefinition> = {
     showInAppSwitcher: true,
   },
 
+  help: {
+    id: "help",
+    title: "Help",
+    icon: "/icons/thems_icon.png",
+    component: dynamic(() => import("@/components/apps/HelpApp"), { ssr: false }),
+    showInAppSwitcher: true,
+  },
 };

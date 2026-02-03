@@ -37,7 +37,7 @@ export default function HelpSettings() {
                                     transition
                                 "
                             >
-                                <span className="font-medium opacity-80">{item.title}</span>
+                                <span className="font-medium opacity-80 text-[15px]">{item.title}</span>
                                 <ChevronDown
                                     size={20}
                                     className={`transition-transform ${isOpen ? "rotate-180" : ""

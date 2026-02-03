@@ -7,7 +7,7 @@ import { SYSTEM_META, SYSTEM_INFO_SECTIONS } from "@/data/systemInfo";
 
 export default function SystemSettings() {
     return (
-        <div className="w-full max-w-xl mx-auto space-y-6">
+        <div className="w-full max-w-xl mx-auto space-y-6 mb-4">
 
             {/* LOGO */}
             <div className="flex justify-center pt-4">

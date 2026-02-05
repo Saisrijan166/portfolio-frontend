@@ -52,6 +52,11 @@ export const TOOLTIP = {
     TEMP_DIS: "Currently not available",
 
 
+    MY_PROFILE: "It's me",
+
+
+
+
 
     // Dock / element tooltips
 

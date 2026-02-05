@@ -14,6 +14,8 @@ const TopBarLeft = () => {
         s => Object.values(s.windows).length
     );
     const toggleActivities = useActivitiesStore(s => s.toggleActivities);
+    const openApp = useActivitiesStore(s => s.openApp);
+    const closeActivities = useActivitiesStore(s => s.closeActivities);
 
     return (
         <div
@@ -49,6 +51,11 @@ const TopBarLeft = () => {
             </button>
 
             <button
+                data-tooltip="MY_PROFILE"
+                onClick={() => {
+                    openApp("profile");
+                    closeActivities();
+                }}
                 className="flex items-center gap-2 px-2 py-0 hover:opacity-200 opacity-85 tracking-wide capitalize cursor-pointer"
             >
                 <span className="font-semibold">{APP_NAME}</span>

@@ -13,9 +13,14 @@ export default function MobileDock() {
   const open = useWindowManager((s) => s.open);
   const windows = useWindowManager((s) => s.windows);
   const minimizeAll = useWindowManager((s) => s.minimizeAll);
+  const toggleActivities = useActivitiesStore(s => s.toggleActivities);
   const closeActivities = useActivitiesStore((s) => s.closeActivities);
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [systemFocus, setSystemFocus] = useState<
+    "home" | "activities" | "menu" | null
+  >(null);
+
 
   const focusedAppId = useMemo(() => {
     const visible = Object.values(windows).filter(w => !w.minimized);
@@ -41,17 +46,20 @@ export default function MobileDock() {
         px-4
       "
     >
-      {/* LEFT SHOW APPS / MENU */}
+
+      {/* LEFT RECENTS */}
       <DockBtn
-        title="Menu"
+        title="Activities"
         icon="/icons/show_apps.png"
         width={64}
         height={52}
         iconSize={38}
+        focused={systemFocus === "activities"}
         onClick={() => {
-          setMenuOpen(true);
-          closeActivities();
+          toggleActivities();
+          setSystemFocus("activities");
         }}
+
       />
       <MobileMenuPopup
         isOpen={menuOpen}
@@ -65,15 +73,39 @@ export default function MobileDock() {
         height={52}
         iconSize={52}
         icon="/dock_icons/home_icon.png"
-        focused={focusedAppId === "home"}
+        focused={
+          systemFocus === "home" ||
+          (systemFocus === null && focusedAppId === "home")
+        }
         onClick={() => {
           minimizeAll();
           closeActivities();
+          setSystemFocus("home");
         }}
+
+      />
+
+      {/* RIGHT Menu */}
+      <DockBtn
+        title="Menu"
+        icon="/icons/show_apps.png"
+        width={64}
+        height={52}
+        iconSize={38}
+        focused={systemFocus === "menu"}
+        onClick={() => {
+          setMenuOpen(true);
+          closeActivities();
+          setSystemFocus("menu");
+        }}
+      />
+      <MobileMenuPopup
+        isOpen={menuOpen}
+        onClose={() => setMenuOpen(false)}
       />
 
       {/* RIGHT SETTINGS */}
-      <DockBtn
+      {/* <DockBtn
         title="Settings"
         width={64}
         height={52}
@@ -84,7 +116,7 @@ export default function MobileDock() {
           open("settings");
           closeActivities();
         }}
-      />
+      /> */}
     </div>
   );
 }
@@ -116,7 +148,7 @@ function DockBtn({
       className="
         relative
         flex items-center justify-center
-        rounded-lg
+        rounded-2xl
         hover:bg-[var(--os-hover)]
       "
     >

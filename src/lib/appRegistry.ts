@@ -15,6 +15,55 @@ export type AppDefinition = {
 };
 
 export const appRegistry: Record<string, AppDefinition> = {
+
+  show_apps: {
+    id: "show_apps",
+    title: "Show Apps",
+    icon: "/icons/show_apps.png",
+    component: dynamic(() => import("@/components/apps/ShowAppsApp"), { ssr: false }),
+    showInDock: false,
+    showInAppSwitcher: false,
+  },
+
+  profile: {
+    id: "profile",
+    title: "Profile",
+    icon: "/icons/profile_icon.png",
+    component: dynamic(() => import("@/components/apps/ProfileApp")),
+    showInAppSwitcher: true,
+  },
+
+  appearance: {
+    id: "appearance",
+    title: "Appearance",
+    icon: "/icons/themes_icon.png",
+    component: dynamic(() => import("@/components/apps/AppearanceApp"), { ssr: false }),
+    showInAppSwitcher: true,
+  },
+
+  feedback: {
+    id: "feedback",
+    title: "Feedback",
+    icon: "/icons/thems_icon.png",
+    component: dynamic(() => import("@/components/apps/FeedbackApp"), { ssr: false }),
+    showInAppSwitcher: true,
+  },
+
+  help: {
+    id: "help",
+    title: "Help",
+    icon: "/icons/thems_icon.png",
+    component: dynamic(() => import("@/components/apps/HelpApp"), { ssr: false }),
+    showInAppSwitcher: true,
+  },
+
+  activities: {
+    id: "activities",
+    title: "Activities",
+    icon: "/icons/activities_icon.png",
+    showInAppSwitcher: true,
+  },
+
   home: {
     id: "home",
     title: "Home",
@@ -85,54 +134,6 @@ export const appRegistry: Record<string, AppDefinition> = {
     component: dynamic(() => import("@/components/settings/SettingsShell"), { ssr: false }),
     defaultSize: { width: 1000, height: 700 },
     showInDock: true,
-    showInAppSwitcher: true,
-  },
-
-  show_apps: {
-    id: "show_apps",
-    title: "Show Apps",
-    icon: "/icons/show_apps.png",
-    component: dynamic(() => import("@/components/apps/ShowAppsApp"), { ssr: false }),
-    showInDock: false,
-    showInAppSwitcher: false,
-  },
-
-  profile: {
-    id: "profile",
-    title: "Profile",
-    icon: "/icons/profile_icon.png",
-    component: dynamic(() => import("@/components/apps/ProfileApp")),
-    showInAppSwitcher: true,
-  },
-
-  appearance: {
-    id: "appearance",
-    title: "Appearance",
-    icon: "/icons/themes_icon.png",
-    component: dynamic(() => import("@/components/apps/AppearanceApp"), { ssr: false }),
-    showInAppSwitcher: true,
-  },
-
-  feedback: {
-    id: "feedback",
-    title: "Feedback",
-    icon: "/icons/thems_icon.png",
-    component: dynamic(() => import("@/components/apps/FeedbackApp"), { ssr: false }),
-    showInAppSwitcher: true,
-  },
-
-  help: {
-    id: "help",
-    title: "Help",
-    icon: "/icons/thems_icon.png",
-    component: dynamic(() => import("@/components/apps/HelpApp"), { ssr: false }),
-    showInAppSwitcher: true,
-  },
-
-  activities: {
-    id: "activities",
-    title: "Activities",
-    icon: "/icons/activities_icon.png",
     showInAppSwitcher: true,
   },
 

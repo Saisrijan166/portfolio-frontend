@@ -71,7 +71,6 @@ export default function ActivitiesGrid({
                                 stiffness: 260,
                                 damping: 10,
                             }}
-                            whileTap={{ scale: 0.97 }}
                             className="
                                 relative group rounded-lg
                                 bg-[var(--os-bg)]/80

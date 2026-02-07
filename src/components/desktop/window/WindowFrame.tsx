@@ -135,7 +135,7 @@ export default function WindowFrame({ win }: Props) {
 
             </div>
 
-            <div className="flex-1 overflow-auto bg-[var(--os-bg)] text-[var(--os-text)]/50">
+            <div className="flex-1 overflow-auto bg-[var(--os-bg)]">
                 {AppComponent && <AppComponent appId={win.appId} />}
             </div>
         </motion.div>

@@ -55,7 +55,7 @@ export default function DesktopWidgetLayer() {
             </div>}
 
             {/* Bottom right */}
-            {lastUpdateWidget &&<div className="absolute bottom-4 right-1">
+            {lastUpdateWidget &&<div className="absolute bottom-15 lg:bottom-4 mb-2 lg:mb-0 right-1">
                 <SystemUpdateWidget />
             </div>}
         </div>

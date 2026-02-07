@@ -126,6 +126,11 @@ export default function ShowAppsPanel({
                                         minimizeAll();
                                         return;
                                     }
+                                    if (app.id === "activities") {
+                                        useActivitiesStore.getState().toggleActivities();
+                                        return;
+                                    }
+
                                     openApp(app.id);
                                     onAppOpen?.();
                                 }}

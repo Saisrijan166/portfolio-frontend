@@ -128,4 +128,12 @@ export const appRegistry: Record<string, AppDefinition> = {
     component: dynamic(() => import("@/components/apps/HelpApp"), { ssr: false }),
     showInAppSwitcher: true,
   },
+
+  activities: {
+    id: "activities",
+    title: "Activities",
+    icon: "/icons/activities_icon.png",
+    showInAppSwitcher: true,
+  },
+
 };

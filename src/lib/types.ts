@@ -24,6 +24,7 @@ export type WindowInstance = {
   zIndex: number;
   minimized: boolean;
   maximized: boolean;
+  element: React.ReactNode;
 };
 
 export type WindowManagerFns = {
@@ -118,7 +119,7 @@ export type ShortcutAction =
   | "WINDOW_CLOSE"
   | "MOVE_BTW_WINDOWS"
   | "WINDOW_RECENT";
-  
+
 export type KeyboardShortcut = {
   action: ShortcutAction;
   combo: {
@@ -134,9 +135,9 @@ export type AppBaseProps = {
 };
 
 export type HelpItem = {
-    id: string;
-    title: string;
-    content: React.ReactNode;
+  id: string;
+  title: string;
+  content: React.ReactNode;
 };
 
 export type SystemInfoRow = {

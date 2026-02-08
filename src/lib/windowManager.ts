@@ -1,5 +1,7 @@
 // src/lib/windowManager.ts
+
 import { create } from "zustand";
+import React from "react";
 import { windowRegistry } from "./windowRegistry";
 import { windowSizeMap } from "@/data/windowSize";
 import { WindowInstance, WindowManagerFns } from "./types";
@@ -20,32 +22,39 @@ export const useWindowManager = create<Store>((set, get) => ({
 
   open: (appId) =>
     set((s) => {
-      if (!windowRegistry[appId]) return s;
-      const shouldForceMaximize = appId === "settings";
+      const entry = windowRegistry[appId];
+      if (!entry?.component) return s;
 
       const id = `win-${appId}`;
+
       if (s.windows[id]) {
-        const win = s.windows[id];
-        win.minimized = false;
+        s.windows[id].minimized = false;
         get().focus(id);
         return { windows: { ...s.windows } };
       }
 
       const z = s.topZ + 1;
-      const isMobile = typeof window !== "undefined" && window.innerWidth <= 640;
-
       const vw = window.innerWidth;
       const vh = window.innerHeight;
+      const isMobile = vw <= 640;
 
       const sizeConfig = windowSizeMap[appId];
 
       const width = sizeConfig
-        ? Math.max(sizeConfig.defaultSize.width * vw, sizeConfig.minSize?.width ?? 360)
+        ? Math.max(
+          sizeConfig.defaultSize.width * vw,
+          sizeConfig.minSize?.width ?? 360
+        )
         : Math.min(vw * 0.7, 800);
 
       const height = sizeConfig
-        ? Math.max(sizeConfig.defaultSize.height * vh, sizeConfig.minSize?.height ?? 300)
+        ? Math.max(
+          sizeConfig.defaultSize.height * vh,
+          sizeConfig.minSize?.height ?? 300
+        )
         : Math.min(vh * 0.6, 500);
+
+      const App = entry.component;
 
       return {
         topZ: z,
@@ -54,17 +63,19 @@ export const useWindowManager = create<Store>((set, get) => ({
           [id]: {
             id,
             appId,
+            element: React.createElement(App, { appId }),
             x: (vw - width) / 3,
             y: (vh - height) / 2,
             width,
             height,
             zIndex: z,
             minimized: false,
-            maximized: isMobile || shouldForceMaximize
-          }
-        }
+            maximized: isMobile || appId === "settings",
+          },
+        },
       };
     }),
+
 
   minimize: (id) =>
     set((s) => {

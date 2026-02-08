@@ -24,8 +24,6 @@ export default function WindowFrame({ win }: Props) {
     const app = windowRegistry[win.appId];
     if (!app || win.minimized) return null;
 
-    const AppComponent = app.component;
-
     const maximized = win.maximized || isForcedMax;
 
     const { style } = resolveWindowLayout({
@@ -135,8 +133,11 @@ export default function WindowFrame({ win }: Props) {
 
             </div>
 
-            <div className="flex-1 overflow-auto bg-[var(--os-bg)]">
-                {AppComponent && <AppComponent appId={win.appId} />}
+            <div
+                id={`window-preview-${win.appId}`}
+                className="flex-1 overflow-auto bg-[var(--os-bg)]"
+            >
+                {win.element}
             </div>
         </motion.div>
     );

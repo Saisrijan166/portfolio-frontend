@@ -2,16 +2,16 @@
 
 import { useWindowManager } from "@/lib/windowManager";
 import { windowRegistry } from "@/lib/windowRegistry";
+import { useWindowSnapshot } from "@/hooks/useWindowSnapshot";
 
 export default function ActivityWindowPreview({ appId }: { appId: string }) {
+    const snapshotRef = useWindowSnapshot(appId);
     const windows = useWindowManager(s => s.windows);
     const win = Object.values(windows).find(w => w.appId === appId);
     if (!win) return null;
 
     const entry = windowRegistry[appId];
     if (!entry?.component) return null;
-
-    const App = entry.component;
 
     const width = entry.defaultSize?.width ?? 900;
     const height = entry.defaultSize?.height ?? 600;
@@ -44,13 +44,13 @@ export default function ActivityWindowPreview({ appId }: { appId: string }) {
             >
                 {/* REAL WINDOW VIEWPORT */}
                 <div
+                    ref={snapshotRef}
                     className="text-xl bg-[var(--os-bg)] overflow-hidden"
                     style={{
                         width,
                         height,
                     }}
                 >
-                    <App appId={entry.id} />
                 </div>
             </div>
         </div>

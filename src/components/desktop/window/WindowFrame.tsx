@@ -22,7 +22,7 @@ export default function WindowFrame({ win }: Props) {
     const isForcedMax = isMobile;
 
     const app = windowRegistry[win.appId];
-    if (!app || win.minimized) return null;
+    if (!app ) return null;
 
     const maximized = win.maximized || isForcedMax;
 
@@ -63,6 +63,7 @@ export default function WindowFrame({ win }: Props) {
             `}
             style={{
                 ...style,
+                display: win.minimized ? "none" : "flex",
                 zIndex: win.zIndex,
                 borderRadius: maximized ? 0 : 10
             }}

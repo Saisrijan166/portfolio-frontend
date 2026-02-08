@@ -56,7 +56,7 @@ export default function DesktopQuickActions() {
           <Image
             src="/icons/wallpaper_icon.png"
             alt="Theme"
-            width={35}
+            width={isMobile ? 22 : 35}
             height={40}
             className="
             object-contain
@@ -98,7 +98,7 @@ export default function DesktopQuickActions() {
           <Image
             src="/icons/themess_icon.png"
             alt="Theme"
-            width={35}
+            width={isMobile ? 22 : 35}
             height={40}
             className="
             object-contain
@@ -140,7 +140,7 @@ export default function DesktopQuickActions() {
           <Image
             src="/icons/chat_icon.png"
             alt="Chat"
-            width={35}
+            width={isMobile ? 22 : 35}
             height={40}
             className="
             object-contain

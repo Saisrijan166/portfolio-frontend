@@ -8,7 +8,7 @@ export const windowSizeMap: Record<string, WindowSizeConfig> = {
   },
 
   about: {
-    defaultSize: { width: 0.6, height: 0.6 },
+    defaultSize: { width: 0.6, height: 0.65 },
     minSize: { width: 480, height: 420 }
   },
 

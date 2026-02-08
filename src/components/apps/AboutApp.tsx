@@ -3,6 +3,7 @@
 "use client";
 
 import Image from "next/image";
+import { memo } from "react";
 import { MapPin, Briefcase, Calendar } from "lucide-react";
 import { AppActions } from "@/components/system/AppActions";
 import { useWindowManager } from "@/lib/windowManager";
@@ -17,9 +18,9 @@ const ICONS = {
 
 export default function AboutApp() {
   const APP_ID = "about";
-  const WINDOW_ID = `win-${APP_ID}`;
-  const { windows } = useWindowManager();
-  const isMaximized = windows[WINDOW_ID]?.maximized;
+  const isMaximized = useWindowManager(
+    (state) => state.windows[`win-about`]?.maximized
+  );
   const { isMobile } = useDeviceType();
 
   return (
@@ -80,68 +81,11 @@ export default function AboutApp() {
           ))}
         </section>
 
-
-
-        <section className="space-y-4">
-          <h2 className="text-lg font-medium tracking-wide">Academic Journey</h2>
-
-          <div className="relative pl-6 space-y-6">
-            {/* vertical line */}
-            <div className="absolute left-[8px] top-0 h-full w-px bg-[var(--os-border)]/90 shadow-sm" />
-
-            {aboutContent.education.map((edu) => (
-              <div key={edu.level} className="relative group">
-                {/* timeline dot */}
-                <div className="absolute left-0 top-2 h-4.5 w-3 rounded-full border-2 border-[var(--os-border)] bg-[var(--os-bg)] shadow-sm
-                  group-hover:scale-160 transition-transform"
-                />
-
-                {/* content */}
-                <div
-                  className={`
-                    ${!isMobile && isMaximized ? "w-[35%]" : "w-full"}
-                    ml-6
-                    bg-[var(--os-bg)]/6 p-4 space-y-1
-                    transition-all
-                    origin-left
-                    group-hover:bg-[var(--os-bg)]/10
-                    group-hover:scale-[1.25]
-                  `}
-                >
-
-                  <div className="flex items-center gap-3">
-                    <span className="text-sm uppercase tracking-wide text-[var(--os-text)]/50">
-                      {edu.level}
-                    </span>
-
-                    <span className="text-[13px] text-[var(--os-text)]/40">|</span>
-
-                    <span className="text-[13px]  text-[var(--os-text)]/50">
-                      {edu.duration}
-                    </span>
-                  </div>
-
-
-                  <h3 className="text-[14px] font-medium">
-                    {edu.degree}
-                  </h3>
-
-                  <p className="text-[13px] text-[var(--os-text)]/70">
-                    {edu.institute}, {edu.location}
-                  </p>
-
-                  <p className="text-[14px] text-[var(--os-text)]/60">
-                    {edu.scoreLabel}:{" "}
-                    <span className="font-medium text-[var(--os-text)]/85">
-                      {edu.scoreValue}
-                    </span>
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
+        <EducationTimeline
+          education={aboutContent.education}
+          isMaximized={isMaximized}
+          isMobile={isMobile}
+        />
 
         {/* Principles */}
         <section className="space-y-4">
@@ -174,7 +118,7 @@ export default function AboutApp() {
 }
 
 
-function InfoRow({
+const InfoRow = memo(function InfoRow({
   icon,
   label,
   value,
@@ -192,9 +136,9 @@ function InfoRow({
       <span className="text-sm font-medium text-[var(--os-text)]/85">{value}</span>
     </div>
   );
-}
+});
 
-function PrincipleCard({
+const PrincipleCard = memo(function PrincipleCard({
   title,
   description,
 }: {
@@ -209,4 +153,74 @@ function PrincipleCard({
       </p>
     </div>
   );
-}
+});
+
+const EducationTimeline = memo(function EducationTimeline({
+  education,
+  isMaximized,
+  isMobile,
+}: {
+  education: typeof aboutContent.education;
+  isMaximized: boolean;
+  isMobile: boolean;
+}) {
+  return (
+    <section className="space-y-4">
+      <h2 className="text-lg font-medium tracking-wide">Academic Journey</h2>
+
+      <div className="relative pl-6 space-y-6">
+        {/* vertical line */}
+        <div className="absolute left-[8px] top-0 h-full w-px bg-[var(--os-border)]/90 shadow-sm" />
+
+        {education.map((edu) => (
+          <div key={edu.level} className="relative group">
+            {/* timeline dot */}
+            <div className="absolute left-0 top-2 h-4.5 w-3 rounded-full border-2 border-[var(--os-border)] bg-[var(--os-bg)] shadow-sm
+                  group-hover:scale-160 transition-transform"
+            />
+
+            {/* content */}
+            <div
+              className={`
+                    ${!isMobile && isMaximized ? "w-[35%]" : "w-[80%]"}
+                    ml-6
+                    bg-[var(--os-bg)]/6 p-4 space-y-1
+                    transition-all
+                    origin-left
+                    group-hover:bg-[var(--os-bg)]/10
+                    group-hover:scale-[1.25]    
+                  `}
+            >
+              <div className="flex items-center gap-3">
+                <span className="text-sm uppercase tracking-wide text-[var(--os-text)]/50">
+                  {edu.level}
+                </span>
+
+                <span className="text-[13px] text-[var(--os-text)]/40">|</span>
+
+                <span className="text-[13px]  text-[var(--os-text)]/50">
+                  {edu.duration}
+                </span>
+              </div>
+
+              <h3 className="text-[14px] font-medium">
+                {edu.degree}
+              </h3>
+
+              <p className="text-[13px] text-[var(--os-text)]/70">
+                {edu.institute}, {edu.location}
+              </p>
+
+              <p className="text-[14px] text-[var(--os-text)]/60">
+                {edu.scoreLabel}:{" "}
+                <span className="font-medium text-[var(--os-text)]/85">
+                  {edu.scoreValue}
+                </span>
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+});

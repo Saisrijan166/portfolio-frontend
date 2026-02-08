@@ -4,10 +4,13 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { experienceData } from "@/data/portfolioContent/experienceContent";
+import { AppActions } from "@/components/system/AppActions";
+import { experienceContent } from "@/data/portfolioContent/experienceContent";
 
 export default function ExperienceApp() {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
+
+  const APP_ID = "experience";
 
   const toggleExpand = (index: number) =>
     setExpandedIndex(expandedIndex === index ? null : index);
@@ -16,15 +19,15 @@ export default function ExperienceApp() {
 
     <div className=" max-w-3xl space-y-8 mx-auto mt-5 mb-4 p-4 bg-[var(--os-bg)] text-[var(--os-text)]">
       <header className="space-y-1">
-        <h2 className="text-base lg:text-[18px] font-semibold font-semibold tracking-wide opacity-80">Professional Experience</h2>
+        <h2 className="text-base lg:text-[18px] font-semibold font-semibold tracking-wide opacity-80">{experienceContent.header.title}</h2>
 
         <p className="text-xs lg:text-sm text-[var(--os-text)]/60">
-          A showcase of my roles, responsibilities, achievements, and skills across past projects and positions
+          {experienceContent.header.subtitle}
         </p>
       </header>
 
       <ul className="space-y-5">
-        {experienceData.map((entry, index) => (
+        {experienceContent.experiences.map((entry, index) => (
           <li
             key={index}
             className={`relative border rounded-lg p-5 transition-all duration-300 
@@ -97,6 +100,14 @@ export default function ExperienceApp() {
           </li>
         ))}
       </ul>
+      {/* Actions */}
+      <div className="pt-10">
+        <AppActions
+          actions={experienceContent.actions}
+          parentAppId={APP_ID}
+        />
+      </div>
+
     </div>
   );
 }

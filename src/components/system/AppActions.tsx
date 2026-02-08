@@ -28,8 +28,8 @@ export function AppActions({
                 pt-6 pb-2
                 flex flex-wrap gap-3
                 border-t border-orange-500
-                transition-all gap-3
-                ${isMaximized ? "lg:gap-8 lg:pb-4 " : "lg:gap-4"}
+                transition-all gap-3 opacity-80
+                ${isMaximized ? "lg:gap-7 lg:pb-4 " : "lg:gap-4"}
             `}
         >
             {actions.map((action) => (

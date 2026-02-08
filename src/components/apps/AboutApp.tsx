@@ -146,7 +146,7 @@ const PrincipleCard = memo(function PrincipleCard({
   description: string;
 }) {
   return (
-    <div className="rounded-xl border border-[var(--os-border)]/80 bg-[var(--os-bg)]/5 p-3 lg:p-4 space-y-2">
+    <div className="rounded-2xl border border-[var(--os-border)]/80 bg-[var(--os-bg)]/5 p-3 lg:p-4 space-y-2">
       <h3 className="text-sm font-medium">{title}</h3>
       <p className="text-xs leading-relaxed text-[var(--os-text)]/70">
         {description}

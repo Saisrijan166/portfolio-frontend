@@ -1,8 +1,11 @@
+// src/components/desktop/DesktopQuickActions.tsx
+
 "use client";
 
 import { useState, useEffect, lazy, memo } from "react";
 import { useDeviceType } from "@/hooks";
 import Image from "next/image";
+import { useWindowManager } from "@/lib/windowManager";
 
 const ThemeSidebar = lazy(() => import("./popups/ThemeSidebar"));
 const ChatSidebar = lazy(() => import("./popups/ChatSidebar"));
@@ -26,6 +29,10 @@ export default function DesktopQuickActions() {
       import("./popups/WallpaperSidebar"),
     ]);
   }, []);
+
+  const activeWindows = useWindowManager.getState().getActiveApps();
+
+  if (isMobile && activeWindows.length > 0) return null;
 
   return (
     <>
@@ -56,7 +63,7 @@ export default function DesktopQuickActions() {
           <Image
             src="/icons/wallpaper_icon.png"
             alt="Theme"
-            width={isMobile ? 22 : 35}
+            width={isMobile ? 32 : 35}
             height={40}
             className="
             object-contain
@@ -98,7 +105,7 @@ export default function DesktopQuickActions() {
           <Image
             src="/icons/themess_icon.png"
             alt="Theme"
-            width={isMobile ? 22 : 35}
+            width={isMobile ? 32 : 35}
             height={40}
             className="
             object-contain
@@ -140,7 +147,7 @@ export default function DesktopQuickActions() {
           <Image
             src="/icons/chat_icon.png"
             alt="Chat"
-            width={isMobile ? 22 : 35}
+            width={isMobile ? 32 : 35}
             height={40}
             className="
             object-contain

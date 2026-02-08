@@ -136,7 +136,7 @@ export default function WindowFrame({ win }: Props) {
 
             <div
                 id={`window-preview-${win.appId}`}
-                className="flex-1 overflow-auto bg-[var(--os-bg)]"
+                className="flex-1 overflow-auto no-scrollbar bg-[var(--os-bg)]"
             >
                 {win.element}
             </div>

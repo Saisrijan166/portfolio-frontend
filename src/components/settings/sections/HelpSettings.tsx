@@ -12,10 +12,10 @@ export default function HelpSettings() {
     return (
         <div className="max-w-3xl mx-auto space-y-8 mt-4 mb-4">
             <header className="space-y-1">
-                <h2 className="text-base lg:text-[18px] font-semibold font-semibold tracking-wide opacity-80">Window Management</h2>
+                <h2 className="text-base lg:text-[18px] font-semibold font-semibold tracking-wide opacity-80">Help & Tips</h2>
 
                 <p className="text-xs lg:text-sm text-[var(--os-text)]/60">
-                    Control how application windows behave
+                    Find helpful tips and guidance on using different features of the system
                 </p>
             </header>
 

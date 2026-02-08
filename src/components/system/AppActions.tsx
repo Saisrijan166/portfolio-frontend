@@ -27,7 +27,7 @@ export function AppActions({
         className={`
                 pt-6 pb-2
                 flex flex-wrap gap-3
-                border-t-2 border-[var(--os-border)]
+                border-t border-orange-500
                 transition-all gap-3
                 ${isMaximized ? "lg:gap-8 lg:pb-4 " : "lg:gap-4"}
             `}

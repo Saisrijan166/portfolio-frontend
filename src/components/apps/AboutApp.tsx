@@ -24,12 +24,12 @@ export default function AboutApp() {
   const { isMobile } = useDeviceType();
 
   return (
-    <div className="h-full px-4 pt-4 w-full overflow-y-auto no-scrollbar bg-[var(--os-bg)] text-[var(--os-text)]">
+    <div className="h-full px-4 lg:px-6 pt-4 w-full overflow-y-auto no-scrollbar bg-[var(--os-bg)] text-[var(--os-text)]">
       <div className={`px-3 py-6 sm:px-6 lg:px-10 ${isMaximized && !isMobile ? "space-y-15" : "space-y-10"}`}>
 
         {/* Profile */}
         <section className="flex flex-col gap-6 sm:flex-row sm:items-center">
-          <div className="relative h-28 w-28 shrink-0 rounded-xl overflow-hidden border border-[var(--os-border)]/10 bg-[var(--os-bg)]/20">
+          <div className="relative h-32 w-32 shrink-0 rounded-xl overflow-hidden shadow-2xl border-l-3 border-b-3 border-1 border-[var(--os-border)]/80 bg-[var(--os-bg)]/20">
             <Image
               src={aboutContent.profile.image}
               alt="Profile"
@@ -69,12 +69,12 @@ export default function AboutApp() {
         </section>
 
         {/* About */}
-        <section className="space-y-4">
-          <h2 className="text-lg font-medium tracking-wide">About Me</h2>
+        <section className="space-y-4 border-t-3 border-[var(--os-border)] pt-8 border-dashed">
+          <h2 className="text-lg font-medium uppercase tracking-wide">About Me</h2>
           {aboutContent.about.map((text, i) => (
             <p
               key={i}
-              className="text-sm leading-relaxed text-[var(--os-text)]/80"
+              className="text-[14px] lg:text-[15px] leading-relaxed text-[var(--os-text)]/80"
             >
               {text}
             </p>
@@ -88,8 +88,8 @@ export default function AboutApp() {
         />
 
         {/* Principles */}
-        <section className="space-y-4">
-          <h2 className="text-lg font-medium tracking-wide">Principles</h2>
+        <section className="space-y-4 border-t-3 border-[var(--os-border)] pt-8 border-dashed">
+          <h2 className="text-lg font-medium uppercase tracking-wide">Principles</h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {aboutContent.principles.map((p) => (
@@ -146,7 +146,7 @@ const PrincipleCard = memo(function PrincipleCard({
   description: string;
 }) {
   return (
-    <div className="rounded-xl border border-[var(--os-border)]/10 bg-[var(--os-bg)]/5 p-4 space-y-2">
+    <div className="rounded-xl border border-[var(--os-border)]/80 bg-[var(--os-bg)]/5 p-3 lg:p-4 space-y-2">
       <h3 className="text-sm font-medium">{title}</h3>
       <p className="text-xs leading-relaxed text-[var(--os-text)]/70">
         {description}
@@ -165,12 +165,12 @@ const EducationTimeline = memo(function EducationTimeline({
   isMobile: boolean;
 }) {
   return (
-    <section className="space-y-4">
-      <h2 className="text-lg font-medium tracking-wide">Academic Journey</h2>
+    <section className="space-y-4 border-t-3 border-[var(--os-border)] pt-8 border-dashed">
+      <h2 className="text-lg font-medium uppercase tracking-wide">Academic Journey</h2>
 
       <div className="relative pl-6 space-y-6">
         {/* vertical line */}
-        <div className="absolute left-[8px] top-0 h-full w-px bg-[var(--os-border)]/90 shadow-sm" />
+        <div className="absolute left-[8px] top-0 h-full w-px bg-[var(--os-border)]/80 shadow-sm" />
 
         {education.map((edu) => (
           <div key={edu.level} className="relative group">

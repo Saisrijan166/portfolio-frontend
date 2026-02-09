@@ -48,13 +48,11 @@ function ChatSidebar({
 
             ${open
                         ? "translate-x-0 translate-y-0"
-                        : isMobile
-                            ? "translate-y-full"
-                            : "translate-x-full"
+                        : "translate-x-full"
                     }
             `}
                 style={{
-                    top: isMobile ? undefined : TOPBAR_HEIGHT,
+                    top: isMobile ? M_TOPBAR_HEIGHT : TOPBAR_HEIGHT,
                     paddingBottom: isMobile ? M_DOCK_HEIGHT + 18 : undefined,
                     height: isMobile
                         ? `calc(100vh - ${M_TOPBAR_HEIGHT}px)`

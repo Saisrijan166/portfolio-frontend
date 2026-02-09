@@ -49,9 +49,7 @@ function ThemeSidebar({
 
                 ${open
                         ? "translate-x-0 translate-y-0"
-                        : isMobile
-                            ? "translate-y-full"
-                            : "translate-x-full"
+                        : "translate-x-full"
                     }
                     `}
                 style={{

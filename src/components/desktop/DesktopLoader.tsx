@@ -1,3 +1,5 @@
+// src/components/desktop/DesktopLoader.tsx
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -14,11 +16,11 @@ export default function DesktopLoader() {
     const typeWriter = (text: string, i = 0) => {
         if (i <= text.length) {
             setTypingText(text.substring(0, i));
-            setTimeout(() => typeWriter(text, i + 1), 25);
+            setTimeout(() => typeWriter(text, i + 1), 20);
         } else {
             setTimeout(() => {
                 setVisible(false);
-            }, 2000);
+            }, 1000);
         }
     };
 

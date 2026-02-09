@@ -53,7 +53,7 @@ function ChatSidebar({
             `}
                 style={{
                     top: isMobile ? M_TOPBAR_HEIGHT : TOPBAR_HEIGHT,
-                    paddingBottom: isMobile ? M_DOCK_HEIGHT : undefined,
+                    paddingBottom: isMobile ? M_DOCK_HEIGHT + 18 : undefined,
                     height: isMobile
                         ? `calc(100vh - ${M_TOPBAR_HEIGHT}px - ${M_DOCK_HEIGHT}px)`
                         : `calc(100vh - ${TOPBAR_HEIGHT}px)`,

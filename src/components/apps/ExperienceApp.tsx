@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { AppActions } from "@/components/system/AppActions";
 import { experienceContent } from "@/data/portfolioContent/experienceContent";
 import ExperienceTimelineGraph from "@/components/apps/experience/ExperienceTimelineGraph";
+import { AcademicJourney } from "@/components/apps/experience/AcademicJourney";
 
 export default function ExperienceApp() {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
@@ -18,7 +19,7 @@ export default function ExperienceApp() {
 
   return (
 
-    <div className=" max-w-3xl space-y-8 mx-auto mt-5 mb-4 p-4 bg-[var(--os-bg)] text-[var(--os-text)]">
+    <div className=" max-w-3xl space-y-8 mx-auto mt-3 lg:mt-5 lg:p-4 p-6 bg-[var(--os-bg)] text-[var(--os-text)]">
       <header className="space-y-1">
         <h2 className="text-base lg:text-[18px] font-semibold font-semibold tracking-wide opacity-80">{experienceContent.header.title}</h2>
 
@@ -106,8 +107,10 @@ export default function ExperienceApp() {
       {/* Experience Graph */}
       <ExperienceTimelineGraph />
 
+      <AcademicJourney />
+
       {/* Actions */}
-      <div className="pt-10">
+      <div className="pt-3 lg:pt-8">
         <AppActions
           actions={experienceContent.actions}
           parentAppId={APP_ID}

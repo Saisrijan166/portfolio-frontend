@@ -19,7 +19,7 @@ export default function ExperienceTimelineGraph() {
   );
 
   return (
-    <div className="space-y-5 pt-4">
+    <div className="space-y-5 pt-2 pb-4 lg:pb-6">
       {/* Title */}
       <div className="text-sm uppercase tracking-wider font-medium opacity-80 items-center justify-center flex gap-2">
         Experience Timeline

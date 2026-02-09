@@ -1,3 +1,4 @@
+import ExperienceApp from "@/components/apps/ExperienceApp";
 import { SystemTheme } from "@/lib/themes";
 
 export const TOOLTIP = {
@@ -54,13 +55,15 @@ export const TOOLTIP = {
 
     MY_PROFILE: "It's me",
 
-
+    CURR_POS : "Current Position ( click for more details )",
+    MORE_DETAILS: "Click for more details",
 
 
 
     // Dock / element tooltips
 
     DOCK_ITEM: (title: string) => title,
+    EXPERIENCE_TIMELINE: (title: string) => title,
 
 } as const;
 

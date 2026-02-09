@@ -6,6 +6,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { AppActions } from "@/components/system/AppActions";
 import { experienceContent } from "@/data/portfolioContent/experienceContent";
+import ExperienceTimelineGraph from "@/components/apps/experience/ExperienceTimelineGraph";
 
 export default function ExperienceApp() {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
@@ -30,6 +31,7 @@ export default function ExperienceApp() {
         {experienceContent.experiences.map((entry, index) => (
           <li
             key={index}
+            data-tooltip={expandedIndex !== index ? (entry.isCurrent ? "CURR_POS" : "MORE_DETAILS") : ""}
             className={`relative border rounded-lg p-5 transition-all duration-300 
                         ${entry.isCurrent ? "border-orange-500 " : "border-gray-600/30"}`}
           >
@@ -100,6 +102,10 @@ export default function ExperienceApp() {
           </li>
         ))}
       </ul>
+
+      {/* Experience Graph */}
+      <ExperienceTimelineGraph />
+
       {/* Actions */}
       <div className="pt-10">
         <AppActions

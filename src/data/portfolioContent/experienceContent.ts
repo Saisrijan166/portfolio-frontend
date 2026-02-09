@@ -4,7 +4,7 @@ export const experienceContent = {
     header: {
         title: "Professional Experience",
         subtitle:
-            "A showcase of my roles, responsibilities, achievements, and skills across past projects and positions",
+            "A showcase of my roles, responsibilities, achievements, and skills across past projects and positions ( click on each entry to expand details )",
     },
 
     experiences: [
@@ -13,6 +13,10 @@ export const experienceContent = {
             company: "Xyz",
             role: "AI Researcher",
             duration: "Jan 2023 – Present",
+
+            startYear: 2025,
+            endYear: 2026,
+
             isCurrent: true,
 
             responsibilities: [
@@ -35,6 +39,10 @@ export const experienceContent = {
             role: "Frontend Developer",
             duration: "Jun 2021 – Dec 2022",
 
+            startYear: 2022,
+            endYear: 2025,
+
+
             responsibilities: [
                 "Designed responsive UI components.",
                 "Integrated APIs and optimized performance.",
@@ -54,6 +62,9 @@ export const experienceContent = {
             company: "StartupX",
             role: "Intern Developer",
             duration: "Jan 2020 – May 2021",
+
+            startYear: 2019,
+            endYear: 2022,
 
             responsibilities: [
                 "Built initial product MVP.",

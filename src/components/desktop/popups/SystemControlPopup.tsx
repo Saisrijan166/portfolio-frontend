@@ -5,6 +5,7 @@
 import { motion } from "framer-motion";
 import {
     Wifi,
+    WifiOff,
     Bluetooth,
     Moon,
     Sun,
@@ -92,8 +93,29 @@ export default function SystemControlPopup({
             {/* HEADER */}
             <div className="mt-2 flex items-center justify-between px-4 py-2">
                 <div className="flex items-center gap-2 text-sm font-semibold px-4 py-1 rounded-2xl bg-[var(--os-border)]/80">
-                    <BatteryIcon level={battery} charging={charging} />
-                    <span>{battery}%</span>
+                    <div className="flex items-center gap-1">
+                        <BatteryIcon level={battery} charging={charging} />
+                        <span>{battery}%</span>
+                    </div>
+                    {isMobile &&
+                        <>
+                            <button
+                                onClick={toggleWifi}
+                                className="cursor-pointer ml-1"
+                                data-tooltip={wifi ? "WIFI_ON" : "WIFI_OFF"}
+                            >
+                                {wifi ? <Wifi size={15} /> : <WifiOff size={14} />}
+                            </button>
+
+                            {isAirPlaneMode && (
+                                <Plane size={15} className="opacity-80 ml-1" />
+                            )}
+
+                            {bluetooth && (
+                                <Bluetooth size={14} className="opacity-80 ml-1" />
+                            )}
+                        </>
+                    }
                 </div>
 
                 <div className="flex items-center gap-3">

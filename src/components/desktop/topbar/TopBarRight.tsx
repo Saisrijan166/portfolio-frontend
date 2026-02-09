@@ -170,7 +170,7 @@ const TopBarRight = () => {
             </AnimatePresence>
 
             {/* Low battery popup */}
-            {!isMobile && lowBatteryPopup && (
+            {lowBatteryPopup && (
                 <div
                     className={`
                     fixed right-2 top-10

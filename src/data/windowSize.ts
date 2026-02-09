@@ -1,4 +1,5 @@
 // src/data/windowSize.ts
+
 import { WindowSizeConfig } from '@/lib/types';
 
 export const windowSizeMap: Record<string, WindowSizeConfig> = {
@@ -13,7 +14,7 @@ export const windowSizeMap: Record<string, WindowSizeConfig> = {
   },
 
   experience: {
-    defaultSize: { width: 0.7, height: 0.7 },
+    defaultSize: { width: 0.55, height: 0.7 },
     minSize: { width: 700, height: 500 }
   },
 

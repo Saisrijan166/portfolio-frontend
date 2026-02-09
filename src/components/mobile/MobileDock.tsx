@@ -1,3 +1,5 @@
+// src/components/mobile/MobileDock.tsx
+
 "use client";
 
 import { motion } from "framer-motion";
@@ -5,31 +7,19 @@ import Image from "next/image";
 import { useDeviceType } from "@/hooks";
 import { useWindowManager } from "@/lib/windowManager";
 import { useActivitiesStore } from "@/store/useActivitiesStore";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import MobileMenuPopup from "./popups/MobileMenuPopup";
+import { useSystemFocus } from "@/hooks/useSystemFocus";
 
 export default function MobileDock() {
   const { isMobile } = useDeviceType();
-  const open = useWindowManager((s) => s.open);
-  const windows = useWindowManager((s) => s.windows);
   const minimizeAll = useWindowManager((s) => s.minimizeAll);
   const toggleActivities = useActivitiesStore(s => s.toggleActivities);
   const closeActivities = useActivitiesStore((s) => s.closeActivities);
 
   const [menuOpen, setMenuOpen] = useState(false);
-  const [systemFocus, setSystemFocus] = useState<
-    "home" | "activities" | "menu" | null
-  >(null);
-
-
-  const focusedAppId = useMemo(() => {
-    const visible = Object.values(windows).filter(w => !w.minimized);
-    if (!visible.length) return "home";
-
-    return visible.reduce((a, b) =>
-      a.zIndex > b.zIndex ? a : b
-    ).appId;
-  }, [windows]);
+  
+  const systemFocus = useSystemFocus(menuOpen);
 
   if (!isMobile) return null;
 
@@ -57,7 +47,6 @@ export default function MobileDock() {
         focused={systemFocus === "activities"}
         onClick={() => {
           toggleActivities();
-          setSystemFocus("activities");
         }}
 
       />
@@ -73,14 +62,10 @@ export default function MobileDock() {
         height={52}
         iconSize={52}
         icon="/dock_icons/home_icon.png"
-        focused={
-          systemFocus === "home" ||
-          (systemFocus === null && focusedAppId === "home")
-        }
+        focused={systemFocus === "home"}
         onClick={() => {
           minimizeAll();
           closeActivities();
-          setSystemFocus("home");
         }}
 
       />
@@ -96,7 +81,6 @@ export default function MobileDock() {
         onClick={() => {
           setMenuOpen(true);
           closeActivities();
-          setSystemFocus("menu");
         }}
       />
       <MobileMenuPopup

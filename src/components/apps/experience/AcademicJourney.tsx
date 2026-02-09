@@ -20,10 +20,10 @@ export const AcademicJourney = memo(function AcademicJourney() {
         <section className="space-y-8 border-t-3 border-[var(--os-border)] lg:pt-10 pt-8 border-dashed">
 
             <header className="space-y-1">
-                <h2 className="text-base lg:text-[18px] font-semibold font-semibold tracking-wide opacity-80">Academic Journey</h2>
+                <h2 className="text-base lg:text-[18px] font-semibold font-semibold tracking-wide opacity-80">{experienceContent.header.acdemicTitle}</h2>
 
                 <p className="text-xs lg:text-sm text-[var(--os-text)]/60">
-                    A timeline of my educational background, showcasing degrees, institutions, durations, and key achievements
+                    {experienceContent.header.academicSubtitle}
                 </p>
             </header>
 

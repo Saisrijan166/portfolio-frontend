@@ -2,9 +2,12 @@
 
 export const experienceContent = {
     header: {
-        title: "Professional Experience",
-        subtitle:
+        profExpTitle: "Professional Experience",
+        profExpSubtitle:
             "A showcase of my roles, responsibilities, achievements, and skills across past projects and positions ( click on each entry to expand details )",
+        acdemicTitle: "Academic Journey",
+        academicSubtitle:
+            "A timeline of my educational background, showcasing degrees, institutions, durations, and key achievements",
     },
 
     experiences: [

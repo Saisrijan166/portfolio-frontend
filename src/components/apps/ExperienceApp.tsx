@@ -21,10 +21,10 @@ export default function ExperienceApp() {
 
     <div className=" max-w-3xl space-y-8 mx-auto mt-3 lg:mt-5 lg:p-4 p-6 bg-[var(--os-bg)] text-[var(--os-text)]">
       <header className="space-y-1">
-        <h2 className="text-base lg:text-[18px] font-semibold font-semibold tracking-wide opacity-80">{experienceContent.header.title}</h2>
+        <h2 className="text-base lg:text-[18px] font-semibold font-semibold tracking-wide opacity-80">{experienceContent.header.profExpTitle}</h2>
 
         <p className="text-xs lg:text-sm text-[var(--os-text)]/60">
-          {experienceContent.header.subtitle}
+          {experienceContent.header.profExpSubtitle}
         </p>
       </header>
 

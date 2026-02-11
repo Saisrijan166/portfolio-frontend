@@ -58,6 +58,8 @@ export const TOOLTIP = {
     CURR_POS : "Current Position ( click for more details )",
     MORE_DETAILS: "Click for more details",
 
+    BACK: "Go back",
+    OPEN_DOCUMENT: "Select a PDF file to view it here",
 
 
     // Dock / element tooltips

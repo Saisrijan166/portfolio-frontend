@@ -63,5 +63,10 @@ export const windowSizeMap: Record<string, WindowSizeConfig> = {
     minSize: { width: 800, height: 500 }
   },
 
+  documentViewer: {
+    defaultSize: { width: 0.5, height: 0.75 },
+    minSize: { width: 700, height: 600 }
+  },
+
 };
 

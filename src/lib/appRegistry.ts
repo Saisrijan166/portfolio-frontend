@@ -64,6 +64,14 @@ export const appRegistry: Record<string, AppDefinition> = {
     showInAppSwitcher: true,
   },
 
+  documentViewer: {
+    id: "documentViewer",
+    title: "Document Viewer",
+    icon: "/icons/document_viewer_icon.png",
+    component: dynamic(() => import("@/components/apps/PdfViewerApp"), { ssr: false }),
+    showInAppSwitcher: true,
+  },
+
   home: {
     id: "home",
     title: "Home",

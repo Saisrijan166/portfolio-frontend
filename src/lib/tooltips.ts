@@ -30,10 +30,10 @@ export const TOOLTIP = {
     NOTIF_DISMISS: "Later",
 
     WINDOW_TITLE: "Title",
-    MINIMIZE: "Minimize ( ⇧ + M )",
-    MAXIMIZE: "Maximize (⇧ + ↑)",
-    RESTORE_DOWN: "Restore down (⇧ + ↓)",
-    CLOSE: "Close window (⇧ + W )",
+    MINIMIZE: "Minimize ( Shift + M )",
+    MAXIMIZE: "Maximize ( Shift + ↑ )",
+    RESTORE_DOWN: "Restore down ( Shift + ↓ )",
+    CLOSE: "Close window ( Shift + W )",
 
     SYSTEM_CONTROLS: "System Controls",
     SETTINGS: "Open settings",
@@ -61,11 +61,20 @@ export const TOOLTIP = {
     BACK: "Go back",
     OPEN_DOCUMENT: "Select a PDF file to view it here",
 
+    LIVE_PROJECT: "View live project",
+    SOURCE_CODE: "View project source code",
+    VIEW_DOCUMENT: "View project document",
+
+    NEXT_IMAGE: "Next image ( Right Arrow )",
+    PREV_IMAGE: "Previous image ( Left Arrow )",
+    CLOSE_IMAGE: "Close image viewer ( Esc )",
+    CLICK_IMAGE: "Click to view image",
 
     // Dock / element tooltips
 
     DOCK_ITEM: (title: string) => title,
     EXPERIENCE_TIMELINE: (title: string) => title,
+    PROJECT_NAME: (title: string) => title,
 
 } as const;
 

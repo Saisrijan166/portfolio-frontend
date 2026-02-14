@@ -1,0 +1,145 @@
+// src/components/apps/projects/ProjectDetailPanel.tsx
+
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import { projectsContent, ProjectItem } from "@/data/portfolioContent/projectsContent";
+import { ImageModal } from "./ImageModal";
+import { useWindowManager } from "@/lib/windowManager";
+import { useDocumentViewerStore } from "@/store/useDocumentViewerStore";
+import { AppActions } from "@/components/system/AppActions";
+
+type Props = {
+  item: ProjectItem | null;
+};
+
+export function ProjectDetailPanel({ item }: Props) {
+  const APP_ID = "projects";
+  const [previewIndex, setPreviewIndex] = useState<number | null>(null);
+  const { open } = useWindowManager();
+  const { openDocument } = useDocumentViewerStore();
+
+  if (!item)
+    return (
+      <div className="flex items-center justify-center h-full opacity-50 text-lg">
+        Select a project to view details
+      </div>
+    );
+
+  return (
+    <div className="p-4 lg:p-8 space-y-6 lg:space-y-8 overflow-y-auto no-scrollbar h-full">
+
+      <div>
+        <h2 className="text-lg font-semibold opacity-80">{item.name}</h2>
+        <div className="h-px bg-[var(--os-border)] mt-1 opacity-50" />
+      </div>
+
+      <div className="text-[15px] space-y-2 opacity-70">
+        {item.type && <div>Type: {item.type}</div>}
+        {item.status && <div>Status: {item.status}</div>}
+        {item.year && <div>Year: {item.year}</div>}
+      </div>
+
+      {/* LINKS */}
+      {item.links && (
+        <div className="flex gap-5 text-[14px] text-orange-600 flex-wrap">
+          {item.links.live && (
+            <a
+              data-tooltip="LIVE_PROJECT"
+              href={item.links.live} target="_blank" className="underline opacity-80 hover:opacity-100">
+              Live Demo
+            </a>
+          )}
+          {item.links.source && (
+            <a
+              data-tooltip="SOURCE_CODE"
+              href={item.links.source} target="_blank" className="underline opacity-80 hover:opacity-100">
+              Source Code
+            </a>
+          )}
+          {/* PDF */}
+          {item.links?.pdf && (
+            <button
+              data-tooltip="VIEW_DOCUMENT"
+              onClick={() => {
+                openDocument(item.links!.pdf!, item.name);
+                open("documentViewer");
+              }}
+              className="underline cursor-pointer opacity-80 hover:opacity-100"
+            >
+              View Document
+            </button>
+          )}
+        </div>
+      )}
+
+      <p className="text-[15px] opacity-80 leading-relaxed">{item.overview}</p>
+
+      {/* Tech */}
+      <div className="flex flex-wrap gap-3">
+        {item.techStack.map((tech) => (
+          <span
+            key={tech}
+            className="text-[13px] px-3 py-1 border border-[var(--os-border)] rounded"
+          >
+            {tech}
+          </span>
+        ))}
+      </div>
+
+      {/* VIDEO */}
+      {item.media?.video && (
+        <video
+          controls
+          preload="none"
+          className="w-full rounded border border-[var(--os-border)]"
+        >
+          <source src={item.media.video} />
+        </video>
+      )}
+
+      {/* IMAGES */}
+      {(item.media?.screenshots?.length ?? 0) > 0 && (
+        <div className="grid gap-4 lg:gap-5 grid-cols-2 lg:grid-cols-3">
+          {item.media!.screenshots!.map((img) => (
+            <div
+              data-tooltip="CLICK_IMAGE"
+              key={img}
+              className="relative w-full aspect-video overflow-hidden rounded border border-[var(--os-border)] cursor-pointer hover:opacity-90 transition"
+              onClick={() => setPreviewIndex(item.media!.screenshots!.indexOf(img))}
+
+            >
+              <Image
+                src={img}
+                alt={`Screenshot of ${item.name}`}
+                fill
+                sizes="(max-width: 640px) 100vw,
+                 (max-width: 1024px) 50vw,
+                 33vw"
+                className="object-cover"
+              />
+            </div>
+          ))}
+        </div>
+      )}
+
+      {previewIndex !== null && (
+        <ImageModal
+          images={item.media?.screenshots ?? []}
+          currentIndex={previewIndex}
+          onClose={() => setPreviewIndex(null)}
+          onChange={(index) => setPreviewIndex(index)}
+        />
+
+      )}
+
+      <div className="pt-4 mt-8">
+        <AppActions
+          actions={projectsContent.actions}
+          parentAppId={APP_ID}
+        />
+      </div>
+    </div>
+  );
+}

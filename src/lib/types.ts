@@ -112,13 +112,7 @@ export type ActivitiesState = {
   closeAll: () => void;
 };
 
-export type ShortcutAction =
-  | "WINDOW_MINIMIZE"
-  | "WINDOW_MAXIMIZE"
-  | "WINDOW_RESTORE"
-  | "WINDOW_CLOSE"
-  | "MOVE_BTW_WINDOWS"
-  | "WINDOW_RECENT";
+export type ShortcutAction = string;
 
 export type KeyboardShortcut = {
   action: ShortcutAction;

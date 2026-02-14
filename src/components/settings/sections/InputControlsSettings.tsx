@@ -45,7 +45,8 @@ export default function InputControlsSettings() {
             description={s.description}
             control={
               <kbd className="px-3 py-1 text-xs text-[var(--os-text)]/70 rounded bg-[var(--os-hover)]/40 border border-[var(--os-border)]">
-                Shift + {s.combo.key.toUpperCase()}
+                {s.combo.shift && "Shift + "}
+                {s.combo.key.toUpperCase()}
               </kbd>
             }
           />

@@ -39,4 +39,25 @@ export const DEFAULT_SHORTCUTS: KeyboardShortcut[] = [
     title: "Recent Window",
     description: "Switch to the most recently used window",
   },
+
+  // IMAGE VIEWER SHORTCUTS
+  {
+    action: "NEXT_IMAGE",
+    combo: { key: "arrowright" },
+    title: "Next Image",
+    description: "Go to the next image",
+  },
+  {
+    action: "PREV_IMAGE",
+    combo: { key: "arrowleft" },
+    title: "Previous Image",
+    description: "Go to the previous image",
+  },
+  {
+    action: "CLOSE_IMAGE",
+    combo: { key: "escape" },
+    title: "Close Image Viewer",
+    description: "Close the image viewer",
+  },
+
 ];

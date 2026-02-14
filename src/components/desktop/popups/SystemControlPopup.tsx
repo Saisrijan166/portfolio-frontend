@@ -64,6 +64,7 @@ export default function SystemControlPopup({
     const { theme, setTheme } = useSystemTheme();
     const router = useRouter();
     const openSettings = useWindowManager(s => s.open);
+    const closeAll = useWindowManager((s) => s.closeAll);
     const closeActivities = useActivitiesStore(s => s.closeActivities);
 
     const isDark = theme === "dark";
@@ -138,7 +139,16 @@ export default function SystemControlPopup({
                             size={16}
                             className="cursor-pointer hover:text-red-500"
                             data-tooltip="POWER"
-                            onClick={() => router.push("/")}
+                            onClick={() => {
+                                const confirmShutdown = window.confirm(
+                                    "Are you sure you want to shut down?\n\nAll open applications will be closed."
+                                );
+
+                                if (confirmShutdown) {
+                                    closeAll();
+                                    router.push("/");
+                                }
+                            }}
                         />
                     </button>
 

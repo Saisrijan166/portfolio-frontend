@@ -186,4 +186,17 @@ export const useWindowManager = create<Store>((set, get) => ({
       return { windows: w };
     }),
 
+  closeAll: () =>
+    set((s) => {
+      const w = { ...s.windows };
+
+      Object.values(w).forEach((win) => {
+        useWindowUIState
+          .getState()
+          .resetUI(`app:${win.appId}`);
+      });
+
+      return { windows: {} };
+    }),
+    
 }));

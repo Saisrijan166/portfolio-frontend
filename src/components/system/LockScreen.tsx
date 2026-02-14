@@ -7,25 +7,16 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useSystemTime, useDeviceType } from "@/hooks";
 import { lockScreenContent } from "@/data/lockScreenContent";
+import SignIn from "./SignIn";
 
 export default function LockScreen() {
     const router = useRouter();
-    const { time, date } = useSystemTime();
+    const { time, dayDate } = useSystemTime();
     const { isMobile } = useDeviceType();
 
     const [revealed, setRevealed] = useState(false);
     const [unlocking, setUnlocking] = useState(false);
     const [typedDots, setTypedDots] = useState("");
-
-    const dayWithDate = (() => {
-        const now = new Date();
-
-        const day = now.toLocaleDateString(undefined, {
-            weekday: "long",
-        });
-
-        return `${day}, ${date}`;
-    })();
 
     const fakeLength = lockScreenContent.system.fakePasswordLength;
 
@@ -103,7 +94,7 @@ export default function LockScreen() {
                         <h1 className={`${isMobile ? "text-5xl" : "text-[84px]"} font-medium`}>
                             {time}
                         </h1>
-                        <p className="mt-2 text-xl lg:text-2xl opacity-80">{dayWithDate}</p>
+                        <p className="mt-2 text-xl lg:text-2xl opacity-80">{dayDate}</p>
 
                         <p className="absolute bottom-12 text-base opacity-70">
                             {isMobile ? "Tap anywhere to unlock" : "Click anywhere or Press any key to unlock"}
@@ -122,55 +113,11 @@ export default function LockScreen() {
                         exit={{ opacity: 0, scale: 1.05 }}
                         transition={{ duration: 0.6 }}
                     >
-                        <div
-                            className={`
-                                    flex flex-col items-center gap-4
-                                    bg-white/5 backdrop-blur-xl
-                                    border border-white/10
-                                    ${isMobile ? "px-8 py-6 w-[90%]" : "px-12 py-8"}
-                                    rounded-2xl shadow-2xl
-                                `}
-                        >
-                            {/* Avatar */}
-                            <div className="w-20 h-20 rounded-full bg-white/20 flex items-center justify-center text-4xl font-semibold">
-                                {lockScreenContent.user.avatarLetter}
-                            </div>
-
-                            <div className="text-xl font-medium">
-                                {lockScreenContent.user.name}
-                            </div>
-
-                            {/* Password Field */}
-                            <div className="relative w-full">
-                                <input
-                                    type="text"
-                                    value={typedDots}
-                                    readOnly
-                                    className="
-                                        w-full text-center tracking-[0.4em]
-                                        bg-white/10 border border-white/20
-                                        py-2 rounded-lg outline-none
-                                    "
-                                />
-                            </div>
-
-                            {/* Sign In */}
-                            <motion.button
-                                whileTap={{ scale: 0.95 }}
-                                onClick={handleUnlock}
-                                className="
-                                    mt-4 w-full py-2 rounded-lg
-                                    bg-white/90 text-black font-medium border border-white/20
-                                    hover:bg-gray-300 transition cursor-pointer
-                                "
-                            >
-                                Sign In
-                            </motion.button>
-
-                            <p className="text-sm opacity-60 mt-2">
-                                {isMobile ? "Click Sign In to continue" : "Press Enter or click Sign In to continue"}
-                            </p>
-                        </div>
+                        <SignIn
+                            typedDots={typedDots}
+                            isMobile={isMobile}
+                            onUnlock={handleUnlock}
+                        />
 
                         <div className="absolute bottom-8 text-[15px] opacity-60">
                             {lockScreenContent.system.footer}
@@ -186,7 +133,7 @@ export default function LockScreen() {
                         className="absolute inset-0 bg-black z-20"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        transition={{ duration: 0.8 }}
+                        transition={{ duration: 0.7 }}
                     />
                 )}
             </AnimatePresence>

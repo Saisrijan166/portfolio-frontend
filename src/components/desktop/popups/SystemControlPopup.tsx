@@ -21,7 +21,7 @@ import {
     BatteryLow,
     BatteryCharging,
 } from "lucide-react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useOutsideClick } from "@/hooks";
 import { useDeviceType } from "@/hooks";
 import { useSystemTheme } from "@/context/SystemThemeContext";
@@ -65,6 +65,7 @@ export default function SystemControlPopup({
     const router = useRouter();
     const openSettings = useWindowManager(s => s.open);
     const closeAll = useWindowManager((s) => s.closeAll);
+    const [isShuttingDown, setIsShuttingDown] = useState(false);
     const closeActivities = useActivitiesStore(s => s.closeActivities);
 
     const isDark = theme === "dark";
@@ -145,9 +146,14 @@ export default function SystemControlPopup({
                                 );
 
                                 if (confirmShutdown) {
-                                    closeAll();
-                                    router.push("/");
+                                    setIsShuttingDown(true);
+
+                                    setTimeout(() => {
+                                        closeAll();
+                                        router.push("/");
+                                    }, 1300);
                                 }
+
                             }}
                         />
                     </button>
@@ -227,6 +233,25 @@ export default function SystemControlPopup({
                     />
                 </div>
             </div>
+
+            {isShuttingDown && (
+                <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 1.2, ease: "easeInOut" }}
+                    className="
+                        fixed inset-0
+                        bg-black
+                        flex items-center justify-center
+                        z-[9999]
+                    "
+                >
+                    <div className="text-white text-lg tracking-widest animate-pulse">
+                        Shutting down...
+                    </div>
+                </motion.div>
+            )}
+
         </motion.div>
     );
 }

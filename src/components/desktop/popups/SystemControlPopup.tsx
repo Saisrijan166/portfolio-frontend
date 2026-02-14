@@ -142,7 +142,7 @@ export default function SystemControlPopup({
                             data-tooltip="POWER"
                             onClick={() => {
                                 const confirmShutdown = window.confirm(
-                                    "Are you sure you want to shut down?\n\nAll open applications will be closed."
+                                    "Are you sure you want to shut down?\n\nThis will close all the open applications."
                                 );
 
                                 if (confirmShutdown) {

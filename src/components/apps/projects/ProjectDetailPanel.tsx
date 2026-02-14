@@ -35,7 +35,7 @@ export function ProjectDetailPanel({ item }: Props) {
         <div className="h-px bg-[var(--os-border)] mt-1 opacity-50" />
       </div>
 
-      <div className="text-[15px] space-y-2 opacity-70">
+      <div className="text-[14px] pl-2 space-y-2 opacity-70 border-l-2 rounded-[7px] border-[var(--os-border)]">
         {item.type && <div>Type: {item.type}</div>}
         {item.status && <div>Status: {item.status}</div>}
         {item.year && <div>Year: {item.year}</div>}
@@ -47,14 +47,16 @@ export function ProjectDetailPanel({ item }: Props) {
           {item.links.live && (
             <a
               data-tooltip="LIVE_PROJECT"
-              href={item.links.live} target="_blank" className="underline opacity-80 hover:opacity-100">
+              href={item.links.live} target="_blank" 
+              className="underline opacity-80 hover:opacity-100 border border-[var(--os-border)] rounded-full px-3 py-1.5">
               Live Demo
             </a>
           )}
           {item.links.source && (
             <a
               data-tooltip="SOURCE_CODE"
-              href={item.links.source} target="_blank" className="underline opacity-80 hover:opacity-100">
+              href={item.links.source} target="_blank" 
+              className="underline opacity-80 hover:opacity-100 border border-[var(--os-border)] rounded-full px-3 py-1.5">
               Source Code
             </a>
           )}
@@ -66,7 +68,7 @@ export function ProjectDetailPanel({ item }: Props) {
                 openDocument(item.links!.pdf!, item.name);
                 open("documentViewer");
               }}
-              className="underline cursor-pointer opacity-80 hover:opacity-100"
+              className="underline cursor-pointer opacity-80 hover:opacity-100 border border-[var(--os-border)] rounded-full px-3 py-1.5"
             >
               View Document
             </button>
@@ -74,7 +76,7 @@ export function ProjectDetailPanel({ item }: Props) {
         </div>
       )}
 
-      <p className="text-[15px] opacity-80 leading-relaxed">{item.overview}</p>
+      <p className="text-[14.5px] opacity-70 leading-relaxed border border-[var(--os-border)] rounded p-2 ">{item.overview}</p>
 
       {/* Tech */}
       <div className="flex flex-wrap gap-3">

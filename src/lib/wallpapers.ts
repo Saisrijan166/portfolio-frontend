@@ -13,6 +13,7 @@ export const M_IMAGE_WALLPAPERS = [
 
 export const THREE_D_WALLPAPERS = [
     { id: "default", label: "SrijanOS" },
-    { id: "voxel", label: "Block Grid" },
-    { id: "nebula", label: "Cosmic Mist" },
+    { id: "nebulon", label: "Nebulon" },
+    { id: "blocks", label: "Block Grid" },
+    { id: "cosmic-mist", label: "Cosmic Mist" },
 ];

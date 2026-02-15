@@ -82,7 +82,7 @@ export const useSettingsStore = create<SettingsState>((set) => ({
         wallpaper: {
             ...wp,
             isLight:
-                (wp.kind === "3d" && wp.id === "nebula") ||
+                (wp.kind === "3d" && wp.id === "cosmic-mist") ||
                 false,
         },
     }),
@@ -123,4 +123,4 @@ export const useSettingsStore = create<SettingsState>((set) => ({
 
 type WallpaperType =
     | { kind: "image"; src: string; isLight?: boolean }
-    | { kind: "3d"; id: "default" | "voxel" | "nebula"; isLight?: boolean };
+    | { kind: "3d"; id: "default" | "blocks" | "cosmic-mist" | "nebulon"; isLight?: boolean };

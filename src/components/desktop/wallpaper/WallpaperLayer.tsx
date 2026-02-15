@@ -25,7 +25,7 @@ export default function WallpaperLayer() {
         >
           <Suspense
             fallback={
-              <LoaderOverlay show={true} label="Loading wallpaper..." />
+              <LoaderOverlay show={true} size="lg" label="Loading wallpaper..." />
             }
           >
             {wallpaper.kind === "image" && (

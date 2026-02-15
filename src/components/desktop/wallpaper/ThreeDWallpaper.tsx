@@ -17,8 +17,8 @@ export default function ThreeDWallpaper({
 }) {
 
   return (
-    <Suspense fallback={<LoaderOverlay show={true} label="Loading wallpaper..." />}>
-      <div className="absolute inset-0 z-[0]">
+    <Suspense fallback={<LoaderOverlay show={true} size="lg" label="Loading wallpaper..." />}>
+      <div className="absolute inset-0">
         {id === "default" && <Desktop3DLayer />}
         {id === "blocks" && <BlocksBG />}
         {id === "cosmic-mist" && <CosmicMistBG />}

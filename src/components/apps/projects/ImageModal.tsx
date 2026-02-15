@@ -2,11 +2,13 @@
 
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useDeviceType } from "@/hooks/useDeviceType";
+import { useWindowManager } from "@/lib/windowManager";
+import GlobalLoader from "@/components/system/GlobalLoader";
 
 type Props = {
     images: string[];
@@ -24,6 +26,17 @@ export function ImageModal({
     const hasImages = images.length > 0;
     const isOpen = currentIndex !== null && hasImages;
     const { isMobile } = useDeviceType();
+    const [imageLoaded, setImageLoaded] = useState(false);
+
+    useEffect(() => {
+        if (isOpen) {
+            Promise.resolve().then(() => setImageLoaded(false));
+        }
+    }, [currentIndex, isOpen]);
+
+    const isMaximized = useWindowManager(
+        (state) => state.windows[`win-projects`]?.maximized
+    );
 
     const goPrev = () => {
         if (currentIndex === null) return;
@@ -59,7 +72,7 @@ export function ImageModal({
                     onClick={onClose}
                 >
                     <motion.div
-                        className="relative w-[95%] max-w-5xl aspect-video flex items-center justify-center"
+                        className={`relative ${!isMaximized ? "w-[70%]" : "w-[95%]"} max-w-5xl aspect-video flex items-center justify-center`}
                         initial={{ scale: 0.95 }}
                         animate={{ scale: 1 }}
                         exit={{ scale: 0.95 }}
@@ -67,13 +80,21 @@ export function ImageModal({
                         onClick={(e) => e.stopPropagation()}
                     >
                         {/* Image */}
+                        {!imageLoaded && (
+                            <div className="absolute inset-0 flex items-center justify-center bg-[var(--os-bg)]/60 backdrop-blur-sm rounded">
+                                <GlobalLoader label="Loading image..." />
+                            </div>
+                        )}
+
                         <Image
                             src={images[currentIndex]}
                             alt="Project preview"
                             fill
                             sizes="90vw"
-                            className="object-contain rounded border-2 border-[var(--os-border)]"
+                            className={`object-contain rounded border-2 border-[var(--os-border)] transition-opacity duration-300 ${imageLoaded ? "opacity-100" : "opacity-0"
+                                }`}
                             priority
+                            onLoadingComplete={() => setImageLoaded(true)}
                         />
 
                         {/* Close Button */}

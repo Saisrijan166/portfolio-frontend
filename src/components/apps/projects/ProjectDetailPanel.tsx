@@ -9,6 +9,7 @@ import { projectsContent, ProjectItem } from "@/data/portfolioContent/projectsCo
 import { useWindowManager } from "@/lib/windowManager";
 import { useDocumentViewerStore } from "@/store/useDocumentViewerStore";
 import { AppActions } from "@/components/system/AppActions";
+import GlobalLoader from "@/components/system/GlobalLoader";
 
 const ImageModal = dynamic(
   () => import("./ImageModal").then((mod) => mod.ImageModal),
@@ -27,6 +28,7 @@ export function ProjectDetailPanel({ item }: Props) {
   const [previewIndex, setPreviewIndex] = useState<number | null>(null);
   const { open } = useWindowManager();
   const { openDocument } = useDocumentViewerStore();
+  const [loadedImages, setLoadedImages] = useState<Record<string, boolean>>({});
 
   if (!item)
     return (
@@ -55,7 +57,7 @@ export function ProjectDetailPanel({ item }: Props) {
           {item.links.live && (
             <a
               data-tooltip="LIVE_PROJECT"
-              href={item.links.live} target="_blank" 
+              href={item.links.live} target="_blank"
               className="underline opacity-80 hover:opacity-100 border border-[var(--os-border)] rounded-full px-3 py-1.5">
               Live Demo
             </a>
@@ -63,7 +65,7 @@ export function ProjectDetailPanel({ item }: Props) {
           {item.links.source && (
             <a
               data-tooltip="SOURCE_CODE"
-              href={item.links.source} target="_blank" 
+              href={item.links.source} target="_blank"
               className="underline opacity-80 hover:opacity-100 border border-[var(--os-border)] rounded-full px-3 py-1.5">
               Source Code
             </a>
@@ -112,27 +114,43 @@ export function ProjectDetailPanel({ item }: Props) {
       {/* IMAGES */}
       {(item.media?.screenshots?.length ?? 0) > 0 && (
         <div className="grid gap-4 lg:gap-5 grid-cols-2 lg:grid-cols-3">
-          {item.media!.screenshots!.map((img) => (
-            <div
-              data-tooltip="CLICK_IMAGE"
-              key={img}
-              className="relative w-full aspect-video overflow-hidden rounded border border-[var(--os-border)] cursor-pointer hover:opacity-90 transition"
-              onClick={() => setPreviewIndex(item.media!.screenshots!.indexOf(img))}
+          {item.media!.screenshots!.map((img) => {
+            const isLoaded = loadedImages[img];
 
-            >
-              <Image
-                src={img}
-                alt={`Screenshot of ${item.name}`}
-                fill
-                sizes="(max-width: 640px) 100vw,
+            return (
+              <div
+                data-tooltip="CLICK_IMAGE"
+                key={img}
+                className="relative w-full aspect-video overflow-hidden rounded border border-[var(--os-border)] cursor-pointer hover:opacity-90 transition"
+                onClick={() =>
+                  setPreviewIndex(item.media!.screenshots!.indexOf(img))
+                }
+              >
+                {!isLoaded && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-[var(--os-bg)] rounded">
+                    <GlobalLoader size="sm" />
+                  </div>
+                )}
+
+                <Image
+                  src={img}
+                  alt={`Screenshot of ${item.name}`}
+                  fill
+                  sizes="(max-width: 640px) 100vw,
                  (max-width: 1024px) 50vw,
                  33vw"
-                className="object-cover"
-              />
-            </div>
-          ))}
+                  className={`object-cover transition-opacity duration-300 ${isLoaded ? "opacity-100" : "opacity-0"
+                    }`}
+                  onLoadingComplete={() =>
+                    setLoadedImages((prev) => ({ ...prev, [img]: true }))
+                  }
+                />
+              </div>
+            );
+          })}
         </div>
       )}
+
 
       {previewIndex !== null && (
         <ImageModal

@@ -10,6 +10,7 @@ type Props = {
   fullscreen?: boolean;
   blur?: boolean;
   label?: string;
+  size?: "sm" | "md" | "lg" | "xl";
 };
 
 export default function LoaderOverlay({
@@ -17,13 +18,14 @@ export default function LoaderOverlay({
   fullscreen = false,
   blur = true,
   label,
+  size,
 }: Props) {
   return (
     <AnimatePresence>
       {show && (
         <motion.div
           className={`
-            absolute inset-0 z-50
+            absolute inset-0
             flex items-center justify-center
             ${blur ? "backdrop-blur-sm bg-[var(--os-bg)]" : ""}
           `}
@@ -33,7 +35,7 @@ export default function LoaderOverlay({
           transition={{ duration: 0.2 }}
           style={fullscreen ? { position: "fixed" } : {}}
         >
-          <GlobalLoader size="lg" label={label} />
+          <GlobalLoader size={size} label={label} />
         </motion.div>
       )}
     </AnimatePresence>

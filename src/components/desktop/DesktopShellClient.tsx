@@ -16,7 +16,6 @@ const WindowLayer = dynamic(() => import('./window/WindowLayer'), { ssr: false }
 const WallpaperLayer = dynamic(() => import('./wallpaper/WallpaperLayer'), { ssr: false });
 const MobileDock = dynamic(() => import('../mobile/MobileDock'), { ssr: false });
 const DesktopQuickActions = dynamic(() => import('./DesktopQuickActions'), { ssr: false });
-// DesktopShellClient.tsx
 
 const DesktopWidgetLayer = dynamic(
   () => import("./widgets/DesktopWidgetLayer"),
@@ -38,7 +37,7 @@ export default function DesktopShellClient() {
       <SystemVisualEffects />
 
       {/* LOADER OVERLAY */}
-      <DesktopLoader />
+      {/* <DesktopLoader /> */}
 
       {/* Top bar */}
       <div className="absolute top-0 left-0 right-0 z-100"

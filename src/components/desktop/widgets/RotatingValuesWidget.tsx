@@ -8,6 +8,7 @@ import { ChevronLeft, ChevronRight, TrendingUp } from "lucide-react";
 import { useDeviceType } from "@/hooks";
 import { useSystemTheme } from "@/context/SystemThemeContext";
 import { useDesktopUIStore } from "@/store/useDesktopUIStore";
+import { useSettingsStore } from "@/store/useSettingsStore";
 
 const ROTATING_SETS = [
     {
@@ -39,6 +40,8 @@ export default function RotatingValuesWidget({
     const [index, setIndex] = useState(0);
     const total = ROTATING_SETS.length;
     const { theme } = useSystemTheme();
+    const { wallpaper } = useSettingsStore();
+    const isLightWP = wallpaper.isLight ?? false;
 
     useEffect(() => {
         const id = setInterval(() => {
@@ -65,7 +68,7 @@ export default function RotatingValuesWidget({
             }}
         >
             {/* Card */}
-            <div className={`relative overflow-hidden rounded-2xl pb-3 bg-[var(--os-bg)]/20 backdrop-blur-xl border border-[var(--os-border)] shadow-lg`}>
+            <div className={`relative overflow-hidden rounded-2xl pb-3 ${isLightWP ? "bg-[var(--os-text)]/30 " : "bg-[var(--os-bg)]/20"} backdrop-blur-xl border border-[var(--os-border)] shadow-lg`}>
                 <AnimatePresence mode="wait">
                     <motion.div
                         key={index}

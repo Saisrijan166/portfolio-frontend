@@ -4,21 +4,24 @@
 
 import { motion } from "framer-motion";
 import { useDesktopUIStore } from "@/store/useDesktopUIStore";
+import { useSettingsStore } from "@/store/useSettingsStore";
 
 export default function NameDesignationWidget() {
     const pcZoomed = useDesktopUIStore((s) => s.pcZoomed);
+    const { wallpaper } = useSettingsStore();
+    const isLightWP = wallpaper.isLight ?? false;
 
     if (pcZoomed) return null;
 
     return (
         <motion.div
-            className="
+            className={`
                 pointer-events-none
                 select-none
                 text-center
                 relative
-                text-white
-            "
+                ${isLightWP ? "text-[var(--os-text)]/80" : "text-white"}
+            `}
             animate={{
                 y: [-20, 1, -20],
                 rotateX: [0.8, -0.8, 0.8],

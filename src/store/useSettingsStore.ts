@@ -74,8 +74,18 @@ export const useSettingsStore = create<SettingsState>((set) => ({
     wallpaper: {
         kind: "3d",
         id: "default",
+        isLight: false,
     },
-    setWallpaper: (wp) => set({ wallpaper: wp }),
+    
+    setWallpaper: (wp: WallpaperType) =>
+    set({
+        wallpaper: {
+            ...wp,
+            isLight:
+                (wp.kind === "3d" && wp.id === "nebula") ||
+                false,
+        },
+    }),
 
     doNotDisturb: false,
     toggleDoNotDisturb: () => {
@@ -112,5 +122,5 @@ export const useSettingsStore = create<SettingsState>((set) => ({
 }));
 
 type WallpaperType =
-    | { kind: "image"; src: string }
-    | { kind: "3d"; id: "default" | "voxel" | "nebula" };
+    | { kind: "image"; src: string; isLight?: boolean }
+    | { kind: "3d"; id: "default" | "voxel" | "nebula"; isLight?: boolean };

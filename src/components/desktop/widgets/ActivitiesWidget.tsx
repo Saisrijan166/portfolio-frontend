@@ -7,6 +7,7 @@ import { useWindowManager } from "@/lib/windowManager";
 import { useDeviceType } from "@/hooks";
 import { useSystemTheme } from "@/context/SystemThemeContext";
 import { useDesktopUIStore } from "@/store/useDesktopUIStore";
+import { useSettingsStore } from "@/store/useSettingsStore";
 
 export default function ActivitiesWidget() {
     const { isMobile } = useDeviceType();
@@ -15,6 +16,9 @@ export default function ActivitiesWidget() {
         s => Object.values(s.windows).length
     );
     const { theme } = useSystemTheme();
+    const { wallpaper } = useSettingsStore();
+    const isLightWP = wallpaper.isLight ?? false;
+
     const pcZoomed = useDesktopUIStore((s) => s.pcZoomed);
 
     if (pcZoomed) return null;
@@ -28,7 +32,8 @@ export default function ActivitiesWidget() {
                         ${theme === "light"
                         ? "text-[var(--os-bg)]/50 hover:bg-[var(--os-bg)]/30"
                         : "text-[var(--os-text)]/70 hover:bg-[var(--os-hover)]/80 "}
-                        bg-[var(--os-bg)]/20 backdrop-blur-xl
+                        ${isLightWP ? "bg-[var(--os-text)]/30 " : "bg-[var(--os-bg)]/20 "}
+                        backdrop-blur-xl
                         border border-[var(--os-border)]
                         shadow-lg
                         px-4 py-3

@@ -4,10 +4,13 @@
 
 // import { useSettingsStore } from "@/store/useSettingsStore";
 import { useSystemTheme } from "@/context/SystemThemeContext";
+import { useSettingsStore } from "@/store/useSettingsStore";
 
 export default function SystemUpdateWidget() {
   //   const { lastUpdatedAt } = useSettingsStore();
   const { theme } = useSystemTheme();
+  const { wallpaper } = useSettingsStore();
+  const isLightWP = wallpaper.isLight ?? false;
 
   //   if (!lastUpdatedAt) return null;
 
@@ -19,7 +22,7 @@ export default function SystemUpdateWidget() {
         text-[11px]
         px-2 py-1.5
         rounded-lg
-        ${theme === "light" ? "text-[var(--os-bg)]" : "text-[var(--os-text)]"}
+        ${isLightWP ? ((theme === "light" ? "text-[var(--os-text)]" : "text-[var(--os-text)]")) : (theme === "light" ? "text-[var(--os-bg)]" : "text-[var(--os-text)]")}
       `}
     >
       {/* <div className="flex items-center gap-2"> */}

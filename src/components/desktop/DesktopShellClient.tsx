@@ -9,6 +9,7 @@ import DesktopLoader from './DesktopLoader';
 import ActivitiesOverlay from "./activities/ActivitiesOverlay";
 import SystemVisualEffects from '../system/SystemVisualEffects';
 import { useKeyboardShortcuts } from "@/lib/useKeyboardShortcuts";
+import GlobalActivityNotifier from "../system/GlobalActivityNotifier";
 
 const DesktopTopbar = dynamic(() => import('./topbar/TopBar'), { ssr: false });
 const Dock = dynamic(() => import('./dock/Dock'), { ssr: false });
@@ -35,6 +36,7 @@ export default function DesktopShellClient() {
       }}
     >
       <SystemVisualEffects />
+      <GlobalActivityNotifier />
 
       {/* LOADER OVERLAY */}
       {/* <DesktopLoader /> */}

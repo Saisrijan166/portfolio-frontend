@@ -1,0 +1,71 @@
+// src/store/useGlobalNotifyStore.ts
+
+"use client";
+
+import { create } from "zustand";
+
+export type NotifyVariant = "info" | "success" | "warning" | "error";
+
+export interface NotifyOptions {
+  id?: string;
+  message: string;
+  duration?: number; // ms
+  variant?: NotifyVariant;
+}
+
+interface GlobalNotifyState {
+  queue: NotifyOptions[];
+  current?: NotifyOptions;
+  show: (options: NotifyOptions) => void;
+  showDelayed: (options: NotifyOptions, delay: number) => void;
+  dismiss: () => void;
+  processNext: () => void;
+}
+
+export const useGlobalNotifyStore = create<GlobalNotifyState>((set, get) => ({
+  queue: [],
+  current: undefined,
+
+  show: (options) => {
+    const id = options.id || crypto.randomUUID();
+
+    set((state) => ({
+      queue: [...state.queue, { ...options, id }],
+    }));
+
+    if (!get().current) {
+      get().processNext();
+    }
+  },
+
+  showDelayed: (options, delay) => {
+    setTimeout(() => {
+      get().show(options);
+    }, delay);
+  },
+
+  dismiss: () => {
+    set({ current: undefined });
+    setTimeout(() => {
+      get().processNext();
+    }, 150);
+  },
+
+  processNext: () => {
+    const { queue } = get();
+    if (queue.length === 0) return;
+
+    const next = queue[0];
+
+    set({
+      current: next,
+      queue: queue.slice(1),
+    });
+
+    if (next.duration !== 0) {
+      setTimeout(() => {
+        get().dismiss();
+      }, next.duration || 1500);
+    }
+  },
+}));

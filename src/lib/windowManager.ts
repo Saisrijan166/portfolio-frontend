@@ -7,6 +7,7 @@ import { windowSizeMap } from "@/data/windowSize";
 import { WindowInstance, WindowManagerFns } from "./types";
 import { DOCK_WIDTH, TOPBAR_HEIGHT } from "@/lib/constants";
 import { useWindowUIState } from "@/store/useWindowUIState";
+import { useGlobalNotifyStore } from "@/store/useGlobalNotifyStore";
 
 type Store = {
   windows: Record<string, WindowInstance>;
@@ -30,6 +31,11 @@ export const useWindowManager = create<Store>((set, get) => ({
       if (s.windows[id]) {
         s.windows[id].minimized = false;
         get().focus(id);
+
+        useGlobalNotifyStore.getState().show({
+          message: `Switching to ${entry.title}`,
+        });
+
         return { windows: { ...s.windows } };
       }
 
@@ -55,6 +61,10 @@ export const useWindowManager = create<Store>((set, get) => ({
         : Math.min(vh * 0.6, 500);
 
       const App = entry.component;
+
+      useGlobalNotifyStore.getState().show({
+        message: `Opening ${entry.title}`,
+      });
 
       return {
         topZ: z,
@@ -129,6 +139,12 @@ export const useWindowManager = create<Store>((set, get) => ({
         useWindowUIState
           .getState()
           .resetUI(`app:${win.appId}`);
+
+        const entry = windowRegistry[win.appId];
+        useGlobalNotifyStore.getState().show({
+          message: `Closing ${entry?.title ?? win.appId}`,
+        });
+
       }
 
       delete w[id];

@@ -44,7 +44,7 @@ export default function ChatPopup({ onClose }: { onClose: () => void }) {
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto px-4 py-3">
+      <div className="flex-1 overflow-y-auto px-4 py-3 no-scrollbar">
         <ChatMessages />
       </div>
 

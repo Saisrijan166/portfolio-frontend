@@ -23,10 +23,10 @@ export default function WallpaperSidebar({
           initial={{ x: 120, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
           exit={{ x: 50, opacity: 0 }}
-          transition={{ type: "spring", damping: 25, stiffness: 250 }}
+          transition={{ type: "spring", damping: 30, stiffness: 250 }}
           className={`
             fixed bottom-0 right-0 z-[60]
-            h-[48%] w-full lg:w-[35%]
+            h-[51%] w-full lg:w-[35%]
             bg-[var(--os-bg)]
             border-l border-t border-[var(--os-border)]
             ${isMobile ? "" : "rounded-tl-xl"}

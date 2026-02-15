@@ -69,7 +69,7 @@ export default function ThemePopup({ onClose }: { onClose: () => void }) {
             </div>
 
             {/* Theme Categories */}
-            <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4 lg:space-y-8">
+            <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4 lg:space-y-8 no-scrollbar">
                 {THEME_CATEGORIES.map((category) => (
                     <div key={category.label}>
                         {/* Category Title */}

@@ -39,5 +39,5 @@ export const useSystemTime = () => {
     return () => clearInterval(interval);
   }, []);
 
-  return { date, dayDate, time };
+  return { date, dayDate, time, ready: !!time && !!dayDate, };
 };

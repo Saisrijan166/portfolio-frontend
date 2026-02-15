@@ -8,10 +8,11 @@ import { useRouter } from "next/navigation";
 import { useSystemTime, useDeviceType } from "@/hooks";
 import { lockScreenContent } from "@/data/lockScreenContent";
 import SignIn from "./SignIn";
+import GlobalLoader from "./GlobalLoader";
 
 export default function LockScreen() {
     const router = useRouter();
-    const { time, dayDate } = useSystemTime();
+    const { time, dayDate, ready } = useSystemTime();
     const { isMobile } = useDeviceType();
 
     const [revealed, setRevealed] = useState(false);
@@ -65,7 +66,7 @@ export default function LockScreen() {
 
     return (
         <div
-            className="w-screen h-screen relative overflow-hidden text-white select-none"
+            className="w-screen h-dvh relative overflow-hidden text-white select-none"
             onClick={() => !revealed && setRevealed(true)}
         >
             {/* Wallpaper */}
@@ -91,14 +92,25 @@ export default function LockScreen() {
                         exit={{ opacity: 0, y: -40 }}
                         transition={{ duration: 0.45 }}
                     >
-                        <h1 className={`${isMobile ? "text-5xl" : "text-[84px]"} font-medium`}>
-                            {time}
-                        </h1>
-                        <p className="mt-2 text-xl lg:text-2xl opacity-80">{dayDate}</p>
+                        {!ready ? (
+                            <GlobalLoader size="lg" label="Initializing system..." />
+                        ) : (
+                            <>
+                                <h1 className={`${isMobile ? "text-5xl" : "text-[84px]"} font-medium`}>
+                                    {time}
+                                </h1>
 
-                        <p className="absolute bottom-12 text-base opacity-70">
-                            {isMobile ? "Tap anywhere to unlock" : "Click anywhere or Press any key to unlock"}
-                        </p>
+                                <p className="mt-2 text-xl lg:text-2xl opacity-80">
+                                    {dayDate}
+                                </p>
+
+                                <p className="absolute bottom-12 text-base opacity-70">
+                                    {isMobile
+                                        ? "Tap anywhere to unlock"
+                                        : "Click anywhere or Press any key to unlock"}
+                                </p>
+                            </>
+                        )}
                     </motion.div>
                 )}
             </AnimatePresence>

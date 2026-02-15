@@ -4,11 +4,19 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { projectsContent, ProjectItem } from "@/data/portfolioContent/projectsContent";
-import { ImageModal } from "./ImageModal";
 import { useWindowManager } from "@/lib/windowManager";
 import { useDocumentViewerStore } from "@/store/useDocumentViewerStore";
 import { AppActions } from "@/components/system/AppActions";
+
+const ImageModal = dynamic(
+  () => import("./ImageModal").then((mod) => mod.ImageModal),
+  {
+    ssr: false,
+    loading: () => null,
+  }
+);
 
 type Props = {
   item: ProjectItem | null;

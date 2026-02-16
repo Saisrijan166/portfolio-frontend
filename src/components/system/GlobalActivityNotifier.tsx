@@ -2,73 +2,128 @@
 
 "use client";
 
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { useGlobalNotifyStore } from "@/store/useGlobalNotifyStore";
 import { useDeviceType } from "@/hooks";
 import { TOPBAR_HEIGHT, M_TOPBAR_HEIGHT } from "@/lib/constants";
 
 const variantStyles = {
-    success: "border-green-500/40 bg-green-500/10 text-green-700",
-    error: "border-red-500/40 bg-red-500/10 text-red-700",
+    success: "border-green-500/40 bg-green-500/40 text-white/80",
+    error: "border-red-500/40 bg-red-500/30 text-white/80",
     warning: "border-yellow-500/40 bg-yellow-500/10 text-yellow-700",
-    info: "bg-[var(--os-bg)] border-[var(--os-border)] text-[var(--os-text)]",
+    info: "",
+};
+
+const typeStyles = {
+    system: `
+    bg-[var(--os-bg)]/95
+    border-[var(--os-border)]
+    text-[var(--os-text)]/80
+  `,
+
+    general: `
+    bg-[var(--os-bg)]/85
+    border-[var(--os-border)]
+    text-[var(--os-text)]/80
+  `,
+
+    tip: `
+    bg-[var(--os-bg)]
+    border-orange-500
+    text-[var(--os-text)]/90
+  `,
 };
 
 export default function GlobalActivityNotifier() {
     const { current, dismiss } = useGlobalNotifyStore();
     const { isMobile } = useDeviceType();
 
-    const topbarHeight = isMobile ? M_TOPBAR_HEIGHT + 8 : TOPBAR_HEIGHT + 7;
+    const topbarHeight = isMobile
+        ? M_TOPBAR_HEIGHT + 8
+        : TOPBAR_HEIGHT + 7;
+
+    if (!current) return null;
+
+    const type = current.type || "general";
+    const variant = current.variant || "info";
 
     return (
-        <div
-            className="absolute inset-0 pointer-events-none z-[200]"
-            style={{
-                marginLeft: isMobile ? 0 : 0,
-            }}
-        >
+        <div className="absolute inset-0 pointer-events-none z-[200]">
             <AnimatePresence>
-                {current && (
-                    <motion.div
-                        key={current.id}
-                        initial={{
-                            opacity: 0,
-                            y: isMobile ? "16vh" : "20vh",
-                            scale: 0.3,
-                        }}
-                        animate={{
-                            opacity: 1,
-                            y: topbarHeight,
-                            scale: 1,
-                        }}
-                        exit={{
-                            opacity: 0,
-                            y: isMobile ? 36 : 35,
-                            scale: 0.5,
-                        }}
-                        transition={{
-                            duration: 0.4,
-                            ease: [0.2, 0, 0.2, 1],
-                        }}
-                        className={`
-                                absolute
-                                left-[50%] lg:left-[49%]
-                                -translate-x-1/2
-                                px-4 lg:px-5 py-0.5 lg:py-0.5
-                                rounded-xl
-                                backdrop-blur-xl
-                                border
-                                text-[11px] lg:text-[12px]
-                                font-medium
-                                shadow-xl
-                                pointer-events-auto
-                                ${variantStyles[current.variant || "info"]}
-                            `}
-                        onClick={dismiss}
-                    >
-                        {current.message}
-                    </motion.div>
-                )}
+                <motion.div
+                    key={current.id}
+                    initial={
+                        current.type === "tip"
+                            ? { opacity: 0 }
+                            : {
+                                opacity: 0,
+                                y: isMobile ? "16vh" : "20vh",
+                                scale: 0.3,
+                            }
+                    }
+                    animate={
+                        current.type === "tip"
+                            ? { opacity: 1 }
+                            : {
+                                opacity: 1,
+                                y: topbarHeight,
+                                scale: 1,
+                            }
+                    }
+                    exit={
+                        current.type === "tip"
+                            ? { opacity: 0 }
+                            : {
+                                opacity: 0,
+                                y: isMobile ? 36 : 35,
+                                scale: 0.5,
+                            }
+                    }
+                    transition={{
+                        duration: current.type === "tip" ? 0.25 : 0.4,
+                        ease: [0.2, 0, 0.2, 1],
+                    }}
+                    style={
+                        current.type === "tip"
+                            ? { top: topbarHeight }
+                            : {}
+                    }
+
+                    data-tooltip="NOTIFY_DISMISS"
+                    className={`
+                            absolute
+                            left-[50%] lg:left-[49%]
+                            -translate-x-1/2
+                            px-4 lg:px-5 py-0.5
+                            rounded-xl
+                            backdrop-blur-3xl
+                            border
+                            text-[11px] lg:text-[12px]
+                            font-medium
+                            shadow-[0_0_20px_rgba(59,130,246,0.08)]
+                            pointer-events-auto
+                            ${typeStyles[type]}
+                            ${variant !== "info" ? variantStyles[variant] : ""}
+                            cursor-pointer
+                        `}
+                    onClick={dismiss}
+                >
+                    <div className="flex items-center gap-1">
+                        {current.type === "tip" && (
+                            <span className="flex items-center">
+                                <Image
+                                    src={"/icons/tips_icon.png"}
+                                    alt=""
+                                    width={11}
+                                    height={10.5}
+                                    className=""
+                                />
+                            </span>
+                        )}
+                        <span>{current.message}</span>
+                    </div>
+                </motion.div>
             </AnimatePresence>
         </div>
     );

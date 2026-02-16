@@ -70,6 +70,8 @@ export const TOOLTIP = {
     CLOSE_IMAGE: "Close image viewer ( Esc )",
     CLICK_IMAGE: "Click to view image",
 
+    NOTIFY_DISMISS: "Click to dismiss",
+
     // Dock / element tooltips
 
     DOCK_ITEM: (title: string) => title,

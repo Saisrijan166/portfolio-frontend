@@ -18,7 +18,7 @@ export default function GlobalActivityNotifier() {
     const { current, dismiss } = useGlobalNotifyStore();
     const { isMobile } = useDeviceType();
 
-    const topbarHeight = isMobile ? M_TOPBAR_HEIGHT + 7 : TOPBAR_HEIGHT + 7;
+    const topbarHeight = isMobile ? M_TOPBAR_HEIGHT + 8 : TOPBAR_HEIGHT + 7;
 
     return (
         <div
@@ -43,7 +43,7 @@ export default function GlobalActivityNotifier() {
                         }}
                         exit={{
                             opacity: 0,
-                            y: isMobile ? 22 : 14,
+                            y: isMobile ? 36 : 35,
                             scale: 0.5,
                         }}
                         transition={{

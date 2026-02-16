@@ -65,7 +65,7 @@ export const useGlobalNotifyStore = create<GlobalNotifyState>((set, get) => ({
     if (next.duration !== 0) {
       setTimeout(() => {
         get().dismiss();
-      }, next.duration || 1500);
+      }, next.duration || 1200);
     }
   },
 }));

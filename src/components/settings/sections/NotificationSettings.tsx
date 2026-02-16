@@ -74,8 +74,8 @@ export default function NotificationSettings() {
         />
 
         <SettingRow
-          title="Tips & Smart Hints"
-          description="Show helpful tips and contextual guidance"
+          title="Smart Tips"
+          description="Show helpful hints and suggestions while using the system"
           control={
             <Toggle
               checked={tipsEnabled}

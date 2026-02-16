@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { SystemControlsState } from "@/lib/types";
+import { useGlobalNotifyStore } from "./useGlobalNotifyStore";
 
 export const useSystemControlsStore = create<SystemControlsState>((set) => ({
     wifi: true,
@@ -112,12 +113,29 @@ export const useSystemControlsStore = create<SystemControlsState>((set) => ({
 
     toggleNightLight: () =>
         set((s) => {
+            const notify = useGlobalNotifyStore.getState();
+
             if (!s.nightLight) {
+                notify.show({
+                    message: "Night Light enabled",
+                    type: "system",
+                });
+
+                notify.showDelayed({
+                    message: "Tip: Reduces blue light for eye comfort",
+                    type: "tip",
+                }, 1600);
+
                 return {
                     nightLight: true,
                     brightness: 90,
                 };
             }
+
+            notify.show({
+                message: "Night Light disabled",
+                type: "system",
+            });
 
             return {
                 nightLight: false,

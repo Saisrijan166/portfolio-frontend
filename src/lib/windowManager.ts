@@ -220,6 +220,11 @@ export const useWindowManager = create<Store>((set, get) => ({
           .resetUI(`app:${win.appId}`);
       });
 
+      useGlobalNotifyStore.getState().show({
+        message: "All running windows closed",
+        type: "system",
+      });
+
       return { windows: {} };
     }),
 

@@ -8,11 +8,15 @@ import AppGrid from "@/components/system/AppGrid";
 import { useDeviceType } from "@/hooks/useDeviceType";
 import { resolveWindowLayout } from "@/lib/WindowLayoutMetrics";
 import { activitiesWindow } from "@/lib/allAppsWindows";
+import { useWindowManager } from "@/lib/windowManager";
+import { Trash2 } from "lucide-react";
+
 
 export default function ActivitiesOverlay() {
   const open = useActivitiesStore((s) => s.open);
   const closeActivities = useActivitiesStore((s) => s.closeActivities);
   const { isMobile } = useDeviceType();
+  const closeAll = useWindowManager((s) => s.closeAll);
 
   const { style } = resolveWindowLayout({
     win: activitiesWindow,
@@ -49,8 +53,42 @@ export default function ActivitiesOverlay() {
               flex-col
             "
           >
+
+            {/* CLOSE ALL BUTTON */}
+            <motion.button
+              onClick={() => {
+                closeAll();
+                closeActivities();
+              }}
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              whileHover={{ scale: 1.05 }}
+              className="
+                absolute
+                top-4 lg:top-8
+                right-3 lg:right-10
+                z-50
+                px-2 lg:px-3
+                py-1
+                rounded-xl
+                flex
+                items-center
+                gap-2
+                bg-[var(--os-bg)]/85
+                text-[var(--os-text)] text-[15px]
+                backdrop-blur-md
+                border border-[var(--os-border)]
+                shadow-lg
+                hover:bg-[var(--os-bg)]/75
+                transition-all
+                cursor-pointer
+              "
+            >
+              <Trash2 size={isMobile ? 14 : 18} />
+            </motion.button>
+
             {/* CONTENT AREA */}
-            <div className="flex-1 overflow-auto pt-4 lg:pt-4">
+            <div className="flex-1 overflow-auto no-scrollbar pt-4 lg:pt-4">
               <AppGrid mode="active" />
             </div>
 

@@ -31,7 +31,7 @@ export default function ShowAppsPanel({
     const hasApps = apps.length > 0;
 
     return (
-        <div className="flex flex-col h-full w-[80%] mt-0 lg:mt-6 mb-4 ">
+        <div className="flex flex-col h-full w-[95%] lg:w-[80%] mt-0 lg:mt-6 mb-4 ">
             <div
                 className="
                     sticky top-0 z-10

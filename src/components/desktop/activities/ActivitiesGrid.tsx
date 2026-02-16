@@ -28,7 +28,7 @@ export default function ActivitiesGrid({
     const hasApps = apps.length > 0;
 
     return hasApps ? (
-        <div className="flex-1 overflow-y-auto px-3">
+        <div className="flex-1 overflow-y-auto no-scrollbar px-3">
             <motion.div
                 initial="hidden"
                 animate="show"

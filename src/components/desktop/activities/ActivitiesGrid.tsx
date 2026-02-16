@@ -96,6 +96,7 @@ export default function ActivitiesGrid({
                                     e.stopPropagation();
                                     closeApp(appId);
                                 }}
+                                data-tooltip = "CLOSE_ACT_WIN"
                                 className="
                                     absolute -top-4 -right-3
                                     p-1 rounded-full

@@ -5,6 +5,8 @@ export const TOOLTIP = {
     // Mouse tooltips
 
     ACTIVITIES: "Activities",
+    ACTS_CLOSE_ALL_WINS: "Close All Windows",
+    CLOSE_ACT_WIN: "Close Window",
 
     DATE_TIME: "Date & Time",
     NOTIFICATIONS: "Notifications",

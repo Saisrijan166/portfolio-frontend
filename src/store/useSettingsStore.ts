@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { KeyboardShortcut } from "@/lib/types";
 import { DEFAULT_SHORTCUTS } from "@/lib/shortcutRegistry";
+import { useGlobalNotifyStore } from "@/store/useGlobalNotifyStore";
 
 type SettingsState = {
     // PROFILE
@@ -61,24 +62,72 @@ export const useSettingsStore = create<SettingsState>((set) => ({
 
     dockWindowPreviews: true,
     toggleDockPreviews: () =>
-        set((s) => ({ dockWindowPreviews: !s.dockWindowPreviews })),
+        set((s) => {
+            const next = !s.dockWindowPreviews;
 
+            useGlobalNotifyStore.getState().show({
+                message: next
+                    ? "You can now preview open windows from the sidebar"
+                    : "Previewing open windows from the sidebar is disabled",
+                type: "system",
+                duration: 3000,
+            });
+
+            return { dockWindowPreviews: next };
+        }),
 
     setProfile: (p) =>
-        set((s) => ({ profile: { ...s.profile, ...p } })),
+        set((s) => {
+            const updated = { ...s.profile, ...p };
+
+            useGlobalNotifyStore.getState().show({
+                message: "Profile updated successfully",
+                type: "system",
+                variant: "success",
+            });
+
+            return { profile: updated };
+        }),
+
 
     setTheme: (theme) => set({ theme }),
 
     toggleDraggable: () =>
-        set((s) => ({ draggableWindows: !s.draggableWindows })),
+        set((s) => {
+            const next = !s.draggableWindows;
+
+            useGlobalNotifyStore.getState().show({
+                message: next
+                    ? "You can drag windows freely across the desktop"
+                    : "Window dragging is disabled",
+                type: "system",
+                duration: 2000
+            });
+
+            if (next) {
+                useGlobalNotifyStore.getState().show({
+                    message: "Tip: minimize and drag the window",
+                    type: "tip",
+                });
+            }
+
+            return { draggableWindows: next };
+        }),
 
     toggleNotifications: () =>
         set((s) => {
-            const nextNotifications = !s.notificationsEnabled;
+            const next = !s.notificationsEnabled;
+
+            useGlobalNotifyStore.getState().show({
+                message: next
+                    ? "System notifications are active"
+                    : "System notifications are muted",
+                type: "system",
+            });
 
             return {
-                notificationsEnabled: nextNotifications,
-                doNotDisturb: nextNotifications ? false : s.doNotDisturb,
+                notificationsEnabled: next,
+                doNotDisturb: next ? false : s.doNotDisturb,
             };
         }),
 
@@ -89,23 +138,36 @@ export const useSettingsStore = create<SettingsState>((set) => ({
     },
 
     setWallpaper: (wp: WallpaperType) =>
-        set({
-            wallpaper: {
-                ...wp,
-                isLight:
-                    (wp.kind === "3d" && wp.id === "cosmic-mist") ||
-                    false,
-            },
+        set(() => {
+            useGlobalNotifyStore.getState().show({
+                message: "Wallpaper updated",
+                type: "system",
+            });
+
+            return {
+                wallpaper: {
+                    ...wp,
+                    isLight:
+                        (wp.kind === "3d" && wp.id === "cosmic-mist") || false,
+                },
+            };
         }),
 
     doNotDisturb: false,
     toggleDoNotDisturb: () =>
         set((s) => {
-            const nextDnd = !s.doNotDisturb;
+            const next = !s.doNotDisturb;
+
+            useGlobalNotifyStore.getState().show({
+                message: next
+                    ? "Do Not Disturb mode activated"
+                    : "Do Not Disturb mode disabled",
+                type: "system",
+            });
 
             return {
-                doNotDisturb: nextDnd,
-                notificationsEnabled: !nextDnd,
+                doNotDisturb: next,
+                notificationsEnabled: !next,
             };
         }),
 
@@ -117,37 +179,100 @@ export const useSettingsStore = create<SettingsState>((set) => ({
     activitieseWidget: true,
 
     toggleRotatingValuesWidget: () =>
-        set((s) => ({
-            rotatingValuesWidget: !s.rotatingValuesWidget,
-        })),
+        set((s) => {
+            const next = !s.rotatingValuesWidget;
+
+            useGlobalNotifyStore.getState().show({
+                message: next
+                    ? "Priciples widget added to desktop (home)"
+                    : "Priciples widget removed from desktop (home)",
+                type: "system",
+            });
+
+            return { rotatingValuesWidget: next };
+        }),
 
     togglePersonalStatusWidget: () =>
-        set((s) => ({
-            personalStatusWidget: !s.personalStatusWidget,
-        })),
+        set((s) => {
+            const next = !s.personalStatusWidget;
+
+            useGlobalNotifyStore.getState().show({
+                message: next
+                    ? "Personal status widget added to desktop (home)"
+                    : "Personal status widget removed from desktop (home)",
+                type: "system",
+            });
+
+            if (next) {
+                useGlobalNotifyStore.getState().show({
+                    message: "Tip: You can find widgets on Home desktop",
+                    type: "tip",
+                    duration: 2000,
+                });
+            }
+
+            return { personalStatusWidget: next };
+        }),
 
     togglelastUpdateWidget: () =>
-        set((s) => ({
-            lastUpdateWidget: !s.lastUpdateWidget,
-        })),
+        set((s) => {
+            const next = !s.lastUpdateWidget;
 
-    toggleActivitieseWidget: () => set(
-        (s) => ({
-            activitieseWidget: !s.activitieseWidget,
-        })),
+            useGlobalNotifyStore.getState().show({
+                message: next
+                    ? "Last update widget added to desktop (home)"
+                    : "Last update widget removed from desktop (home)",
+                type: "system",
+            });
+
+            return { lastUpdateWidget: next };
+        }),
+
+    toggleActivitieseWidget: () =>
+        set((s) => {
+            const next = !s.activitieseWidget;
+
+            useGlobalNotifyStore.getState().show({
+                message: next
+                    ? "Activity widget added to desktop (home)"
+                    : "Activity widget removed from desktop (home)",
+                type: "system",
+            });
+
+            return { activitieseWidget: next };
+        }),
 
     systemActivityNotifier: true,
     tipsEnabled: true,
 
     toggleSystemActivityNotifier: () =>
-        set((s) => ({
-            systemActivityNotifier: !s.systemActivityNotifier,
-        })),
+        set((s) => {
+            const next = !s.systemActivityNotifier;
+
+            useGlobalNotifyStore.getState().show({
+                message: next
+                    ? "System activity notifications will now appears"
+                    : "System activity notifications will no longer appear",
+                type: "system",
+            });
+
+            return { systemActivityNotifier: next };
+        }),
 
     toggleTipsEnabled: () =>
-        set((s) => ({
-            tipsEnabled: !s.tipsEnabled,
-        })),
+        set((s) => {
+            const next = !s.tipsEnabled;
+
+            useGlobalNotifyStore.getState().show({
+                message: next
+                    ? "Helpful tips will appear across the system"
+                    : "System tips will no longer appear",
+                type: "tip",
+                duration: 2000
+            });
+
+            return { tipsEnabled: next };
+        }),
 
 }));
 

@@ -83,10 +83,16 @@ export const useGlobalNotifyStore = create<GlobalNotifyState>((set, get) => ({
       queue: queue.slice(1),
     });
 
-    if (next.duration !== 0) {
+    let duration = next.duration;
+
+    if (next.type === "tip" && duration == null) {
+      duration = 3000;
+    }
+
+    if (duration !== 0) {
       setTimeout(() => {
         get().dismiss();
-      }, next.duration || 1200);
+      }, duration ?? 1200);
     }
   },
 }));

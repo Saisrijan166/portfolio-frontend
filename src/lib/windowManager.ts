@@ -95,6 +95,11 @@ export const useWindowManager = create<Store>((set, get) => ({
       if (!w[id]) return s;
 
       w[id].minimized = true;
+
+      useGlobalNotifyStore.getState().show({
+        message: "Window minimized to dock",
+        type: "system",
+      });
       return { windows: w };
     }),
 

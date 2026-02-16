@@ -144,7 +144,7 @@ export const useWindowManager = create<Store>((set, get) => ({
 
         const entry = windowRegistry[win.appId];
         useGlobalNotifyStore.getState().show({
-          message: `Closing ${entry?.title ?? win.appId}`,
+          message: `${entry?.title ?? win.appId} Closed`,
           type: "system",
         });
 

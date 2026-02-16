@@ -13,6 +13,10 @@ export default function NotificationSettings() {
     toggleNotifications,
     doNotDisturb,
     toggleDoNotDisturb,
+    systemActivityNotifier,
+    toggleSystemActivityNotifier,
+    tipsEnabled,
+    toggleTipsEnabled,
   } = useSettingsStore();
 
   return (
@@ -54,6 +58,28 @@ export default function NotificationSettings() {
             <Toggle
               checked={notificationsEnabled}
               onChange={toggleNotifications}
+            />
+          }
+        />
+
+        <SettingRow
+          title="System Activity Notifier"
+          description="Show app open, close and system activity messages"
+          control={
+            <Toggle
+              checked={systemActivityNotifier}
+              onChange={toggleSystemActivityNotifier}
+            />
+          }
+        />
+
+        <SettingRow
+          title="Tips & Smart Hints"
+          description="Show helpful tips and contextual guidance"
+          control={
+            <Toggle
+              checked={tipsEnabled}
+              onChange={toggleTipsEnabled}
             />
           }
         />

@@ -34,6 +34,7 @@ export const useWindowManager = create<Store>((set, get) => ({
 
         useGlobalNotifyStore.getState().show({
           message: `Switching to ${entry.title}`,
+          type: "system",
         });
 
         return { windows: { ...s.windows } };
@@ -64,6 +65,7 @@ export const useWindowManager = create<Store>((set, get) => ({
 
       useGlobalNotifyStore.getState().show({
         message: `Opening ${entry.title}`,
+        type: "system",
       });
 
       return {
@@ -143,6 +145,7 @@ export const useWindowManager = create<Store>((set, get) => ({
         const entry = windowRegistry[win.appId];
         useGlobalNotifyStore.getState().show({
           message: `Closing ${entry?.title ?? win.appId}`,
+          type: "system",
         });
 
       }
@@ -214,5 +217,5 @@ export const useWindowManager = create<Store>((set, get) => ({
 
       return { windows: {} };
     }),
-    
+
 }));

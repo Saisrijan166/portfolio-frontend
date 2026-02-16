@@ -3,6 +3,7 @@
 "use client";
 
 import { create } from "zustand";
+import { useSettingsStore } from "@/store/useSettingsStore";
 
 export type NotifyVariant = "info" | "success" | "warning" | "error";
 
@@ -11,6 +12,7 @@ export interface NotifyOptions {
   message: string;
   duration?: number; // ms
   variant?: NotifyVariant;
+  type?: "system" | "tip" | "general";
 }
 
 interface GlobalNotifyState {
@@ -27,6 +29,25 @@ export const useGlobalNotifyStore = create<GlobalNotifyState>((set, get) => ({
   current: undefined,
 
   show: (options) => {
+
+    const settings = useSettingsStore.getState();
+
+    // if (!settings.notificationsEnabled) return;
+    // if (settings.doNotDisturb) return;
+
+    if (
+      options.type === "system" &&
+      !settings.systemActivityNotifier
+    )
+      return;
+
+    if (
+      options.type === "tip" &&
+      !settings.tipsEnabled
+    )
+      return;
+
+
     const id = options.id || crypto.randomUUID();
 
     set((state) => ({

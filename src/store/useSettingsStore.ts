@@ -17,7 +17,11 @@ type SettingsState = {
 
     // NOTIFICATIONS
     notificationsEnabled: boolean;
+    systemActivityNotifier: boolean;
+    tipsEnabled: boolean;
     dockWindowPreviews: boolean;
+    toggleSystemActivityNotifier: () => void;
+    toggleTipsEnabled: () => void;
 
     // SETTERS
     setProfile: (p: Partial<SettingsState["profile"]>) => void;
@@ -69,28 +73,41 @@ export const useSettingsStore = create<SettingsState>((set) => ({
         set((s) => ({ draggableWindows: !s.draggableWindows })),
 
     toggleNotifications: () =>
-        set((s) => ({ notificationsEnabled: !s.notificationsEnabled })),
+        set((s) => {
+            const nextNotifications = !s.notificationsEnabled;
+
+            return {
+                notificationsEnabled: nextNotifications,
+                doNotDisturb: nextNotifications ? false : s.doNotDisturb,
+            };
+        }),
 
     wallpaper: {
         kind: "3d",
         id: "default",
         isLight: false,
     },
-    
+
     setWallpaper: (wp: WallpaperType) =>
-    set({
-        wallpaper: {
-            ...wp,
-            isLight:
-                (wp.kind === "3d" && wp.id === "cosmic-mist") ||
-                false,
-        },
-    }),
+        set({
+            wallpaper: {
+                ...wp,
+                isLight:
+                    (wp.kind === "3d" && wp.id === "cosmic-mist") ||
+                    false,
+            },
+        }),
 
     doNotDisturb: false,
-    toggleDoNotDisturb: () => {
-        set((s) => ({ doNotDisturb: !s.doNotDisturb }))
-    },
+    toggleDoNotDisturb: () =>
+        set((s) => {
+            const nextDnd = !s.doNotDisturb;
+
+            return {
+                doNotDisturb: nextDnd,
+                notificationsEnabled: !nextDnd,
+            };
+        }),
 
     keyboardShortcuts: DEFAULT_SHORTCUTS,
 
@@ -117,6 +134,19 @@ export const useSettingsStore = create<SettingsState>((set) => ({
     toggleActivitieseWidget: () => set(
         (s) => ({
             activitieseWidget: !s.activitieseWidget,
+        })),
+
+    systemActivityNotifier: true,
+    tipsEnabled: true,
+
+    toggleSystemActivityNotifier: () =>
+        set((s) => ({
+            systemActivityNotifier: !s.systemActivityNotifier,
+        })),
+
+    toggleTipsEnabled: () =>
+        set((s) => ({
+            tipsEnabled: !s.tipsEnabled,
         })),
 
 }));

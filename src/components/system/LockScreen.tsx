@@ -9,6 +9,7 @@ import { useSystemTime, useDeviceType } from "@/hooks";
 import { lockScreenContent } from "@/data/lockScreenContent";
 import SignIn from "./SignIn";
 import GlobalLoader from "./GlobalLoader";
+import MobileDesktopNotice from "./../mobile/popups/MobileDesktopNotice";
 
 export default function LockScreen() {
     const router = useRouter();
@@ -69,6 +70,8 @@ export default function LockScreen() {
             className="w-screen h-dvh relative overflow-hidden text-white select-none"
             onClick={() => !revealed && setRevealed(true)}
         >
+            <MobileDesktopNotice isMobile={isMobile} />
+
             {/* Wallpaper */}
             <div
                 className="absolute inset-0 bg-cover bg-center"

@@ -64,7 +64,7 @@ export default function NotificationSettings() {
 
         <SettingRow
           title="System Activity Notifier"
-          description="Show app open, close and system activity messages"
+          description="Show system activity and interaction messages"
           control={
             <Toggle
               checked={systemActivityNotifier}

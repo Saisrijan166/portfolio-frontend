@@ -66,6 +66,14 @@ export default function TipEngine() {
         );
       }
 
+      if (running.length >= 7 && previousCount.current < 7) {
+        showFirstTimeTip(
+          "explorer-mode",
+          "You love exploring apps!",
+          { duration: 3000 }
+        );
+      }
+
       runConditionalTips("custom");
 
       previousCount.current = running.length;

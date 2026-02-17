@@ -21,19 +21,19 @@ export const tipRegistry: TipDefinition[] = [
     id: "feedback-reminder",
     message: "Enjoying the experience? Leave feedback anytime.",
     trigger: "onLoad",
-    delay: 20000,
+    delay: 200000,
   },
-  {
-    id: "explorer-mode",
-    message: "You love exploring apps!",
-    trigger: "custom",
-    condition: () => {
-      const totalOpened =
-        useWindowManager.getState().totalOpenedCount;
+  // {
+  //   id: "explorer-mode",
+  //   message: "You love exploring apps!",
+  //   trigger: "custom",
+  //   condition: () => {
+  //     const totalOpened =
+  //       useWindowManager.getState().totalOpenedCount;
 
-      return totalOpened >= 3;
-    },
+  //     return totalOpened >= 3;
+  //   },
 
-  }
+  // }
 
 ];

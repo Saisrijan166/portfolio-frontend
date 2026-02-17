@@ -99,7 +99,7 @@ export default function GlobalActivityNotifier() {
                             rounded-xl
                             backdrop-blur-3xl
                             border
-                            text-[11px] lg:text-[12px]
+                            text-[11px] lg:text-[12px] text-center
                             font-medium
                             shadow-[0_0_20px_rgba(59,130,246,0.08)]
                             pointer-events-auto

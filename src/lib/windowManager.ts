@@ -248,4 +248,7 @@ export const useWindowManager = create<Store>((set, get) => ({
       return { windows: {} };
     }),
 
+  getOpenAppIds: () =>
+    Object.values(get().windows).map(w => w.appId)
+
 }));

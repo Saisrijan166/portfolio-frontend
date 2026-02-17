@@ -5,7 +5,7 @@ import { useWindowManager } from "@/lib/windowManager";
 export interface TipDefinition {
   id: string;
   message: string;
-  trigger: "onLoad" | "idle" | "userType" | "windowCount" | "custom";
+  trigger: string;
   delay?: number;
   condition?: () => boolean;
 }
@@ -23,6 +23,25 @@ export const tipRegistry: TipDefinition[] = [
     trigger: "onLoad",
     delay: 200000,
   },
+
+  {
+    id: "showapps-search",
+    message: "Tip: You can search apps instantly from here.",
+    trigger: "showAppsOpen",
+  },
+  {
+    id: "showapps-home",
+    message: "Tip: Click Home to minimize all windows.",
+    trigger: "showAppsOpen",
+  },
+  {
+    id: "showapps-hover",
+    message: "Hover over apps to see their names.",
+    trigger: "showAppsOpen",
+  },
+
+
+
   // {
   //   id: "explorer-mode",
   //   message: "You love exploring apps!",
@@ -30,10 +49,8 @@ export const tipRegistry: TipDefinition[] = [
   //   condition: () => {
   //     const totalOpened =
   //       useWindowManager.getState().totalOpenedCount;
-
   //     return totalOpened >= 3;
   //   },
-
   // }
 
 ];

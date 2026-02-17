@@ -9,39 +9,37 @@ import { tipRegistry } from "./tipRegistry";
 
 const IDLE_TIME = 15000;
 
+export function runConditionalTips(trigger: string) {
+  tipRegistry
+    .filter(t => t.trigger === trigger)
+    .forEach(tip => {
+      if (!tip.condition || tip.condition()) {
+        showFirstTimeTip(tip.id, tip.message, {
+          delay: tip.delay,
+        });
+      }
+    });
+}
+
 export default function TipEngine() {
   const idleTimer = useRef<NodeJS.Timeout | null>(null);
   const noAppTimer = useRef<NodeJS.Timeout | null>(null);
   const previousCount = useRef(0);
 
-  function runOnLoadTips() {
-    tipRegistry
-      .filter(t => t.trigger === "onLoad")
-      .forEach(tip => {
-        showFirstTimeTip(tip.id, tip.message, {
-          delay: tip.delay,
-        });
-      });
-  }
-
-  function runConditionalTips(trigger: string) {
-    tipRegistry
-      .filter(t => t.trigger === trigger)
-      .forEach(tip => {
-        if (!tip.condition || tip.condition()) {
-          showFirstTimeTip(tip.id, tip.message);
-        }
-      });
-  }
-
-
   useEffect(() => {
 
-    runOnLoadTips();
+    runConditionalTips("onLoad");
 
     // Subscribe to window changes
     const unsub = useWindowManager.subscribe((state) => {
       const running = Object.values(state.windows);
+
+      const openAppIds = state.getOpenAppIds();
+
+      if (openAppIds.includes("showApps")) {
+        runConditionalTips("showAppsOpen");
+      }
+
 
       // First window opened
       if (running.length === 1 && previousCount.current === 0) {

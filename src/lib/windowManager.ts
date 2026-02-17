@@ -8,6 +8,7 @@ import { WindowInstance, WindowManagerFns } from "./types";
 import { DOCK_WIDTH, TOPBAR_HEIGHT } from "@/lib/constants";
 import { useWindowUIState } from "@/store/useWindowUIState";
 import { useGlobalNotifyStore } from "@/store/useGlobalNotifyStore";
+import { showFirstTimeTip } from "@/lib/notifyHelpers";
 
 type Store = {
   windows: Record<string, WindowInstance>;
@@ -36,6 +37,12 @@ export const useWindowManager = create<Store>((set, get) => ({
           message: `Switching to ${entry.title}`,
           type: "system",
         });
+
+        showFirstTimeTip(
+          "shortcuts-win-switch",
+          "Tip: Shift + Enter to switch windows",
+          { duration: 2000 }
+        );
 
         return { windows: { ...s.windows } };
       }
@@ -100,6 +107,13 @@ export const useWindowManager = create<Store>((set, get) => ({
         message: "Window minimized to dock",
         type: "system",
       });
+
+      showFirstTimeTip(
+        "minimize-info",
+        "Minimized apps remain active.",
+        { duration: 3000 }
+      );
+
       return { windows: w };
     }),
 
@@ -114,6 +128,12 @@ export const useWindowManager = create<Store>((set, get) => ({
 
       win.x = DOCK_WIDTH;
       win.y = TOPBAR_HEIGHT;
+
+      showFirstTimeTip(
+        "shortcuts-res",
+        "Tip: Shift + ↓ restore",
+        { duration: 2000 }
+      );
 
       return { windows: w };
     }),

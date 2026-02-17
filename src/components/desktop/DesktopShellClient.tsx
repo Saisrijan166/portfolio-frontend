@@ -10,6 +10,7 @@ import ActivitiesOverlay from "./activities/ActivitiesOverlay";
 import SystemVisualEffects from '../system/SystemVisualEffects';
 import { useKeyboardShortcuts } from "@/lib/useKeyboardShortcuts";
 import GlobalActivityNotifier from "../system/GlobalActivityNotifier";
+import TipEngine from "../system/TipEngine";
 
 const DesktopTopbar = dynamic(() => import('./topbar/TopBar'), { ssr: false });
 const Dock = dynamic(() => import('./dock/Dock'), { ssr: false });
@@ -23,7 +24,7 @@ const DesktopWidgetLayer = dynamic(
   { ssr: false }
 );
 
-
+console.count("sss");
 export default function DesktopShellClient() {
   const { isMobile } = useDeviceType();
   useKeyboardShortcuts();
@@ -37,9 +38,10 @@ export default function DesktopShellClient() {
     >
       <SystemVisualEffects />
       <GlobalActivityNotifier />
+      <TipEngine />
 
       {/* LOADER OVERLAY */}
-      <DesktopLoader />
+      {/* <DesktopLoader /> */}
 
       {/* Top bar */}
       <div className="absolute top-0 left-0 right-0 z-100"
@@ -69,7 +71,7 @@ export default function DesktopShellClient() {
           overflow: 'hidden'
         }}
       >
-        <WallpaperLayer />
+        {/* <WallpaperLayer /> */}
         <DesktopWidgetLayer />
       </main>
 

@@ -10,6 +10,7 @@ import { BreadcrumbNav } from "@/components/apps/projects/BreadcrumbNav";
 import { useDeviceType } from "@/hooks/useDeviceType";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu } from "lucide-react";
+import { showFirstTimeTip } from "@/lib/notifyHelpers";
 
 export default function ProjectsApp() {
   const { isMobile } = useDeviceType();
@@ -20,6 +21,14 @@ export default function ProjectsApp() {
   } | null>(null);
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  if (isMobile) {
+    showFirstTimeTip(
+      "shortcuts-prjs",
+      "Tip: Tap menu to view projects",
+      { duration: 3000, delay:200, priority: "normal" }
+    );
+  }
 
   return (
     <div className="flex flex-col h-full w-full bg-[var(--os-bg)] text-[var(--os-text)]">

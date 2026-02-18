@@ -32,21 +32,25 @@ export default function TipEngine() {
     runConditionalTips("onLoad");
 
     // Subscribe to window changes
-    const unsub = useWindowManager.subscribe((state) => {
+    useWindowManager.subscribe((state) => {
       const running = Object.values(state.windows);
       const openAppIds = running.map(w => w.appId);
+      const activeApps = state.getActiveApps();
 
-      if (openAppIds.includes("showApps")) {
-        runConditionalTips("showAppsOpen");
+      if (activeApps.length === 0) {
+        if (!idleTimer.current) {
+          startIdleTracking();
+        }
+      } else {
+        stopIdleTracking();
       }
-
 
       // First window opened
       if (running.length === 1 && previousCount.current === 0) {
         showFirstTimeTip(
           "shortcuts-max",
           "Tip: shift + ↑ to maximize",
-          { duration: 3000, delay:3000 }
+          { duration: 3000, delay: 3000 }
         );
       }
 
@@ -59,7 +63,7 @@ export default function TipEngine() {
             type: "system",
             duration: 2000
           },
-          2000
+          1000
         );
 
         useGlobalNotifyStore.getState().showDelayed(
@@ -68,7 +72,7 @@ export default function TipEngine() {
             type: "system",
             duration: 3000
           },
-          3000
+          2000
         );
       }
 
@@ -76,8 +80,15 @@ export default function TipEngine() {
         showFirstTimeTip(
           "explorer-mode",
           "You love exploring apps!",
-          { duration: 3000, delay:3000 }
+          { duration: 3000, delay: 3000 }
         );
+      }
+
+
+
+
+      if (openAppIds.includes("showApps")) {
+        runConditionalTips("showAppsOpen");
       }
 
       runConditionalTips("custom");
@@ -85,7 +96,21 @@ export default function TipEngine() {
       previousCount.current = running.length;
     });
 
-    // Idle detection
+
+    // Idle system controls
+    const interactionEvents = ["pointerdown", "pointermove", "keydown"];
+
+    const stopIdleTracking = () => {
+      if (idleTimer.current) {
+        clearTimeout(idleTimer.current);
+        idleTimer.current = null;
+      }
+
+      interactionEvents.forEach(event =>
+        window.removeEventListener(event, resetIdle)
+      );
+    };
+
     const resetIdle = () => {
       if (idleTimer.current) clearTimeout(idleTimer.current);
 
@@ -96,27 +121,22 @@ export default function TipEngine() {
         if (activeApps.length === 0) {
           showFirstTimeTip(
             "no-app-opened",
-            "Need help? Try opening settings",
+            "Need help? Try opening Settings.",
             { duration: 3500 }
           );
         }
       }, IDLE_TIME);
     };
 
-    window.addEventListener("mousemove", resetIdle);
-    window.addEventListener("keydown", resetIdle);
+    const startIdleTracking = () => {
+      interactionEvents.forEach(event =>
+        window.addEventListener(event, resetIdle, { passive: true })
+      );
 
-    resetIdle();
-
-    return () => {
-      if (idleTimer.current) clearTimeout(idleTimer.current);
-      if (noAppTimer.current) clearTimeout(noAppTimer.current);
-
-      window.removeEventListener("mousemove", resetIdle);
-      window.removeEventListener("keydown", resetIdle);
-
-      unsub();
+      resetIdle();
     };
+
+
   }, []);
 
   return null;

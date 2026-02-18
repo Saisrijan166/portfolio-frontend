@@ -33,6 +33,12 @@ const typeStyles = {
     border-orange-500
     text-[var(--os-text)]/90
   `,
+
+    show: `
+    bg-[var(--os-bg)]/95
+    border-[var(--os-border)]
+    text-[var(--os-text)]/80
+  `,
 };
 
 export default function GlobalActivityNotifier() {
@@ -95,7 +101,7 @@ export default function GlobalActivityNotifier() {
                             absolute
                             left-[50%] lg:left-[49%]
                             -translate-x-1/2
-                            px-4 lg:px-5 py-0.5
+                            px-2 lg:px-5 py-0.5
                             rounded-xl
                             backdrop-blur-3xl
                             border
@@ -109,20 +115,28 @@ export default function GlobalActivityNotifier() {
                         `}
                     onClick={dismiss}
                 >
-                    <div className="flex items-center gap-1">
+                    <div
+                        className={`
+                                relative
+                                ${current.type === "tip" ? "pl-2 lg:pl-2" : ""}
+                            `}
+                    >
                         {current.type === "tip" && (
-                            <span className="flex items-center">
+                            <span className="absolute -left-1 lg:-left-3 top-[3px] lg:top-[3.5px]">
                                 <Image
-                                    src={"/icons/tips_icon.png"}
+                                    src="/icons/tips_icon.png"
                                     alt=""
                                     width={11}
                                     height={10.5}
-                                    className=""
                                 />
                             </span>
                         )}
-                        <span>{current.message}</span>
+
+                        <span className="leading-snug">
+                            {current.message}
+                        </span>
                     </div>
+
                 </motion.div>
             </AnimatePresence>
         </div>

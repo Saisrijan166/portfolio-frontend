@@ -17,6 +17,8 @@ export function runConditionalTips(trigger: string) {
       if (!tip.condition || tip.condition()) {
         showFirstTimeTip(tip.id, tip.message, {
           delay: tip.delay,
+          duration: tip.duration,
+          priority: tip.priority,
         });
       }
     });
@@ -24,80 +26,13 @@ export function runConditionalTips(trigger: string) {
 
 export default function TipEngine() {
   const idleTimer = useRef<NodeJS.Timeout | null>(null);
-  const noAppTimer = useRef<NodeJS.Timeout | null>(null);
+  const singleWindowTimer = useRef<NodeJS.Timeout | null>(null);
   const previousCount = useRef(0);
 
   useEffect(() => {
 
     runConditionalTips("onLoad");
 
-    // Subscribe to window changes
-    useWindowManager.subscribe((state) => {
-      const running = Object.values(state.windows);
-      const openAppIds = running.map(w => w.appId);
-      const activeApps = state.getActiveApps();
-
-      if (activeApps.length === 0) {
-        if (!idleTimer.current) {
-          startIdleTracking();
-        }
-      } else {
-        stopIdleTracking();
-      }
-
-      // First window opened
-      if (running.length === 1 && previousCount.current === 0) {
-        showFirstTimeTip(
-          "shortcuts-max",
-          "Tip: shift + ↑ to maximize",
-          { duration: 3000, delay: 3000 }
-        );
-      }
-
-      // Multiple apps opened
-      if (running.length >= 2 && previousCount.current < 2) {
-
-        useGlobalNotifyStore.getState().showDelayed(
-          {
-            message: "Multitasking enabled",
-            type: "system",
-            duration: 2000
-          },
-          1000
-        );
-
-        useGlobalNotifyStore.getState().showDelayed(
-          {
-            message: "You can now switch between apps",
-            type: "system",
-            duration: 3000
-          },
-          2000
-        );
-      }
-
-      if (running.length >= 7 && previousCount.current < 7) {
-        showFirstTimeTip(
-          "explorer-mode",
-          "You love exploring apps!",
-          { duration: 3000, delay: 3000 }
-        );
-      }
-
-
-
-
-      if (openAppIds.includes("showApps")) {
-        runConditionalTips("showAppsOpen");
-      }
-
-      runConditionalTips("custom");
-
-      previousCount.current = running.length;
-    });
-
-
-    // Idle system controls
     const interactionEvents = ["pointerdown", "pointermove", "keydown"];
 
     const stopIdleTracking = () => {
@@ -119,11 +54,11 @@ export default function TipEngine() {
           useWindowManager.getState().getActiveApps();
 
         if (activeApps.length === 0) {
-          showFirstTimeTip(
-            "no-app-opened",
-            "Need help? Try opening Settings.",
-            { duration: 3500 }
-          );
+          useGlobalNotifyStore.getState().show({
+            message: "Need help? Try opening any app",
+            type: "tip",
+            duration: 3500
+          });
         }
       }, IDLE_TIME);
     };
@@ -136,6 +71,79 @@ export default function TipEngine() {
       resetIdle();
     };
 
+    const handleStateChange = (state: any) => {
+      const running = Object.values(state.windows);
+      const openAppIds = running.map((w: any) => w.appId);
+      const activeApps = state.getActiveApps();
+
+      // IDLE CONTROL
+      if (activeApps.length === 0) {
+        if (!idleTimer.current) {
+          startIdleTracking();
+        }
+      } else {
+        stopIdleTracking();
+      }
+
+      // SINGLE WINDOW STABLE DETECTION
+      if (running.length === 1) {
+        if (!singleWindowTimer.current) {
+          singleWindowTimer.current = setTimeout(() => {
+            const currentCount =
+              Object.keys(useWindowManager.getState().windows).length;
+
+            if (currentCount === 1) {
+              showFirstTimeTip(
+                "multiple-windows",
+                "Tip: You can open multiple apps and multitask seamlessly",
+                { duration: 5000 }
+              );
+            }
+
+            singleWindowTimer.current = null;
+          }, 30000);
+        }
+      } else {
+        if (singleWindowTimer.current) {
+          clearTimeout(singleWindowTimer.current);
+          singleWindowTimer.current = null;
+        }
+      }
+
+      // MULTIPLE APPS
+      if (running.length >= 2 && previousCount.current < 2) {
+        useGlobalNotifyStore.getState().showDelayed(
+          {
+            message: "Multitasking enabled",
+            type: "system",
+            duration: 2000
+          },
+          1000
+        );
+
+        useGlobalNotifyStore.getState().showDelayed(
+          {
+            message: "You can now switch between apps",
+            type: "system",
+            duration: 3000
+          },
+          2000
+        );
+      }
+
+      runConditionalTips("custom");
+
+      previousCount.current = running.length;
+    };
+
+    const unsub = useWindowManager.subscribe(handleStateChange);
+
+    handleStateChange(useWindowManager.getState());
+
+    return () => {
+      stopIdleTracking();
+      unsub();
+    };
 
   }, []);
 

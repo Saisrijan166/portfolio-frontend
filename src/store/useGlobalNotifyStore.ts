@@ -6,7 +6,7 @@ import { create } from "zustand";
 import { useSettingsStore } from "@/store/useSettingsStore";
 
 export type NotifyVariant = "info" | "success" | "warning" | "error";
-export type NotifyType = "system" | "tip" | "general";
+export type NotifyType = "system" | "tip" | "general" | "show";
 export type NotifyPriority = "low" | "normal" | "high";
 
 export interface NotifyOptions {

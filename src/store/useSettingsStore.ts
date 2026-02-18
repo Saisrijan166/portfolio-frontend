@@ -249,12 +249,13 @@ export const useSettingsStore = create<SettingsState>((set) => ({
         set((s) => {
             const next = !s.systemActivityNotifier;
 
-            useGlobalNotifyStore.getState().show({
-                message: next
-                    ? "System activity notifications will now appears"
-                    : "System activity notifications will no longer appear",
-                type: "system",
-            });
+            if(next) {
+                useGlobalNotifyStore.getState().show({
+                    message: "System activity notifications will now appears",
+                    type: "show",
+                    duration: 2000
+                });
+            }
 
             return { systemActivityNotifier: next };
         }),
@@ -263,13 +264,13 @@ export const useSettingsStore = create<SettingsState>((set) => ({
         set((s) => {
             const next = !s.tipsEnabled;
 
-            useGlobalNotifyStore.getState().show({
-                message: next
-                    ? "Helpful tips will appear across the system"
-                    : "System tips will no longer appear",
-                type: "tip",
-                duration: 2000
-            });
+            if(next) {
+                useGlobalNotifyStore.getState().show({
+                    message: "Helpful tips will appear across the system",
+                    type: "show",
+                    duration: 2000
+                });
+            }
 
             return { tipsEnabled: next };
         }),

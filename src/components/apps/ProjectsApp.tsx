@@ -26,7 +26,7 @@ export default function ProjectsApp() {
     showFirstTimeTip(
       "shortcuts-prjs",
       "Tip: Tap menu to view projects",
-      { duration: 3000, delay:200, priority: "normal" }
+      { duration: 3000, delay:3000, priority: "normal" }
     );
   }
 

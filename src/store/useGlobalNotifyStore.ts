@@ -67,7 +67,7 @@ export const useGlobalNotifyStore = create<GlobalNotifyState>((set, get) => ({
         (priority === "normal" && currentPriority === "low");
 
       if (shouldInterrupt) {
-        // ✅ Clear existing timeout
+        // Clear existing timeout
         if (get().activeTimeout) {
           clearTimeout(get().activeTimeout);
         }

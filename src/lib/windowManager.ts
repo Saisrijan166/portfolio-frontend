@@ -41,7 +41,7 @@ export const useWindowManager = create<Store>((set, get) => ({
         showFirstTimeTip(
           "shortcuts-win-switch",
           "Tip: Shift + Enter to switch windows",
-          { duration: 2000 }
+          { duration: 2000, delay:3000 }
         );
 
         return { windows: { ...s.windows } };
@@ -111,7 +111,7 @@ export const useWindowManager = create<Store>((set, get) => ({
       showFirstTimeTip(
         "minimize-info",
         "Minimized apps remain active.",
-        { duration: 3000 }
+        { duration: 3000, delay:3000 }
       );
 
       return { windows: w };
@@ -132,7 +132,7 @@ export const useWindowManager = create<Store>((set, get) => ({
       showFirstTimeTip(
         "shortcuts-res",
         "Tip: Shift + ↓ restore",
-        { duration: 2000 }
+        { duration: 2000, delay:3000 }
       );
 
       return { windows: w };

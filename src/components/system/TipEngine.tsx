@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 import { useWindowManager } from "@/lib/windowManager";
 import { showFirstTimeTip } from "@/lib/notifyHelpers";
 import { tipRegistry } from "./tipRegistry";
+import { useGlobalNotifyStore } from "@/store/useGlobalNotifyStore";
 
 const IDLE_TIME = 15000;
 
@@ -33,8 +34,7 @@ export default function TipEngine() {
     // Subscribe to window changes
     const unsub = useWindowManager.subscribe((state) => {
       const running = Object.values(state.windows);
-
-      const openAppIds = state.getOpenAppIds();
+      const openAppIds = running.map(w => w.appId);
 
       if (openAppIds.includes("showApps")) {
         runConditionalTips("showAppsOpen");
@@ -46,21 +46,29 @@ export default function TipEngine() {
         showFirstTimeTip(
           "shortcuts-max",
           "Tip: shift + ↑ to maximize",
-          { duration: 3000 }
+          { duration: 3000, delay:3000 }
         );
       }
 
       // Multiple apps opened
       if (running.length >= 2 && previousCount.current < 2) {
-        showFirstTimeTip(
-          "multitasking-msg1",
-          "Multitasking enabled",
-          { duration: 3000 }
+
+        useGlobalNotifyStore.getState().showDelayed(
+          {
+            message: "Multitasking enabled",
+            type: "system",
+            duration: 2000
+          },
+          2000
         );
-        showFirstTimeTip(
-          "multitasking-msg2",
-          "You can switch between apps instantly",
-          { duration: 3000 }
+
+        useGlobalNotifyStore.getState().showDelayed(
+          {
+            message: "You can now switch between apps",
+            type: "system",
+            duration: 3000
+          },
+          3000
         );
       }
 
@@ -68,7 +76,7 @@ export default function TipEngine() {
         showFirstTimeTip(
           "explorer-mode",
           "You love exploring apps!",
-          { duration: 3000 }
+          { duration: 3000, delay:3000 }
         );
       }
 
@@ -88,7 +96,7 @@ export default function TipEngine() {
         if (activeApps.length === 0) {
           showFirstTimeTip(
             "no-app-opened",
-            "Need help? Try opening any app",
+            "Need help? Try opening settings",
             { duration: 3500 }
           );
         }

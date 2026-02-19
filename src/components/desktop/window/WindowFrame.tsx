@@ -16,7 +16,7 @@ interface Props {
 }
 
 export default function WindowFrame({ win }: Props) {
-    const { close, focus, minimize, maximize, restoreDown } = useWindowManager();
+    const { close, focus, minimize, maximize, restoreDown } = useWindowManager.getState();
     const { isMobile } = useDeviceType();
     const draggable = useSettingsStore(s => s.draggableWindows);
     const isForcedMax = isMobile;

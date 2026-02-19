@@ -26,7 +26,7 @@ type Props = {
 export function ProjectDetailPanel({ item }: Props) {
   const APP_ID = "projects";
   const [previewIndex, setPreviewIndex] = useState<number | null>(null);
-  const { open } = useWindowManager();
+  const { open } = useWindowManager.getState();
   const { openDocument } = useDocumentViewerStore();
   const [loadedImages, setLoadedImages] = useState<Record<string, boolean>>({});
 

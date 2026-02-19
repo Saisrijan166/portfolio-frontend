@@ -8,7 +8,7 @@ import { resumeContent } from "@/data/portfolioContent/resumeContent";
 import { useWindowManager } from "@/lib/windowManager";
 
 export default function ResumeApp() {
-  const { open } = useWindowManager();
+  const { open } = useWindowManager.getState();
   const file = resumeContent.resume.file;
   const hasFile = !!file;
 

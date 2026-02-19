@@ -16,7 +16,7 @@ export function AppActions({
     actions: AppAction[];
     parentAppId: string;
 }) {
-    const { open, windows } = useWindowManager();
+    const { open, windows } = useWindowManager.getState();
     const WINDOW_ID = `win-${parentAppId}`;
     const isMaximized = windows[WINDOW_ID]?.maximized;
 

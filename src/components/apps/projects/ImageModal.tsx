@@ -87,6 +87,7 @@ export function ImageModal({
                         )}
 
                         <Image
+                            key={images[currentIndex]}   
                             src={images[currentIndex]}
                             alt="Project preview"
                             fill

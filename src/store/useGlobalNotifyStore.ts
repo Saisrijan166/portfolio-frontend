@@ -51,7 +51,7 @@ export const useGlobalNotifyStore = create<GlobalNotifyState>((set, get) => ({
     const settings = useSettingsStore.getState();
 
     if (options.type === "system" && !settings.systemActivityNotifier) return;
-    if (options.type === "tip" && !settings.tipsEnabled) return;
+    if (options.type === "tip" && (!settings.tipsEnabled || !settings.notificationsEnabled)) return;
 
     const id = options.id ?? crypto.randomUUID();
     const priority = resolvePriority(options);

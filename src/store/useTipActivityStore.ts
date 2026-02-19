@@ -24,10 +24,22 @@ export const useTipActivityStore = create<TipActivityState>((set) => ({
 
   addTip: (tip) =>
     set((state) => {
-      const updated = [tip, ...state.tips].slice(0, MAX_TIPS);
+      const existingIndex = state.tips.findIndex(t => t.id === tip.id);
+
+      let updatedTips;
+
+      if (existingIndex !== -1) {
+        updatedTips = [...state.tips];
+        updatedTips[existingIndex] = {
+          ...updatedTips[existingIndex],
+          timestamp: Date.now(),
+        };
+      } else {
+        updatedTips = [tip, ...state.tips];
+      }
 
       return {
-        tips: updated,
+        tips: updatedTips.slice(0, MAX_TIPS),
         unread: state.unread + 1,
       };
     }),

@@ -12,19 +12,26 @@ export interface TipDefinition {
   condition?: () => boolean;
 }
 
+export const IDLE_TIPS = [
+  "Need help? Try opening any app 🔐",
+  "Not sure where to start? Show Apps 🔎 discover all apps",
+  "Looks like you're exploring 👀",
+  "This OS is fully custom-built, explore freely 😊",
+];
+
 export const tipRegistry: TipDefinition[] = [
   {
     id: "welcome-os",
     message: "WELCOME TO SRIJAN OS",
     trigger: "onLoad",
-    delay: 7000,
+    delay: 10000,
     priority: "high"
   },
   {
-    id: "explore-dock",
-    message: "Tip: You can open apps from the side bar",
+    id: "show-apps",
+    message: "Tip: Every click 👆 reveals something new 🎁",
     trigger: "onLoad",
-    delay: 20000,
+    delay: 25000,
     duration: 4000,
   },
   {
@@ -116,7 +123,7 @@ export const tipRegistry: TipDefinition[] = [
   },
 
   {
-    id: "contacts-open",
+    id: "contacts-open1",
     message: "Say hello 👋",
     trigger: "custom",
     priority: "normal",
@@ -129,7 +136,7 @@ export const tipRegistry: TipDefinition[] = [
   },
 
   {
-    id: "contacts-open",
+    id: "contacts-open2",
     message: "Have something in mind? Let’s talk",
     trigger: "custom",
     priority: "normal",

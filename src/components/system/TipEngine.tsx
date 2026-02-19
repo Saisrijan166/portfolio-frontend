@@ -5,7 +5,7 @@
 import { useEffect, useRef } from "react";
 import { useWindowManager } from "@/lib/windowManager";
 import { showFirstTimeTip } from "@/lib/notifyHelpers";
-import { tipRegistry } from "./tipRegistry";
+import { tipRegistry, IDLE_TIPS } from "./tipRegistry";
 import { useGlobalNotifyStore } from "@/store/useGlobalNotifyStore";
 
 const IDLE_TIME = 15000;
@@ -28,6 +28,7 @@ export default function TipEngine() {
   const idleTimer = useRef<NodeJS.Timeout | null>(null);
   const singleWindowTimer = useRef<NodeJS.Timeout | null>(null);
   const previousCount = useRef(0);
+  const lastIdleTip = useRef<string | null>(null);
 
   useEffect(() => {
 
@@ -54,11 +55,25 @@ export default function TipEngine() {
           useWindowManager.getState().getActiveApps();
 
         if (activeApps.length === 0) {
+          const availableTips = IDLE_TIPS.filter(
+            tip => tip !== lastIdleTip.current
+          );
+
+          const randomTip =
+            availableTips[
+            Math.floor(Math.random() * availableTips.length)
+            ];
+
+          lastIdleTip.current = randomTip;
+
           useGlobalNotifyStore.getState().show({
-            message: "Need help? Try opening any app",
+            id: `idle-${Date.now()}`,
+            message: randomTip,
             type: "tip",
-            duration: 3500
+            duration: 3500,
+            priority: "low",
           });
+
         }
       }, IDLE_TIME);
     };
@@ -73,7 +88,6 @@ export default function TipEngine() {
 
     const handleStateChange = (state: any) => {
       const running = Object.values(state.windows);
-      const openAppIds = running.map((w: any) => w.appId);
       const activeApps = state.getActiveApps();
 
       // IDLE CONTROL

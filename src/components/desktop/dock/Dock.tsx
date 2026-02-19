@@ -10,6 +10,7 @@ import { useSystemTheme } from '@/context/SystemThemeContext';
 import { useDeviceType } from "@/hooks";
 import { useActivitiesStore } from '@/store/useActivitiesStore';
 import { useSettingsStore } from '@/store/useSettingsStore';
+import { appRegistry } from '@/lib/appRegistry';
 
 const Dock: React.FC = () => {
   const { isMobile } = useDeviceType();
@@ -80,9 +81,39 @@ const Dock: React.FC = () => {
     }
   };
 
+  const pinnedAppIds = React.useMemo(
+    () => new Set(dockItems.map((item) => item.id)),
+    []
+  );
+
+  const dynamicRunningApps = React.useMemo(() => {
+    return Object.values(windows)
+      .map((win) => appRegistry[win.appId])
+      .filter((app): app is NonNullable<typeof app> => Boolean(app))
+      .filter((app) => !pinnedAppIds.has(app.id) && app.id !== dockShowApps.id)
+      .filter((app, index, arr) => arr.findIndex((a) => a.id === app.id) === index)
+      .map((app) => ({
+        id: app.id,
+        title: app.title,
+        icon: app.icon,
+      }));
+  }, [windows, pinnedAppIds]);
+
+  const dockApps = React.useMemo(
+    () => [
+      ...dockItems.map((item) => ({
+        id: item.id,
+        title: item.title,
+        icon: item.icon,
+      })),
+      ...dynamicRunningApps,
+    ],
+    [dynamicRunningApps]
+  );
+
   return (
     <aside className={`
-        h-full flex flex-col items-center py-4 px-2 gap-3 
+        h-full flex flex-col items-center py-4  gap-3 
         ${isMobile ? "rounded-r-2xl" : ""}
         ${LIGHT_THEME.includes(theme)
         ? "bg-gradient-to-b from-black/75 to-black/25"
@@ -97,32 +128,32 @@ const Dock: React.FC = () => {
       }}
     >
 
-      {/* <div className="flex-1" /> */}
+      <div className="mt-3 pb-4 pt-5 flex-1 min-h-0 w-full pl-3.5 overflow-y-auto md:overflow-y-auto lg:overflow-y-auto no-scrollbar">
+        <div className="flex flex-col gap-4">
+          {dockApps.map((it) => (
+            <DockIcon
+              key={it.id}
+              appId={it.id}
+              title={it.title}
+              icon={it.icon}
+              onClick={() => {
+                if (it.id === "home") {
+                  minimizeAll();
+                  closeActivities();
+                  return;
+                }
 
-      <div className="flex flex-col gap-4 mt-8 md:overflow-y-auto lg:overflow-visible">
-        {dockItems.map((it) => (
-          <DockIcon
-            key={it.id}
-            appId={it.id}
-            title={it.title}
-            icon={it.icon}
-            onClick={() => {
-              if (it.id === "home") {
-                minimizeAll();
+                open(it.id);
                 closeActivities();
-                return;
-              }
-
-              open(it.id);
-              closeActivities();
-            }}
-            running={isAppRunning(it.id)}
-            focused={focusedAppId === it.id}
-          />
-        ))}
+              }}
+              running={isAppRunning(it.id)}
+              focused={focusedAppId === it.id}
+            />
+          ))}
+        </div>
       </div>
 
-      <div className="mt-auto mb-4 flex flex-col gap-3 items-center">
+      <div className="mt-auto mb-2 flex flex-col gap-3 items-center">
         <DockIcon
           appId={dockShowApps.id}
           key={dockShowApps.id}
@@ -161,7 +192,6 @@ const DockIcon: React.FC<{
       data-tooltip-title={title}
       data-tooltip-mode="element"
       className="w-11 h-14 relative rounded-lg flex items-center justify-center cursor-pointer"
-
     >
       {focused && (
         <span

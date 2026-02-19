@@ -14,8 +14,8 @@ export interface TipDefinition {
 
 export const IDLE_TIPS = [
   "Need help? Try opening any app 🔐",
-  "Not sure where to start? Show Apps 🔎 discover all apps",
   "Looks like you're exploring 👀",
+  "Not sure where to start? Show Apps 🔎 discover all apps",
   "This OS is fully custom-built, explore freely 😊",
 ];
 

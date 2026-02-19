@@ -8,7 +8,6 @@ import { useWindowManager } from "@/lib/windowManager";
 
 export function useKeyboardShortcuts() {
     const shortcuts = useSettingsStore(s => s.keyboardShortcuts);
-    const wm = useWindowManager();
 
     const cycleIndexRef = useRef<number | null>(null);
 
@@ -37,6 +36,7 @@ export function useKeyboardShortcuts() {
 
             if (!shortcut) return;
 
+            const wm = useWindowManager.getState();
             const windows = wm.getRunningApps();
             if (windows.length < 1) return;
 

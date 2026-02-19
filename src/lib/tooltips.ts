@@ -73,6 +73,8 @@ export const TOOLTIP = {
     CLICK_IMAGE: "Click to view image",
 
     NOTIFY_DISMISS: "Click to dismiss",
+    CLEAR_NOTIFY: "Clear notifications",
+    OPEN_QUOTE: "Open Quote",
 
     // Dock / element tooltips
 

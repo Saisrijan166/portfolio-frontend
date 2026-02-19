@@ -6,11 +6,10 @@ import dynamic from 'next/dynamic';
 import { TOPBAR_HEIGHT, DOCK_WIDTH, M_TOPBAR_HEIGHT } from '@/lib/constants';
 import { useDeviceType } from "@/hooks";
 import DesktopLoader from './DesktopLoader';
-import ActivitiesOverlay from "./activities/ActivitiesOverlay";
 import SystemVisualEffects from '../system/SystemVisualEffects';
 import { useKeyboardShortcuts } from "@/lib/useKeyboardShortcuts";
-import GlobalActivityNotifier from "../system/GlobalActivityNotifier";
 import TipEngine from "../system/TipEngine";
+import TipActivityListener from '../system/TipActivityListener';
 
 const DesktopTopbar = dynamic(() => import('./topbar/TopBar'), { ssr: false });
 const Dock = dynamic(() => import('./dock/Dock'), { ssr: false });
@@ -18,11 +17,9 @@ const WindowLayer = dynamic(() => import('./window/WindowLayer'), { ssr: false }
 const WallpaperLayer = dynamic(() => import('./wallpaper/WallpaperLayer'), { ssr: false });
 const MobileDock = dynamic(() => import('../mobile/MobileDock'), { ssr: false });
 const DesktopQuickActions = dynamic(() => import('./DesktopQuickActions'), { ssr: false });
-
-const DesktopWidgetLayer = dynamic(
-  () => import("./widgets/DesktopWidgetLayer"),
-  { ssr: false }
-);
+const GlobalActivityNotifier = dynamic(() => import("../system/GlobalActivityNotifier"), { ssr: false });
+const ActivitiesOverlay = dynamic(() => import("./activities/ActivitiesOverlay"), { ssr: false });
+const DesktopWidgetLayer = dynamic(() => import("./widgets/DesktopWidgetLayer"), { ssr: false });
 
 export default function DesktopShellClient() {
   const { isMobile } = useDeviceType();
@@ -38,6 +35,7 @@ export default function DesktopShellClient() {
       <SystemVisualEffects />
       <GlobalActivityNotifier />
       <TipEngine />
+      <TipActivityListener />
 
       {/* LOADER OVERLAY */}
       <DesktopLoader />

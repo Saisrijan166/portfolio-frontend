@@ -10,6 +10,7 @@ import { useSystemTime, useDeviceType } from "@/hooks";
 import { useCalendarStore } from "@/store/useCalendarStore";
 import { useSystemControlsStore } from "@/store/useSystemControlsStore";
 import { useSettingsStore } from "@/store/useSettingsStore";
+import { useTipActivityStore } from "@/store/useTipActivityStore";
 
 const CalenderPopup = lazy(() => import("./../popups/CalenderPopup"));
 const NotificationPopup = lazy(() => import("./../popups/NotificationPopup"));
@@ -28,11 +29,10 @@ const TopBarCenter = () => {
 
   const notificationOpen = useSystemControlsStore(s => s.notificationOpen);
   const setNotificationOpen = useSystemControlsStore(s => s.setNotificationOpen);
-  const hasNotification = useSystemControlsStore(s => s.hasNotification);
   const quotePopupOpen = useSystemControlsStore(s => s.quotePopupOpen);
   const setQuotePopupOpen = useSystemControlsStore(s => s.setQuotePopupOpen);
-  const setHasNotification = useSystemControlsStore(s => s.setHasNotification);
   const doNotDisturb = useSettingsStore(s => s.doNotDisturb);
+  const unread = useTipActivityStore(s => s.unread);
 
   return (
     <div
@@ -69,7 +69,7 @@ const TopBarCenter = () => {
         ) : (
           <Bell size={isMobile ? 13 : 15} />
         )}
-        {!doNotDisturb && hasNotification && (
+        {!doNotDisturb && unread > 0 && (
           <span className="absolute top-[3px] right-[3.5px] w-2 h-2 bg-red-500 rounded-full" />
         )}
       </button>
@@ -79,7 +79,6 @@ const TopBarCenter = () => {
           notificationOpen={notificationOpen}
           setNotificationOpen={setNotificationOpen}
           setQuotePopupOpen={setQuotePopupOpen}
-          setHasNotification={setHasNotification}
         />
         <MemoQuotePopup
           quotePopupOpen={quotePopupOpen}

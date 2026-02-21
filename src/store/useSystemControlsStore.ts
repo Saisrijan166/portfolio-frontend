@@ -189,11 +189,6 @@ export const useSystemControlsStore = create<SystemControlsState>((set) => ({
             //     Now scanning for supported devices...`
             // );
 
-            notify.show({
-                message: "Bluetooth works only with BLE devices, supported devices, smart watches (limited), IoT / sensor devices.",
-                type: "system",
-            });
-
             set({ bluetoothConnecting: true });
 
             const device = await navigator.bluetooth.requestDevice({
@@ -261,6 +256,12 @@ export const useSystemControlsStore = create<SystemControlsState>((set) => ({
             notify.show({
                 message: "Bluetooth connection failed",
                 type: "system",
+            });
+
+            notify.show({
+                message: "Bluetooth works only with supported BLE (Low Energy) devices such as smartwatches (limited support), fitness bands, and IoT/sensor devices. File sharing, audio, and phone or PC pairing are not supported.",
+                type: "system",
+                duration: 5000,
             });
         }
 

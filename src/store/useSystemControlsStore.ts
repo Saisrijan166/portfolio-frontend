@@ -165,8 +165,9 @@ export const useSystemControlsStore = create<SystemControlsState>((set) => ({
 
         if (typeof navigator === "undefined" || !("bluetooth" in navigator)) {
             notify.show({
-                message: "Web Bluetooth is not supported in this browser/environment",
+                message: "Missing Bluetooth Permissions, Enable Web Bluetooth in chrome://flags",
                 type: "system",
+                duration: 3000,
             });
             return;
         }
@@ -259,7 +260,7 @@ export const useSystemControlsStore = create<SystemControlsState>((set) => ({
             });
 
             notify.show({
-                message: "Bluetooth works only with supported BLE (Low Energy) devices such as smartwatches (limited support), fitness bands, and IoT/sensor devices. File sharing, audio, and phone or PC pairing are not supported.",
+                message: "Bluetooth works only with supported BLE (Low Energy) devices such as audio devices (limited), smartwatches (limited), fitness bands, and IoT/sensor devices. File sharing, and phone or PC pairing are not supported",
                 type: "system",
                 duration: 5000,
             });

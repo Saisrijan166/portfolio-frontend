@@ -1,8 +1,7 @@
-// src/components/system/AppActions.tsx
-
 "use client";
 
 import { useWindowManager } from "@/lib/windowManager";
+import PeelButton from "./PeelButton";
 
 export type AppAction = {
     label: string;
@@ -33,23 +32,13 @@ export function AppActions({
             `}
         >
             {actions.map((action) => (
-                <button
+                <PeelButton
                     key={action.appId}
                     onClick={() => open(action.appId)}
-                    className="
-                        rounded-full
-                        border border-[var(--os-border)]
-                        bg-[var(--os-surface)]
-                        px-3 py-2
-                        text-xs lg:text-sm
-                        text-[var(--os-text)]
-                        hover:bg-[var(--os-hover)]/70
-                        transition
-                        cursor-pointer
-                    "
+                    className="text-xs lg:text-sm"
                 >
                     {action.label}
-                </button>
+                </PeelButton>
             ))}
         </section>
     );

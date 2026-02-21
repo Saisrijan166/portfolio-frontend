@@ -58,7 +58,7 @@ export function ProjectDetailPanel({ item }: Props) {
             <a
               data-tooltip="LIVE_PROJECT"
               href={item.links.live} target="_blank"
-              className="underline opacity-80 hover:opacity-100 border border-[var(--os-border)] rounded-full px-3 py-1.5">
+              className="active:translate-y-1 underline opacity-80 hover:opacity-100 border border-[var(--os-border)] rounded-full px-3 py-1.5">
               Live Demo
             </a>
           )}
@@ -66,7 +66,7 @@ export function ProjectDetailPanel({ item }: Props) {
             <a
               data-tooltip="SOURCE_CODE"
               href={item.links.source} target="_blank"
-              className="underline opacity-80 hover:opacity-100 border border-[var(--os-border)] rounded-full px-3 py-1.5">
+              className="active:translate-y-1 underline opacity-80 hover:opacity-100 border border-[var(--os-border)] rounded-full px-3 py-1.5">
               Source Code
             </a>
           )}
@@ -78,7 +78,7 @@ export function ProjectDetailPanel({ item }: Props) {
                 openDocument(item.links!.pdf!, item.name);
                 open("documentViewer");
               }}
-              className="underline cursor-pointer opacity-80 hover:opacity-100 border border-[var(--os-border)] rounded-full px-3 py-1.5"
+              className="active:translate-y-1 underline cursor-pointer opacity-80 hover:opacity-100 border border-[var(--os-border)] rounded-full px-3 py-1.5"
             >
               View Document
             </button>

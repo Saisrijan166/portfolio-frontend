@@ -27,3 +27,74 @@ html, body, #__next {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+.peel-btn {
+  position: relative;
+  display: inline-block;
+  border-radius: 9999px;
+  border: 1px solid var(--os-border);
+  background: var(--os-bg);
+  padding: 0.6rem 0.8rem;
+  font-size: 0.8rem;
+  color: var(--os-text);
+  cursor: pointer;
+  transition: background 0.2s ease;
+  transform-style: preserve-3d;
+  perspective: 600px;
+  overflow: hidden;
+}
+
+.peel-content {
+  position: relative;
+  z-index: 3;
+}
+
+.peel-btn::before,
+.peel-btn::after {
+  content: attr(data-label);
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+/* shadow */
+.peel-btn::before {
+  z-index: 1;
+  color: color-mix(in srgb, var(--os-text) 70%, white);
+  /* transform: scale(1, 1) skew(0deg, 2deg); */
+}
+
+/* peel layer */
+.peel-btn::after {
+  z-index: 2;
+  color: var(--os-text);
+  background: color-mix(in srgb, var(--os-hover) 70%, white);
+  transform-origin: 0% 10%;
+  transform: rotateY(-90deg);
+}
+
+.peel-btn:hover::before {
+  transform: scale(0.9, 2) skew(0deg, 7deg);
+}
+
+.peel-btn:hover::after {
+  transform: rotateY(-2deg);
+}
+
+.peel-btn:active {
+  transform: translateY(4px);
+}
+
+.peel-btn:hover {
+  /* background: color-mix(in srgb, var(--os-hover) 60%, white); */
+}
+
+.peel-btn:focus-visible {
+  outline: 2px solid orange;
+  outline-offset: 2px;
+}

@@ -30,9 +30,17 @@ export default function DesktopQuickActions() {
     ]);
   }, []);
 
-  const activeWindows = useWindowManager.getState().getActiveApps();
+  const activeWindows = useWindowManager(
+    (state) => {
+      let count = 0;
+      for (const key in state.windows) {
+        if (!state.windows[key].minimized) count++;
+      }
+      return count;
+    }
+  );
 
-  if (isMobile && activeWindows.length > 0) return null;
+  if (isMobile && activeWindows > 0) return null;
 
   return (
     <>

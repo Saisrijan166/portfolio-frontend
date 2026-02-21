@@ -91,6 +91,12 @@ export type SystemControlsState = {
   setQuotePopupOpen: (v: boolean) => void;
   toggleAPMode: (v: boolean) => void;
   closeLowBatteryPopup: () => void;
+  bluetoothDevice: BluetoothDevice | null;
+  bluetoothConnected: boolean;
+  bluetoothConnecting: boolean;
+  connectBluetooth: () => Promise<void>;
+  deviceBattery: number | null;
+  disconnectBluetooth: () => void;
 };
 
 export type CalendarState = {

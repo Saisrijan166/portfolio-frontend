@@ -29,6 +29,7 @@ import { useRouter } from "next/navigation";
 import { useWindowManager } from '@/lib/windowManager';
 import { useActivitiesStore } from "@/store/useActivitiesStore";
 import { useSystemControlsStore } from "@/store/useSystemControlsStore";
+import { useGlobalNotifyStore } from "@/store/useGlobalNotifyStore";
 
 export default function SystemControlPopup({
     onClose,
@@ -42,8 +43,13 @@ export default function SystemControlPopup({
     const wifi = useSystemControlsStore(s => s.wifi);
     const toggleWifi = useSystemControlsStore(s => s.toggleWifi);
 
-    const bluetooth = useSystemControlsStore(s => s.bluetooth);
-    const toggleBluetooth = useSystemControlsStore(s => s.toggleBluetooth);
+    const bluetoothConnected = useSystemControlsStore(s => s.bluetoothConnected);
+    const bluetoothConnecting = useSystemControlsStore(s => s.bluetoothConnecting);
+    const bluetoothDevice = useSystemControlsStore(s => s.bluetoothDevice);
+
+    const connectBluetooth = useSystemControlsStore(s => s.connectBluetooth);
+    const disconnectBluetooth = useSystemControlsStore(s => s.disconnectBluetooth);
+    const deviceBattery = useSystemControlsStore(s => s.deviceBattery);
 
     const sound = useSystemControlsStore(s => s.sound);
     const soundMuted = useSystemControlsStore(s => s.soundMuted);
@@ -69,6 +75,8 @@ export default function SystemControlPopup({
     const closeActivities = useActivitiesStore(s => s.closeActivities);
 
     const isDark = theme === "dark";
+
+    const notify = useGlobalNotifyStore.getState();
 
     return (
         <motion.div
@@ -113,9 +121,14 @@ export default function SystemControlPopup({
                                 <Plane size={15} className="opacity-80 ml-1" />
                             )}
 
-                            {bluetooth && (
-                                <Bluetooth size={14} className="opacity-80 ml-1" />
-                            )}
+                            {/* {bluetoothConnected && ( */}
+                                <div className="flex items-center  ml-1">
+                                    <Bluetooth size={13} />
+                                    <span className="text-[10px]">
+                                        {bluetoothDevice?.name || "Device"}
+                                    </span>
+                                </div>
+                            {/* )} */}
                         </>
                     }
                 </div>
@@ -202,10 +215,28 @@ export default function SystemControlPopup({
                         onClick={toggleWifi}
                     />
                     <Toggle
-                        label="Bluetooth"
+                        label={
+                            bluetoothConnecting
+                                ? "Connecting..."
+                                : bluetoothConnected
+                                    ? bluetoothDevice?.name || "Connected"
+                                    : "Bluetooth"
+                        }
+                        subLabel={
+                            bluetoothConnected && deviceBattery !== null
+                                ? `Battery ${deviceBattery}%`
+                                : undefined
+                        }
+
                         icon={<Bluetooth size={20} />}
-                        active={bluetooth}
-                        onClick={toggleBluetooth}
+                        active={bluetoothConnected}
+                        onClick={() => {
+                            if (bluetoothConnected) {
+                                disconnectBluetooth();
+                            } else {
+                                connectBluetooth();
+                            }
+                        }}
                     />
                     <Toggle
                         label="Night Light"
@@ -260,11 +291,13 @@ function Toggle({
     icon,
     label,
     active,
+    subLabel,
     onClick,
 }: {
     icon: React.ReactNode;
     label: string;
     active?: boolean;
+    subLabel?: string;
     onClick?: () => void;
 }) {
     return (
@@ -283,7 +316,18 @@ function Toggle({
               `}
         >
             <div className="text-lg">{icon}</div>
-            <span className="text-xs font-medium whitespace-nowrap tracking-wide">{label}</span>
+
+            <div className="flex flex-col items-start text-left leading-tight">
+                <span className="text-xs font-medium tracking-wide">
+                    {label}
+                </span>
+
+                {subLabel && (
+                    <span className="text-[10px] opacity-70">
+                        {subLabel}
+                    </span>
+                )}
+            </div>
         </button>
     );
 }

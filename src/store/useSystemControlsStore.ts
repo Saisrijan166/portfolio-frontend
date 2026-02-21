@@ -154,4 +154,135 @@ export const useSystemControlsStore = create<SystemControlsState>((set) => ({
             popupAnimate: false,
         }),
 
+    bluetoothDevice: null as BluetoothDevice | null,
+    bluetoothConnected: false,
+    bluetoothConnecting: false,
+    deviceBattery: null as number | null,
+
+    connectBluetooth: async () => {
+
+        const notify = useGlobalNotifyStore.getState();
+
+        if (typeof navigator === "undefined" || !("bluetooth" in navigator)) {
+            notify.show({
+                message: "Web Bluetooth is not supported in this browser/environment",
+                type: "system",
+            });
+            return;
+        }
+
+        try {
+            alert(
+                `
+                Bluetooth works only with BLE devices.
+                
+                You can connect:
+                • Smart watches (limited)
+                • Fitness bands
+                • IoT / sensor devices
+                
+                You cannot connect:
+                • Phones for file sharing
+                • Audio devices for music
+                • Normal PC pairing
+                
+                Now scanning for supported devices...`
+            );
+
+            // notify.show({
+            //     message: "Scanning for BLE devices...",
+            //     type: "system",
+            // });
+
+            set({ bluetoothConnecting: true });
+
+            const device = await navigator.bluetooth.requestDevice({
+                acceptAllDevices: true,
+                optionalServices: ['battery_service']
+            });
+
+            const server = await device.gatt?.connect();
+            if (!server) throw new Error("Connection failed");
+
+            device.addEventListener("gattserverdisconnected", () => {
+                notify.show({
+                    message: `${device.name || "Device"} disconnected`,
+                    type: "system",
+                });
+
+                set({
+                    bluetoothConnected: false,
+                    bluetoothDevice: null,
+                    deviceBattery: null
+                });
+            });
+
+            set({
+                bluetooth: true,
+                bluetoothDevice: device,
+                bluetoothConnected: true,
+                bluetoothConnecting: false,
+            });
+
+            notify.show({
+                message: `Connected to ${device.name || "Device"} successfully`,
+                type: "system",
+            });
+
+            try {
+                const service = await server.getPrimaryService('battery_service');
+                const characteristic = await service.getCharacteristic('battery_level');
+                const value = await characteristic.readValue();
+                const batteryLevel = value.getUint8(0);
+
+                set({ deviceBattery: batteryLevel });
+
+                notify.showDelayed({
+                    message: `Battery level: ${batteryLevel}%`,
+                    type: "system",
+                }, 1200);
+
+            } catch {
+            }
+
+        } catch (err: any) {
+            console.error(err);
+
+            set({ bluetoothConnecting: false });
+
+            if (err?.name === "NotFoundError") {
+                notify.show({
+                    message: "No device selected",
+                    type: "system",
+                });
+                return;
+            }
+
+            notify.show({
+                message: "Bluetooth connection failed",
+                type: "system",
+            });
+        }
+
+    },
+
+    disconnectBluetooth: () => {
+        const notify = useGlobalNotifyStore.getState();
+
+        set((s) => {
+            s.bluetoothDevice?.gatt?.disconnect();
+
+            notify.show({
+                message: "Bluetooth disconnected",
+                type: "system",
+            });
+
+            return {
+                bluetoothConnected: false,
+                bluetoothDevice: null,
+                bluetooth: false,
+                deviceBattery: null,
+            };
+        });
+    },
 }));

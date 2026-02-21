@@ -11,12 +11,11 @@ import { useCalendarStore } from "@/store/useCalendarStore";
 import { useSystemControlsStore } from "@/store/useSystemControlsStore";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { useTipActivityStore } from "@/store/useTipActivityStore";
+import  CalenderPopup from "./../popups/CalenderPopup";
 
-const CalenderPopup = lazy(() => import("./../popups/CalenderPopup"));
 const NotificationPopup = lazy(() => import("./../popups/NotificationPopup"));
 const QuotePopup = lazy(() => import("./../popups/QuotePopup"));
 
-const MemoCalenderPopup = memo(CalenderPopup);
 const MemoNotificationPopup = memo(NotificationPopup);
 const MemoQuotePopup = memo(QuotePopup);
 
@@ -55,9 +54,11 @@ const TopBarCenter = () => {
         <span>{time}</span>
       </div>
 
-      <AnimatePresence>
-        {dateTimeOpen && <MemoCalenderPopup />}
-      </AnimatePresence>
+      <div className="relative">
+        <AnimatePresence>
+          {dateTimeOpen && <CalenderPopup />}
+        </AnimatePresence>
+      </div>
 
       <button
         onClick={() => setNotificationOpen(!notificationOpen)}

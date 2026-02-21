@@ -1,3 +1,5 @@
+// src/components/desktop/popups/CalenderPopup.tsx
+
 "use client";
 
 import { motion } from "framer-motion";
@@ -38,7 +40,7 @@ const DateTimePopup = () => {
       exit={{ opacity: 0, y: -8 }}
       transition={{ duration: 0.2 }}
       className={`
-        absolute 
+        fixed 
         top-[40px] left-1/2 -translate-x-1/2
         bg-[var(--os-bg)] text-[var(--os-text)]
         rounded-xl shadow-lg border-[2px] border-[var(--os-border)]

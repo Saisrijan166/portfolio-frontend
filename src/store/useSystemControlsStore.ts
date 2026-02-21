@@ -172,27 +172,27 @@ export const useSystemControlsStore = create<SystemControlsState>((set) => ({
         }
 
         try {
-            alert(
-                `
-                Bluetooth works only with BLE devices.
+            // alert(
+            //     `
+            //     Bluetooth works only with BLE devices.
                 
-                You can connect:
-                • Smart watches (limited)
-                • Fitness bands
-                • IoT / sensor devices
+            //     You can connect:
+            //     • Smart watches (limited)
+            //     • Fitness bands
+            //     • IoT / sensor devices
                 
-                You cannot connect:
-                • Phones for file sharing
-                • Audio devices for music
-                • Normal PC pairing
+            //     You cannot connect:
+            //     • Phones for file sharing
+            //     • Audio devices for music
+            //     • Normal PC pairing
                 
-                Now scanning for supported devices...`
-            );
+            //     Now scanning for supported devices...`
+            // );
 
-            // notify.show({
-            //     message: "Scanning for BLE devices...",
-            //     type: "system",
-            // });
+            notify.show({
+                message: "Bluetooth works only with BLE devices, supported devices, smart watches (limited), IoT / sensor devices.",
+                type: "system",
+            });
 
             set({ bluetoothConnecting: true });
 

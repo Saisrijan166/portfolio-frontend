@@ -121,14 +121,14 @@ export default function SystemControlPopup({
                                 <Plane size={15} className="opacity-80 ml-1" />
                             )}
 
-                            {/* {bluetoothConnected && ( */}
+                            {bluetoothConnected && (
                                 <div className="flex items-center  ml-1">
                                     <Bluetooth size={13} />
                                     <span className="text-[10px]">
                                         {bluetoothDevice?.name || "Device"}
                                     </span>
                                 </div>
-                            {/* )} */}
+                            )}
                         </>
                     }
                 </div>

@@ -1,23 +1,19 @@
 // src/components/apps/projects/ProjectSidebar.tsx
-
 "use client";
 
-import { ProjectItem } from "@/data/portfolioContent/projectsContent";
+// ✅ FIX: Use ProjectDto from portfolio.types instead of ProjectItem from static content
+import { ProjectDto } from "@/lib/portfolio.types";
 
 type Props = {
-    projects: ProjectItem[];
-    research: ProjectItem[];
-    selectedId: string | null;
-    onSelect: (item: ProjectItem, section: "projects" | "research") => void;
+    projects: ProjectDto[];
+    research: ProjectDto[];
+    selectedId: string | number | null;
+    onSelect: (item: ProjectDto, section: "projects" | "research") => void;
 };
 
-export function ProjectSidebar({
-    projects,
-    research,
-    selectedId,
-    onSelect,
-}: Props) {
+export function ProjectSidebar({ projects, research, selectedId, onSelect }: Props) {
     return (
+        // Exact same UI — no changes to layout/classNames
         <div className="h-full border-r border-[var(--os-border)] py-6 px-4 space-y-8 text-[14.5px]">
 
             {/* Projects */}
@@ -28,7 +24,7 @@ export function ProjectSidebar({
                         <div
                             data-tooltip="PROJECT_NAME"
                             data-tooltip-title={item.name}
-                            key={item.id}
+                            key={item.id ?? item.name}
                             onClick={() => onSelect(item, "projects")}
                             className={`cursor-pointer text-[14px] px-3 py-1.5 rounded
                                 ${selectedId === item.id
@@ -42,15 +38,15 @@ export function ProjectSidebar({
                 </div>
             </div>
 
-            {/* Research */}
+            {/* Research Papers */}
             <div>
                 <div className="font-medium opacity-70 mb-2">Research Papers</div>
                 <div className="space-y-1">
                     {research.map((item) => (
                         <div
                             data-tooltip="PROJECT_NAME"
-                            data-tooltip-title={item.name}  
-                            key={item.id}
+                            data-tooltip-title={item.name}
+                            key={item.id ?? item.name}
                             onClick={() => onSelect(item, "research")}
                             className={`cursor-pointer text-[14px] px-3 py-1.5 rounded
                                 ${selectedId === item.id

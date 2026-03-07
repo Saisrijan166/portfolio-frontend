@@ -24,26 +24,11 @@ export const useWindowManager = create<Store>((set, get) => ({
 
   open: (appId) =>
     set((s) => {
-      const entry = windowRegistry[appId];
-      if (!entry?.component) return s;
-
       const id = `win-${appId}`;
 
       if (s.windows[id]) {
         s.windows[id].minimized = false;
         get().focus(id);
-
-        useGlobalNotifyStore.getState().show({
-          message: `Switching to ${entry.title}`,
-          type: "system",
-        });
-
-        showFirstTimeTip(
-          "shortcuts-win-switch",
-          "Tip: Shift + Enter to switch windows",
-          { duration: 2000, delay: 3000 }
-        );
-
         return { windows: { ...s.windows } };
       }
 
@@ -68,13 +53,6 @@ export const useWindowManager = create<Store>((set, get) => ({
         )
         : Math.min(vh * 0.6, 500);
 
-      const App = entry.component;
-
-      useGlobalNotifyStore.getState().show({
-        message: `Opening ${entry.title}`,
-        type: "system",
-      });
-
       return {
         topZ: z,
         windows: {
@@ -82,7 +60,6 @@ export const useWindowManager = create<Store>((set, get) => ({
           [id]: {
             id,
             appId,
-            element: React.createElement(App, { appId }),
             x: (vw - width) / 3,
             y: (vh - height) / 2,
             width,

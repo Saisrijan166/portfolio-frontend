@@ -4,6 +4,7 @@
 
 import { create } from "zustand";
 import { useSettingsStore } from "@/store/useSettingsStore";
+import { generateId } from "@/lib/uuid";
 
 export type NotifyVariant = "info" | "success" | "warning" | "error";
 export type NotifyType = "system" | "tip" | "general" | "show";
@@ -53,7 +54,7 @@ export const useGlobalNotifyStore = create<GlobalNotifyState>((set, get) => ({
     if (options.type === "system" && !settings.systemActivityNotifier) return;
     if (options.type === "tip" && (!settings.tipsEnabled || !settings.notificationsEnabled)) return;
 
-    const id = options.id ?? crypto.randomUUID();
+    const id = options.id ?? generateId();
     const priority = resolvePriority(options);
     const notification = { ...options, id, priority };
 

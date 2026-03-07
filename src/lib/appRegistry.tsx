@@ -1,4 +1,6 @@
-// src/lib/appRegistry.ts
+// src/lib/appRegistry.tsx
+
+"use client";
 
 import dynamic from "next/dynamic";
 import { ComponentType } from "react";
@@ -22,48 +24,30 @@ const loaderWrapper = (label: string) => (
   </div>
 );
 
-export const appRegistry: Record<string, AppDefinition> = {
+
+// --- Core Apps (Shared between Public and Admin) ---
+export const coreAppRegistry: Record<string, AppDefinition> = {
 
   show_apps: {
     id: "show_apps",
     title: "Show Apps",
     icon: "/icons/show_apps.png",
-    component: dynamic(
-      () => import("@/components/apps/ShowAppsApp"),
-      {
-        loading: () => loaderWrapper("Opening apps . . ."),
-        ssr: false,
-      }
-    ),
+    component: dynamic(() => import("@/components/apps/ShowAppsApp"), {
+      loading: () => loaderWrapper("Opening apps . . ."),
+      ssr: false,
+    }),
     showInDock: false,
     showInAppSwitcher: false,
-  },
-
-  profile: {
-    id: "profile",
-    title: "Profile",
-    icon: "/icons/profile_icon.png",
-    component: dynamic(
-      () => import("@/components/apps/ProfileApp"),
-      {
-        loading: () => loaderWrapper("Opening profile . . ."),
-        ssr: false,
-      }
-    ),
-    showInAppSwitcher: true,
   },
 
   appearance: {
     id: "appearance",
     title: "Appearance",
     icon: "/icons/themes_icon.png",
-    component: dynamic(
-      () => import("@/components/apps/AppearanceApp"),
-      {
-        loading: () => loaderWrapper("Opening appearance . . ."),
-        ssr: false,
-      }
-    ),
+    component: dynamic(() => import("@/components/apps/AppearanceApp"), {
+      loading: () => loaderWrapper("Opening appearance . . ."),
+      ssr: false,
+    }),
     showInAppSwitcher: true,
   },
 
@@ -71,13 +55,10 @@ export const appRegistry: Record<string, AppDefinition> = {
     id: "feedback",
     title: "Feedback",
     icon: "/icons/thems_icon.png",
-    component: dynamic(
-      () => import("@/components/apps/FeedbackApp"),
-      {
-        loading: () => loaderWrapper("Opening feedback . . ."),
-        ssr: false,
-      }
-    ),
+    component: dynamic(() => import("@/components/apps/FeedbackApp"), {
+      loading: () => loaderWrapper("Opening feedback . . ."),
+      ssr: false,
+    }),
     showInAppSwitcher: true,
   },
 
@@ -85,13 +66,10 @@ export const appRegistry: Record<string, AppDefinition> = {
     id: "help",
     title: "Help",
     icon: "/icons/thems_icon.png",
-    component: dynamic(
-      () => import("@/components/apps/HelpApp"),
-      {
-        loading: () => loaderWrapper("Opening help . . ."),
-        ssr: false,
-      }
-    ),
+    component: dynamic(() => import("@/components/apps/HelpApp"), {
+      loading: () => loaderWrapper("Opening help . . ."),
+      ssr: false,
+    }),
     showInAppSwitcher: true,
   },
 
@@ -106,15 +84,22 @@ export const appRegistry: Record<string, AppDefinition> = {
     id: "documentViewer",
     title: "Document Viewer",
     icon: "/icons/document_viewer_icon.png",
-    component: dynamic(
-      () => import("@/components/apps/PdfViewerApp"),
-      {
-        loading: () => loaderWrapper("Opening document viewer . . ."),
-        ssr: false,
-      }
-    ),
+    component: dynamic(() => import("@/components/apps/PdfViewerApp"), {
+      loading: () => loaderWrapper("Opening document viewer . . ."),
+      ssr: false,
+    }),
     showInAppSwitcher: true,
   },
+
+};
+
+
+
+
+// --- Public / Viewing Apps ---
+export const publicAppRegistry: Record<string, AppDefinition> = {
+
+  ...coreAppRegistry,
 
   home: {
     id: "home",
@@ -129,13 +114,10 @@ export const appRegistry: Record<string, AppDefinition> = {
     id: "about",
     title: "About",
     icon: "/dock_icons/about_iconn.png",
-    component: dynamic(
-      () => import("@/components/apps/AboutApp"),
-      {
-        loading: () => loaderWrapper("Opening about . . ."),
-        ssr: false,
-      }
-    ),
+    component: dynamic(() => import("@/components/apps/AboutApp"), {
+      loading: () => loaderWrapper("Opening about . . ."),
+      ssr: false,
+    }),
     showInDock: true,
     showInAppSwitcher: true,
   },
@@ -144,13 +126,10 @@ export const appRegistry: Record<string, AppDefinition> = {
     id: "experience",
     title: "Experience",
     icon: "/dock_icons/experience_iconn.png",
-    component: dynamic(
-      () => import("@/components/apps/ExperienceApp"),
-      {
-        loading: () => loaderWrapper("Opening experience . . ."),
-        ssr: false,
-      }
-    ),
+    component: dynamic(() => import("@/components/apps/ExperienceApp"), {
+      loading: () => loaderWrapper("Opening experience . . ."),
+      ssr: false,
+    }),
     showInDock: true,
     showInAppSwitcher: true,
   },
@@ -159,13 +138,10 @@ export const appRegistry: Record<string, AppDefinition> = {
     id: "projects",
     title: "Projects",
     icon: "/dock_icons/projects_icon.png",
-    component: dynamic(
-      () => import("@/components/apps/ProjectsApp"),
-      {
-        loading: () => loaderWrapper("Opening projects . . ."),
-        ssr: false,
-      }
-    ),
+    component: dynamic(() => import("@/components/apps/ProjectsApp"), {
+      loading: () => loaderWrapper("Opening projects . . ."),
+      ssr: false,
+    }),
     showInDock: true,
     showInAppSwitcher: true,
   },
@@ -174,13 +150,10 @@ export const appRegistry: Record<string, AppDefinition> = {
     id: "skills",
     title: "Skills",
     icon: "/dock_icons/skills_icon.png",
-    component: dynamic(
-      () => import("@/components/apps/SkillsApp"),
-      {
-        loading: () => loaderWrapper("Opening skills . . ."),
-        ssr: false,
-      }
-    ),
+    component: dynamic(() => import("@/components/apps/SkillsApp"), {
+      loading: () => loaderWrapper("Opening skills . . ."),
+      ssr: false,
+    }),
     showInDock: true,
     showInAppSwitcher: true,
   },
@@ -189,13 +162,10 @@ export const appRegistry: Record<string, AppDefinition> = {
     id: "resume",
     title: "Resume",
     icon: "/dock_icons/resume_icon.png",
-    component: dynamic(
-      () => import("@/components/apps/ResumeApp"),
-      {
-        loading: () => loaderWrapper("Opening resume . . ."),
-        ssr: false,
-      }
-    ),
+    component: dynamic(() => import("@/components/apps/ResumeApp"), {
+      loading: () => loaderWrapper("Opening resume . . ."),
+      ssr: false,
+    }),
     showInDock: true,
     showInAppSwitcher: true,
   },
@@ -204,13 +174,10 @@ export const appRegistry: Record<string, AppDefinition> = {
     id: "contact",
     title: "Contact",
     icon: "/dock_icons/contact_icon.png",
-    component: dynamic(
-      () => import("@/components/apps/ContactApp"),
-      {
-        loading: () => loaderWrapper("Opening contact . . ."),
-        ssr: false,
-      }
-    ),
+    component: dynamic(() => import("@/components/apps/ContactApp"), {
+      loading: () => loaderWrapper("Opening contact . . ."),
+      ssr: false,
+    }),
     showInDock: true,
     showInAppSwitcher: true,
   },
@@ -219,13 +186,136 @@ export const appRegistry: Record<string, AppDefinition> = {
     id: "settings",
     title: "Settings",
     icon: "/dock_icons/settings_icon.png",
-    component: dynamic(
-      () => import("@/components/settings/SettingsShell"),
-      {
-        loading: () => loaderWrapper("Opening settings . . ."),
-        ssr: false,
-      }
-    ),
+    component: dynamic(() => import("@/components/settings/SettingsShell"), {
+      loading: () => loaderWrapper("Opening settings . . ."),
+      ssr: false,
+    }),
+    defaultSize: { width: 1000, height: 700 },
+    showInDock: true,
+    showInAppSwitcher: true,
+  },
+
+  profile: {
+    id: "profile",
+    title: "Profile",
+    icon: "/icons/profile_icon.png",
+    component: dynamic(() => import("@/components/apps/ProfileApp"), {
+      loading: () => loaderWrapper("Opening profile . . ."),
+      ssr: false,
+    }),
+    showInAppSwitcher: true,
+  },
+
+};
+
+
+
+// --- Admin / Editing Apps ---
+export const adminAppRegistry: Record<string, AppDefinition> = {
+
+  ...coreAppRegistry,
+
+  home: {
+    id: "home",
+    title: "Home",
+    icon: "/dock_icons/home_icon.png",
+    defaultSize: { width: 900, height: 600 },
+    showInDock: true,
+    showInAppSwitcher: true,
+  },
+
+  about: {
+    id: "about",
+    title: "About ( dashboard )",
+    icon: "/dock_icons/about_iconn.png",
+    component: dynamic(() => import("@/components/apps/admin/AboutAdminApp"), {
+      loading: () => loaderWrapper("Opening about editor . . ."),
+      ssr: false,
+    }),
+    showInDock: true,
+    showInAppSwitcher: true,
+  },
+
+  experience: {
+    id: "experience",
+    title: "Experience ( dashboard )",
+    icon: "/dock_icons/experience_iconn.png",
+    component: dynamic(() => import("@/components/apps/admin/ExperienceAdminApp"), {
+      loading: () => loaderWrapper("Opening experience manager . . ."),
+      ssr: false,
+    }),
+    showInDock: true,
+    showInAppSwitcher: true,
+  },
+
+  projects: {
+    id: "projects",
+    title: "Projects ( dashboard )",
+    icon: "/dock_icons/projects_icon.png",
+    component: dynamic(() => import("@/components/apps/admin/ProjectsAdminApp"), {
+      loading: () => loaderWrapper("Opening projects manager . . ."),
+      ssr: false,
+    }),
+    showInDock: true,
+    showInAppSwitcher: true,
+  },
+
+  skills: {
+    id: "skills",
+    title: "Skills ( dashboard )",
+    icon: "/dock_icons/skills_icon.png",
+    component: dynamic(() => import("@/components/apps/admin/SkillsAdminApp"), {
+      loading: () => loaderWrapper("Opening skills manager . . ."),
+      ssr: false,
+    }),
+    showInDock: true,
+    showInAppSwitcher: true,
+  },
+
+  resume: {
+    id: "resume",
+    title: "Resume ( dashboard )",
+    icon: "/dock_icons/resume_icon.png",
+    component: dynamic(() => import("@/components/apps/admin/ResumeAdminApp"), {
+      loading: () => loaderWrapper("Opening resume editor . . ."),
+      ssr: false,
+    }),
+    showInDock: true,
+    showInAppSwitcher: true,
+  },
+
+  contact: {
+    id: "contact",
+    title: "Contact ( dashboard )",
+    icon: "/dock_icons/contact_icon.png",
+    component: dynamic(() => import("@/components/apps/admin/ContactAdminApp"), {
+      loading: () => loaderWrapper("Opening contact editor . . ."),
+      ssr: false,
+    }),
+    showInDock: true,
+    showInAppSwitcher: true,
+  },
+
+  profile: {
+    id: "profile",
+    title: "Profile",
+    icon: "/icons/profile_icon.png",
+    component: dynamic(() => import("@/components/apps/admin/ProfileAdminApp"), {
+      loading: () => loaderWrapper("Opening profile editor . . ."),
+      ssr: false,
+    }),
+    showInDock: true,
+    showInAppSwitcher: true,
+  },  
+  
+  settings: {
+    id: "settings",
+    title: "Settings",
+    icon: "/dock_icons/settings_icon.png",
+    component: dynamic(() => import("@/components/settings/SettingsShell"), {
+      loading: () => loaderWrapper("Opening settings . . ."),
+      ssr: false,
+    }),
     defaultSize: { width: 1000, height: 700 },
     showInDock: true,
     showInAppSwitcher: true,
@@ -233,21 +323,5 @@ export const appRegistry: Record<string, AppDefinition> = {
 
 };
 
-
-// about: {
-//   id: "about",
-//     title: "About",
-//       icon: "/dock_icons/about_iconn.png",
-//         component: dynamic(() => import("@/components/apps/AboutApp"),
-//           {
-//             loading: () => (
-//               <div className="flex items-center justify-center h-full w-full">
-//                 <GlobalLoader label="Opening about . . ." />
-//               </div>
-//             ),
-//             ssr: false,
-//           }
-//         ),
-//           showInDock: true,
-//             showInAppSwitcher: true,
-// },
+// Default export for backward compatibility where needed
+export const appRegistry = publicAppRegistry;

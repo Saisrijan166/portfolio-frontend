@@ -40,7 +40,7 @@ const SETTINGS_UI_DEFAULTS: SettingsUI = {
   mobileView: "list",
 };
 
-export default function SettingsShell({ appId }: { appId: string }) {
+export default function SettingsShell({ appId = "settings" }: { appId?: string }) {
   const { isMobile } = useDeviceType();
 
   const uiKey = `app:${appId}`;

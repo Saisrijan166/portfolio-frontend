@@ -11,7 +11,7 @@ import SignIn from "./SignIn";
 import GlobalLoader from "./GlobalLoader";
 import MobileDesktopNotice from "./../mobile/popups/MobileDesktopNotice";
 
-export default function LockScreen() {
+export default function LockScreen({ onUnlock }: { onUnlock?: () => void }) {
     const router = useRouter();
     const { time, dayDate, ready } = useSystemTime();
     const { isMobile } = useDeviceType();
@@ -44,7 +44,11 @@ export default function LockScreen() {
         setUnlocking(true);
 
         setTimeout(() => {
-            router.push("/home");
+            if (onUnlock) {
+                onUnlock();
+            } else {
+                router.push("/home");
+            }
         }, 200);
     };
 

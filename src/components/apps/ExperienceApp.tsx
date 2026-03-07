@@ -8,14 +8,28 @@ import { AppActions } from "@/components/system/AppActions";
 import { experienceContent } from "@/data/portfolioContent/experienceContent";
 import ExperienceTimelineGraph from "@/components/apps/experience/ExperienceTimelineGraph";
 import { AcademicJourney } from "@/components/apps/experience/AcademicJourney";
+import { usePortfolio } from "@/context/PortfolioContext";
 
 export default function ExperienceApp() {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
+  const { data } = usePortfolio();
 
   const APP_ID = "experience";
 
   const toggleExpand = (index: number) =>
     setExpandedIndex(expandedIndex === index ? null : index);
+
+  const rawExperiences = data?.experiences || [];
+
+  // Sort by start year (descending), putting current roles first
+  const sortedExperiences = [...rawExperiences].sort((a: any, b: any) => {
+    if (a.current && !b.current) return -1;
+    if (!a.current && b.current) return 1;
+    // Fallback to startYear descending
+    if (a.startYear > b.startYear) return -1;
+    if (a.startYear < b.startYear) return 1;
+    return 0;
+  });
 
   return (
 
@@ -29,17 +43,17 @@ export default function ExperienceApp() {
       </header>
 
       <ul className="space-y-5">
-        {experienceContent.experiences.map((entry, index) => (
+        {sortedExperiences.map((entry: any, index: number) => (
           <li
             key={index}
-            data-tooltip={expandedIndex !== index ? (entry.isCurrent ? "CURR_POS" : "MORE_DETAILS") : ""}
+            data-tooltip={expandedIndex !== index ? (entry.current ? "CURR_POS" : "MORE_DETAILS") : ""}
             className={`relative border rounded-lg p-5 transition-all duration-300 
-                        ${entry.isCurrent ? "border-orange-500 " : "border-gray-600/30"}`}
+                        ${entry.current ? "border-orange-500 " : "border-gray-600/30"}`}
           >
 
             <motion.span
               className={`absolute top-[42%] left-2.5 w-1.5 h-4 rounded-full animate-pulse 
-                ${entry.isCurrent ? "bg-orange-500" : "bg-[var(--os-text)]/25"}`}
+                ${entry.current ? "bg-orange-500" : "bg-[var(--os-text)]/25"}`}
             />
             {/* Collapsed Header */}
             <div
@@ -50,7 +64,7 @@ export default function ExperienceApp() {
 
                 <div>
                   <p className="font-semibold text-[16px] lg:text-[19px] opacity-75">{entry.company}</p>
-                  <p className="text-[13px] lg:text-[16px]">{entry.role}</p>
+                  <p className="text-[13px] lg:text-[16px]">{entry.roleTitle}</p>
                 </div>
               </div>
               <p className="text-[13px] lg:text-[16px]">{entry.duration}</p>
@@ -68,34 +82,11 @@ export default function ExperienceApp() {
                 >
                   <div>
                     <p className="font-semibold opacity-80 mb-1">Responsibilities:</p>
-                    <ul className="list-disc list-inside opacity-75 space-y-1">
-                      {entry.responsibilities.map((r, i) => (
-                        <li key={i}>{r}</li>
+                    <ul className="list-disc pl-5 opacity-75 space-y-1">
+                      {entry.responsibilities?.map((item: string, i: number) => (
+                        <li key={i}>{item}</li>
                       ))}
                     </ul>
-                  </div>
-
-                  <div>
-                    <p className="font-semibold opacity-80 mb-1">Achievements:</p>
-                    <ul className="list-disc list-inside opacity-75 space-y-1">
-                      {entry.achievements.map((a, i) => (
-                        <li key={i}>{a}</li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div>
-                    <p className="font-semibold opacity-80 mb-1">Skills:</p>
-                    <div className="flex flex-wrap gap-3 mt-1">
-                      {entry.skills.map((s, i) => (
-                        <span
-                          key={i}
-                          className="px-2 py-1 rounded-lg border border-[var(--os-border)] text-xs opacity-75"
-                        >
-                          {s}
-                        </span>
-                      ))}
-                    </div>
                   </div>
                 </motion.div>
               )}

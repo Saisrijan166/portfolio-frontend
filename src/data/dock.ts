@@ -1,4 +1,5 @@
 // src/data/dock.ts
+
 import { appRegistry } from "@/lib/appRegistry";
 import type { DockItem, DockShowApps } from "@/lib/types";
 

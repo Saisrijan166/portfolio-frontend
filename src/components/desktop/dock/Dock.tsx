@@ -3,17 +3,28 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { dockItems, dockShowApps } from '@/data/dock';
+import { dockShowApps } from '@/data/dock';
 import { motion } from 'framer-motion';
 import { useWindowManager } from '@/lib/windowManager';
 import { useSystemTheme } from '@/context/SystemThemeContext';
 import { useDeviceType } from "@/hooks";
 import { useActivitiesStore } from '@/store/useActivitiesStore';
 import { useSettingsStore } from '@/store/useSettingsStore';
-import { appRegistry } from '@/lib/appRegistry';
+import { useAppRegistry } from '@/context/AppRegistryContext';
 
 const Dock: React.FC = () => {
   const { isMobile } = useDeviceType();
+  const { registry } = useAppRegistry();
+  const dockItems = React.useMemo(() => {
+    return Object.values(registry)
+      .filter((app) => app.showInDock)
+      .map((app) => ({
+        id: app.id,
+        title: app.title,
+        icon: app.icon,
+      }));
+  }, [registry]);
+
   const open = useWindowManager((s) => s.open);
   const windows = useWindowManager((s) => s.windows);
 
@@ -88,7 +99,7 @@ const Dock: React.FC = () => {
 
   const dynamicRunningApps = React.useMemo(() => {
     return Object.values(windows)
-      .map((win) => appRegistry[win.appId])
+      .map((win) => registry[win.appId])
       .filter((app): app is NonNullable<typeof app> => Boolean(app))
       .filter((app) => !pinnedAppIds.has(app.id) && app.id !== dockShowApps.id)
       .filter((app, index, arr) => arr.findIndex((a) => a.id === app.id) === index)
@@ -97,7 +108,7 @@ const Dock: React.FC = () => {
         title: app.title,
         icon: app.icon,
       }));
-  }, [windows, pinnedAppIds]);
+  }, [windows, pinnedAppIds, registry]);
 
   const dockApps = React.useMemo(
     () => [

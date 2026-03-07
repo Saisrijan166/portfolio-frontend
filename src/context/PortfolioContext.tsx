@@ -1,0 +1,58 @@
+"use client";
+
+import React, { createContext, useContext, useState, useEffect } from "react";
+import { apiClient } from "@/lib/apiClient";
+
+import { PortfolioResponse } from "@/lib/portfolio.types";
+
+interface PortfolioContextType {
+    data: PortfolioResponse | null;
+    loading: boolean;
+    error: string | null;
+}
+
+const PortfolioContext = createContext<PortfolioContextType>({
+    data: null,
+    loading: true,
+    error: null,
+});
+
+export const PortfolioProvider = ({
+    username,
+    children,
+}: {
+    username?: string;
+    children: React.ReactNode;
+}) => {
+    const [data, setData] = useState<PortfolioResponse | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (!username) {
+            setLoading(false);
+            return;
+        }
+
+        const fetchPortfolio = async () => {
+            try {
+                const res = await apiClient.get(`/api/public/portfolio/${username}`);
+                setData(res.data);
+            } catch (err: any) {
+                setError(err.response?.data?.error || "Failed to load portfolio");
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchPortfolio();
+    }, [username]);
+
+    return (
+        <PortfolioContext.Provider value={{ data, loading, error }}>
+            {children}
+        </PortfolioContext.Provider>
+    );
+};
+
+export const usePortfolio = () => useContext(PortfolioContext);

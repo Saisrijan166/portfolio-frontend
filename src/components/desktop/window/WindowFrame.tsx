@@ -4,33 +4,37 @@
 
 import { motion } from "framer-motion";
 import { useWindowManager } from "@/lib/windowManager";
-import { windowRegistry } from "@/lib/windowRegistry";
 import { WindowInstance } from "@/lib/types";
 import { Minus, X, Maximize2, Copy } from "lucide-react";
 import { useDeviceType } from "@/hooks/useDeviceType";
 import { resolveWindowLayout } from "@/lib/WindowLayoutMetrics";
 import { useSettingsStore } from "@/store/useSettingsStore";
+import { useAppRegistry } from "@/context/AppRegistryContext";
+import React from "react";
 
 interface Props {
     win: WindowInstance;
 }
 
 export default function WindowFrame({ win }: Props) {
+    const { registry } = useAppRegistry();
     const { close, focus, minimize, maximize, restoreDown } = useWindowManager.getState();
     const { isMobile } = useDeviceType();
-    const draggable = useSettingsStore(s => s.draggableWindows);
+    const draggable = useSettingsStore((s) => s.draggableWindows);
     const isForcedMax = isMobile;
 
-    const app = windowRegistry[win.appId];
-    if (!app ) return null;
+    const appMeta = registry[win.appId];
+    if (!appMeta) return null;
 
     const maximized = win.maximized || isForcedMax;
 
     const { style } = resolveWindowLayout({
         win,
         isMobile,
-        maximized
+        maximized,
     });
+
+    const AppComponent = appMeta.component;
 
     return (
         <motion.div
@@ -65,7 +69,7 @@ export default function WindowFrame({ win }: Props) {
                 ...style,
                 display: win.minimized ? "none" : "flex",
                 zIndex: win.zIndex,
-                borderRadius: maximized ? 0 : 10
+                borderRadius: maximized ? 0 : 10,
             }}
         >
             <div
@@ -81,7 +85,7 @@ export default function WindowFrame({ win }: Props) {
             >
                 {/* Title (LEFT) */}
                 <div data-tooltip="WINDOW_TITLE" className="flex-1 text-sm font-medium truncate">
-                    {app.title}
+                    {appMeta.title}
                 </div>
 
                 {/* Controls (RIGHT) */}
@@ -138,7 +142,7 @@ export default function WindowFrame({ win }: Props) {
                 id={`window-preview-${win.appId}`}
                 className="flex-1 overflow-auto no-scrollbar bg-[var(--os-bg)]"
             >
-                {win.element}
+                {AppComponent && <AppComponent appId={win.appId} />}
             </div>
         </motion.div>
     );

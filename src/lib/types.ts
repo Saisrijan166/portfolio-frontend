@@ -24,7 +24,6 @@ export type WindowInstance = {
   zIndex: number;
   minimized: boolean;
   maximized: boolean;
-  element: React.ReactNode;
 };
 
 export type WindowManagerFns = {
@@ -38,6 +37,8 @@ export type WindowManagerFns = {
   getRunningApps: () => WindowInstance[];
   getActiveApps: () => WindowInstance[];
   minimizeAll: () => void;
+  closeAll: () => void;
+  getOpenAppIds: () => string[];
 };
 
 export type WindowSizeConfig = {
@@ -91,7 +92,7 @@ export type SystemControlsState = {
   setQuotePopupOpen: (v: boolean) => void;
   toggleAPMode: (v: boolean) => void;
   closeLowBatteryPopup: () => void;
-  bluetoothDevice: BluetoothDevice | null;
+  bluetoothDevice: any | null;
   bluetoothConnected: boolean;
   bluetoothConnecting: boolean;
   connectBluetooth: () => Promise<void>;

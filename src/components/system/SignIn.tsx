@@ -4,6 +4,7 @@
 
 import { motion } from "framer-motion";
 import { EyeOff } from "lucide-react";
+import { usePortfolio } from "@/context/PortfolioContext";
 import { lockScreenContent } from "@/data/lockScreenContent";
 
 type Props = {
@@ -17,6 +18,12 @@ export default function SignIn({
     isMobile,
     onUnlock,
 }: Props) {
+    const { data } = usePortfolio();
+    const profile = data?.profile;
+
+    const name = profile?.name || lockScreenContent.user.name;
+    const avatarLetter = name ? name.charAt(0).toUpperCase() : lockScreenContent.user.avatarLetter;
+
     return (
         <div
             className={`
@@ -28,12 +35,18 @@ export default function SignIn({
           `}
         >
             {/* Avatar */}
-            <div className="w-20 h-20 rounded-full bg-white/20 flex items-center justify-center text-4xl font-semibold">
-                {lockScreenContent.user.avatarLetter}
-            </div>
+            {profile?.image ? (
+                <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-white/20">
+                    <img src={profile.image} alt={name} className="w-full h-full object-cover" />
+                </div>
+            ) : (
+                <div className="w-20 h-20 rounded-full bg-white/20 flex items-center justify-center text-4xl font-semibold">
+                    {avatarLetter}
+                </div>
+            )}
 
             <div className="text-xl font-medium">
-                {lockScreenContent.user.name}
+                {name}
             </div>
 
             {/* Password Field */}

@@ -5,10 +5,10 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { X } from "lucide-react";
-import { appRegistry } from "@/lib/appRegistry";
 import { useWindowManager } from "@/lib/windowManager";
 import { useActivitiesStore } from "@/store/useActivitiesStore";
 import ActivityWindowPreview from "@/components/desktop/window/ActivityWindowPreview";
+import { useAppRegistry } from "@/context/AppRegistryContext";
 
 export default function ActivitiesGrid({
     onAppOpen,
@@ -19,6 +19,7 @@ export default function ActivitiesGrid({
     const openApp = useActivitiesStore((s) => s.openApp);
     const closeApp = useActivitiesStore((s) => s.closeApp);
     const minimizeAll = useWindowManager((s) => s.minimizeAll);
+    const { registry } = useAppRegistry();
 
     const apps = Object.values(windows).map((w) => ({
         appId: w.appId,
@@ -52,7 +53,7 @@ export default function ActivitiesGrid({
                 "
             >
                 {apps.map(({ appId }) => {
-                    const app = appRegistry[appId];
+                    const app = registry[appId];
                     if (!app) return null;
 
                     return (
@@ -96,7 +97,7 @@ export default function ActivitiesGrid({
                                     e.stopPropagation();
                                     closeApp(appId);
                                 }}
-                                data-tooltip = "CLOSE_ACT_WIN"
+                                data-tooltip="CLOSE_ACT_WIN"
                                 className="
                                     absolute -top-4 -right-3
                                     p-1 rounded-full

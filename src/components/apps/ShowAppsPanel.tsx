@@ -5,10 +5,10 @@
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import Image from "next/image";
-import { appRegistry } from "@/lib/appRegistry";
 import { useActivitiesStore } from "@/store/useActivitiesStore";
 import { useWindowManager } from "@/lib/windowManager";
 import { Search } from "lucide-react";
+import { useAppRegistry } from "@/context/AppRegistryContext";
 
 export default function ShowAppsPanel({
     onAppOpen,
@@ -19,14 +19,15 @@ export default function ShowAppsPanel({
 
     const openApp = useActivitiesStore((s) => s.openApp);
     const minimizeAll = useWindowManager((s) => s.minimizeAll);
+    const { registry } = useAppRegistry();
 
     const apps = useMemo(() => {
-        return Object.values(appRegistry)
+        return Object.values(registry)
             .filter((app) => app.showInAppSwitcher !== false)
             .filter((app) =>
                 app.title.toLowerCase().includes(query.toLowerCase())
             );
-    }, [query]);
+    }, [query, registry]);
 
     const hasApps = apps.length > 0;
 

@@ -154,7 +154,7 @@ export const useSystemControlsStore = create<SystemControlsState>((set) => ({
             popupAnimate: false,
         }),
 
-    bluetoothDevice: null as BluetoothDevice | null,
+    bluetoothDevice: null as any | null,
     bluetoothConnected: false,
     bluetoothConnecting: false,
     deviceBattery: null as number | null,
@@ -176,23 +176,23 @@ export const useSystemControlsStore = create<SystemControlsState>((set) => ({
             // alert(
             //     `
             //     Bluetooth works only with BLE devices.
-                
+
             //     You can connect:
             //     • Smart watches (limited)
             //     • Fitness bands
             //     • IoT / sensor devices
-                
+
             //     You cannot connect:
             //     • Phones for file sharing
             //     • Audio devices for music
             //     • Normal PC pairing
-                
+
             //     Now scanning for supported devices...`
             // );
 
             set({ bluetoothConnecting: true });
 
-            const device = await navigator.bluetooth.requestDevice({
+            const device = await (navigator as any).bluetooth.requestDevice({
                 acceptAllDevices: true,
                 optionalServices: ['battery_service']
             });

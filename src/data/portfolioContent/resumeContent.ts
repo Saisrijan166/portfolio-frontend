@@ -8,7 +8,7 @@ export const resumeContent = {
   },
 
   resume: {
-    file: "",
+    resumeUrl: "",
     lastUpdated: "January 2026",
   },
 

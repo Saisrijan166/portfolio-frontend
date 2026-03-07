@@ -1,11 +1,11 @@
 // src/app/home/page.tsx
 
-import DesktopShell from '@/components/desktop/DesktopShell';
+import HomeClient from './HomeClient';
 
 export const metadata = {
   title: 'SrijanOS — Home',
 };
 
 export default function HomeDesktopPage() {
-  return <DesktopShell />;
+  return <HomeClient />;
 }

@@ -7,6 +7,7 @@ import { useWindowManager } from "@/lib/windowManager";
 import { useActivitiesStore } from "@/store/useActivitiesStore";
 import { useDeviceType } from "@/hooks";
 import { APP_NAME } from "@/lib/constants";
+import { usePortfolio } from "@/context/PortfolioContext";
 
 const TopBarLeft = () => {
     const { isMobile } = useDeviceType();
@@ -16,6 +17,9 @@ const TopBarLeft = () => {
     const toggleActivities = useActivitiesStore(s => s.toggleActivities);
     const openApp = useActivitiesStore(s => s.openApp);
     const closeActivities = useActivitiesStore(s => s.closeActivities);
+    const { data } = usePortfolio();
+
+    const displayName = data?.profile?.name || APP_NAME;
 
     return (
         <div
@@ -58,7 +62,7 @@ const TopBarLeft = () => {
                 }}
                 className="flex items-center gap-2 px-2 py-0 hover:opacity-200 opacity-85 tracking-wide capitalize cursor-pointer"
             >
-                <span className="font-semibold">{APP_NAME}</span>
+                <span className="font-semibold">{displayName} OS</span>
             </button>
         </div>
     );

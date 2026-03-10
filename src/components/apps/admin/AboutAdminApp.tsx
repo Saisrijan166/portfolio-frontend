@@ -3,6 +3,7 @@
 
 import { useState, useEffect } from "react";
 import { apiClient } from "@/lib/apiClient";
+import { clearMyPortfolioCache, fetchMyPortfolio } from "@/lib/portfolioCache";
 import { motion } from "framer-motion";
 import { Save, User, MapPin, Briefcase, Calendar, Image as ImageIcon, AlignLeft } from "lucide-react";
 
@@ -41,9 +42,9 @@ export default function AboutAdminApp() {
     const fetchProfile = async () => {
         try {
             setLoading(true);
-            const res = await apiClient.get("/api/me/portfolio");
-            if (res.data?.profile) {
-                const p = res.data.profile;
+            const data = await fetchMyPortfolio();
+            if (data?.profile) {
+                const p = data.profile;
                 setProfile({
                     name: p.name ?? "",
                     roleTitle: p.roleTitle ?? "",
@@ -78,6 +79,7 @@ export default function AboutAdminApp() {
             };
 
             await apiClient.put("/api/me/portfolio/profile", payload);
+            clearMyPortfolioCache();
             setMessage({ type: "success", text: "About page updated successfully!" });
         } catch (err) {
             console.error("Failed to save profile", err);

@@ -5,6 +5,7 @@ import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Save, Plus, Trash2, Mail, Linkedin, Github, Instagram, CheckCircle2, type LucideIcon } from "lucide-react";
 import { apiClient } from "@/lib/apiClient";
+import { clearMyPortfolioCache, fetchMyPortfolio } from "@/lib/portfolioCache";
 import { ContactDto, ContactLinkDto } from "@/lib/portfolio.types";
 
 export default function ContactAdminApp() {
@@ -17,11 +18,11 @@ export default function ContactAdminApp() {
     useEffect(() => {
         const fetchContact = async () => {
             try {
-                const res = await apiClient.get("/api/me/portfolio");
-                if (res.data?.contact) {
-                    setPrimaryEmail(res.data.contact.primaryEmail || "");
-                    setProfessional(res.data.contact.professionalLinks || []);
-                    setSocial(res.data.contact.socialLinks || []);
+                const data = await fetchMyPortfolio();
+                if (data?.contact) {
+                    setPrimaryEmail(data.contact.primaryEmail || "");
+                    setProfessional(data.contact.professionalLinks || []);
+                    setSocial(data.contact.socialLinks || []);
                 }
             } catch (error) {
                 console.error("Failed to load contact info", error);
@@ -47,6 +48,7 @@ export default function ContactAdminApp() {
                 socialLinks: social,
             };
             await apiClient.put("/api/me/portfolio/contact", contactDto);
+            clearMyPortfolioCache();
             setSaveStatus("success");
             setTimeout(() => setSaveStatus("idle"), 3000);
         } catch (error) {

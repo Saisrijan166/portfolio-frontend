@@ -5,6 +5,7 @@ import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Save, Upload, Trash2, FileText, CheckCircle2 } from "lucide-react";
 import { apiClient } from "@/lib/apiClient";
+import { clearMyPortfolioCache, fetchMyPortfolio } from "@/lib/portfolioCache";
 import { ResumeDto } from "@/lib/portfolio.types";
 
 export default function ResumeAdminApp() {
@@ -15,9 +16,9 @@ export default function ResumeAdminApp() {
     useEffect(() => {
         const fetchResume = async () => {
             try {
-                const res = await apiClient.get("/api/me/portfolio");
-                if (res.data?.resume) {
-                    setResumeData(res.data.resume);
+                const data = await fetchMyPortfolio();
+                if (data?.resume) {
+                    setResumeData(data.resume);
                 }
             } catch (error) {
                 console.error("Failed to load resume info", error);
@@ -31,6 +32,7 @@ export default function ResumeAdminApp() {
         setSaveStatus("idle");
         try {
             await apiClient.put("/api/me/portfolio/resume", resumeData);
+            clearMyPortfolioCache();
             setSaveStatus("success");
             setTimeout(() => setSaveStatus("idle"), 3000);
         } catch (error) {

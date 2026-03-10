@@ -35,7 +35,7 @@ export default function LoginPage() {
             res.data.refreshToken
           );
       
-          router.push("/dashboard");
+          router.push(`/dashboard/${res.data.username}`);
         } catch (err: any) {
           setError(err.response?.data?.error || "Login failed");
         } finally {

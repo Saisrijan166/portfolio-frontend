@@ -3,21 +3,22 @@
 import { useAuthStore } from "@/store/useAuthStore";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import DesktopShell from "@/components/desktop/DesktopShell";
-import { adminAppRegistry } from "@/lib/appRegistry";
 import GlobalLoader from "@/components/system/GlobalLoader";
 
 export default function DashboardPage() {
-  const { isAuthenticated, hasHydrated } = useAuthStore();
+  const { isAuthenticated, hasHydrated, user } = useAuthStore();
   const router = useRouter();
 
   useEffect(() => {
     if (!hasHydrated) return;
 
-    if (!isAuthenticated) {
+    if (!isAuthenticated || !user) {
       router.push("/login");
+      return;
     }
-  }, [hasHydrated, isAuthenticated, router]);
+    
+    router.push(`/dashboard/${user.username}`);
+  }, [hasHydrated, isAuthenticated, user, router]);
 
   if (!hasHydrated) {
     return (
@@ -27,5 +28,9 @@ export default function DashboardPage() {
     );
   }
 
-  return <DesktopShell registry={adminAppRegistry} />;
+  return (
+    <div className="h-screen w-screen bg-black flex items-center justify-center">
+      <GlobalLoader label="Redirecting to your dashboard . . ." />
+    </div>
+  );
 }

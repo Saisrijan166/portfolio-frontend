@@ -3,6 +3,7 @@
 
 import { useState, useEffect } from "react";
 import { apiClient } from "@/lib/apiClient";
+import { clearMyPortfolioCache, fetchMyPortfolio } from "@/lib/portfolioCache";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Trash2, Edit2, X, Code2, Brain } from "lucide-react";
 
@@ -33,9 +34,9 @@ export default function SkillsAdminApp() {
     const fetchSkills = async () => {
         try {
             setLoading(true);
-            const res = await apiClient.get("/api/me/portfolio");
-            if (res.data?.skills) {
-                setSkills(res.data.skills);
+            const data = await fetchMyPortfolio();
+            if (data?.skills) {
+                setSkills(data.skills);
             }
         } catch (e) {
             console.error("Failed to fetch skills", e);
@@ -64,6 +65,7 @@ export default function SkillsAdminApp() {
             }
 
             await apiClient.put(`/api/me/portfolio/skills`, updatedSkills);
+            clearMyPortfolioCache();
             setSkills(updatedSkills);
             setShowForm(false);
             setForm(emptySkill);
@@ -87,6 +89,7 @@ export default function SkillsAdminApp() {
                 updatedSkills = skills.filter((_, i) => i !== index);
             }
             await apiClient.put(`/api/me/portfolio/skills`, updatedSkills);
+            clearMyPortfolioCache();
             setSkills(updatedSkills);
         } catch (e) {
             console.error("Failed to delete", e);

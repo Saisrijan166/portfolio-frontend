@@ -3,6 +3,7 @@
 
 import { useState, useEffect } from "react";
 import { apiClient } from "@/lib/apiClient";
+import { clearMyPortfolioCache, fetchMyPortfolio } from "@/lib/portfolioCache";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Trash2, Edit2, X, Briefcase, GraduationCap, Check } from "lucide-react";
 import { ExperienceDto } from "@/lib/portfolio.types";
@@ -38,9 +39,9 @@ export default function ExperienceAdminApp() {
     const fetchEntries = async () => {
         try {
             setLoading(true);
-            const res = await apiClient.get("/api/me/portfolio");
-            if (res.data?.experiences) {
-                setEntries(res.data.experiences);
+            const data = await fetchMyPortfolio();
+            if (data?.experiences) {
+                setEntries(data.experiences);
             }
         } catch (e) {
             console.error("Failed to fetch experiences", e);
@@ -64,6 +65,7 @@ export default function ExperienceAdminApp() {
                 updatedEntries = [...entries, form];
             }
             await apiClient.put(`/api/me/portfolio/experiences`, updatedEntries);
+            clearMyPortfolioCache();
             setEntries(updatedEntries);
             setShowForm(false);
             setForm(emptyEntry);
@@ -82,6 +84,7 @@ export default function ExperienceAdminApp() {
         try {
             const updatedEntries = entries.filter((_, i) => i !== index);
             await apiClient.put(`/api/me/portfolio/experiences`, updatedEntries);
+            clearMyPortfolioCache();
             setEntries(updatedEntries);
         } catch (e) {
             console.error("Failed to delete", e);

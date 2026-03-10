@@ -3,6 +3,7 @@
 
 import { useState, useEffect } from "react";
 import { apiClient } from "@/lib/apiClient";
+import { clearMyPortfolioCache, fetchMyPortfolio } from "@/lib/portfolioCache";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Trash2, Edit2, Link as LinkIcon, Github, X, Save, Folder, FileText, Check, Video } from "lucide-react";
 import { ProjectDto } from "@/lib/portfolio.types";
@@ -39,9 +40,9 @@ export default function ProjectsAdminApp() {
     const fetchProjects = async () => {
         try {
             setLoading(true);
-            const res = await apiClient.get("/api/me/portfolio");
-            if (res.data?.projects) {
-                setProjects(res.data.projects);
+            const data = await fetchMyPortfolio();
+            if (data?.projects) {
+                setProjects(data.projects);
             }
         } catch (e) {
             console.error("Failed to fetch projects", e);
@@ -65,6 +66,7 @@ export default function ProjectsAdminApp() {
                 updatedProjects = [...projects, form];
             }
             await apiClient.put(`/api/me/portfolio/projects`, updatedProjects);
+            clearMyPortfolioCache();
             setProjects(updatedProjects);
             setShowForm(false);
             setForm(emptyProject);
@@ -90,6 +92,7 @@ export default function ProjectsAdminApp() {
                 updatedProjects = projects.filter((_, i) => i !== index);
             }
             await apiClient.put(`/api/me/portfolio/projects`, updatedProjects);
+            clearMyPortfolioCache();
             setProjects(updatedProjects);
         } catch (e) {
             console.error("Failed to delete", e);

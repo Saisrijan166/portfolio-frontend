@@ -1,5 +1,6 @@
 "use client";
 
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
@@ -8,10 +9,10 @@ export function DashboardSidebar({ username }: { username?: string }) {
     const pathname = usePathname();
 
     const tabs = [
-        { name: "Profile Details", path: "/dashboard" },
-        { name: "Projects", path: "/dashboard/projects" },
-        { name: "Experience", path: "/dashboard/experience" },
-        { name: "Skills", path: "/dashboard/skills" },
+        { name: "Profile Details", path: username ? `/dashboard/${username}` : "/dashboard" },
+        { name: "Projects", path: username ? `/dashboard/${username}/projects` : "/dashboard/projects" },
+        { name: "Experience", path: username ? `/dashboard/${username}/experience` : "/dashboard/experience" },
+        { name: "Skills", path: username ? `/dashboard/${username}/skills` : "/dashboard/skills" },
     ];
 
     return (
@@ -39,14 +40,36 @@ export function DashboardSidebar({ username }: { username?: string }) {
             })}
 
             <div className="mt-auto pt-4 flex flex-col space-y-2 border-t border-white/10">
-                <a
-                    href={username ? `http://${username}.yourplatform.com` : "#"}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="w-full text-center rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-3 py-2 text-xs font-medium text-indigo-300 transition-all hover:bg-indigo-500/20"
-                >
-                    View Live Portfolio
-                </a>
+                {(() => {
+                    const [mounted, setMounted] = useState(false);
+                    const [href, setHref] = useState("#");
+
+                    useEffect(() => {
+                        setMounted(true);
+                        const hostname = window.location.hostname;
+                        const isVercel = hostname.endsWith(".vercel.app");
+                        const isLocal = hostname === "localhost" || hostname === "127.0.0.1";
+
+                        if (username) {
+                            if (isVercel || isLocal) {
+                                setHref(`/${username}`);
+                            } else {
+                                setHref(`https://${username}.${hostname}`);
+                            }
+                        }
+                    }, [username]);
+
+                    return (
+                        <a
+                            href={mounted ? href : "#"}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="w-full text-center rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-3 py-2 text-xs font-medium text-indigo-300 transition-all hover:bg-indigo-500/20"
+                        >
+                            View Live Portfolio
+                        </a>
+                    );
+                })()}
             </div>
         </motion.div>
     );

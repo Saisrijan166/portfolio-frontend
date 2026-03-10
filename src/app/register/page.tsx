@@ -37,7 +37,7 @@ export default function RegisterPage() {
             res.data.refreshToken
           );
       
-          router.push("/dashboard");
+          router.push(`/dashboard/${res.data.username}`);
         } catch (err: any) {
           if (err.response?.data?.username) {
             setError(err.response.data.username);

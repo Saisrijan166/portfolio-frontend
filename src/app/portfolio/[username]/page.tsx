@@ -1,9 +1,10 @@
 import TenantShell from "@/components/tenant/TenantShell";
 
-export default function PortfolioPathPage({
+export default async function PortfolioPathPage({
   params,
 }: {
-  params: { username: string };
+  params: Promise<{ username: string }>;
 }) {
-  return <TenantShell tenant={params.username} />;
+  const { username } = await params;
+  return <TenantShell tenant={username} />;
 }

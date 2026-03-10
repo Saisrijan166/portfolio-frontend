@@ -1,4 +1,4 @@
-import TenantShell from "@/components/tenant/TenantShell";
+import TenantLanding from "@/components/tenant/TenantLanding";
 
 export default async function TenantPage({
   params,
@@ -6,5 +6,5 @@ export default async function TenantPage({
   params: Promise<{ tenant: string }>;
 }) {
   const { tenant } = await params;
-  return <TenantShell tenant={tenant} />;
+  return <TenantLanding tenant={tenant} />;
 }

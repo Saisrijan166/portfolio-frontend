@@ -11,15 +11,9 @@ interface Props {
 }
 
 export default function TenantShell({ tenant }: Props) {
-  const [unlocked, setUnlocked] = useState(false);
-
   return (
     <PortfolioProvider username={tenant}>
-      {!unlocked ? (
-        <LockScreen onUnlock={() => setUnlocked(true)} />
-      ) : (
-        <DesktopShell registry={publicAppRegistry} />
-      )}
+      <DesktopShell registry={publicAppRegistry} />
     </PortfolioProvider>
   );
 }

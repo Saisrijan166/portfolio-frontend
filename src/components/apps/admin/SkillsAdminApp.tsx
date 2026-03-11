@@ -8,6 +8,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Trash2, Edit2, X, Code2, Brain } from "lucide-react";
 
 import { SkillDto } from "@/lib/portfolio.types";
+import { ADMIN_HEADERS } from "@/constants/adminHeaders";
+import { notify } from "@/store/useGlobalNotifyStore";
 
 const emptySkill: SkillDto = {
     name: "",
@@ -25,7 +27,7 @@ export default function SkillsAdminApp() {
     const [showForm, setShowForm] = useState(false);
     const [form, setForm] = useState<SkillDto>(emptySkill);
     const [saving, setSaving] = useState(false);
-    const [message, setMessage] = useState({ type: "", text: "" });
+    const [errorFields, setErrorFields] = useState<Set<string>>(new Set());
 
     useEffect(() => {
         fetchSkills();
@@ -47,10 +49,12 @@ export default function SkillsAdminApp() {
 
     const handleSave = async () => {
         if (!form.name.trim()) {
-            setMessage({ type: "error", text: "Skill name is required." });
-            setTimeout(() => setMessage({ type: "", text: "" }), 3000);
+            setErrorFields(new Set(["name"]));
+            notify.warning("Skill name is required.");
             return;
         }
+
+        setErrorFields(new Set());
         try {
             setSaving(true);
             // Auto-set isMetaSkill based on whether metaDescription is filled
@@ -69,10 +73,9 @@ export default function SkillsAdminApp() {
             setSkills(updatedSkills);
             setShowForm(false);
             setForm(emptySkill);
-            setMessage({ type: "success", text: "Skill updated." });
-            setTimeout(() => setMessage({ type: "", text: "" }), 3000);
+            notify.success("Skill updated successfully!");
         } catch (e) {
-            setMessage({ type: "error", text: "Failed to save skill." });
+            notify.error("Failed to save skill.");
         } finally {
             setSaving(false);
         }
@@ -115,31 +118,22 @@ export default function SkillsAdminApp() {
         <div className="p-6 lg:p-10 max-w-5xl mx-auto space-y-6">
             <div className="flex justify-between items-center">
                 <div className="space-y-1">
-                    <h1 className="text-2xl font-semibold tracking-tight">Skill Matrix</h1>
+                    <h1 className="text-2xl font-semibold tracking-tight">{ADMIN_HEADERS.SKILLS.title}</h1>
                     <p className="text-sm opacity-50 text-[var(--os-text)]">
-                        Define your technical capabilities and cognitive strengths.
+                        {ADMIN_HEADERS.SKILLS.subtitle}
                     </p>
                 </div>
                 {!showForm && (
                     <motion.button
                         whileTap={{ scale: 0.95 }}
-                        onClick={() => { setForm(emptySkill); setShowForm(true); }}
-                        className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] text-sm font-semibold shadow-lg"
+                        onClick={() => { setForm(emptySkill); setErrorFields(new Set()); setShowForm(true); }}
+                        className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] text-sm font-semibold shadow-lg cursor-pointer"
                     >
                         <Plus size={16} /> Add Skill
                     </motion.button>
                 )}
             </div>
 
-            {message.text && (
-                <div className={`p-3 rounded-xl text-sm border text-center ${
-                    message.type === "success"
-                        ? "bg-green-500/10 border-green-500/20 text-green-500"
-                        : "bg-red-500/10 border-red-500/20 text-red-500"
-                }`}>
-                    {message.text}
-                </div>
-            )}
 
             <AnimatePresence mode="wait">
                 {showForm ? (
@@ -159,14 +153,23 @@ export default function SkillsAdminApp() {
                             {/* Left: Core fields */}
                             <div className="space-y-4">
                                 <div className="space-y-2">
-                                    <label className="text-xs font-medium uppercase tracking-wider opacity-50">
-                                        Skill Name
+                                    <label className={`text-xs font-medium uppercase tracking-wider transition-colors ${errorFields.has("name") ? "text-red-400 opacity-100" : "opacity-50"}`}>
+                                        Skill Name {errorFields.has("name") && <span className="text-red-500">*</span>}
                                     </label>
                                     <input
                                         type="text"
                                         value={form.name}
-                                        onChange={(e) => setForm({ ...form, name: e.target.value })}
-                                        className="w-full bg-[var(--os-bg)] border border-[var(--os-border)] rounded-xl px-4 py-2.5 outline-none focus:border-[var(--os-accent)] transition-all"
+                                        onChange={(e) => {
+                                            setForm({ ...form, name: e.target.value });
+                                            if (errorFields.has("name")) {
+                                                setErrorFields(prev => {
+                                                    const next = new Set(prev);
+                                                    next.delete("name");
+                                                    return next;
+                                                });
+                                            }
+                                        }}
+                                        className={`w-full bg-[var(--os-bg)] border rounded-xl px-4 py-2.5 outline-none transition-all focus:border-[var(--os-accent)] ${errorFields.has("name") ? "ring-2 ring-red-500/50 border-red-500/50" : "border-[var(--os-border)]"}`}
                                         placeholder="React, Java, etc."
                                     />
                                 </div>
@@ -192,11 +195,10 @@ export default function SkillsAdminApp() {
                                                 key={l}
                                                 type="button"
                                                 onClick={() => setForm({ ...form, level: index + 1 })}
-                                                className={`flex-1 py-1.5 rounded-lg border text-[10px] font-bold uppercase transition-all ${
-                                                    form.level === index + 1
-                                                        ? "bg-[var(--os-accent)] border-[var(--os-accent)] text-white shadow-lg"
-                                                        : "bg-[var(--os-bg)] border-[var(--os-border)] opacity-60 hover:opacity-100"
-                                                }`}
+                                                className={`flex-1 py-1.5 rounded-lg border text-[10px] font-bold uppercase transition-all ${form.level === index + 1
+                                                    ? "bg-[var(--os-accent)] border-[var(--os-accent)] text-white shadow-lg"
+                                                    : "bg-[var(--os-bg)] border-[var(--os-border)] opacity-60 hover:opacity-100"
+                                                    }`}
                                             >
                                                 {l}
                                             </button>
@@ -265,11 +267,10 @@ export default function SkillsAdminApp() {
                                                 key={skill.id ?? `${domain}-${index}`}
                                                 className="p-4 rounded-xl bg-[var(--os-hover)]/10 border border-[var(--os-border)] hover:bg-[var(--os-hover)]/30 transition-colors group flex items-center gap-4 relative"
                                             >
-                                                <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
-                                                    skill.isMetaSkill
-                                                        ? "bg-indigo-500/10 text-indigo-400"
-                                                        : "bg-[var(--os-accent)]/10 text-[var(--os-accent)]"
-                                                }`}>
+                                                <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${skill.isMetaSkill
+                                                    ? "bg-indigo-500/10 text-indigo-400"
+                                                    : "bg-[var(--os-accent)]/10 text-[var(--os-accent)]"
+                                                    }`}>
                                                     {skill.isMetaSkill ? <Brain size={20} /> : <Code2 size={20} />}
                                                 </div>
                                                 <div className="flex-1 overflow-hidden">
@@ -283,8 +284,8 @@ export default function SkillsAdminApp() {
                                                 {/* ✅ FIX: Pass full skill object to handleDelete for ID-based removal */}
                                                 <div className="flex gap-1 lg:opacity-0 group-hover:opacity-100 transition-opacity">
                                                     <button
-                                                        onClick={() => { setForm(skill); setShowForm(true); }}
-                                                        className="p-1.5 rounded-lg hover:bg-[var(--os-hover)] text-indigo-400"
+                                                        onClick={() => { setForm(skill); setErrorFields(new Set()); setShowForm(true); }}
+                                                        className="p-1.5 rounded-lg hover:bg-[var(--os-hover)] text-indigo-400 cursor-pointer"
                                                     >
                                                         <Edit2 size={14} />
                                                     </button>

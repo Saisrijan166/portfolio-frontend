@@ -7,11 +7,13 @@ import { Save, Upload, Trash2, FileText, CheckCircle2 } from "lucide-react";
 import { apiClient } from "@/lib/apiClient";
 import { clearMyPortfolioCache, fetchMyPortfolio } from "@/lib/portfolioCache";
 import { ResumeDto } from "@/lib/portfolio.types";
+import { ADMIN_HEADERS } from "@/constants/adminHeaders";
+import { notify } from "@/store/useGlobalNotifyStore";
 
 export default function ResumeAdminApp() {
     const [resumeData, setResumeData] = useState<ResumeDto>({ resumeUrl: "", lastUpdated: "" });
     const [isSaving, setIsSaving] = useState(false);
-    const [saveStatus, setSaveStatus] = useState<"idle" | "success" | "error">("idle");
+    const [errorFields, setErrorFields] = useState<Set<string>>(new Set());
 
     useEffect(() => {
         const fetchResume = async () => {
@@ -28,17 +30,21 @@ export default function ResumeAdminApp() {
     }, []);
 
     const handleSave = async () => {
+        if (!resumeData.resumeUrl?.trim()) {
+            setErrorFields(new Set(["resumeUrl"]));
+            notify.warning("Resume URL is required.");
+            return;
+        }
+
+        setErrorFields(new Set());
         setIsSaving(true);
-        setSaveStatus("idle");
         try {
             await apiClient.put("/api/me/portfolio/resume", resumeData);
             clearMyPortfolioCache();
-            setSaveStatus("success");
-            setTimeout(() => setSaveStatus("idle"), 3000);
+            notify.success("Resume updated!");
         } catch (error) {
             console.error("Failed to save resume", error);
-            setSaveStatus("error");
-            setTimeout(() => setSaveStatus("idle"), 3000);
+            notify.error("Failed to save resume.");
         } finally {
             setIsSaving(false);
         }
@@ -51,19 +57,13 @@ export default function ResumeAdminApp() {
                 {/* Header */}
                 <header className="flex justify-between items-center border-b border-[var(--os-border)] pb-4">
                     <div>
-                        <h2 className="text-xl font-semibold">Resume Management</h2>
-                        <p className="text-sm opacity-60">Update your resume document and metadata</p>
+                        <h2 className="text-xl font-semibold">{ADMIN_HEADERS.RESUME.title}</h2>
+                        <p className="text-sm opacity-60">{ADMIN_HEADERS.RESUME.subtitle}</p>
                     </div>
                     <button
                         onClick={handleSave}
                         disabled={isSaving}
-                        className={`
-                            flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition
-                            ${saveStatus === "success"
-                                ? "bg-green-600 text-white"
-                                : "bg-[var(--os-accent)] text-white hover:opacity-90"}
-                            disabled:opacity-50 disabled:cursor-not-allowed
-                        `}
+                        className="flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition bg-[var(--os-accent)] text-white hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         {isSaving ? (
                             <motion.div
@@ -72,12 +72,10 @@ export default function ResumeAdminApp() {
                             >
                                 <Save size={18} />
                             </motion.div>
-                        ) : saveStatus === "success" ? (
-                            <CheckCircle2 size={18} />
                         ) : (
                             <Save size={18} />
                         )}
-                        {isSaving ? "Saving..." : saveStatus === "success" ? "Saved!" : "Save Changes"}
+                        {isSaving ? "Saving..." : "Save Changes"}
                     </button>
                 </header>
 
@@ -111,13 +109,24 @@ export default function ResumeAdminApp() {
                         )}
 
                         <div className="space-y-2 w-full max-w-md mt-4">
-                            <label className="text-xs font-medium opacity-70">Resume URL</label>
+                            <label className={`text-xs font-medium transition-colors ${errorFields.has("resumeUrl") ? "text-red-400 opacity-100" : "opacity-70"}`}>
+                                Resume URL {errorFields.has("resumeUrl") && <span className="text-red-500">*</span>}
+                            </label>
                             <input
                                 type="text"
                                 value={resumeData.resumeUrl || ""}
-                                onChange={(e) => setResumeData({ ...resumeData, resumeUrl: e.target.value })}
+                                onChange={(e) => {
+                                    setResumeData({ ...resumeData, resumeUrl: e.target.value });
+                                    if (errorFields.has("resumeUrl")) {
+                                        setErrorFields(prev => {
+                                            const next = new Set(prev);
+                                            next.delete("resumeUrl");
+                                            return next;
+                                        });
+                                    }
+                                }}
                                 placeholder="https://link-to-resume.pdf"
-                                className="w-full bg-[var(--os-bg)] border border-[var(--os-border)] rounded-lg px-4 py-2.5 text-sm outline-none focus:border-[var(--os-accent)] transition"
+                                className={`w-full bg-[var(--os-bg)] border rounded-lg px-4 py-2.5 text-sm outline-none transition focus:border-[var(--os-accent)] ${errorFields.has("resumeUrl") ? "ring-2 ring-red-500/50 border-red-500/50" : "border-[var(--os-border)]"}`}
                             />
                         </div>
                     </div>

@@ -37,7 +37,13 @@ interface GlobalNotifyState {
 
 function resolvePriority(options: NotifyOptions): NotifyPriority {
   if (options.priority) return options.priority;
-  if (options.variant === "error") return "high";
+  if (
+    options.variant === "error" ||
+    options.variant === "warning" ||
+    options.variant === "success"
+  ) {
+    return "high";
+  }
   if (options.type === "system") return "normal";
   if (options.type === "tip") return "low";
   return "normal";
@@ -164,3 +170,32 @@ export const useGlobalNotifyStore = create<GlobalNotifyState>((set, get) => ({
     }
   },
 }));
+
+export const notify = {
+  success: (message: string) =>
+    useGlobalNotifyStore.getState().show({
+      message,
+      variant: "success",
+      duration: 3000,
+    }),
+
+  error: (message: string) =>
+    useGlobalNotifyStore.getState().show({
+      message,
+      variant: "error",
+      duration: 3000,
+    }),
+
+  warning: (message: string) =>
+    useGlobalNotifyStore.getState().show({
+      message,
+      variant: "warning",
+      duration: 3000,
+    }),
+
+  info: (message: string) =>
+    useGlobalNotifyStore.getState().show({
+      message,
+      variant: "info",
+    }),
+};

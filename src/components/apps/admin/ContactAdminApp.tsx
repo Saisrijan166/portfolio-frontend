@@ -7,13 +7,15 @@ import { Save, Plus, Trash2, Mail, Linkedin, Github, Instagram, CheckCircle2, ty
 import { apiClient } from "@/lib/apiClient";
 import { clearMyPortfolioCache, fetchMyPortfolio } from "@/lib/portfolioCache";
 import { ContactDto, ContactLinkDto } from "@/lib/portfolio.types";
+import { ADMIN_HEADERS } from "@/constants/adminHeaders";
+import { notify } from "@/store/useGlobalNotifyStore";
 
 export default function ContactAdminApp() {
     const [primaryEmail, setPrimaryEmail] = useState("");
     const [professional, setProfessional] = useState<ContactLinkDto[]>([]);
     const [social, setSocial] = useState<ContactLinkDto[]>([]);
     const [isSaving, setIsSaving] = useState(false);
-    const [saveStatus, setSaveStatus] = useState<"idle" | "success" | "error">("idle");
+    const [errorFields, setErrorFields] = useState<Set<string>>(new Set());
 
     useEffect(() => {
         const fetchContact = async () => {
@@ -39,8 +41,14 @@ export default function ContactAdminApp() {
     };
 
     const handleSave = async () => {
+        if (!primaryEmail.trim()) {
+            setErrorFields(new Set(["primaryEmail"]));
+            notify.error("Primary Email is required.");
+            return;
+        }
+
+        setErrorFields(new Set());
         setIsSaving(true);
-        setSaveStatus("idle");
         try {
             const contactDto: ContactDto = {
                 primaryEmail,
@@ -49,16 +57,15 @@ export default function ContactAdminApp() {
             };
             await apiClient.put("/api/me/portfolio/contact", contactDto);
             clearMyPortfolioCache();
-            setSaveStatus("success");
-            setTimeout(() => setSaveStatus("idle"), 3000);
+            notify.success("Contact information saved!");
         } catch (error) {
             console.error("Failed to save contact", error);
-            setSaveStatus("error");
-            setTimeout(() => setSaveStatus("idle"), 3000);
+            notify.error("Failed to save contact");
         } finally {
             setIsSaving(false);
         }
     };
+
 
     const addConnection = (type: "professional" | "social") => {
         const newItem: ContactLinkDto = { label: "New Link", url: "https://" };
@@ -141,19 +148,13 @@ export default function ContactAdminApp() {
                 {/* Header */}
                 <header className="flex justify-between items-center border-b border-[var(--os-border)] pb-4">
                     <div>
-                        <h2 className="text-xl font-semibold">Contact & Connections</h2>
-                        <p className="text-sm opacity-60">Manage how people reach out to you</p>
+                        <h2 className="text-xl font-semibold">{ADMIN_HEADERS.CONTACT.title}</h2>
+                        <p className="text-sm opacity-60">{ADMIN_HEADERS.CONTACT.subtitle}</p>
                     </div>
                     <button
                         onClick={handleSave}
                         disabled={isSaving}
-                        className={`
-                            flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition
-                            ${saveStatus === "success"
-                                ? "bg-green-600 text-white"
-                                : "bg-[var(--os-accent)] text-white hover:opacity-90"}
-                            disabled:opacity-50 disabled:cursor-not-allowed
-                        `}
+                        className="flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition bg-[var(--os-accent)] text-white hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         {isSaving ? (
                             <motion.div
@@ -162,12 +163,10 @@ export default function ContactAdminApp() {
                             >
                                 <Save size={18} />
                             </motion.div>
-                        ) : saveStatus === "success" ? (
-                            <CheckCircle2 size={18} />
                         ) : (
                             <Save size={18} />
                         )}
-                        {isSaving ? "Saving..." : saveStatus === "success" ? "Saved!" : "Save Changes"}
+                        {isSaving ? "Saving..." : "Save Changes"}
                     </button>
                 </header>
 
@@ -176,16 +175,27 @@ export default function ContactAdminApp() {
                     <h3 className="text-sm font-medium uppercase tracking-wider opacity-50">Primary Contact</h3>
                     <div className="p-5 bg-[var(--os-hover)]/30 rounded-xl border border-[var(--os-border)]">
                         <div className="space-y-2">
-                            <label className="text-xs font-medium opacity-70">Primary Email Address</label>
+                            <label className={`text-xs font-medium transition-colors ${errorFields.has("primaryEmail") ? "text-red-400 opacity-100" : "opacity-70"}`}>
+                                Primary Email Address {errorFields.has("primaryEmail") && <span className="text-red-500">*</span>}
+                            </label>
                             <div className="flex gap-3">
-                                <div className="flex items-center justify-center bg-[var(--os-bg)] border border-[var(--os-border)] rounded-lg w-11 h-11 shrink-0">
-                                    <Mail size={18} className="opacity-60" />
+                                <div className={`flex items-center justify-center bg-[var(--os-bg)] border rounded-lg w-11 h-11 shrink-0 transition-colors ${errorFields.has("primaryEmail") ? "border-red-500/50" : "border-[var(--os-border)]"}`}>
+                                    <Mail size={18} className={`transition-opacity ${errorFields.has("primaryEmail") ? "text-red-400 opacity-100" : "opacity-60"}`} />
                                 </div>
                                 <input
                                     type="email"
                                     value={primaryEmail}
-                                    onChange={(e) => setPrimaryEmail(e.target.value)}
-                                    className="flex-1 bg-[var(--os-bg)] border border-[var(--os-border)] rounded-lg px-4 py-2 text-sm outline-none focus:border-[var(--os-accent)] transition"
+                                    onChange={(e) => {
+                                        setPrimaryEmail(e.target.value);
+                                        if (errorFields.has("primaryEmail")) {
+                                            setErrorFields((prev) => {
+                                                const next = new Set(prev);
+                                                next.delete("primaryEmail");
+                                                return next;
+                                            });
+                                        }
+                                    }}
+                                    className={`flex-1 bg-[var(--os-bg)] border rounded-lg px-4 py-2 text-sm outline-none transition focus:border-[var(--os-accent)] ${errorFields.has("primaryEmail") ? "ring-2 ring-red-500/50 border-red-500/50" : "border-[var(--os-border)]"}`}
                                 />
                             </div>
                         </div>

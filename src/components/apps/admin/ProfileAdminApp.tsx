@@ -5,6 +5,8 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Save, User, MapPin, Shield, Terminal, Link, Plus, Trash2 } from "lucide-react";
 import { useProfileStore } from "@/store/useProfileStore";
+import { ADMIN_HEADERS } from "@/constants/adminHeaders";
+import { notify } from "@/store/useGlobalNotifyStore";
 
 // ─── Types mirror OS_PROFILE_DEFAULTS shape ───────────────────────────────────
 interface ContactLink {
@@ -17,7 +19,7 @@ interface ContactLink {
 
 export default function ProfileAdminApp() {
     const { profile, setProfile } = useProfileStore();
-    const [saved, setSaved] = useState(false);
+    const [errorFields, setErrorFields] = useState<Set<string>>(new Set());
 
     // Local editable state — initialized from store
     const [identity, setIdentity] = useState({ ...profile.identity });
@@ -25,6 +27,13 @@ export default function ProfileAdminApp() {
     const [presence, setPresence] = useState({ ...profile.presence });
 
     const handleSave = () => {
+        if (!identity.name?.trim()) {
+            setErrorFields(new Set(["name"]));
+            notify.warning("Display Name is required.");
+            return;
+        }
+
+        setErrorFields(new Set());
         // Update the zustand store — ProfileSettings reads from this store
         setProfile({
             identity,
@@ -32,38 +41,37 @@ export default function ProfileAdminApp() {
             presence,
             contacts: profile.contacts, // contacts unchanged for now
         });
-        setSaved(true);
-        setTimeout(() => setSaved(false), 2500);
+        notify.success("Profile updated successfully!");
     };
 
     return (
         <div className="p-6 lg:p-10 max-w-3xl mx-auto space-y-8 overflow-y-auto no-scrollbar">
 
             <div className="space-y-1">
-                <h1 className="text-2xl font-semibold tracking-tight">Profile Settings</h1>
+                <h1 className="text-2xl font-semibold tracking-tight">{ADMIN_HEADERS.PROFILE.title}</h1>
                 <p className="text-sm opacity-50">
-                    Edit your OS system identity — shown in the Profile app and system panels.
+                    {ADMIN_HEADERS.PROFILE.subtitle}
                 </p>
             </div>
 
-            {saved && (
-                <motion.div
-                    initial={{ opacity: 0, y: -8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="p-3 rounded-xl text-sm border bg-green-500/10 border-green-500/20 text-green-500"
-                >
-                    Profile updated successfully!
-                </motion.div>
-            )}
 
             {/* ── IDENTITY ────────────────────────────────────────────────────── */}
             <Section title="Identity" icon={<User size={15} />}>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <Field label="Display Name">
+                    <Field label="Display Name" error={errorFields.has("name")}>
                         <input
                             value={identity.name}
-                            onChange={(e) => setIdentity({ ...identity, name: e.target.value })}
-                            className={inputCls}
+                            onChange={(e) => {
+                                setIdentity({ ...identity, name: e.target.value });
+                                if (errorFields.has("name")) {
+                                    setErrorFields(prev => {
+                                        const next = new Set(prev);
+                                        next.delete("name");
+                                        return next;
+                                    });
+                                }
+                            }}
+                            className={`${inputCls} ${errorFields.has("name") ? "ring-2 ring-red-500/50 border-red-500/50" : ""}`}
                             placeholder="John Doe"
                         />
                     </Field>
@@ -177,10 +185,12 @@ function Section({ title, icon, children }: { title: string; icon?: React.ReactN
     );
 }
 
-function Field({ label, children, className = "" }: { label: string; children: React.ReactNode; className?: string }) {
+function Field({ label, children, error, className = "" }: { label: string; children: React.ReactNode; error?: boolean; className?: string }) {
     return (
         <div className={`space-y-2 ${className}`}>
-            <label className="text-xs font-medium uppercase tracking-wider opacity-50">{label}</label>
+            <label className={`text-xs font-medium uppercase tracking-wider transition-colors ${error ? "text-red-400 opacity-100" : "opacity-50"}`}>
+                {label} {error && <span className="text-red-500">*</span>}
+            </label>
             {children}
         </div>
     );

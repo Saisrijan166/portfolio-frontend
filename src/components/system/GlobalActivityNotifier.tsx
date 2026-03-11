@@ -9,9 +9,9 @@ import { useDeviceType } from "@/hooks";
 import { TOPBAR_HEIGHT, M_TOPBAR_HEIGHT } from "@/lib/constants";
 
 const variantStyles = {
-    success: "border-green-500/40 bg-green-500/40 text-white/80",
-    error: "border-red-500/40 bg-red-500/30 text-white/80",
-    warning: "border-yellow-500/40 bg-yellow-500/10 text-yellow-700",
+    success: "border-green-500/40 bg-green-500/25 text-green-700",
+    error: "border-red-500/40 bg-red-500/25 text-red-700",
+    warning: "border-yellow-500/40 bg-yellow-500/25 text-yellow-700",
     info: "",
 };
 

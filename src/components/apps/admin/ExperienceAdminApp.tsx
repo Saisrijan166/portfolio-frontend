@@ -7,6 +7,8 @@ import { clearMyPortfolioCache, fetchMyPortfolio } from "@/lib/portfolioCache";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Trash2, Edit2, X, Briefcase, GraduationCap, Check } from "lucide-react";
 import { ExperienceDto } from "@/lib/portfolio.types";
+import { ADMIN_HEADERS } from "@/constants/adminHeaders";
+import { notify } from "@/store/useGlobalNotifyStore";
 
 const emptyEntry: ExperienceDto = {
     company: "",
@@ -27,7 +29,7 @@ export default function ExperienceAdminApp() {
     const [showForm, setShowForm] = useState(false);
     const [form, setForm] = useState<ExperienceDto>(emptyEntry);
     const [saving, setSaving] = useState(false);
-    const [message, setMessage] = useState({ type: "", text: "" });
+    const [errorFields, setErrorFields] = useState<Set<string>>(new Set());
 
     // Tag input states
     const [skillInput, setSkillInput] = useState("");
@@ -51,11 +53,17 @@ export default function ExperienceAdminApp() {
     };
 
     const handleSave = async () => {
-        if (!form.company.trim() || !form.roleTitle.trim()) {
-            setMessage({ type: "error", text: "Company and Role Title are required." });
-            setTimeout(() => setMessage({ type: "", text: "" }), 3000);
+        const errors = new Set<string>();
+        if (!form.company.trim()) errors.add("company");
+        if (!form.roleTitle.trim()) errors.add("roleTitle");
+
+        if (errors.size > 0) {
+            setErrorFields(errors);
+            notify.warning("Company and Role Title are required.");
             return;
         }
+
+        setErrorFields(new Set());
         try {
             setSaving(true);
             let updatedEntries: ExperienceDto[];
@@ -70,10 +78,9 @@ export default function ExperienceAdminApp() {
             setShowForm(false);
             setForm(emptyEntry);
             setSkillInput("");
-            setMessage({ type: "success", text: "Experience saved!" });
-            setTimeout(() => setMessage({ type: "", text: "" }), 3000);
+            notify.success("Experience saved!");
         } catch (e) {
-            setMessage({ type: "error", text: "Failed to save experience." });
+            notify.error("Failed to save experience.");
         } finally {
             setSaving(false);
         }
@@ -115,30 +122,22 @@ export default function ExperienceAdminApp() {
         <div className="p-6 lg:p-10 max-w-4xl mx-auto space-y-6 overflow-x-hidden">
             <div className="flex justify-between items-center">
                 <div className="space-y-1">
-                    <h1 className="text-2xl font-semibold tracking-tight">Experience Manager</h1>
+                    <h1 className="text-2xl font-semibold tracking-tight">{ADMIN_HEADERS.EXPERIENCE.title}</h1>
                     <p className="text-sm opacity-50 text-[var(--os-text)]">
-                        Detailed track record of your career.
+                        {ADMIN_HEADERS.EXPERIENCE.subtitle}
                     </p>
                 </div>
                 {!showForm && (
                     <motion.button
                         whileTap={{ scale: 0.95 }}
-                        onClick={() => { setForm(emptyEntry); setSkillInput(""); setShowForm(true); }}
-                        className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] text-sm font-semibold"
+                        onClick={() => { setForm(emptyEntry); setSkillInput(""); setErrorFields(new Set()); setShowForm(true); }}
+                        className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] text-sm font-semibold cursor-pointer"
                     >
                         <Plus size={16} /> Add Experience
                     </motion.button>
                 )}
             </div>
 
-            {message.text && (
-                <div className={`p-3 rounded-xl text-sm border text-center ${message.type === "success"
-                        ? "bg-green-500/10 border-green-500/20 text-green-500"
-                        : "bg-red-500/10 border-red-500/20 text-red-500"
-                    }`}>
-                    {message.text}
-                </div>
-            )}
 
             <AnimatePresence mode="wait">
                 {showForm ? (
@@ -161,8 +160,8 @@ export default function ExperienceAdminApp() {
                                 type="button"
                                 onClick={() => setForm({ ...form, academic: !form.academic })}
                                 className={`w-5 h-5 rounded border flex items-center justify-center transition-colors ${form.academic
-                                        ? "bg-indigo-500 border-indigo-500"
-                                        : "border-[var(--os-border)]"
+                                    ? "bg-indigo-500 border-indigo-500"
+                                    : "border-[var(--os-border)]"
                                     }`}
                             >
                                 {form.academic && <Check size={12} className="text-white" />}
@@ -176,25 +175,43 @@ export default function ExperienceAdminApp() {
                         {/* Company + Role */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-2">
-                                <label className="text-xs font-medium uppercase tracking-wider opacity-50">
-                                    {form.academic ? "Institution Name" : "Company Name"}
+                                <label className={`text-xs font-medium uppercase tracking-wider transition-colors ${errorFields.has("company") ? "text-red-400 opacity-100" : "opacity-50"}`}>
+                                    {form.academic ? "Institution Name" : "Company Name"} {errorFields.has("company") && <span className="text-red-500">*</span>}
                                 </label>
                                 <input
                                     type="text"
                                     value={form.company}
-                                    onChange={(e) => setForm({ ...form, company: e.target.value })}
-                                    className="w-full bg-[var(--os-bg)] border border-[var(--os-border)] rounded-xl px-4 py-2.5 outline-none focus:border-[var(--os-accent)] transition-all"
+                                    onChange={(e) => {
+                                        setForm({ ...form, company: e.target.value });
+                                        if (errorFields.has("company")) {
+                                            setErrorFields(prev => {
+                                                const next = new Set(prev);
+                                                next.delete("company");
+                                                return next;
+                                            });
+                                        }
+                                    }}
+                                    className={`w-full bg-[var(--os-bg)] border rounded-xl px-4 py-2.5 outline-none transition-all focus:border-[var(--os-accent)] ${errorFields.has("company") ? "ring-2 ring-red-500/50 border-red-500/50" : "border-[var(--os-border)]"}`}
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label className="text-xs font-medium uppercase tracking-wider opacity-50">
-                                    {form.academic ? "Degree / Program" : "Role Title"}
+                                <label className={`text-xs font-medium uppercase tracking-wider transition-colors ${errorFields.has("roleTitle") ? "text-red-400 opacity-100" : "opacity-50"}`}>
+                                    {form.academic ? "Degree / Program" : "Role Title"} {errorFields.has("roleTitle") && <span className="text-red-500">*</span>}
                                 </label>
                                 <input
                                     type="text"
                                     value={form.roleTitle}
-                                    onChange={(e) => setForm({ ...form, roleTitle: e.target.value })}
-                                    className="w-full bg-[var(--os-bg)] border border-[var(--os-border)] rounded-xl px-4 py-2.5 outline-none focus:border-[var(--os-accent)] transition-all"
+                                    onChange={(e) => {
+                                        setForm({ ...form, roleTitle: e.target.value });
+                                        if (errorFields.has("roleTitle")) {
+                                            setErrorFields(prev => {
+                                                const next = new Set(prev);
+                                                next.delete("roleTitle");
+                                                return next;
+                                            });
+                                        }
+                                    }}
+                                    className={`w-full bg-[var(--os-bg)] border rounded-xl px-4 py-2.5 outline-none transition-all focus:border-[var(--os-accent)] ${errorFields.has("roleTitle") ? "ring-2 ring-red-500/50 border-red-500/50" : "border-[var(--os-border)]"}`}
                                 />
                             </div>
                         </div>
@@ -217,8 +234,8 @@ export default function ExperienceAdminApp() {
                                 <label className="flex items-center gap-3 text-sm cursor-pointer select-none">
                                     <div
                                         className={`w-5 h-5 rounded border flex items-center justify-center transition-colors ${form.current
-                                                ? "bg-[var(--os-accent)] border-[var(--os-accent)]"
-                                                : "border-[var(--os-border)]"
+                                            ? "bg-[var(--os-accent)] border-[var(--os-accent)]"
+                                            : "border-[var(--os-border)]"
                                             }`}
                                         onClick={() => setForm({ ...form, current: !form.current })}
                                     >
@@ -334,8 +351,8 @@ export default function ExperienceAdminApp() {
                                     className="p-5 rounded-2xl bg-[var(--os-hover)]/20 border border-[var(--os-border)] flex items-start gap-5 group relative"
                                 >
                                     <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${entry.academic
-                                            ? "bg-indigo-500/10 text-indigo-400"
-                                            : "bg-[var(--os-accent)]/10 text-[var(--os-accent)]"
+                                        ? "bg-indigo-500/10 text-indigo-400"
+                                        : "bg-[var(--os-accent)]/10 text-[var(--os-accent)]"
                                         }`}>
                                         {entry.academic ? <GraduationCap size={24} /> : <Briefcase size={24} />}
                                     </div>
@@ -367,8 +384,8 @@ export default function ExperienceAdminApp() {
                                     </div>
                                     <div className="flex gap-2 lg:opacity-0 group-hover:opacity-100 transition-opacity">
                                         <button
-                                            onClick={() => { setForm(entry); setSkillInput(""); setShowForm(true); }}
-                                            className="p-2 rounded-lg hover:bg-[var(--os-hover)] text-indigo-400"
+                                            onClick={() => { setForm(entry); setSkillInput(""); setErrorFields(new Set()); setShowForm(true); }}
+                                            className="p-2 rounded-lg hover:bg-[var(--os-hover)] text-indigo-400 cursor-pointer"
                                         >
                                             <Edit2 size={16} />
                                         </button>

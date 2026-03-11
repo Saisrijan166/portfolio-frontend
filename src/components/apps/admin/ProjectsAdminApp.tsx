@@ -7,6 +7,8 @@ import { clearMyPortfolioCache, fetchMyPortfolio } from "@/lib/portfolioCache";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Trash2, Edit2, Link as LinkIcon, Github, X, Save, Folder, FileText, Check, Video } from "lucide-react";
 import { ProjectDto } from "@/lib/portfolio.types";
+import { ADMIN_HEADERS } from "@/constants/adminHeaders";
+import { notify } from "@/store/useGlobalNotifyStore";
 
 const emptyProject: ProjectDto = {
     name: "",
@@ -31,7 +33,7 @@ export default function ProjectsAdminApp() {
     const [tagInput, setTagInput] = useState("");
     const [screenshotInput, setScreenshotInput] = useState("");
     const [saving, setSaving] = useState(false);
-    const [message, setMessage] = useState({ type: "", text: "" });
+    const [errorFields, setErrorFields] = useState<Set<string>>(new Set());
 
     useEffect(() => {
         fetchProjects();
@@ -53,10 +55,12 @@ export default function ProjectsAdminApp() {
 
     const handleSave = async () => {
         if (!form.name.trim()) {
-            setMessage({ type: "error", text: "Project name is required." });
-            setTimeout(() => setMessage({ type: "", text: "" }), 3000);
+            setErrorFields(new Set(["name"]));
+            notify.warning("Project name is required.");
             return;
         }
+
+        setErrorFields(new Set());
         try {
             setSaving(true);
             let updatedProjects: ProjectDto[];
@@ -72,10 +76,9 @@ export default function ProjectsAdminApp() {
             setForm(emptyProject);
             setTagInput("");
             setScreenshotInput("");
-            setMessage({ type: "success", text: "Project saved successfully!" });
-            setTimeout(() => setMessage({ type: "", text: "" }), 3000);
+            notify.success("Project saved successfully!");
         } catch (e) {
-            setMessage({ type: "error", text: "Failed to save project." });
+            notify.error("Failed to save project.");
         } finally {
             setSaving(false);
         }
@@ -135,31 +138,22 @@ export default function ProjectsAdminApp() {
         <div className="p-6 lg:p-10 max-w-5xl mx-auto space-y-6">
             <div className="flex justify-between items-center">
                 <div className="space-y-1">
-                    <h1 className="text-2xl font-semibold tracking-tight">Project Portfolio</h1>
+                    <h1 className="text-2xl font-semibold tracking-tight">{ADMIN_HEADERS.PROJECTS.title}</h1>
                     <p className="text-sm opacity-50 text-[var(--os-text)]">
-                        Showcase your best work and technical projects.
+                        {ADMIN_HEADERS.PROJECTS.subtitle}
                     </p>
                 </div>
                 {!showForm && (
                     <motion.button
                         whileTap={{ scale: 0.95 }}
-                        onClick={() => { setForm(emptyProject); setTagInput(""); setScreenshotInput(""); setShowForm(true); }}
-                        className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] text-sm font-semibold shadow-lg"
+                        onClick={() => { setForm(emptyProject); setTagInput(""); setScreenshotInput(""); setErrorFields(new Set()); setShowForm(true); }}
+                        className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] text-sm font-semibold shadow-lg cursor-pointer"
                     >
                         <Plus size={16} /> New Project
                     </motion.button>
                 )}
             </div>
 
-            {message.text && (
-                <div className={`p-3 rounded-xl text-sm border text-center ${
-                    message.type === "success"
-                        ? "bg-green-500/10 border-green-500/20 text-green-500"
-                        : "bg-red-500/10 border-red-500/20 text-red-500"
-                }`}>
-                    {message.text}
-                </div>
-            )}
 
             <AnimatePresence mode="wait">
                 {showForm ? (
@@ -181,11 +175,10 @@ export default function ProjectsAdminApp() {
                             <button
                                 type="button"
                                 onClick={() => setForm({ ...form, research: !form.research })}
-                                className={`w-5 h-5 rounded border flex items-center justify-center transition-colors ${
-                                    form.research
-                                        ? "bg-[var(--os-accent)] border-[var(--os-accent)]"
-                                        : "border-[var(--os-border)]"
-                                }`}
+                                className={`w-5 h-5 rounded border flex items-center justify-center transition-colors ${form.research
+                                    ? "bg-[var(--os-accent)] border-[var(--os-accent)]"
+                                    : "border-[var(--os-border)]"
+                                    }`}
                             >
                                 {form.research && <Check size={12} className="text-white" />}
                             </button>
@@ -195,12 +188,23 @@ export default function ProjectsAdminApp() {
                         <div className="space-y-4">
                             {/* Name */}
                             <div className="space-y-2">
-                                <label className="text-xs font-medium uppercase tracking-wider opacity-50">Project Name</label>
+                                <label className={`text-xs font-medium uppercase tracking-wider transition-colors ${errorFields.has("name") ? "text-red-400 opacity-100" : "opacity-50"}`}>
+                                    Project Name {errorFields.has("name") && <span className="text-red-500">*</span>}
+                                </label>
                                 <input
                                     type="text"
                                     value={form.name}
-                                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                                    className="w-full bg-[var(--os-bg)] border border-[var(--os-border)] rounded-xl px-4 py-2.5 outline-none focus:border-[var(--os-accent)] transition-all"
+                                    onChange={(e) => {
+                                        setForm({ ...form, name: e.target.value });
+                                        if (errorFields.has("name")) {
+                                            setErrorFields(prev => {
+                                                const next = new Set(prev);
+                                                next.delete("name");
+                                                return next;
+                                            });
+                                        }
+                                    }}
+                                    className={`w-full bg-[var(--os-bg)] border rounded-xl px-4 py-2.5 outline-none transition-all focus:border-[var(--os-accent)] ${errorFields.has("name") ? "ring-2 ring-red-500/50 border-red-500/50" : "border-[var(--os-border)]"}`}
                                     placeholder="Project Name"
                                 />
                             </div>
@@ -432,8 +436,8 @@ export default function ProjectsAdminApp() {
                                         </div>
                                         <div className="flex gap-2 lg:opacity-0 group-hover:opacity-100 transition-opacity ml-2">
                                             <button
-                                                onClick={() => { setForm(project); setTagInput(""); setScreenshotInput(""); setShowForm(true); }}
-                                                className="p-2 rounded-lg hover:bg-[var(--os-hover)] text-indigo-400"
+                                                onClick={() => { setForm(project); setTagInput(""); setScreenshotInput(""); setErrorFields(new Set()); setShowForm(true); }}
+                                                className="p-2 rounded-lg hover:bg-[var(--os-hover)] text-indigo-400 cursor-pointer"
                                                 title="Edit"
                                             >
                                                 <Edit2 size={16} />

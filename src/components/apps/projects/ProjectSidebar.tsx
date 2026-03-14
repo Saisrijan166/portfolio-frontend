@@ -1,14 +1,13 @@
 // src/components/apps/projects/ProjectSidebar.tsx
 "use client";
 
-// ✅ FIX: Use ProjectDto from portfolio.types instead of ProjectItem from static content
-import { ProjectDto } from "@/lib/portfolio.types";
+import { ProjectItem } from "@/data/portfolioContent/projectsContent";
 
 type Props = {
-    projects: ProjectDto[];
-    research: ProjectDto[];
+    projects: ProjectItem[];
+    research: ProjectItem[];
     selectedId: string | number | null;
-    onSelect: (item: ProjectDto, section: "projects" | "research") => void;
+    onSelect: (item: ProjectItem, section: "projects" | "research") => void;
 };
 
 export function ProjectSidebar({ projects, research, selectedId, onSelect }: Props) {

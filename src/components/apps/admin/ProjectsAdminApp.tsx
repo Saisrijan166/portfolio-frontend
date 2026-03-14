@@ -2,15 +2,30 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { apiClient } from "@/lib/apiClient";
-import { clearMyPortfolioCache, fetchMyPortfolio } from "@/lib/portfolioCache";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, Trash2, Edit2, Link as LinkIcon, Github, X, Save, Folder, FileText, Check, Video } from "lucide-react";
+import {
+    Plus,
+    Trash2,
+    Edit2,
+    Link as LinkIcon,
+    Github,
+    X,
+    Save,
+    Folder,
+    FileText,
+    Check,
+    Video,
+    ChevronDown,
+    ChevronUp,
+} from "lucide-react";
+
+import { apiClient } from "@/lib/apiClient";
 import { ProjectDto } from "@/lib/portfolio.types";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
 
-const emptyProject: ProjectDto = {
+// ─── Constants ─────────────────────────────────────────────────────────────────
+const emptyProject = (): ProjectDto => ({
     name: "",
     type: "",
     status: "",
@@ -23,108 +38,151 @@ const emptyProject: ProjectDto = {
     mediaVideo: "",
     screenshots: [],
     research: false,
-};
+});
 
+const inputCls =
+    "w-full bg-[var(--os-hover)]/30 border border-[var(--os-border)] rounded-xl px-4 py-2.5 outline-none focus:border-orange-500 transition-all text-sm";
+
+const TYPE_OPTIONS = ["Web App", "Mobile App", "CLI Tool", "Library", "API", "Research"];
+const STATUS_OPTIONS = ["Production", "WIP", "Archived", "Prototype"];
+
+// ─── Main ──────────────────────────────────────────────────────────────────────
 export default function ProjectsAdminApp() {
     const [projects, setProjects] = useState<ProjectDto[]>([]);
     const [loading, setLoading] = useState(true);
     const [showForm, setShowForm] = useState(false);
-    const [form, setForm] = useState<ProjectDto>(emptyProject);
-    const [tagInput, setTagInput] = useState("");
-    const [screenshotInput, setScreenshotInput] = useState("");
+    const [form, setForm] = useState<ProjectDto>(emptyProject());
     const [saving, setSaving] = useState(false);
     const [errorFields, setErrorFields] = useState<Set<string>>(new Set());
 
-    useEffect(() => {
-        fetchProjects();
-    }, []);
+    // list inputs
+    const [tagInput, setTagInput] = useState("");
+    const [screenshotInput, setScreenshotInput] = useState("");
 
-    const fetchProjects = async () => {
+    useEffect(() => { fetchProjects(); }, []);
+
+    // ── API ────────────────────────────────────────────────────────────────────
+    async function fetchProjects() {
         try {
             setLoading(true);
-            const data = await fetchMyPortfolio();
-            if (data?.projects) {
-                setProjects(data.projects);
-            }
-        } catch (e) {
-            console.error("Failed to fetch projects", e);
+            const res = await apiClient.get("/api/me/projects");
+            const data = res?.data || res;
+            setProjects(data?.data || data || []);
+        } catch {
+            notify.error("Failed to load projects");
         } finally {
             setLoading(false);
         }
-    };
+    }
 
-    const handleSave = async () => {
-        if (!form.name.trim()) {
-            setErrorFields(new Set(["name"]));
-            notify.warning("Project name is required.");
+    async function handleSave() {
+        if (!form.name.trim() || !form.overview.trim()) {
+            const missing = [];
+            if (!form.name.trim()) missing.push("name");
+            if (!form.overview.trim()) missing.push("overview");
+
+            setErrorFields(new Set(missing));
+            notify.warning("Project name and overview are required.");
             return;
         }
-
         setErrorFields(new Set());
+
         try {
             setSaving(true);
-            let updatedProjects: ProjectDto[];
             if (form.id) {
-                updatedProjects = projects.map((p) => (p.id === form.id ? form : p));
+                await apiClient.put(`/api/me/projects/${form.id}`, form);
+                setProjects((prev) => prev.map((p) => (p.id === form.id ? form : p)));
+                notify.success("Project updated");
             } else {
-                updatedProjects = [...projects, form];
+                const res = await apiClient.post("/api/me/projects", form);
+                const created = res?.data?.data || res?.data || { ...form, id: Date.now().toString() };
+                setProjects((prev) => [...prev, created]);
+                notify.success("Project added");
             }
-            await apiClient.put(`/api/me/portfolio/projects`, updatedProjects);
-            clearMyPortfolioCache();
-            setProjects(updatedProjects);
-            setShowForm(false);
-            setForm(emptyProject);
-            setTagInput("");
-            setScreenshotInput("");
-            notify.success("Project saved successfully!");
-        } catch (e) {
-            notify.error("Failed to save project.");
+            closeForm();
+        } catch {
+            notify.error("Failed to save project");
         } finally {
             setSaving(false);
         }
-    };
+    }
 
-    // ✅ ID-based deletion with index fallback
-    const handleDelete = async (project: ProjectDto, index: number) => {
+    async function handleDelete(id?: string | number) {
+        if (!id) return;
         if (!confirm("Delete this project?")) return;
         try {
-            let updatedProjects: ProjectDto[];
-            if (project.id) {
-                updatedProjects = projects.filter((p) => p.id !== project.id);
-            } else {
-                updatedProjects = projects.filter((_, i) => i !== index);
-            }
-            await apiClient.put(`/api/me/portfolio/projects`, updatedProjects);
-            clearMyPortfolioCache();
-            setProjects(updatedProjects);
-        } catch (e) {
-            console.error("Failed to delete", e);
+            await apiClient.delete(`/api/me/projects/${id}`);
+            setProjects((prev) => prev.filter((p) => String(p.id) !== String(id)));
+            notify.success("Project deleted");
+        } catch {
+            notify.error("Failed to delete project");
         }
-    };
+    }
 
-    const addTag = () => {
-        const trimmed = tagInput.trim();
-        if (trimmed && !form.techStack.includes(trimmed)) {
-            setForm({ ...form, techStack: [...form.techStack, trimmed] });
+    // ── Form helpers ───────────────────────────────────────────────────────────
+    function openCreate() {
+        setForm(emptyProject());
+        resetInputs();
+        setErrorFields(new Set());
+        setShowForm(true);
+    }
+
+    function openEdit(project: ProjectDto) {
+        setForm(project);
+        resetInputs();
+        setErrorFields(new Set());
+        setShowForm(true);
+    }
+
+    function closeForm() {
+        setShowForm(false);
+        setForm(emptyProject());
+        resetInputs();
+        setErrorFields(new Set());
+    }
+
+    function resetInputs() {
+        setTagInput("");
+        setScreenshotInput("");
+    }
+
+    function clearError(field: string) {
+        setErrorFields((prev) => {
+            const next = new Set(prev);
+            next.delete(field);
+            return next;
+        });
+    }
+
+    // ── Tag helpers ────────────────────────────────────────────────────────────
+    function addTag() {
+        const t = tagInput.trim();
+        if (t && !form.techStack.includes(t)) {
+            setForm((f) => ({ ...f, techStack: [...f.techStack, t] }));
             setTagInput("");
         }
-    };
+    }
+    function removeTag(tag: string) {
+        setForm((f) => ({ ...f, techStack: f.techStack.filter((t) => t !== tag) }));
+    }
 
-    const removeTag = (tag: string) => {
-        setForm({ ...form, techStack: form.techStack.filter((t) => t !== tag) });
-    };
-
-    const addScreenshot = () => {
-        const trimmed = screenshotInput.trim();
-        if (trimmed && !(form.screenshots || []).includes(trimmed)) {
-            setForm({ ...form, screenshots: [...(form.screenshots || []), trimmed] });
+    function addScreenshot() {
+        const t = screenshotInput.trim();
+        if (t && !(form.screenshots || []).includes(t)) {
+            setForm((f) => ({ ...f, screenshots: [...(f.screenshots || []), t] }));
             setScreenshotInput("");
         }
-    };
+    }
+    function removeScreenshot(url: string) {
+        setForm((f) => ({
+            ...f,
+            screenshots: (f.screenshots || []).filter((s) => s !== url),
+        }));
+    }
 
-    const removeScreenshot = (url: string) => {
-        setForm({ ...form, screenshots: (form.screenshots || []).filter((s) => s !== url) });
-    };
+    // ── Derived ────────────────────────────────────────────────────────────────
+    const regular = projects.filter((p) => !p.research);
+    const research = projects.filter((p) => p.research);
 
     if (loading) {
         return (
@@ -135,376 +193,629 @@ export default function ProjectsAdminApp() {
     }
 
     return (
-        <div className="p-6 lg:p-10 max-w-5xl mx-auto space-y-6">
-            <div className="flex justify-between items-center">
-                <div className="space-y-1">
-                    <h1 className="text-2xl font-semibold tracking-tight">{ADMIN_HEADERS.PROJECTS.title}</h1>
-                    <p className="text-sm opacity-50 text-[var(--os-text)]">
-                        {ADMIN_HEADERS.PROJECTS.subtitle}
-                    </p>
+        <div className="h-full overflow-y-auto no-scrollbar px-4 sm:px-6 lg:px-10 py-8 text-[var(--os-text)]">
+            <div className="max-w-5xl mx-auto space-y-8">
+
+                {/* ── Header ──────────────────────────────────────────────── */}
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <header>
+                        <h1 className="text-xl font-semibold text-[var(--os-text)]/80">
+                            {ADMIN_HEADERS.PROJECTS.title}
+                        </h1>
+                        <p className="text-sm text-[var(--os-text)]/65">
+                            {ADMIN_HEADERS.PROJECTS.subtitle}
+                        </p>
+                    </header>
+
+                    {!showForm && (
+                        <motion.button
+                            data-tooltip="ADMIN_PROJ_ADD"
+                            whileTap={{ scale: 0.95 }}
+                            onClick={openCreate}
+                            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] text-sm font-semibold cursor-pointer shrink-0 self-start sm:self-auto"
+                        >
+                            <Plus size={16} /> New Project
+                        </motion.button>
+                    )}
                 </div>
-                {!showForm && (
-                    <motion.button
-                        whileTap={{ scale: 0.95 }}
-                        onClick={() => { setForm(emptyProject); setTagInput(""); setScreenshotInput(""); setErrorFields(new Set()); setShowForm(true); }}
-                        className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] text-sm font-semibold shadow-lg cursor-pointer"
-                    >
-                        <Plus size={16} /> New Project
-                    </motion.button>
-                )}
-            </div>
 
+                {/* ── Form / List ──────────────────────────────────────────── */}
+                <AnimatePresence mode="wait">
 
-            <AnimatePresence mode="wait">
-                {showForm ? (
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.95 }}
-                        className="p-8 rounded-2xl bg-[var(--os-hover)]/20 border border-[var(--os-border)] space-y-6"
-                    >
-                        <div className="flex items-center justify-between">
-                            <h2 className="text-xl font-semibold">{form.id ? "Modify" : "Create"} Project</h2>
-                            <button onClick={() => setShowForm(false)} className="opacity-50 hover:opacity-100">
-                                <X size={20} />
-                            </button>
-                        </div>
-
-                        {/* ✅ FIX: Research toggle */}
-                        <div className="flex items-center gap-3 p-3 rounded-xl bg-[var(--os-bg)] border border-[var(--os-border)]">
-                            <button
-                                type="button"
-                                onClick={() => setForm({ ...form, research: !form.research })}
-                                className={`w-5 h-5 rounded border flex items-center justify-center transition-colors ${form.research
-                                    ? "bg-[var(--os-accent)] border-[var(--os-accent)]"
-                                    : "border-[var(--os-border)]"
-                                    }`}
-                            >
-                                {form.research && <Check size={12} className="text-white" />}
-                            </button>
-                            <span className="text-sm">This is a Research / Academic project</span>
-                        </div>
-
-                        <div className="space-y-4">
-                            {/* Name */}
-                            <div className="space-y-2">
-                                <label className={`text-xs font-medium uppercase tracking-wider transition-colors ${errorFields.has("name") ? "text-red-400 opacity-100" : "opacity-50"}`}>
-                                    Project Name {errorFields.has("name") && <span className="text-red-500">*</span>}
-                                </label>
-                                <input
-                                    type="text"
-                                    value={form.name}
-                                    onChange={(e) => {
-                                        setForm({ ...form, name: e.target.value });
-                                        if (errorFields.has("name")) {
-                                            setErrorFields(prev => {
-                                                const next = new Set(prev);
-                                                next.delete("name");
-                                                return next;
-                                            });
+                    {showForm ? (
+                        /* ─────────── FORM ─────────── */
+                        <motion.div
+                            key="form"
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.97 }}
+                            className="rounded-2xl border border-[var(--os-border)] bg-[var(--os-hover)]/10 p-5 sm:p-6 space-y-6"
+                        >
+                            {/* Form header */}
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-2">
+                                    <Folder size={18} className="text-orange-400" />
+                                    <h2 className="text-base font-semibold opacity-80">
+                                        {form.research
+                                            ? (form.id ? "Edit Research" : "New Research")
+                                            : (form.id ? "Edit Project" : "New Project")
                                         }
-                                    }}
-                                    className={`w-full bg-[var(--os-bg)] border rounded-xl px-4 py-2.5 outline-none transition-all focus:border-[var(--os-accent)] ${errorFields.has("name") ? "ring-2 ring-red-500/50 border-red-500/50" : "border-[var(--os-border)]"}`}
-                                    placeholder="Project Name"
-                                />
+                                    </h2>
+                                </div>
+                                <button
+                                    data-tooltip="ADMIN_PROJ_CLOSE_FORM"
+                                    onClick={closeForm}
+                                    className="p-1.5 rounded-lg hover:bg-[var(--os-hover)] opacity-50 hover:opacity-100 transition cursor-pointer"
+                                >
+                                    <X size={18} />
+                                </button>
                             </div>
 
+                            {/* Research toggle */}
+                            <div
+                                data-tooltip="ADMIN_PROJ_RESEARCH_TOGGLE"
+                                className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors select-none
+                                    ${form.research
+                                        ? "bg-orange-500/10 border-orange-500/40"
+                                        : "bg-[var(--os-bg)]/30 border-[var(--os-border)]"
+                                    }`}
+                                onClick={() => setForm((f) => ({ ...f, research: !f.research }))}
+                            >
+                                <div className={`w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-colors
+                                    ${form.research ? "bg-orange-500 border-orange-500" : "border-[var(--os-border)]"}`}
+                                >
+                                    {form.research && <Check size={12} className="text-white" />}
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <FileText size={15} className="text-orange-400" />
+                                    <span className="text-sm">This is a Research</span>
+                                </div>
+                            </div>
+
+                            {/* Project Name */}
+                            <Field label="Project Name" required error={errorFields.has("name")}>
+                                <input
+                                    data-tooltip="ADMIN_PROJ_NAME"
+                                    value={form.name}
+                                    onChange={(e) => {
+                                        setForm((f) => ({ ...f, name: e.target.value }));
+                                        clearError("name");
+                                    }}
+                                    className={`${inputCls} ${errorFields.has("name") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
+                                    placeholder="My Awesome Project"
+                                />
+                            </Field>
+
                             {/* Type + Year + Status */}
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                                <div className="space-y-2">
-                                    <label className="text-xs font-medium uppercase tracking-wider opacity-50">Type</label>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                                {/* Type — pill select + free text */}
+                                <Field label="Type">
+                                    <div className="space-y-2">
+                                        <div className="flex flex-wrap gap-1.5">
+                                            {TYPE_OPTIONS.map((opt) => (
+                                                <button
+                                                    key={opt}
+                                                    type="button"
+                                                    data-tooltip="ADMIN_PROJ_TYPE"
+                                                    onClick={() =>
+                                                        setForm((f) => ({
+                                                            ...f,
+                                                            type: f.type === opt ? "" : opt,
+                                                        }))
+                                                    }
+                                                    className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-all cursor-pointer
+                                                        ${form.type === opt
+                                                            ? "bg-orange-500/20 border-orange-500/40 text-orange-400"
+                                                            : "bg-[var(--os-bg)]/30 border-[var(--os-border)] opacity-60 hover:opacity-100"
+                                                        }`}
+                                                >
+                                                    {opt}
+                                                </button>
+                                            ))}
+                                        </div>
+                                        <input
+                                            data-tooltip="ADMIN_PROJ_TYPE"
+                                            value={form.type}
+                                            onChange={(e) => setForm((f) => ({ ...f, type: e.target.value }))}
+                                            className={inputCls}
+                                            placeholder="Or type custom..."
+                                        />
+                                    </div>
+                                </Field>
+
+                                {/* Status — pill select */}
+                                <Field label="Status">
+                                    <div className="space-y-2">
+                                        <div className="flex flex-wrap gap-1.5">
+                                            {STATUS_OPTIONS.map((opt) => (
+                                                <button
+                                                    key={opt}
+                                                    type="button"
+                                                    data-tooltip="ADMIN_PROJ_STATUS"
+                                                    onClick={() =>
+                                                        setForm((f) => ({
+                                                            ...f,
+                                                            status: f.status === opt ? "" : opt,
+                                                        }))
+                                                    }
+                                                    className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-all cursor-pointer
+                                                        ${form.status === opt
+                                                            ? "bg-orange-500/20 border-orange-500/40 text-orange-400"
+                                                            : "bg-[var(--os-bg)]/30 border-[var(--os-border)] opacity-60 hover:opacity-100"
+                                                        }`}
+                                                >
+                                                    {opt}
+                                                </button>
+                                            ))}
+                                        </div>
+                                        <input
+                                            data-tooltip="ADMIN_PROJ_STATUS"
+                                            value={form.status}
+                                            onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
+                                            className={inputCls}
+                                            placeholder="Or type custom..."
+                                        />
+                                    </div>
+                                </Field>
+
+                                {/* Year */}
+                                <Field label="Year">
                                     <input
-                                        type="text"
-                                        value={form.type}
-                                        onChange={(e) => setForm({ ...form, type: e.target.value })}
-                                        className="w-full bg-[var(--os-bg)] border border-[var(--os-border)] rounded-xl px-4 py-2.5 outline-none focus:border-[var(--os-accent)] transition-all"
-                                        placeholder="e.g. Web App"
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <label className="text-xs font-medium uppercase tracking-wider opacity-50">Year</label>
-                                    <input
-                                        type="text"
+                                        data-tooltip="ADMIN_PROJ_YEAR"
                                         value={form.year}
-                                        onChange={(e) => setForm({ ...form, year: e.target.value })}
-                                        className="w-full bg-[var(--os-bg)] border border-[var(--os-border)] rounded-xl px-4 py-2.5 outline-none focus:border-[var(--os-accent)] transition-all"
-                                        placeholder="e.g. 2024"
+                                        onChange={(e) => setForm((f) => ({ ...f, year: e.target.value }))}
+                                        className={inputCls}
+                                        placeholder="2024"
                                     />
-                                </div>
-                                {/* ✅ FIX: Status field - was in DTO but never rendered */}
-                                <div className="space-y-2">
-                                    <label className="text-xs font-medium uppercase tracking-wider opacity-50">Status</label>
-                                    <input
-                                        type="text"
-                                        value={form.status}
-                                        onChange={(e) => setForm({ ...form, status: e.target.value })}
-                                        className="w-full bg-[var(--os-bg)] border border-[var(--os-border)] rounded-xl px-4 py-2.5 outline-none focus:border-[var(--os-accent)] transition-all"
-                                        placeholder="Production-Ready, WIP..."
-                                    />
-                                </div>
+                                </Field>
                             </div>
 
                             {/* Overview */}
-                            <div className="space-y-2">
-                                <label className="text-xs font-medium uppercase tracking-wider opacity-50">Overview / Description</label>
+                            <Field label="Overview / Description" required error={errorFields.has("overview")}>
                                 <textarea
-                                    rows={3}
+                                    data-tooltip="ADMIN_PROJ_OVERVIEW"
+                                    rows={4}
                                     value={form.overview}
-                                    onChange={(e) => setForm({ ...form, overview: e.target.value })}
-                                    className="w-full bg-[var(--os-bg)] border border-[var(--os-border)] rounded-xl px-4 py-3 outline-none focus:border-[var(--os-accent)] transition-all resize-none"
+                                    onChange={(e) => {
+                                        setForm((f) => ({ ...f, overview: e.target.value }));
+                                        clearError("overview");
+                                    }}
+                                    className={`${inputCls} ${errorFields.has("overview") ? "ring-1 ring-red-500/50 border-red-500/70" : ""} resize-none no-scrollbar`}
                                     placeholder="What does this project do?"
                                 />
-                            </div>
-
-                            {/* Links Row */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <div className="space-y-2">
-                                    <label className="text-xs font-medium uppercase tracking-wider opacity-50 flex items-center gap-2">
-                                        <Github size={14} /> Repository URL
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={form.sourceLink || ""}
-                                        onChange={(e) => setForm({ ...form, sourceLink: e.target.value })}
-                                        className="w-full bg-[var(--os-bg)] border border-[var(--os-border)] rounded-xl px-4 py-2.5 outline-none focus:border-[var(--os-accent)] transition-all"
-                                        placeholder="https://github.com/..."
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <label className="text-xs font-medium uppercase tracking-wider opacity-50 flex items-center gap-2">
-                                        <LinkIcon size={14} /> Live Demo URL
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={form.liveLink || ""}
-                                        onChange={(e) => setForm({ ...form, liveLink: e.target.value })}
-                                        className="w-full bg-[var(--os-bg)] border border-[var(--os-border)] rounded-xl px-4 py-2.5 outline-none focus:border-[var(--os-accent)] transition-all"
-                                        placeholder="https://demo.com"
-                                    />
-                                </div>
-                            </div>
-
-                            {/* ✅ FIX: PDF link + Media video - were in DTO but never rendered */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <div className="space-y-2">
-                                    <label className="text-xs font-medium uppercase tracking-wider opacity-50 flex items-center gap-2">
-                                        <FileText size={14} /> PDF / Document Link
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={form.pdfLink || ""}
-                                        onChange={(e) => setForm({ ...form, pdfLink: e.target.value })}
-                                        className="w-full bg-[var(--os-bg)] border border-[var(--os-border)] rounded-xl px-4 py-2.5 outline-none focus:border-[var(--os-accent)] transition-all"
-                                        placeholder="/documents/research.pdf"
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <label className="text-xs font-medium uppercase tracking-wider opacity-50 flex items-center gap-2">
-                                        <Video size={14} /> Demo Video URL
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={form.mediaVideo || ""}
-                                        onChange={(e) => setForm({ ...form, mediaVideo: e.target.value })}
-                                        className="w-full bg-[var(--os-bg)] border border-[var(--os-border)] rounded-xl px-4 py-2.5 outline-none focus:border-[var(--os-accent)] transition-all"
-                                        placeholder="/media/demo.mp4"
-                                    />
-                                </div>
-                            </div>
+                            </Field>
 
                             {/* Tech Stack */}
-                            <div className="space-y-2">
-                                <label className="text-xs font-medium uppercase tracking-wider opacity-50">Tech Stack</label>
-                                <div className="flex items-center gap-2 mb-2 flex-wrap">
-                                    {form.techStack.map((tag) => (
-                                        <span
-                                            key={tag}
-                                            className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[var(--os-accent)]/20 text-[var(--os-accent)] text-xs border border-[var(--os-accent)]/30"
-                                        >
-                                            {tag}
-                                            <button onClick={() => removeTag(tag)} className="hover:text-red-500">
-                                                <X size={12} />
-                                            </button>
-                                        </span>
-                                    ))}
-                                </div>
-                                <div className="flex gap-2">
-                                    <input
-                                        type="text"
-                                        value={tagInput}
-                                        onChange={(e) => setTagInput(e.target.value)}
-                                        onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTag())}
-                                        className="flex-1 bg-[var(--os-bg)] border border-[var(--os-border)] rounded-xl px-4 py-2 text-sm outline-none focus:border-[var(--os-accent)]"
-                                        placeholder="Add a tag (e.g. Next.js)"
-                                    />
-                                    <button
-                                        onClick={addTag}
-                                        className="px-4 py-2 rounded-xl border border-[var(--os-border)] hover:bg-[var(--os-hover)]/30 text-sm transition-colors"
-                                    >
-                                        Add
-                                    </button>
-                                </div>
-                            </div>
-
-                            {/* ✅ FIX: Screenshots - were in DTO but never rendered */}
-                            <div className="space-y-2">
-                                <label className="text-xs font-medium uppercase tracking-wider opacity-50">
-                                    Screenshot URLs
-                                </label>
-                                <div className="flex flex-col gap-2 mb-2">
-                                    {(form.screenshots || []).map((url) => (
-                                        <div
-                                            key={url}
-                                            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[var(--os-hover)]/20 border border-[var(--os-border)] text-xs"
-                                        >
-                                            <span className="flex-1 truncate opacity-70">{url}</span>
-                                            <button onClick={() => removeScreenshot(url)} className="hover:text-red-500 shrink-0">
-                                                <X size={12} />
-                                            </button>
+                            <Field label="Tech Stack">
+                                <div className="space-y-2">
+                                    {form.techStack.length > 0 && (
+                                        <div className="flex flex-wrap gap-2">
+                                            {form.techStack.map((tag) => (
+                                                <span
+                                                    key={tag}
+                                                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-500/15 border border-orange-500/25 text-xs text-orange-400"
+                                                >
+                                                    {tag}
+                                                    <button
+                                                        onClick={() => removeTag(tag)}
+                                                        className="hover:text-red-400 transition cursor-pointer"
+                                                    >
+                                                        <X size={11} />
+                                                    </button>
+                                                </span>
+                                            ))}
                                         </div>
-                                    ))}
+                                    )}
+                                    <div className="flex gap-2">
+                                        <input
+                                            data-tooltip="ADMIN_PROJ_TECH"
+                                            value={tagInput}
+                                            onChange={(e) => setTagInput(e.target.value)}
+                                            onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTag())}
+                                            className={inputCls}
+                                            placeholder="e.g. Next.js, Spring Boot, PostgreSQL"
+                                        />
+                                        <button
+                                            data-tooltip="ADMIN_COMMON_ADD"
+                                            onClick={addTag}
+                                            className="shrink-0 px-4 py-2 border border-[var(--os-border)] rounded-xl text-sm hover:bg-orange-500/10 transition cursor-pointer"
+                                        >
+                                            Add
+                                        </button>
+                                    </div>
                                 </div>
-                                <div className="flex gap-2">
-                                    <input
-                                        type="text"
-                                        value={screenshotInput}
-                                        onChange={(e) => setScreenshotInput(e.target.value)}
-                                        onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addScreenshot())}
-                                        className="flex-1 bg-[var(--os-bg)] border border-[var(--os-border)] rounded-xl px-4 py-2 text-sm outline-none focus:border-[var(--os-accent)]"
-                                        placeholder="https://... or /media/screenshot.png"
-                                    />
-                                    <button
-                                        onClick={addScreenshot}
-                                        className="px-4 py-2 rounded-xl border border-[var(--os-border)] hover:bg-[var(--os-hover)]/30 text-sm transition-colors"
-                                    >
-                                        Add
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
+                            </Field>
 
-                        <div className="flex gap-4 pt-4 border-t border-[var(--os-border)]">
-                            <motion.button
-                                whileTap={{ scale: 0.98 }}
-                                onClick={handleSave}
-                                disabled={saving}
-                                className="flex items-center gap-2 px-8 py-3 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] font-semibold disabled:opacity-50"
-                            >
-                                <Save size={18} />
-                                {saving ? "Saving..." : "Commit Project"}
-                            </motion.button>
-                            <button
-                                onClick={() => setShowForm(false)}
-                                className="px-8 py-3 rounded-xl border border-[var(--os-border)] hover:bg-[var(--os-hover)]/30 transition-colors"
-                            >
-                                Cancel
-                            </button>
-                        </div>
-                    </motion.div>
-                ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        {projects.length === 0 ? (
-                            <div className="col-span-full flex flex-col items-center justify-center py-24 border border-dashed border-[var(--os-border)] rounded-2xl opacity-40">
-                                <Folder size={48} className="mb-4" />
-                                <p className="italic">No projects in the archive.</p>
+                            {/* Links */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <Field label="Repository URL" icon={<Github size={14} />}>
+                                    <input
+                                        data-tooltip="ADMIN_PROJ_SOURCE"
+                                        value={form.sourceLink || ""}
+                                        onChange={(e) => setForm((f) => ({ ...f, sourceLink: e.target.value }))}
+                                        className={inputCls}
+                                        placeholder="https://github.com/..."
+                                    />
+                                </Field>
+
+                                <Field label="Live Demo URL" icon={<LinkIcon size={14} />}>
+                                    <input
+                                        data-tooltip="ADMIN_PROJ_LIVE"
+                                        value={form.liveLink || ""}
+                                        onChange={(e) => setForm((f) => ({ ...f, liveLink: e.target.value }))}
+                                        className={inputCls}
+                                        placeholder="https://demo.com"
+                                    />
+                                </Field>
+
+                                <Field label="PDF / Document URL" icon={<FileText size={14} />}>
+                                    <input
+                                        data-tooltip="ADMIN_PROJ_PDF"
+                                        value={form.pdfLink || ""}
+                                        onChange={(e) => setForm((f) => ({ ...f, pdfLink: e.target.value }))}
+                                        className={inputCls}
+                                        placeholder="/documents/research.pdf"
+                                    />
+                                </Field>
+
+                                <Field label="Demo Video URL" icon={<Video size={14} />}>
+                                    <input
+                                        data-tooltip="ADMIN_PROJ_VIDEO"
+                                        value={form.mediaVideo || ""}
+                                        onChange={(e) => setForm((f) => ({ ...f, mediaVideo: e.target.value }))}
+                                        className={inputCls}
+                                        placeholder="/media/demo.mp4"
+                                    />
+                                </Field>
                             </div>
-                        ) : (
-                            projects.map((project, index) => (
-                                <motion.div
-                                    layout
-                                    key={project.id ?? index}
-                                    className="p-6 rounded-2xl bg-[var(--os-hover)]/20 border border-[var(--os-border)] flex flex-col group relative overflow-hidden"
+
+                            {/* Screenshots */}
+                            <Field
+                                label="Screenshot URLs"
+                                hint="One URL per entry. Press Enter or click Add."
+                            >
+                                <div className="space-y-2">
+                                    {(form.screenshots || []).length > 0 && (
+                                        <div className="space-y-1.5">
+                                            {(form.screenshots || []).map((url, i) => (
+                                                <div
+                                                    key={i}
+                                                    className="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--os-bg)]/30 border border-[var(--os-border)]/50 group"
+                                                >
+                                                    <span className="text-xs opacity-35 shrink-0">{i + 1}.</span>
+                                                    <span className="flex-1 text-xs opacity-70 truncate">{url}</span>
+                                                    <button
+                                                        onClick={() => removeScreenshot(url)}
+                                                        className="opacity-0 group-hover:opacity-100 text-red-400 hover:text-red-500 transition shrink-0 cursor-pointer"
+                                                    >
+                                                        <X size={14} />
+                                                    </button>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                    <div className="flex gap-2">
+                                        <input
+                                            data-tooltip="ADMIN_PROJ_SCREENSHOT"
+                                            value={screenshotInput}
+                                            onChange={(e) => setScreenshotInput(e.target.value)}
+                                            onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addScreenshot())}
+                                            className={inputCls}
+                                            placeholder="https://... or /media/screenshot.png"
+                                        />
+                                        <button
+                                            data-tooltip="ADMIN_COMMON_ADD"
+                                            onClick={addScreenshot}
+                                            className="shrink-0 px-4 py-2 border border-[var(--os-border)] rounded-xl text-sm hover:bg-orange-500/10 transition cursor-pointer"
+                                        >
+                                            Add
+                                        </button>
+                                    </div>
+                                </div>
+                            </Field>
+
+                            {/* Save / Cancel */}
+                            <div className="flex flex-wrap gap-3 pt-2 border-t border-[var(--os-border)]/40">
+                                <motion.button
+                                    data-tooltip="ADMIN_PROJ_SAVE"
+                                    whileTap={{ scale: 0.95 }}
+                                    onClick={handleSave}
+                                    disabled={saving}
+                                    className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] font-medium hover:opacity-85 cursor-pointer disabled:opacity-50"
                                 >
-                                    <div className="flex justify-between items-start mb-3">
-                                        <div className="flex-1 min-w-0">
-                                            <h3 className="font-semibold text-lg line-clamp-1">{project.name}</h3>
-                                            <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                                                {project.status && (
-                                                    <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-[var(--os-accent)]/10 text-[var(--os-accent)] border border-[var(--os-accent)]/20">
-                                                        {project.status}
-                                                    </span>
-                                                )}
-                                                {project.research && (
-                                                    <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-                                                        Research
-                                                    </span>
-                                                )}
-                                                {project.year && (
-                                                    <span className="text-[10px] opacity-40">{project.year}</span>
-                                                )}
+                                    <Save size={16} />
+                                    {saving ? "Saving..." : "Commit Project"}
+                                </motion.button>
+                                <button
+                                    data-tooltip="ADMIN_COMMON_CANCEL"
+                                    onClick={closeForm}
+                                    className="px-6 py-2.5 rounded-xl border border-[var(--os-border)] text-sm hover:bg-[var(--os-hover)]/30 transition cursor-pointer"
+                                >
+                                    Cancel
+                                </button>
+                            </div>
+                        </motion.div>
+
+                    ) : (
+                        /* ─────────── LIST ─────────── */
+                        <motion.div
+                            key="list"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            className="space-y-10"
+                        >
+                            {projects.length === 0 ? (
+                                <div className="flex flex-col items-center justify-center py-24 border border-dashed border-[var(--os-border)] rounded-2xl opacity-40 gap-3">
+                                    <Folder size={40} />
+                                    <p className="italic text-sm">No projects in the archive.</p>
+                                </div>
+                            ) : (
+                                <>
+                                    {/* Regular projects */}
+                                    {regular.length > 0 && (
+                                        <div className="space-y-4">
+                                            <SectionLabel icon={<Folder size={14} />} label="Projects" count={regular.length} />
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                                {regular.map((project) => (
+                                                    <ProjectCard
+                                                        key={project.id}
+                                                        project={project}
+                                                        onEdit={() => openEdit(project)}
+                                                        onDelete={() => handleDelete(project.id)}
+                                                    />
+                                                ))}
                                             </div>
                                         </div>
-                                        <div className="flex gap-2 lg:opacity-0 group-hover:opacity-100 transition-opacity ml-2">
-                                            <button
-                                                onClick={() => { setForm(project); setTagInput(""); setScreenshotInput(""); setErrorFields(new Set()); setShowForm(true); }}
-                                                className="p-2 rounded-lg hover:bg-[var(--os-hover)] text-indigo-400 cursor-pointer"
-                                                title="Edit"
-                                            >
-                                                <Edit2 size={16} />
-                                            </button>
-                                            <button
-                                                onClick={() => handleDelete(project, index)}
-                                                className="p-2 rounded-lg hover:bg-red-500/20 text-red-500"
-                                                title="Delete"
-                                            >
-                                                <Trash2 size={16} />
-                                            </button>
+                                    )}
+
+                                    {/* Research projects */}
+                                    {research.length > 0 && (
+                                        <div className="space-y-4">
+                                            <SectionLabel icon={<FileText size={14} />} label="Research Papers" count={research.length} />
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                                {research.map((project) => (
+                                                    <ProjectCard
+                                                        key={project.id}
+                                                        project={project}
+                                                        onEdit={() => openEdit(project)}
+                                                        onDelete={() => handleDelete(project.id)}
+                                                    />
+                                                ))}
+                                            </div>
                                         </div>
-                                    </div>
+                                    )}
+                                </>
+                            )}
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+            </div>
+        </div>
+    );
+}
 
-                                    <p className="text-sm opacity-60 line-clamp-3 mb-4 flex-1 min-h-[4rem]">
-                                        {project.overview}
-                                    </p>
+// ─── Section Label ─────────────────────────────────────────────────────────────
+function SectionLabel({
+    icon, label, count,
+}: { icon: React.ReactNode; label: string; count: number }) {
+    return (
+        <div className="flex items-center gap-2 text-sm font-medium opacity-60">
+            {icon}
+            {label}
+            <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-[var(--os-hover)]">
+                {count}
+            </span>
+        </div>
+    );
+}
 
-                                    <div className="flex flex-wrap gap-2 mb-4">
-                                        {project.techStack.map((tag) => (
-                                            <span
-                                                key={tag}
-                                                className="px-2 py-0.5 rounded text-[10px] bg-[var(--os-accent)]/10 text-[var(--os-accent)] border border-[var(--os-accent)]/20 font-medium"
-                                            >
-                                                {tag}
-                                            </span>
-                                        ))}
-                                    </div>
+// ─── Project Card ──────────────────────────────────────────────────────────────
+function ProjectCard({
+    project, onEdit, onDelete,
+}: {
+    project: ProjectDto; onEdit: () => void; onDelete: () => void;
+}) {
+    const [expanded, setExpanded] = useState(false);
 
-                                    <div className="flex gap-4 pt-4 border-t border-[var(--os-border)]">
-                                        {project.sourceLink && (
-                                            <a
-                                                href={project.sourceLink}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="flex items-center gap-2 text-xs opacity-50 hover:opacity-100 transition-opacity"
-                                            >
-                                                <Github size={14} /> Repo
-                                            </a>
-                                        )}
-                                        {project.liveLink && (
-                                            <a
-                                                href={project.liveLink}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="flex items-center gap-2 text-xs opacity-50 hover:opacity-100 transition-opacity"
-                                            >
-                                                <LinkIcon size={14} /> Demo
-                                            </a>
-                                        )}
-                                        {project.pdfLink && (
-                                            <a
-                                                href={project.pdfLink}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="flex items-center gap-2 text-xs opacity-50 hover:opacity-100 transition-opacity"
-                                            >
-                                                <FileText size={14} /> PDF
-                                            </a>
-                                        )}
-                                    </div>
-                                </motion.div>
-                            ))
+    const hasScreenshots = (project.screenshots || []).length > 0;
+    const hasVideo = !!project.mediaVideo;
+    const hasMedia = hasScreenshots || hasVideo;
+
+    return (
+        <motion.div
+            layout
+            className="rounded-2xl border border-[var(--os-border)] bg-[var(--os-hover)]/10 overflow-hidden group flex flex-col"
+        >
+            {/* Card body */}
+            <div className="p-5 space-y-3 flex-1">
+
+                {/* Title row */}
+                <div className="flex items-start justify-between gap-3">
+                    <div className="flex-1 min-w-0">
+                        <h3 className="font-semibold text-[15px] leading-snug truncate">
+                            {project.name}
+                        </h3>
+                        <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                            {project.status && (
+                                <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-400 border border-orange-500/20">
+                                    {project.status}
+                                </span>
+                            )}
+                            {project.research && (
+                                <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-400 border border-orange-500/20">
+                                    Research
+                                </span>
+                            )}
+                            {project.type && (
+                                <span className="text-[10px] opacity-40 border border-[var(--os-border)]/50 px-1.5 py-0.5 rounded">
+                                    {project.type}
+                                </span>
+                            )}
+                            {project.year && (
+                                <span className="text-[10px] opacity-35">{project.year}</span>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Actions — visible on hover */}
+                    <div className="flex items-center gap-1 shrink-0 lg:opacity-0 group-hover:opacity-100 transition-opacity">
+                        {hasMedia && (
+                            <button
+                                data-tooltip={expanded ? "ADMIN_COMMON_COLLAPSE" : "ADMIN_COMMON_EXPAND"}
+                                onClick={() => setExpanded((v) => !v)}
+                                className="p-1.5 rounded-lg hover:bg-[var(--os-hover)] opacity-60 hover:opacity-100 transition cursor-pointer"
+                                title="Preview media"
+                            >
+                                {expanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                            </button>
+                        )}
+                        <button
+                            data-tooltip="ADMIN_PROJ_EDIT"
+                            onClick={onEdit}
+                            className="p-1.5 rounded-lg hover:bg-[var(--os-hover)] text-indigo-400 cursor-pointer"
+                        >
+                            <Edit2 size={15} />
+                        </button>
+                        <button
+                            data-tooltip="ADMIN_PROJ_DELETE"
+                            onClick={onDelete}
+                            className="p-1.5 rounded-lg hover:bg-red-500/15 text-red-400 cursor-pointer"
+                        >
+                            <Trash2 size={15} />
+                        </button>
+                    </div>
+                </div>
+
+                {/* Overview */}
+                {project.overview && (
+                    <p className="text-sm opacity-60 line-clamp-2 leading-relaxed">
+                        {project.overview}
+                    </p>
+                )}
+
+                {/* Tech stack */}
+                {project.techStack && project.techStack.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                        {project.techStack.slice(0, 6).map((tag) => (
+                            <span
+                                key={tag}
+                                className="text-[10px] px-2 py-0.5 rounded bg-orange-500/10 text-orange-400 border border-orange-500/20 font-medium"
+                            >
+                                {tag}
+                            </span>
+                        ))}
+                        {project.techStack.length > 6 && (
+                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--os-hover)] opacity-50">
+                                +{project.techStack.length - 6}
+                            </span>
                         )}
                     </div>
                 )}
+            </div>
+
+            {/* Links footer */}
+            {(project.sourceLink || project.liveLink || project.pdfLink) && (
+                <div className="flex gap-4 px-5 py-3 border-t border-[var(--os-border)]/40 bg-[var(--os-bg)]/10">
+                    {project.sourceLink && (
+                        <a
+                            data-tooltip="SOURCE_CODE"
+                            href={project.sourceLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-1.5 text-xs opacity-50 hover:opacity-100 transition-opacity"
+                        >
+                            <Github size={13} /> Repo
+                        </a>
+                    )}
+                    {project.liveLink && (
+                        <a
+                            data-tooltip="LIVE_PROJECT"
+                            href={project.liveLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-1.5 text-xs opacity-50 hover:opacity-100 transition-opacity"
+                        >
+                            <LinkIcon size={13} /> Demo
+                        </a>
+                    )}
+                    {project.pdfLink && (
+                        <a
+                            data-tooltip="VIEW_DOCUMENT"
+                            href={project.pdfLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-1.5 text-xs opacity-50 hover:opacity-100 transition-opacity"
+                        >
+                            <FileText size={13} /> PDF
+                        </a>
+                    )}
+                    {project.mediaVideo && (
+                        <span className="flex items-center gap-1.5 text-xs opacity-35">
+                            <Video size={13} /> Video attached
+                        </span>
+                    )}
+                </div>
+            )}
+
+            {/* Expandable media preview */}
+            <AnimatePresence>
+                {expanded && hasMedia && (
+                    <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="border-t border-[var(--os-border)]/40 px-5 py-4 space-y-3 bg-[var(--os-bg)]/10"
+                    >
+                        {hasScreenshots && (
+                            <div>
+                                <p className="text-[11px] uppercase tracking-wider opacity-40 mb-2">
+                                    Screenshots ({(project.screenshots || []).length})
+                                </p>
+                                <div className="space-y-1">
+                                    {(project.screenshots || []).map((url, i) => (
+                                        <p key={i} className="text-xs opacity-50 truncate">
+                                            {i + 1}. {url}
+                                        </p>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                        {hasVideo && (
+                            <div>
+                                <p className="text-[11px] uppercase tracking-wider opacity-40 mb-1">
+                                    Video
+                                </p>
+                                <p className="text-xs opacity-50 truncate">{project.mediaVideo}</p>
+                            </div>
+                        )}
+                    </motion.div>
+                )}
             </AnimatePresence>
+        </motion.div>
+    );
+}
+
+// ─── Field Wrapper ─────────────────────────────────────────────────────────────
+function Field({
+    label, icon, hint, required, error, children,
+}: {
+    label: string; icon?: React.ReactNode; hint?: string;
+    required?: boolean; error?: boolean; children: React.ReactNode;
+}) {
+    return (
+        <div className="space-y-2">
+            <label className={`text-sm font-medium uppercase tracking-wider flex items-center gap-1.5 transition-colors
+                ${error ? "text-red-400 opacity-100" : "opacity-70"}`}
+            >
+                {icon}
+                {label}
+                {required && (
+                    <span className={`opacity-100 ${error ? "text-red-500" : "text-red-600"}`}>*</span>
+                )}
+            </label>
+            {children}
+            {hint && <p className="text-[12px] opacity-40">{hint}</p>}
         </div>
     );
 }

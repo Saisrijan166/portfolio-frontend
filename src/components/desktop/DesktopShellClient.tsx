@@ -68,7 +68,7 @@ export default function DesktopShellClient() {
           overflow: 'hidden'
         }}
       >
-        <WallpaperLayer />
+        {/* <WallpaperLayer /> */}
         <DesktopWidgetLayer />
       </main>
 

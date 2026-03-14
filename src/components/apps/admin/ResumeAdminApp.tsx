@@ -3,170 +3,288 @@
 
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Save, Upload, Trash2, FileText, CheckCircle2 } from "lucide-react";
+import {
+    Save,
+    Trash2,
+    FileText,
+    Eye,
+    Upload,
+    Info,
+} from "lucide-react";
+
 import { apiClient } from "@/lib/apiClient";
-import { clearMyPortfolioCache, fetchMyPortfolio } from "@/lib/portfolioCache";
 import { ResumeDto } from "@/lib/portfolio.types";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
+import { useWindowManager } from "@/lib/windowManager";
+import { useDocumentViewerStore } from "@/store/useDocumentViewerStore";
 
+// ─── Shared input style ────────────────────────────────────────────────────────
+const inputCls =
+    "w-full bg-[var(--os-hover)]/30 border border-[var(--os-border)] rounded-xl px-4 py-2.5 outline-none focus:border-orange-500 transition-all text-sm";
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+function formatSavedDate(iso: string): string {
+    if (!iso) return "—";
+    try {
+        return new Date(iso).toLocaleString(undefined, {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+        });
+    } catch {
+        return iso;
+    }
+}
+
+// ─── Main ──────────────────────────────────────────────────────────────────────
 export default function ResumeAdminApp() {
-    const [resumeData, setResumeData] = useState<ResumeDto>({ resumeUrl: "", lastUpdated: "" });
-    const [isSaving, setIsSaving] = useState(false);
+    const [resumeUrl, setResumeUrl] = useState("");
+    const [lastSaved, setLastSaved] = useState(""); // ISO string set by backend or on save
+    const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState(false);
     const [errorFields, setErrorFields] = useState<Set<string>>(new Set());
 
-    useEffect(() => {
-        const fetchResume = async () => {
-            try {
-                const data = await fetchMyPortfolio();
-                if (data?.resume) {
-                    setResumeData(data.resume);
-                }
-            } catch (error) {
-                console.error("Failed to load resume info", error);
-            }
-        };
-        fetchResume();
-    }, []);
+    const { open } = useWindowManager.getState();
+    const { openDocument } = useDocumentViewerStore();
 
-    const handleSave = async () => {
-        if (!resumeData.resumeUrl?.trim()) {
+    useEffect(() => { fetchResume(); }, []);
+
+    // ── API: Load ──────────────────────────────────────────────────────────────
+    async function fetchResume() {
+        try {
+            setLoading(true);
+            const res = await apiClient.get("/api/me/resume");
+            const data = res?.data || res;
+            const resume: ResumeDto = data?.data || data;
+
+            setResumeUrl(resume?.resumeUrl || "");
+            // backend may return lastUpdated as ISO or human string
+            setLastSaved(resume?.lastUpdated || "");
+        } catch {
+            notify.error("Failed to load resume info");
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    // ── API: Save ──────────────────────────────────────────────────────────────
+    async function handleSave() {
+        if (!resumeUrl.trim()) {
             setErrorFields(new Set(["resumeUrl"]));
             notify.warning("Resume URL is required.");
             return;
         }
-
         setErrorFields(new Set());
-        setIsSaving(true);
+
         try {
-            await apiClient.put("/api/me/portfolio/resume", resumeData);
-            clearMyPortfolioCache();
+            setSaving(true);
+            const payload: ResumeDto = {
+                resumeUrl: resumeUrl.trim(),
+                lastUpdated: new Date().toISOString(),
+            };
+            await apiClient.put("/api/me/resume", payload);
+            // update local last-saved timestamp immediately
+            setLastSaved(payload.lastUpdated!);
             notify.success("Resume updated!");
-        } catch (error) {
-            console.error("Failed to save resume", error);
+        } catch {
             notify.error("Failed to save resume.");
         } finally {
-            setIsSaving(false);
+            setSaving(false);
         }
-    };
+    }
+
+    // ── Preview in document viewer ─────────────────────────────────────────────
+    function handlePreview() {
+        if (!resumeUrl.trim()) {
+            notify.warning("Add a resume URL first.");
+            return;
+        }
+        openDocument(resumeUrl.trim(), "Resume Preview");
+        open("documentViewer");
+    }
+
+    if (loading) {
+        return (
+            <div className="flex h-full items-center justify-center text-[var(--os-text)]/50 text-sm italic">
+                Loading resume info . . .
+            </div>
+        );
+    }
+
+    const hasUrl = !!resumeUrl.trim();
+    const filename = hasUrl
+        ? (resumeUrl.split("/").pop()?.split("?")[0] || "resume.pdf")
+        : "";
 
     return (
-        <div className="flex flex-col h-full w-full bg-[var(--os-bg)] text-[var(--os-text)] p-6 overflow-y-auto no-scrollbar">
-            <div className="max-w-2xl mx-auto w-full space-y-8">
+        <div className="h-full overflow-y-auto no-scrollbar px-4 sm:px-6 lg:px-10 py-8 text-[var(--os-text)]">
+            <div className="max-w-2xl mx-auto space-y-10">
 
-                {/* Header */}
-                <header className="flex justify-between items-center border-b border-[var(--os-border)] pb-4">
-                    <div>
-                        <h2 className="text-xl font-semibold">{ADMIN_HEADERS.RESUME.title}</h2>
-                        <p className="text-sm opacity-60">{ADMIN_HEADERS.RESUME.subtitle}</p>
-                    </div>
-                    <button
+                {/* ── Header ──────────────────────────────────────────────── */}
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <header>
+                        <h1 className="text-xl font-semibold text-[var(--os-text)]/80">
+                            {ADMIN_HEADERS.RESUME.title}
+                        </h1>
+                        <p className="text-sm text-[var(--os-text)]/65">
+                            {ADMIN_HEADERS.RESUME.subtitle}
+                        </p>
+                    </header>
+
+                    <motion.button
+                        data-tooltip="ADMIN_RESUME_SAVE"
+                        whileTap={{ scale: 0.95 }}
                         onClick={handleSave}
-                        disabled={isSaving}
-                        className="flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition bg-[var(--os-accent)] text-white hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
+                        disabled={saving}
+                        className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] font-medium hover:opacity-85 cursor-pointer disabled:opacity-50 shrink-0 self-start sm:self-auto"
                     >
-                        {isSaving ? (
-                            <motion.div
-                                animate={{ rotate: 360 }}
-                                transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
-                            >
-                                <Save size={18} />
-                            </motion.div>
-                        ) : (
-                            <Save size={18} />
-                        )}
-                        {isSaving ? "Saving..." : "Save Changes"}
-                    </button>
-                </header>
+                        <Save size={16} />
+                        {saving ? "Saving..." : "Save Changes"}
+                    </motion.button>
+                </div>
 
-                {/* File Upload Section */}
-                {/* ✅ FIX: JSX structure corrected - all divs properly closed */}
-                <section className="space-y-4">
-                    <h3 className="text-sm font-medium uppercase tracking-wider opacity-50">Resume Document</h3>
+                {/* ── Current file preview card ────────────────────────────── */}
+                <section className="space-y-3">
+                    <SectionLabel label="Resume Document" />
 
-                    <div className="border-2 border-dashed border-[var(--os-border)] rounded-xl p-8 flex flex-col items-center justify-center space-y-4 bg-[var(--os-hover)]/20">
-                        {resumeData.resumeUrl ? (
-                            <div className="flex items-center gap-4 p-4 bg-[var(--os-bg)] border border-[var(--os-border)] rounded-lg w-full max-w-md">
-                                <FileText className="text-[var(--os-accent)]" size={32} />
-                                <div className="flex-1 min-w-0">
-                                    <p className="text-sm font-medium truncate">
-                                        {resumeData.resumeUrl.split("/").pop() || "resume.pdf"}
-                                    </p>
-                                    <p className="text-xs opacity-50">Last updated: {resumeData.lastUpdated}</p>
+                    <div className={`rounded-2xl border-2 border-dashed p-6 transition-colors
+                        ${hasUrl
+                            ? "border-[var(--os-border)] bg-[var(--os-hover)]/10"
+                            : "border-[var(--os-border)]/40 bg-[var(--os-hover)]/5"
+                        }`}
+                    >
+                        {hasUrl ? (
+                            /* ── File loaded state ────────────────────────── */
+                            <div className="flex items-center gap-4">
+                                <div className="w-12 h-12 rounded-xl bg-orange-500/15 text-orange-400 flex items-center justify-center shrink-0">
+                                    <FileText size={24} />
                                 </div>
-                                <button
-                                    onClick={() => setResumeData({ ...resumeData, resumeUrl: "" })}
-                                    className="p-2 hover:bg-red-500/10 text-red-500 rounded-lg transition"
-                                >
-                                    <Trash2 size={18} />
-                                </button>
+
+                                <div className="flex-1 min-w-0 space-y-0.5">
+                                    <p className="text-sm font-medium truncate">{filename}</p>
+                                    <p className="text-xs opacity-40 truncate">{resumeUrl}</p>
+                                    {lastSaved && (
+                                        <p className="text-[11px] opacity-40">
+                                            Last saved: {formatSavedDate(lastSaved)}
+                                        </p>
+                                    )}
+                                </div>
+
+                                <div className="flex items-center gap-1 shrink-0">
+                                    {/* Preview in document viewer */}
+                                    <button
+                                        data-tooltip="ADMIN_RESUME_PREVIEW"
+                                        onClick={handlePreview}
+                                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--os-border)] text-xs hover:bg-[var(--os-hover)]/40 transition cursor-pointer"
+                                    >
+                                        <Eye size={13} /> Preview
+                                    </button>
+
+                                    {/* Clear URL */}
+                                    <button
+                                        data-tooltip="ADMIN_RESUME_DELETE"
+                                        onClick={() => setResumeUrl("")}
+                                        className="p-2 rounded-lg hover:bg-red-500/15 text-red-400 cursor-pointer transition"
+                                    >
+                                        <Trash2 size={15} />
+                                    </button>
+                                </div>
                             </div>
                         ) : (
-                            <div className="text-center space-y-2">
-                                <Upload className="mx-auto opacity-20" size={48} />
-                                <p className="text-sm opacity-60">No resume URL specified</p>
+                            /* ── Empty state ──────────────────────────────── */
+                            <div className="flex flex-col items-center justify-center py-6 gap-3">
+                                <Upload size={36} className="opacity-20" />
+                                <p className="text-sm opacity-50">No resume URL specified yet.</p>
                             </div>
                         )}
-
-                        <div className="space-y-2 w-full max-w-md mt-4">
-                            <label className={`text-xs font-medium transition-colors ${errorFields.has("resumeUrl") ? "text-red-400 opacity-100" : "opacity-70"}`}>
-                                Resume URL {errorFields.has("resumeUrl") && <span className="text-red-500">*</span>}
-                            </label>
-                            <input
-                                type="text"
-                                value={resumeData.resumeUrl || ""}
-                                onChange={(e) => {
-                                    setResumeData({ ...resumeData, resumeUrl: e.target.value });
-                                    if (errorFields.has("resumeUrl")) {
-                                        setErrorFields(prev => {
-                                            const next = new Set(prev);
-                                            next.delete("resumeUrl");
-                                            return next;
-                                        });
-                                    }
-                                }}
-                                placeholder="https://link-to-resume.pdf"
-                                className={`w-full bg-[var(--os-bg)] border rounded-lg px-4 py-2.5 text-sm outline-none transition focus:border-[var(--os-accent)] ${errorFields.has("resumeUrl") ? "ring-2 ring-red-500/50 border-red-500/50" : "border-[var(--os-border)]"}`}
-                            />
-                        </div>
-                    </div>
-
-                    <div className="flex items-center gap-4">
-                        <button className="px-6 py-2 bg-[var(--os-hover)] border border-[var(--os-border)] rounded-full text-sm font-medium hover:bg-[var(--os-hover)]/80 transition cursor-pointer">
-                            Upload New PDF
-                        </button>
-                        <p className="text-[11px] opacity-40 italic">Max file size: 5MB. PDF format only.</p>
                     </div>
                 </section>
 
-                {/* Metadata Section */}
-                <section className="space-y-4">
-                    <h3 className="text-sm font-medium uppercase tracking-wider opacity-50">Metadata</h3>
+                {/* ── URL input ────────────────────────────────────────────── */}
+                <section className="space-y-3">
+                    <SectionLabel label="Resume URL" />
 
-                    <div className="grid grid-cols-1 gap-6 p-6 bg-[var(--os-hover)]/30 rounded-xl border border-[var(--os-border)]">
-                        <div className="space-y-2">
-                            <label className="text-xs font-medium opacity-70">Display Date (Last Updated)</label>
-                            <input
-                                type="text"
-                                value={resumeData.lastUpdated || ""}
-                                onChange={(e) => setResumeData({ ...resumeData, lastUpdated: e.target.value })}
-                                placeholder="e.g. October 2023"
-                                className="w-full bg-[var(--os-bg)] border border-[var(--os-border)] rounded-lg px-4 py-2.5 text-sm outline-none focus:border-[var(--os-accent)] transition"
-                            />
-                        </div>
+                    <div className="space-y-2">
+                        <label className={`text-sm font-medium uppercase tracking-wider flex items-center gap-1.5 transition-colors
+                            ${errorFields.has("resumeUrl") ? "text-red-400 opacity-100" : "opacity-70"}`}
+                        >
+                            URL / Path
+                            <span className={`opacity-100 ${errorFields.has("resumeUrl") ? "text-red-500" : "text-red-600"}`}>*</span>
+                        </label>
+
+                        <input
+                            data-tooltip="ADMIN_RESUME_URL"
+                            type="url"
+                            value={resumeUrl}
+                            onChange={(e) => {
+                                setResumeUrl(e.target.value);
+                                if (errorFields.has("resumeUrl")) {
+                                    setErrorFields((prev) => {
+                                        const next = new Set(prev);
+                                        next.delete("resumeUrl");
+                                        return next;
+                                    });
+                                }
+                            }}
+                            placeholder="https://... or /documents/resume.pdf"
+                            className={`${inputCls} ${errorFields.has("resumeUrl")
+                                ? "ring-1 ring-red-500/50 border-red-500/70"
+                                : ""}`}
+                        />
+
+                        <p className="text-[12px] opacity-40">
+                            Paste a direct URL to your PDF. This will be shown in the Resume viewer app.
+                        </p>
+                    </div>
+
+                    {/* Upload hint row */}
+                    <div className="flex items-center gap-3">
+                        {/* <button
+                            data-tooltip="ADMIN_RESUME_UPLOAD"
+                            className="flex items-center gap-1.5 px-4 py-2 border border-[var(--os-border)] rounded-full text-xs font-medium hover:bg-[var(--os-hover)]/40 transition cursor-pointer opacity-70 hover:opacity-100"
+                        >
+                            <Upload size={12} /> Upload PDF
+                        </button> */}
+                        <p className="text-[11px] opacity-35 italic">
+                            Max 5 MB · PDF only
+                        </p>
                     </div>
                 </section>
 
-                {/* Visibility Info */}
-                <div className="p-4 bg-blue-500/10 border border-blue-500/20 rounded-lg">
-                    <p className="text-xs text-blue-400 leading-relaxed">
-                        <span className="font-semibold block mb-1 uppercase tracking-tight">Public Visibility</span>
-                        Your resume is accessible to any visitor. Ensure it does not contain sensitive personal
-                        information like your private home address or personal phone number unless you intend to share it.
-                    </p>
+                {/* ── Last saved info row ───────────────────────────────────── */}
+                {lastSaved && (
+                    <div className="flex items-center gap-2 text-xs opacity-40">
+                        <Info size={12} />
+                        Last saved on {formatSavedDate(lastSaved)}
+                    </div>
+                )}
+
+                {/* ── Public visibility note ────────────────────────────────── */}
+                <div className="flex items-start gap-3 rounded-xl border border-blue-500/20 bg-blue-500/10 p-4 text-xs text-blue-400">
+                    <Info size={14} className="mt-0.5 shrink-0" />
+                    <div className="space-y-0.5">
+                        <p className="font-semibold uppercase tracking-tight mb-1">Public Visibility</p>
+                        <p className="leading-relaxed opacity-80">
+                            Your resume is accessible to any visitor. Ensure it does not contain
+                            sensitive personal information like your private home address or personal
+                            phone number unless you intend to share it.
+                        </p>
+                    </div>
                 </div>
 
             </div>
         </div>
+    );
+}
+
+// ─── Section Label ─────────────────────────────────────────────────────────────
+function SectionLabel({ label }: { label: string }) {
+    return (
+        <h3 className="text-sm font-medium uppercase tracking-wider opacity-60">
+            {label}
+        </h3>
     );
 }

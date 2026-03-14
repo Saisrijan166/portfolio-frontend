@@ -1,30 +1,42 @@
 // src/components/apps/ContactApp.tsx
+
 "use client";
 
-import { memo, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { AppActions } from "@/components/system/AppActions";
 import { contactContent } from "@/data/portfolioContent/contactContent";
 import { EmailComposer } from "@/components/system/EmailComposer";
 import { useWindowManager } from "@/lib/windowManager";
-import { usePortfolio } from "@/context/PortfolioContext";
+import { apiClient } from "@/lib/apiClient";
+import { ContactDto } from "@/lib/portfolio.types";
 import {
   Linkedin,
   Github,
   Instagram,
+  Youtube,
   Mail,
+  Globe,
   type LucideIcon,
 } from "lucide-react";
 
-function ConnectionCard({ label, url }: { label: string; url: string }) {
+
+function ConnectionCard({
+  label,
+  url,
+}: {
+  label: string;
+  url: string;
+}) {
   const iconMap: Record<string, LucideIcon> = {
     LinkedIn: Linkedin,
     GitHub: Github,
     Instagram: Instagram,
+    YouTube: Youtube,
     Mail: Mail,
   };
 
-  const Icon = iconMap[label];
+  const Icon = iconMap[label] || Globe;
   const isMail = url.startsWith("mailto:");
 
   return (
@@ -34,10 +46,15 @@ function ConnectionCard({ label, url }: { label: string; url: string }) {
       whileHover={{ scale: 1.03 }}
       whileTap={{ scale: 0.98 }}
       className="
-        relative group h-20
+        relative
+        group
+        h-20
         border border-[var(--os-border)]
-        rounded-xl p-5 overflow-hidden
-        transition hover:bg-[var(--os-hover)]/50
+        rounded-xl
+        p-5
+        overflow-hidden
+        transition
+        hover:bg-[var(--os-hover)]/50
         flex justify-between items-center
       "
     >
@@ -45,15 +62,22 @@ function ConnectionCard({ label, url }: { label: string; url: string }) {
         <Icon
           size={90}
           className="
-            absolute top-2 right-4 bottom-0
-            opacity-8 group-hover:opacity-17
-            group-hover:text-[var(--os-text)] transition
+            absolute
+            top-2
+            right-4
+            bottom-0
+            opacity-8
+            group-hover:opacity-17
+            group-hover:text-[var(--os-text)]
+            transition
           "
         />
       )}
+
       <div className="z-1">
         <div className="font-semibold opacity-70">{label}</div>
       </div>
+
       <div className="z-1 text-xs font-medium opacity-60 group-hover:opacity-90 transition">
         {isMail ? "Compose →" : "Visit →"}
       </div>
@@ -69,36 +93,73 @@ function ContactApp() {
     (state) => state.windows[`win-contact`]?.maximized
   );
 
-  // ✅ FIX: Read from API, fall back to static content
-  const { data } = usePortfolio();
-  const contact = data?.contact;
+  const [contactData, setContactData] = useState<ContactDto | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
-  const primaryEmail = contact?.primaryEmail || contactContent.primary.email;
-  const professional = contact?.professionalLinks || contactContent.professional;
-  const social = contact?.socialLinks || contactContent.social;
+  useEffect(() => {
+    loadContact();
+  }, []);
+
+  async function loadContact() {
+    try {
+      setLoading(true);
+      const username = window.location.hostname.split(".")[0] === "www"
+        ? "default"
+        : window.location.hostname.split(".")[0];
+
+      const res = await apiClient.get(`/api/public/portfolio/${username}/contact`);
+      const apiData = res?.data || res;
+      setContactData(apiData?.data || apiData || null);
+    } catch (err) {
+      console.error("Failed to load contact", err);
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="flex bg-[var(--os-bg)] text-[var(--os-text)] h-full w-full items-center justify-center p-10 text-[var(--os-text)]/50">
+        Loading contact info...
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex bg-[var(--os-bg)] text-[var(--os-text)] h-full w-full items-center justify-center p-10 text-red-400">
+        Error loading contact info
+      </div>
+    );
+  }
 
   return (
     <div className={`${isMaximized ? " lg:p-4 lg:mt-5" : "lg:p-7 lg:mt-1"} p-6 max-w-3xl space-y-8 mx-auto mt-3 bg-[var(--os-bg)] text-[var(--os-text)]`}>
 
-      {/* Header — static strings unchanged */}
+      {/* Header */}
       <header className="space-y-1">
         <h2 className="text-base lg:text-[18px] font-semibold font-semibold tracking-wide opacity-80">
           {contactContent.header.title}
         </h2>
+
         <div className="text-xs lg:text-sm text-[var(--os-text)]/60">
           {contactContent.header.subtitle}
         </div>
       </header>
 
-      {/* Tabs — unchanged */}
+      {/* Tabs */}
       <div className="relative">
         <div className="flex gap-4 p-1 border border-[var(--os-border)]/80 rounded-full w-fit text-sm">
+
           {[
             { id: "e-mail", label: "E-Mail" },
             { id: "professional", label: "Professional" },
             { id: "social", label: "Social" },
           ].map((tab) => {
             const isActive = activeTab === tab.id;
+
             return (
               <button
                 key={tab.id}
@@ -108,16 +169,28 @@ function ContactApp() {
                 {isActive && (
                   <motion.div
                     layoutId="contactTabBackground"
-                    transition={{ type: "spring", stiffness: 300, damping: 35 }}
+                    transition={{
+                      type: "spring",
+                      stiffness: 300,
+                      damping: 35,
+                    }}
                     className="
-                      absolute inset-0
+                      absolute
+                      inset-0
                       bg-[var(--os-hover)]/70
                       border border-[var(--os-border)]/60
                       rounded-full
                     "
                   />
                 )}
-                <span className={`relative ${isActive ? "opacity-100" : "opacity-60 hover:opacity-100"}`}>
+
+                {/* Label */}
+                <span
+                  className={`
+                    relative 
+                    ${isActive ? "opacity-100" : "opacity-60 hover:opacity-100"}
+                  `}
+                >
                   {tab.label}
                 </span>
               </button>
@@ -127,26 +200,30 @@ function ContactApp() {
       </div>
 
       <div className="min-h-[320px]">
-
-        {/* ✅ FIX: Uses dynamic primaryEmail */}
-        {activeTab === "e-mail" && (
-          <EmailComposer to={primaryEmail} />
+        {activeTab === "e-mail" && contactData?.primaryEmail && (
+          <EmailComposer to={contactData.primaryEmail} />
         )}
 
-        {/* ✅ FIX: Uses dynamic professional links */}
         {activeTab === "professional" && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {professional.map((item) => (
-              <ConnectionCard key={item.label} label={item.label} url={item.url} />
+            {contactData?.professionalLinks?.map((item) => (
+              <ConnectionCard
+                key={item.label}
+                label={item.label}
+                url={item.url}
+              />
             ))}
           </div>
         )}
 
-        {/* ✅ FIX: Uses dynamic social links */}
         {activeTab === "social" && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {social.map((item) => (
-              <ConnectionCard key={item.label} label={item.label} url={item.url} />
+            {contactData?.socialLinks?.map((item) => (
+              <ConnectionCard
+                key={item.label}
+                label={item.label}
+                url={item.url}
+              />
             ))}
           </div>
         )}
@@ -154,7 +231,10 @@ function ContactApp() {
 
       {/* Actions */}
       <div className="pt-8">
-        <AppActions actions={contactContent.actions} parentAppId={APP_ID} />
+        <AppActions
+          actions={contactContent.actions}
+          parentAppId={APP_ID}
+        />
       </div>
     </div>
   );

@@ -57,7 +57,7 @@ export const TOOLTIP = {
 
     MY_PROFILE: "It's me",
 
-    CURR_POS : "Current Position ( click for more details )",
+    CURR_POS: "Current Position ( click for more details )",
     MORE_DETAILS: "Click for more details",
 
     BACK: "Go back",
@@ -109,5 +109,113 @@ export type TooltipPayload = {
     previewWindowId?: string;
 };
 
+export const ADMIN_TOOLTIP = {
+    // About Admin App
+    ADMIN_ABOUT_NAME: "Enter your full name",
+    ADMIN_ABOUT_ROLE: "Enter your current role or job title",
+    ADMIN_ABOUT_IMAGE: "Provide a URL for your profile picture",
+    ADMIN_ABOUT_BIO: "Write a short one-line biography",
+    ADMIN_ABOUT_LOCATION: "Enter your current city and country",
+    ADMIN_ABOUT_AVAILABILITY: "E.g., Open to opportunities, Currently employed",
+    ADMIN_ABOUT_EXPERIENCE: "E.g., 5+ years of experience",
+    ADMIN_ABOUT_ABOUT_ME: "Write a detailed description of yourself",
+    ADMIN_ABOUT_ADD_PRINCIPLE: "Add a new principle or core value",
+    ADMIN_ABOUT_REMOVE_PRINCIPLE: "Remove this principle",
+    ADMIN_ABOUT_PRINCIPLE_TITLE: "Title of your principle",
+    ADMIN_ABOUT_PRINCIPLE_DESC: "Description of your principle",
+    ADMIN_ABOUT_SAVE: "Save all changes to your about section",
 
-export type TooltipKey = keyof typeof TOOLTIP;
+    // Project Admin App
+    ADMIN_PROJ_ADD: "Add a new project to your portfolio",
+    ADMIN_PROJ_CLOSE_FORM: "Close the project form without saving",
+    ADMIN_PROJ_RESEARCH_TOGGLE: "Toggle if this is a research or academic project",
+    ADMIN_PROJ_NAME: "Enter the name of your project",
+    ADMIN_PROJ_TYPE: "Select or enter the type of project",
+    ADMIN_PROJ_STATUS: "Select or enter the current status",
+    ADMIN_PROJ_YEAR: "Enter the year or duration of the project",
+    ADMIN_PROJ_OVERVIEW: "Provide a detailed overview of the project",
+    ADMIN_PROJ_TECH: "Add technologies used in this project",
+    ADMIN_PROJ_SOURCE: "Provide a link to the project's source code (e.g., GitHub)",
+    ADMIN_PROJ_LIVE: "Provide a link to the live project or demo",
+    ADMIN_PROJ_PDF: "Provide a link to a project document or PDF",
+    ADMIN_PROJ_VIDEO: "Provide a link to a demo video for the project",
+    ADMIN_PROJ_SCREENSHOT: "Add URLs for project screenshots",
+    ADMIN_PROJ_SAVE: "Save this project to your portfolio",
+    ADMIN_PROJ_EDIT: "Edit this project's details",
+    ADMIN_PROJ_DELETE: "Remove this project from your portfolio",
+
+    // Experience Admin App
+    ADMIN_EXP_ADD: "Add a new experience or education entry",
+    ADMIN_EXP_CLOSE_FORM: "Close the experience form",
+    ADMIN_EXP_COMPANY: "Enter the name of the company or organization",
+    ADMIN_EXP_ROLE: "Enter your role or job title",
+    ADMIN_EXP_DURATION: "Enter the duration (e.g., Jan 2022 – Present)",
+    ADMIN_EXP_CURRENT: "Check if this is your current position",
+    ADMIN_EXP_RESPONSIBILITY: "Add a responsibility or task performed",
+    ADMIN_EXP_ACHIEVEMENT: "Add an achievement or milestone reached",
+    ADMIN_EXP_SKILL: "Add a skill or technology used in this role",
+    ADMIN_EXP_LEVEL: "Select the level of education",
+    ADMIN_EXP_LEVEL_CUSTOM: "Enter a custom education level",
+    ADMIN_EXP_INSTITUTION: "Enter the name of the institution",
+    ADMIN_EXP_LOCATION: "Enter the location of the position or institution",
+    ADMIN_EXP_DEGREE: "Enter the degree or program name",
+    ADMIN_EXP_ACADEMIC_DURATION: "Enter the academic duration (e.g., 2019 – 2023)",
+    ADMIN_EXP_SCORE_LABEL: "Select the type of score (e.g., CGPA)",
+    ADMIN_EXP_SCORE_LABEL_CUSTOM: "Enter a custom score label",
+    ADMIN_EXP_SCORE_VALUE: "Enter your score or grade",
+    ADMIN_EXP_SAVE: "Save this experience or education entry",
+    ADMIN_EXP_EDIT: "Edit this entry's details",
+    ADMIN_EXP_DELETE: "Permanently delete this entry",
+
+    // Skills Admin App
+    ADMIN_SKILLS_ADD: "Add a new skill to your technical stack",
+    ADMIN_SKILLS_CLOSE_FORM: "Close the skill definition form",
+    ADMIN_SKILLS_NAME: "Enter the name of the skill (e.g., React)",
+    ADMIN_SKILLS_DOMAIN: "Select the domain to which this skill belongs",
+    ADMIN_SKILLS_DOMAIN_CUSTOM: "Enter a custom domain or group",
+    ADMIN_SKILLS_LEVEL: "Select your mastery level for this skill",
+    ADMIN_SKILLS_META_DESC: "Describe your proficiency in this meta skill",
+    ADMIN_SKILLS_SAVE: "Save this skill to your profile",
+    ADMIN_SKILLS_EDIT: "Update this skill's details",
+    ADMIN_SKILLS_DELETE: "Remove this skill from your profile",
+
+    // Common / Utility
+    ADMIN_COMMON_EXPAND: "Show more details",
+    ADMIN_COMMON_COLLAPSE: "Hide details",
+    ADMIN_COMMON_CANCEL: "Discard changes and close",
+    ADMIN_COMMON_ADD: "Add item",
+    ADMIN_COMMON_REMOVE: "Remove item",
+
+    ADMIN_EXP_TAB_PROFESSIONAL: "View professional experience",
+    ADMIN_EXP_TAB_ACADEMIC: "View academic history",
+
+    // Contact Admin App
+    ADMIN_CONTACT_SAVE: "Save all contact settings",
+    ADMIN_CONTACT_EMAIL: "Your primary contact email address",
+    ADMIN_CONTACT_ADD_PROFESSIONAL: "Add a new professional link",
+    ADMIN_CONTACT_ADD_SOCIAL: "Add a new social link",
+    ADMIN_CONTACT_LINK_LABEL: "Name of the platform or service",
+    ADMIN_CONTACT_LINK_URL: "Full URL to your profile or page",
+    ADMIN_CONTACT_REMOVE_LINK: "Remove this contact link",
+
+    // Resume Admin App
+    ADMIN_RESUME_SAVE: "Save changes to your resume settings",
+    ADMIN_RESUME_URL: "The public URL to your resume PDF",
+    ADMIN_RESUME_UPDATE_DATE: "The date shown as the last update time",
+    ADMIN_RESUME_UPLOAD: "Upload a new resume PDF file",
+    ADMIN_RESUME_DELETE: "Remove current resume URL",
+
+    // Profile Admin App
+    ADMIN_PROFILE_SAVE: "Save your OS profile settings",
+    ADMIN_PROFILE_NAME: "Your display name within the OS",
+    ADMIN_PROFILE_OS_NAME: "The name of your operating system instance",
+    ADMIN_PROFILE_ACCOUNT_TYPE: "Your system account level (e.g., Administrator)",
+    ADMIN_PROFILE_ROLE_TITLE: "Your technical or organizational role",
+    ADMIN_PROFILE_ACCESS: "Your system access levels",
+    ADMIN_PROFILE_ROLE_DESC: "A brief description of your role",
+    ADMIN_PROFILE_LOCATION: "Your current physical location",
+    ADMIN_PROFILE_AVAILABILITY: "Your current work or system status",
+} as const;
+
+
+export type TooltipKey = keyof typeof TOOLTIP | keyof typeof ADMIN_TOOLTIP;

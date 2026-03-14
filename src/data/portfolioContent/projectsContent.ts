@@ -19,6 +19,7 @@ export type ProjectItem = {
   techStack: string[];
   links?: FileLinks;
   media?: Media;
+  research?: boolean;
 };
 
 export const projectsContent = {

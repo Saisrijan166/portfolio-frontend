@@ -3,7 +3,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { TOOLTIP, TooltipKey } from "@/lib/tooltips";
+import { TOOLTIP, ADMIN_TOOLTIP, TooltipKey } from "@/lib/tooltips";
 import { useTooltipContext } from "./TooltipProvider";
 import WindowPreview from "@/components/desktop/window/WindowPreview";
 
@@ -20,7 +20,12 @@ export const TooltipListener = () => {
       }
 
       const el = target.closest<HTMLElement>("[data-tooltip]");
-      if (!el) {
+
+      // Suppression: Don't show tooltip if the hovered element is an active input/textarea
+      const isFocusedInput = el === document.activeElement &&
+        (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement);
+
+      if (!el || isFocusedInput) {
         hideTooltip();
         return;
       }
@@ -33,7 +38,8 @@ export const TooltipListener = () => {
 
       let content: React.ReactNode;
 
-      const value = TOOLTIP[tooltipId];
+      // Check both TOOLTIP and ADMIN_TOOLTIP for the value
+      const value = (TOOLTIP as any)[tooltipId] || (ADMIN_TOOLTIP as any)[tooltipId];
 
       // If function, check for dynamic value
       if (typeof value === "function") {

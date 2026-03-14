@@ -24,7 +24,7 @@ interface Principle {
     description: string;
 }
 
-interface ProfileState {
+interface AboutState {
     name: string;
     roleTitle: string;
     bio: string;
@@ -37,7 +37,7 @@ interface ProfileState {
 }
 
 export default function AboutAdminApp() {
-    const [profile, setProfile] = useState<ProfileState>({
+    const [aboutData, setAboutData] = useState<AboutState>({
         name: "",
         roleTitle: "",
         bio: "",
@@ -54,10 +54,10 @@ export default function AboutAdminApp() {
     const [errorFields, setErrorFields] = useState<Set<string>>(new Set());
 
     useEffect(() => {
-        loadProfile();
+        loadAboutData();
     }, []);
 
-    async function loadProfile() {
+    async function loadAboutData() {
         try {
             setLoading(true);
 
@@ -65,7 +65,7 @@ export default function AboutAdminApp() {
 
             const data = res?.data || res;
 
-            setProfile({
+            setAboutData({
                 name: data.name || "",
                 roleTitle: data.roleTitle || "",
                 bio: data.bio || "",
@@ -77,16 +77,16 @@ export default function AboutAdminApp() {
                 principles: data.principles || [],
             });
         } catch (err) {
-            console.error("Failed loading profile", err);
+            console.error("Failed loading about settings", err);
         } finally {
             setLoading(false);
         }
     }
 
     const setField =
-        (field: keyof ProfileState) =>
+        (field: keyof AboutState) =>
             (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-                setProfile((prev) => ({ ...prev, [field]: e.target.value }));
+                setAboutData((prev) => ({ ...prev, [field]: e.target.value }));
                 if (errorFields.has(field)) {
                     setErrorFields((prev) => {
                         const next = new Set(prev);
@@ -101,27 +101,27 @@ export default function AboutAdminApp() {
         field: "title" | "description",
         value: string
     ) {
-        const updated = [...profile.principles];
+        const updated = [...aboutData.principles];
         updated[index] = { ...updated[index], [field]: value };
-        setProfile((p) => ({ ...p, principles: updated }));
+        setAboutData((p) => ({ ...p, principles: updated }));
     }
 
     function addPrinciple() {
-        setProfile((p) => ({
+        setAboutData((p) => ({
             ...p,
             principles: [...p.principles, { title: "", description: "" }],
         }));
     }
 
     function removePrinciple(index: number) {
-        setProfile((p) => ({
+        setAboutData((p) => ({
             ...p,
             principles: p.principles.filter((_, i) => i !== index),
         }));
     }
 
-    async function saveProfile() {
-        if (!profile.name.trim()) {
+    async function saveAboutData() {
+        if (!aboutData.name.trim()) {
             setErrorFields(new Set(["name"]));
             notify.error("Name is required");
             return;
@@ -133,19 +133,19 @@ export default function AboutAdminApp() {
             setSaving(true);
 
             const payload = {
-                ...profile,
-                about: profile.about
-                    ? profile.about.split("\n\n").filter(Boolean)
+                ...aboutData,
+                about: aboutData.about
+                    ? aboutData.about.split("\n\n").filter(Boolean)
                     : [],
             };
 
             await apiClient.put("/api/me/profile", payload);
 
-            notify.success("Profile updated successfully");
+            notify.success("About settings updated successfully");
         } catch (err) {
             console.error(err);
 
-            notify.error("Failed to update profile");
+            notify.error("Failed to update about settings");
         } finally {
             setSaving(false);
         }
@@ -154,7 +154,7 @@ export default function AboutAdminApp() {
     if (loading) {
         return (
             <div className="h-full flex items-center justify-center text-sm text-[var(--os-text)]/60">
-                Loading profile...
+                Loading about settings...
             </div>
         );
     }
@@ -174,7 +174,8 @@ export default function AboutAdminApp() {
                 <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <Field label="Full Name" icon={<User size={16} />} required error={errorFields.has("name")}>
                         <input
-                            value={profile.name}
+                            data-tooltip="ADMIN_ABOUT_NAME"
+                            value={aboutData.name}
                             onChange={setField("name")}
                             className={`${inputCls} ${errorFields.has("name") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
                             placeholder="John Doe"
@@ -183,7 +184,8 @@ export default function AboutAdminApp() {
 
                     <Field label="Role / Title" icon={<Briefcase size={16} />}>
                         <input
-                            value={profile.roleTitle}
+                            data-tooltip="ADMIN_ABOUT_ROLE"
+                            value={aboutData.roleTitle}
                             onChange={setField("roleTitle")}
                             className={inputCls}
                             placeholder="Full Stack Developer"
@@ -192,7 +194,8 @@ export default function AboutAdminApp() {
 
                     <Field label="Profile Image URL" icon={<ImageIcon size={16} />}>
                         <input
-                            value={profile.image}
+                            data-tooltip="ADMIN_ABOUT_IMAGE"
+                            value={aboutData.image}
                             onChange={setField("image")}
                             className={inputCls}
                             placeholder="https://example.com/avatar.jpg"
@@ -202,8 +205,9 @@ export default function AboutAdminApp() {
 
                 <Field label="Short Bio" icon={<AlignLeft size={16} />}>
                     <textarea
+                        data-tooltip="ADMIN_ABOUT_BIO"
                         rows={3}
-                        value={profile.bio}
+                        value={aboutData.bio}
                         onChange={setField("bio")}
                         className={`${inputCls} resize-none no-scrollbar`}
                         placeholder="Short introduction . . ."
@@ -213,7 +217,8 @@ export default function AboutAdminApp() {
                 <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <Field label="Location" icon={<MapPin size={16} />}>
                         <input
-                            value={profile.location}
+                            data-tooltip="ADMIN_ABOUT_LOCATION"
+                            value={aboutData.location}
                             onChange={setField("location")}
                             className={inputCls}
                             placeholder="Delhi, India"
@@ -222,7 +227,8 @@ export default function AboutAdminApp() {
 
                     <Field label="Availability" icon={<Calendar size={16} />}>
                         <input
-                            value={profile.availability}
+                            data-tooltip="ADMIN_ABOUT_AVAILABILITY"
+                            value={aboutData.availability}
                             onChange={setField("availability")}
                             className={inputCls}
                             placeholder="Open to opportunities"
@@ -231,7 +237,8 @@ export default function AboutAdminApp() {
 
                     <Field label="Experience" icon={<Calendar size={16} />}>
                         <input
-                            value={profile.experienceYears}
+                            data-tooltip="ADMIN_ABOUT_EXPERIENCE"
+                            value={aboutData.experienceYears}
                             onChange={setField("experienceYears")}
                             className={inputCls}
                             placeholder="3+ years"
@@ -245,8 +252,9 @@ export default function AboutAdminApp() {
                     hint="Separate paragraphs with a blank line."
                 >
                     <textarea
+                        data-tooltip="ADMIN_ABOUT_ABOUT_ME"
                         rows={7}
-                        value={profile.about}
+                        value={aboutData.about}
                         onChange={setField("about")}
                         className={`${inputCls} resize-none no-scrollbar`}
                         placeholder={"Paragraph 1 . . .\n\nParagraph 2 . . ."}
@@ -260,6 +268,7 @@ export default function AboutAdminApp() {
                         </h3>
 
                         <button
+                            data-tooltip="ADMIN_ABOUT_ADD_PRINCIPLE"
                             onClick={addPrinciple}
                             className="active:translate-y-1 flex items-center gap-1 text-sm px-4 py-1.5 cursor-pointer rounded-md bg-[var(--os-hover)] hover:bg-[var(--os-hover)] hover:text-[var(--os-text)] transition"
                         >
@@ -267,19 +276,20 @@ export default function AboutAdminApp() {
                         </button>
                     </div>
 
-                    {profile.principles.length === 0 && (
+                    {aboutData.principles.length === 0 && (
                         <div className="text-center text-lg opacity-40 py-6 border border-dashed border-[var(--os-border)] rounded-xl">
                             No principles yet
                         </div>
                     )}
 
                     <div className="space-y-3">
-                        {profile.principles.map((p, i) => (
+                        {aboutData.principles.map((p: Principle, i: number) => (
                             <div
                                 key={i}
                                 className="relative border border-[var(--os-border)] rounded-xl p-4 bg-[var(--os-bg)]/30 space-y-3"
                             >
                                 <button
+                                    data-tooltip="ADMIN_ABOUT_REMOVE_PRINCIPLE"
                                     onClick={() => removePrinciple(i)}
                                     className="absolute right-4 top-4 text-red-400 hover:text-red-500 cursor-pointer"
                                 >
@@ -287,6 +297,7 @@ export default function AboutAdminApp() {
                                 </button>
 
                                 <input
+                                    data-tooltip="ADMIN_ABOUT_PRINCIPLE_TITLE"
                                     value={p.title}
                                     onChange={(e) =>
                                         updatePrinciple(i, "title", e.target.value)
@@ -296,6 +307,7 @@ export default function AboutAdminApp() {
                                 />
 
                                 <textarea
+                                    data-tooltip="ADMIN_ABOUT_PRINCIPLE_DESC"
                                     rows={2}
                                     value={p.description}
                                     onChange={(e) =>
@@ -311,8 +323,9 @@ export default function AboutAdminApp() {
 
                 <div className="pt-2">
                     <motion.button
+                        data-tooltip="ADMIN_ABOUT_SAVE"
                         whileTap={{ scale: 0.8 }}
-                        onClick={saveProfile}
+                        onClick={saveAboutData}
                         disabled={saving}
                         className="flex items-center gap-2 px-6 py-3 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] font-medium hover:opacity-85 cursor-pointer disabled:opacity-50"
                     >

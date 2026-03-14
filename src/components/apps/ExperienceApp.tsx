@@ -2,27 +2,91 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { AppActions } from "@/components/system/AppActions";
 import { experienceContent } from "@/data/portfolioContent/experienceContent";
 import ExperienceTimelineGraph from "@/components/apps/experience/ExperienceTimelineGraph";
 import { AcademicJourney } from "@/components/apps/experience/AcademicJourney";
-import { usePortfolio } from "@/context/PortfolioContext";
+import { apiClient } from "@/lib/apiClient";
+
+type ExperienceData = {
+  id?: string;
+  company?: string;
+  roleTitle?: string;
+  duration?: string;
+  startYear?: number;
+  endYear?: number;
+  current?: boolean;
+  responsibilities?: string[];
+  achievements?: string[];
+  skills?: string[];
+  academic?: boolean;
+
+  // academic fields
+  level?: string;
+  institute?: string;
+  location?: string;
+  degree?: string;
+  scoreLabel?: string;
+  scoreValue?: string;
+};
 
 export default function ExperienceApp() {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
-  const { data } = usePortfolio();
+  const [experiences, setExperiences] = useState<ExperienceData[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   const APP_ID = "experience";
 
   const toggleExpand = (index: number) =>
     setExpandedIndex(expandedIndex === index ? null : index);
 
-  const rawExperiences = data?.experiences || [];
+  useEffect(() => {
+    loadExperience();
+  }, []);
+
+  async function loadExperience() {
+    try {
+      setLoading(true);
+      const username =
+        window.location.hostname.split(".")[0] === "www"
+          ? "default"
+          : window.location.hostname.split(".")[0];
+
+      const res = await apiClient.get(
+        `/api/public/portfolio/${username}/experience`
+      );
+      const data = res?.data || res;
+      setExperiences(data?.data || data || []);
+    } catch (err) {
+      console.error("Failed loading experience content", err);
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (loading)
+    return (
+      <div className="p-10 text-center text-[var(--os-text)]/50">
+        Loading experience...
+      </div>
+    );
+
+  if (error)
+    return (
+      <div className="p-10 text-center text-red-400">
+        Error loading experience content
+      </div>
+    );
+
+  const professionalExperiences = experiences.filter((e) => !e.academic);
+  const academicExperiences = experiences.filter((e) => e.academic);
 
   // Sort by start year (descending), putting current roles first
-  const sortedExperiences = [...rawExperiences].sort((a: any, b: any) => {
+  const sortedExperiences = [...professionalExperiences].sort((a: any, b: any) => {
     if (a.current && !b.current) return -1;
     if (!a.current && b.current) return 1;
     // Fallback to startYear descending
@@ -96,9 +160,9 @@ export default function ExperienceApp() {
       </ul>
 
       {/* Experience Graph */}
-      <ExperienceTimelineGraph />
+      {sortedExperiences.length > 0 && <ExperienceTimelineGraph experiences={sortedExperiences} />}
 
-      <AcademicJourney />
+      {academicExperiences.length > 0 && <AcademicJourney education={academicExperiences} />}
 
       {/* Actions */}
       <div className="pt-3 lg:pt-8">

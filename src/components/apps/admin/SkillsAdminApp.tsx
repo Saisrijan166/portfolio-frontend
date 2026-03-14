@@ -2,107 +2,154 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { apiClient } from "@/lib/apiClient";
-import { clearMyPortfolioCache, fetchMyPortfolio } from "@/lib/portfolioCache";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, Trash2, Edit2, X, Code2, Brain } from "lucide-react";
+import {
+    Plus,
+    Trash2,
+    Edit2,
+    X,
+    Code2,
+    Brain,
+    Save,
+} from "lucide-react";
 
+import { apiClient } from "@/lib/apiClient";
 import { SkillDto } from "@/lib/portfolio.types";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
 
-const emptySkill: SkillDto = {
+// ─── Constants ─────────────────────────────────────────────────────────────────
+const LEVELS = ["Beginner", "Intermediate", "Advanced", "Expert"] as const;
+
+const DOMAIN_SUGGESTIONS = [
+    "Frontend",
+    "Backend",
+    "DevOps",
+    "Database",
+    "Mobile",
+    "AI / ML",
+    "Tools",
+    "Languages",
+];
+
+const emptySkill = (): SkillDto => ({
     name: "",
     domain: "",
     level: 0,
     isMetaSkill: false,
     metaDescription: "",
-};
+});
 
-const LEVELS = ["Beginner", "Intermediate", "Advanced", "Expert"];
+const inputCls =
+    "w-full bg-[var(--os-hover)]/30 border border-[var(--os-border)] rounded-xl px-4 py-2.5 outline-none focus:border-orange-500 transition-all text-sm";
 
+// ─── Main ──────────────────────────────────────────────────────────────────────
 export default function SkillsAdminApp() {
     const [skills, setSkills] = useState<SkillDto[]>([]);
     const [loading, setLoading] = useState(true);
     const [showForm, setShowForm] = useState(false);
-    const [form, setForm] = useState<SkillDto>(emptySkill);
+    const [form, setForm] = useState<SkillDto>(emptySkill());
     const [saving, setSaving] = useState(false);
     const [errorFields, setErrorFields] = useState<Set<string>>(new Set());
 
-    useEffect(() => {
-        fetchSkills();
-    }, []);
+    useEffect(() => { fetchSkills(); }, []);
 
-    const fetchSkills = async () => {
+    // ── API ────────────────────────────────────────────────────────────────────
+    async function fetchSkills() {
         try {
             setLoading(true);
-            const data = await fetchMyPortfolio();
-            if (data?.skills) {
-                setSkills(data.skills);
-            }
-        } catch (e) {
-            console.error("Failed to fetch skills", e);
+            const res = await apiClient.get("/api/me/skills");
+            const data = res?.data || res;
+            setSkills(data?.data || data || []);
+        } catch {
+            notify.error("Failed to load skills");
         } finally {
             setLoading(false);
         }
-    };
+    }
 
-    const handleSave = async () => {
+    async function handleSave() {
         if (!form.name.trim()) {
             setErrorFields(new Set(["name"]));
             notify.warning("Skill name is required.");
             return;
         }
-
         setErrorFields(new Set());
+
+        // Auto-derive isMetaSkill from metaDescription
+        const payload: SkillDto = {
+            ...form,
+            isMetaSkill: !!form.metaDescription?.trim(),
+        };
+
         try {
             setSaving(true);
-            // Auto-set isMetaSkill based on whether metaDescription is filled
-            const submission: SkillDto = { ...form, isMetaSkill: !!form.metaDescription?.trim() };
-            let updatedSkills: SkillDto[];
-
-            if (form.id) {
-                // ✅ FIX: ID-based update (was also ID-based before, kept consistent)
-                updatedSkills = skills.map((s) => (s.id === form.id ? submission : s));
+            if (payload.id) {
+                await apiClient.put(`/api/me/skills/${payload.id}`, payload);
+                setSkills((prev) => prev.map((s) => (s.id === payload.id ? payload : s)));
+                notify.success("Skill updated");
             } else {
-                updatedSkills = [...skills, submission];
+                const res = await apiClient.post("/api/me/skills", payload);
+                const created = res?.data?.data || res?.data || { ...payload, id: Date.now().toString() };
+                setSkills((prev) => [...prev, created]);
+                notify.success("Skill added");
             }
-
-            await apiClient.put(`/api/me/portfolio/skills`, updatedSkills);
-            clearMyPortfolioCache();
-            setSkills(updatedSkills);
-            setShowForm(false);
-            setForm(emptySkill);
-            notify.success("Skill updated successfully!");
-        } catch (e) {
-            notify.error("Failed to save skill.");
+            closeForm();
+        } catch {
+            notify.error("Failed to save skill");
         } finally {
             setSaving(false);
         }
-    };
+    }
 
-    // ✅ FIX: Use ID-based deletion when ID exists, fallback to index
-    const handleDelete = async (skill: SkillDto, index: number) => {
+    async function handleDelete(id?: string | number) {
+        if (!id) return;
         if (!confirm("Delete this skill?")) return;
         try {
-            let updatedSkills: SkillDto[];
-            if (skill.id) {
-                updatedSkills = skills.filter((s) => s.id !== skill.id);
-            } else {
-                updatedSkills = skills.filter((_, i) => i !== index);
-            }
-            await apiClient.put(`/api/me/portfolio/skills`, updatedSkills);
-            clearMyPortfolioCache();
-            setSkills(updatedSkills);
-        } catch (e) {
-            console.error("Failed to delete", e);
+            await apiClient.delete(`/api/me/skills/${id}`);
+            setSkills((prev) => prev.filter((s) => String(s.id) !== String(id)));
+            notify.success("Skill deleted");
+        } catch {
+            notify.error("Failed to delete skill");
         }
-    };
+    }
 
-    const grouped = skills.reduce((acc: Record<string, SkillDto[]>, skill) => {
-        const domain = skill.isMetaSkill ? "Meta Skills" : skill.domain || "Technical";
-        if (!acc[domain]) acc[domain] = [];
-        acc[domain].push(skill);
+    // ── Form helpers ───────────────────────────────────────────────────────────
+    function openCreate() {
+        setForm(emptySkill());
+        setErrorFields(new Set());
+        setShowForm(true);
+    }
+
+    function openEdit(skill: SkillDto) {
+        setForm(skill);
+        setErrorFields(new Set());
+        setShowForm(true);
+    }
+
+    function closeForm() {
+        setShowForm(false);
+        setForm(emptySkill());
+        setErrorFields(new Set());
+    }
+
+    function clearNameError() {
+        setErrorFields((prev) => {
+            const next = new Set(prev);
+            next.delete("name");
+            return next;
+        });
+    }
+
+    // ── Derived — grouped for list view ───────────────────────────────────────
+    const technical = skills.filter((s) => !s.isMetaSkill);
+    const meta = skills.filter((s) => s.isMetaSkill);
+
+    // group technical by domain
+    const grouped = technical.reduce<Record<string, SkillDto[]>>((acc, skill) => {
+        const key = skill.domain?.trim() || "General";
+        if (!acc[key]) acc[key] = [];
+        acc[key].push(skill);
         return acc;
     }, {});
 
@@ -115,196 +162,368 @@ export default function SkillsAdminApp() {
     }
 
     return (
-        <div className="p-6 lg:p-10 max-w-5xl mx-auto space-y-6">
-            <div className="flex justify-between items-center">
-                <div className="space-y-1">
-                    <h1 className="text-2xl font-semibold tracking-tight">{ADMIN_HEADERS.SKILLS.title}</h1>
-                    <p className="text-sm opacity-50 text-[var(--os-text)]">
-                        {ADMIN_HEADERS.SKILLS.subtitle}
-                    </p>
+        <div className="h-full overflow-y-auto no-scrollbar px-4 sm:px-6 lg:px-10 py-8 text-[var(--os-text)]">
+            <div className="max-w-5xl mx-auto space-y-8">
+
+                {/* ── Header ──────────────────────────────────────────────── */}
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <header>
+                        <h1 className="text-xl font-semibold text-[var(--os-text)]/80">
+                            {ADMIN_HEADERS.SKILLS.title}
+                        </h1>
+                        <p className="text-sm text-[var(--os-text)]/65">
+                            {ADMIN_HEADERS.SKILLS.subtitle}
+                        </p>
+                    </header>
+
+                    {!showForm && (
+                        <motion.button
+                            data-tooltip="ADMIN_SKILLS_ADD"
+                            whileTap={{ scale: 0.95 }}
+                            onClick={openCreate}
+                            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] text-sm font-semibold cursor-pointer shrink-0 self-start sm:self-auto"
+                        >
+                            <Plus size={16} /> Add Skill
+                        </motion.button>
+                    )}
                 </div>
-                {!showForm && (
-                    <motion.button
-                        whileTap={{ scale: 0.95 }}
-                        onClick={() => { setForm(emptySkill); setErrorFields(new Set()); setShowForm(true); }}
-                        className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] text-sm font-semibold shadow-lg cursor-pointer"
-                    >
-                        <Plus size={16} /> Add Skill
-                    </motion.button>
+
+                {/* ── Form / List ──────────────────────────────────────────── */}
+                <AnimatePresence mode="wait">
+
+                    {showForm ? (
+                        /* ─────────── FORM ─────────── */
+                        <motion.div
+                            key="form"
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.97 }}
+                            className="rounded-2xl border border-[var(--os-border)] bg-[var(--os-hover)]/10 p-5 sm:p-6 space-y-6"
+                        >
+                            {/* Form header */}
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-2">
+                                    <Code2 size={18} className="text-orange-400" />
+                                    <h2 className="text-base font-semibold opacity-80">
+                                        {form.id ? "Edit Skill" : "New Skill"}
+                                    </h2>
+                                </div>
+                                <button
+                                    data-tooltip="ADMIN_SKILLS_CLOSE_FORM"
+                                    onClick={closeForm}
+                                    className="p-1.5 rounded-lg hover:bg-[var(--os-hover)] opacity-50 hover:opacity-100 transition cursor-pointer"
+                                >
+                                    <X size={18} />
+                                </button>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                                {/* ── Left: Technical fields ───────────────── */}
+                                <div className="space-y-5">
+
+                                    {/* Skill Name */}
+                                    <Field label="Skill Name" required error={errorFields.has("name")}>
+                                        <input
+                                            data-tooltip="ADMIN_SKILLS_NAME"
+                                            value={form.name}
+                                            onChange={(e) => {
+                                                setForm((f) => ({ ...f, name: e.target.value }));
+                                                clearNameError();
+                                            }}
+                                            className={`${inputCls} ${errorFields.has("name") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
+                                            placeholder="React, Java, Docker..."
+                                        />
+                                    </Field>
+
+                                    {/* Domain — pill suggestions + free input */}
+                                    <Field
+                                        label="Domain / Group"
+                                        hint="Pick a suggestion or type your own."
+                                    >
+                                        <div className="space-y-2">
+                                            <div className="flex flex-wrap gap-1.5">
+                                                {DOMAIN_SUGGESTIONS.map((d) => (
+                                                    <button
+                                                        key={d}
+                                                        type="button"
+                                                        data-tooltip="ADMIN_SKILLS_DOMAIN"
+                                                        onClick={() =>
+                                                            setForm((f) => ({
+                                                                ...f,
+                                                                domain: f.domain === d ? "" : d,
+                                                            }))
+                                                        }
+                                                        className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-all cursor-pointer
+                                                            ${form.domain === d
+                                                                ? "bg-orange-500/20 border-orange-500/40 text-orange-400"
+                                                                : "bg-[var(--os-bg)]/30 border-[var(--os-border)] opacity-60 hover:opacity-100 hover:border-orange-500/30"
+                                                            }`}
+                                                    >
+                                                        {d}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                            <input
+                                                data-tooltip="ADMIN_SKILLS_DOMAIN_CUSTOM"
+                                                value={form.domain}
+                                                onChange={(e) =>
+                                                    setForm((f) => ({ ...f, domain: e.target.value }))
+                                                }
+                                                className={inputCls}
+                                                placeholder="Or type custom domain..."
+                                            />
+                                        </div>
+                                    </Field>
+
+                                    {/* Mastery Level */}
+                                    <Field label="Mastery Level">
+                                        <div className="flex gap-2">
+                                            {LEVELS.map((l, i) => (
+                                                <button
+                                                    key={l}
+                                                    type="button"
+                                                    data-tooltip="ADMIN_SKILLS_LEVEL"
+                                                    onClick={() =>
+                                                        setForm((f) => ({
+                                                            ...f,
+                                                            // clicking same level deselects it
+                                                            level: f.level === i + 1 ? 0 : i + 1,
+                                                        }))
+                                                    }
+                                                    className={`flex-1 py-2 rounded-xl border text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer
+                                                        ${form.level === i + 1
+                                                            ? "bg-orange-500 border-orange-500 text-white"
+                                                            : "bg-[var(--os-bg)]/30 border-[var(--os-border)] opacity-60 hover:opacity-100 hover:border-orange-500/30"
+                                                        }`}
+                                                >
+                                                    {l}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </Field>
+                                </div>
+
+                                {/* ── Right: Meta skill ────────────────────── */}
+                                <div>
+                                    <div
+                                        className={`h-full p-4 rounded-xl border space-y-3 transition-colors
+                                            ${form.metaDescription?.trim()
+                                                ? "bg-orange-500/10 border-orange-500/40"
+                                                : "bg-[var(--os-bg)]/30 border-[var(--os-border)]"
+                                            }`}
+                                    >
+                                        <div className="flex items-center gap-2 text-orange-400">
+                                            <Brain size={16} />
+                                            <span className="text-xs font-bold uppercase tracking-widest">
+                                                Cognitive / Meta Skill
+                                            </span>
+                                        </div>
+                                        <p className="text-[12px] opacity-50 leading-relaxed px-1">
+                                            Non-technical skill like "Problem Solving" or "Leadership"?<br></br>
+                                            Fill this field, it will be auto-categorised as a Meta Skill
+                                            and shown in the dedicated section on the viewer.
+                                        </p>
+                                        <textarea
+                                            data-tooltip="ADMIN_SKILLS_META_DESC"
+                                            rows={5}
+                                            value={form.metaDescription || ""}
+                                            onChange={(e) =>
+                                                setForm((f) => ({ ...f, metaDescription: e.target.value }))
+                                            }
+                                            className="w-full bg-[var(--os-bg)]/40 border border-orange-500/20 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-orange-500/50 resize-none no-scrollbar transition-colors"
+                                            placeholder="Describe your meta proficiency in detail..."
+                                        />
+                                        {form.metaDescription?.trim() && (
+                                            <p className="text-[10px] text-orange-400/70 flex items-center gap-1">
+                                                <Brain size={10} /> Will be saved as Meta Skill
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Save / Cancel */}
+                            <div className="flex flex-wrap gap-3 pt-2 border-t border-[var(--os-border)]/40">
+                                <motion.button
+                                    data-tooltip="ADMIN_SKILLS_SAVE"
+                                    whileTap={{ scale: 0.95 }}
+                                    onClick={handleSave}
+                                    disabled={saving}
+                                    className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] font-medium hover:opacity-85 cursor-pointer disabled:opacity-50"
+                                >
+                                    <Save size={16} />
+                                    {saving ? "Saving..." : "Save Skill"}
+                                </motion.button>
+                                <button
+                                    data-tooltip="ADMIN_COMMON_CANCEL"
+                                    onClick={closeForm}
+                                    className="px-6 py-2.5 rounded-xl border border-[var(--os-border)] text-sm hover:bg-[var(--os-hover)]/30 transition cursor-pointer"
+                                >
+                                    Cancel
+                                </button>
+                            </div>
+                        </motion.div>
+
+                    ) : (
+                        /* ─────────── LIST ─────────── */
+                        <motion.div
+                            key="list"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            className="space-y-10"
+                        >
+                            {skills.length === 0 ? (
+                                <div className="flex flex-col items-center justify-center py-20 border border-dashed border-[var(--os-border)] rounded-2xl opacity-40 italic text-sm">
+                                    No skills defined yet.
+                                </div>
+                            ) : (
+                                <>
+                                    {/* Technical skills — grouped by domain */}
+                                    {Object.entries(grouped).map(([domain, domainSkills]) => (
+                                        <div key={domain} className="space-y-3">
+                                            <SectionLabel
+                                                icon={<Code2 size={13} />}
+                                                label={domain}
+                                                count={domainSkills.length}
+                                                color="accent"
+                                            />
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                                                {domainSkills.map((skill) => (
+                                                    <SkillCard
+                                                        key={skill.id}
+                                                        skill={skill}
+                                                        onEdit={() => openEdit(skill)}
+                                                        onDelete={() => handleDelete(skill.id)}
+                                                    />
+                                                ))}
+                                            </div>
+                                        </div>
+                                    ))}
+
+                                    {/* Meta skills */}
+                                    {meta.length > 0 && (
+                                        <div className="space-y-3">
+                                            <SectionLabel
+                                                icon={<Brain size={13} />}
+                                                label="Meta Skills"
+                                                count={meta.length}
+                                                color="indigo"
+                                            />
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                                                {meta.map((skill) => (
+                                                    <SkillCard
+                                                        key={skill.id}
+                                                        skill={skill}
+                                                        onEdit={() => openEdit(skill)}
+                                                        onDelete={() => handleDelete(skill.id)}
+                                                    />
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+                                </>
+                            )}
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+            </div>
+        </div>
+    );
+}
+
+// ─── Section Label ─────────────────────────────────────────────────────────────
+function SectionLabel({
+    icon, label, count, color,
+}: {
+    icon: React.ReactNode; label: string; count: number; color: "accent" | "indigo";
+}) {
+    return (
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] pl-0.5 text-orange-400">
+            {icon}
+            {label}
+            <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-[var(--os-hover)] opacity-70 tracking-normal normal-case font-normal">
+                {count}
+            </span>
+        </div>
+    );
+}
+
+// ─── Skill Card ────────────────────────────────────────────────────────────────
+function SkillCard({
+    skill, onEdit, onDelete,
+}: {
+    skill: SkillDto; onEdit: () => void; onDelete: () => void;
+}) {
+    return (
+        <motion.div
+            layout
+            className="p-4 rounded-xl bg-[var(--os-hover)]/10 border border-[var(--os-border)] hover:bg-[var(--os-hover)]/20 transition-colors group flex items-center gap-3"
+        >
+            {/* Icon */}
+            <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0
+                ${skill.isMetaSkill
+                    ? "bg-orange-500/15 text-orange-400"
+                    : "bg-orange-500/15 text-orange-400"
+                }`}
+            >
+                {skill.isMetaSkill ? <Brain size={18} /> : <Code2 size={18} />}
+            </div>
+
+            {/* Info */}
+            <div className="flex-1 min-w-0 space-y-0.5">
+                <p className="font-mono text-xs font-bold truncate">{skill.name}</p>
+                {skill.level > 0 && (
+                    <p className="text-[10px] opacity-40 uppercase tracking-widest">
+                        {LEVELS[skill.level - 1]}
+                    </p>
+                )}
+                {skill.isMetaSkill && skill.metaDescription && (
+                    <p className="text-[11px] opacity-50 line-clamp-1 leading-relaxed">
+                        {skill.metaDescription}
+                    </p>
                 )}
             </div>
 
+            {/* Actions */}
+            <div className="flex gap-1 shrink-0 lg:opacity-0 group-hover:opacity-100 transition-opacity">
+                <button
+                    data-tooltip="ADMIN_SKILLS_EDIT"
+                    onClick={onEdit}
+                    className="p-1.5 rounded-lg hover:bg-[var(--os-hover)] text-orange-400 cursor-pointer"
+                >
+                    <Edit2 size={14} />
+                </button>
+                <button
+                    data-tooltip="ADMIN_SKILLS_DELETE"
+                    onClick={onDelete}
+                    className="p-1.5 rounded-lg hover:bg-red-500/15 text-red-400 cursor-pointer"
+                >
+                    <Trash2 size={14} />
+                </button>
+            </div>
+        </motion.div>
+    );
+}
 
-            <AnimatePresence mode="wait">
-                {showForm ? (
-                    <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="p-8 rounded-2xl bg-[var(--os-hover)]/20 border border-[var(--os-border)] space-y-6"
-                    >
-                        <div className="flex items-center justify-between">
-                            <h2 className="text-xl font-semibold">{form.id ? "Edit" : "New"} Skill Definition</h2>
-                            <button onClick={() => setShowForm(false)} className="opacity-50 hover:opacity-100">
-                                <X size={20} />
-                            </button>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                            {/* Left: Core fields */}
-                            <div className="space-y-4">
-                                <div className="space-y-2">
-                                    <label className={`text-xs font-medium uppercase tracking-wider transition-colors ${errorFields.has("name") ? "text-red-400 opacity-100" : "opacity-50"}`}>
-                                        Skill Name {errorFields.has("name") && <span className="text-red-500">*</span>}
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={form.name}
-                                        onChange={(e) => {
-                                            setForm({ ...form, name: e.target.value });
-                                            if (errorFields.has("name")) {
-                                                setErrorFields(prev => {
-                                                    const next = new Set(prev);
-                                                    next.delete("name");
-                                                    return next;
-                                                });
-                                            }
-                                        }}
-                                        className={`w-full bg-[var(--os-bg)] border rounded-xl px-4 py-2.5 outline-none transition-all focus:border-[var(--os-accent)] ${errorFields.has("name") ? "ring-2 ring-red-500/50 border-red-500/50" : "border-[var(--os-border)]"}`}
-                                        placeholder="React, Java, etc."
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <label className="text-xs font-medium uppercase tracking-wider opacity-50">
-                                        Domain / Group
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={form.domain}
-                                        onChange={(e) => setForm({ ...form, domain: e.target.value })}
-                                        className="w-full bg-[var(--os-bg)] border border-[var(--os-border)] rounded-xl px-4 py-2.5 outline-none focus:border-[var(--os-accent)] transition-all"
-                                        placeholder="Frontend, Backend, Tools"
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <label className="text-xs font-medium uppercase tracking-wider opacity-50">
-                                        Mastery Level
-                                    </label>
-                                    <div className="flex gap-2">
-                                        {LEVELS.map((l, index) => (
-                                            <button
-                                                key={l}
-                                                type="button"
-                                                onClick={() => setForm({ ...form, level: index + 1 })}
-                                                className={`flex-1 py-1.5 rounded-lg border text-[10px] font-bold uppercase transition-all ${form.level === index + 1
-                                                    ? "bg-[var(--os-accent)] border-[var(--os-accent)] text-white shadow-lg"
-                                                    : "bg-[var(--os-bg)] border-[var(--os-border)] opacity-60 hover:opacity-100"
-                                                    }`}
-                                            >
-                                                {l}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Right: Meta skill */}
-                            <div className="space-y-4">
-                                <div className="p-4 rounded-xl border border-[var(--os-border)] bg-[var(--os-bg)]/50 space-y-3">
-                                    <div className="flex items-center gap-2 text-indigo-400">
-                                        <Brain size={16} />
-                                        <span className="text-xs font-bold uppercase tracking-widest">
-                                            Cognitive / Meta Skill
-                                        </span>
-                                    </div>
-                                    <p className="text-[11px] opacity-40">
-                                        If this is a non-technical skill like "Problem Solving" or "Leadership",
-                                        fill this field to separate it from the technical stack.
-                                    </p>
-                                    <textarea
-                                        rows={4}
-                                        value={form.metaDescription || ""}
-                                        onChange={(e) => setForm({ ...form, metaDescription: e.target.value })}
-                                        className="w-full bg-black/20 border border-[var(--os-border)] rounded-lg px-3 py-2 text-sm outline-none focus:border-indigo-500/50 resize-none"
-                                        placeholder="Detailed description of your meta proficiency..."
-                                    />
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="flex gap-4 pt-4 border-t border-[var(--os-border)]">
-                            <motion.button
-                                whileTap={{ scale: 0.98 }}
-                                onClick={handleSave}
-                                disabled={saving}
-                                className="px-8 py-3 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] font-semibold disabled:opacity-50"
-                            >
-                                {saving ? "Saving..." : "Update Matrix"}
-                            </motion.button>
-                            <button
-                                onClick={() => setShowForm(false)}
-                                className="px-8 py-3 rounded-xl border border-[var(--os-border)] hover:bg-[var(--os-hover)]/30 transition-colors"
-                            >
-                                Cancel
-                            </button>
-                        </div>
-                    </motion.div>
-                ) : (
-                    <div className="space-y-12">
-                        {skills.length === 0 ? (
-                            <div className="flex flex-col items-center justify-center py-20 border border-dashed border-[var(--os-border)] rounded-2xl opacity-40 italic">
-                                No skills defined yet.
-                            </div>
-                        ) : (
-                            Object.entries(grouped).map(([domain, domainSkills]) => (
-                                <div key={domain} className="space-y-4">
-                                    <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--os-accent)] mb-4 pl-1">
-                                        {domain}
-                                    </h3>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                                        {domainSkills.map((skill, index) => (
-                                            <motion.div
-                                                layout
-                                                key={skill.id ?? `${domain}-${index}`}
-                                                className="p-4 rounded-xl bg-[var(--os-hover)]/10 border border-[var(--os-border)] hover:bg-[var(--os-hover)]/30 transition-colors group flex items-center gap-4 relative"
-                                            >
-                                                <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${skill.isMetaSkill
-                                                    ? "bg-indigo-500/10 text-indigo-400"
-                                                    : "bg-[var(--os-accent)]/10 text-[var(--os-accent)]"
-                                                    }`}>
-                                                    {skill.isMetaSkill ? <Brain size={20} /> : <Code2 size={20} />}
-                                                </div>
-                                                <div className="flex-1 overflow-hidden">
-                                                    <p className="font-mono text-xs font-bold line-clamp-1">{skill.name}</p>
-                                                    {skill.level > 0 && (
-                                                        <p className="text-[10px] opacity-40 uppercase tracking-widest mt-0.5">
-                                                            {LEVELS[skill.level - 1]}
-                                                        </p>
-                                                    )}
-                                                </div>
-                                                {/* ✅ FIX: Pass full skill object to handleDelete for ID-based removal */}
-                                                <div className="flex gap-1 lg:opacity-0 group-hover:opacity-100 transition-opacity">
-                                                    <button
-                                                        onClick={() => { setForm(skill); setErrorFields(new Set()); setShowForm(true); }}
-                                                        className="p-1.5 rounded-lg hover:bg-[var(--os-hover)] text-indigo-400 cursor-pointer"
-                                                    >
-                                                        <Edit2 size={14} />
-                                                    </button>
-                                                    <button
-                                                        onClick={() => handleDelete(skill, index)}
-                                                        className="p-1.5 rounded-lg hover:bg-red-500/20 text-red-500"
-                                                    >
-                                                        <Trash2 size={14} />
-                                                    </button>
-                                                </div>
-                                            </motion.div>
-                                        ))}
-                                    </div>
-                                </div>
-                            ))
-                        )}
-                    </div>
+// ─── Field Wrapper ─────────────────────────────────────────────────────────────
+function Field({
+    label, hint, required, error, children,
+}: {
+    label: string; hint?: string; required?: boolean; error?: boolean; children: React.ReactNode;
+}) {
+    return (
+        <div className="space-y-2">
+            <label className={`text-sm font-medium uppercase tracking-wider flex items-center gap-1.5 transition-colors
+                ${error ? "text-red-400 opacity-100" : "opacity-70"}`}
+            >
+                {label}
+                {required && (
+                    <span className={`opacity-100 ${error ? "text-red-500" : "text-red-600"}`}>*</span>
                 )}
-            </AnimatePresence>
+            </label>
+            {children}
+            {hint && <p className="text-[12px] opacity-40">{hint}</p>}
         </div>
     );
 }

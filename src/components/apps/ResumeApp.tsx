@@ -1,60 +1,112 @@
 // src/components/apps/ResumeApp.tsx
+
 "use client";
 
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { PDFViewer } from "@/components/system/PDFViewer";
 import { resumeContent } from "@/data/portfolioContent/resumeContent";
 import { useWindowManager } from "@/lib/windowManager";
-import { usePortfolio } from "@/context/PortfolioContext";
+import { apiClient } from "@/lib/apiClient";
 
 export default function ResumeApp() {
   const { open } = useWindowManager.getState();
 
-  // ✅ FIX: Read from API, fall back to static content
-  const { data } = usePortfolio();
-  const resume = data?.resume;
+  const [resumeUrl, setResumeUrl] = useState<string | null>(null);
+  const [lastUpdated, setLastUpdated] = useState<string>("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
-  // ✅ FIX: resumeUrl (was: resumeContent.resume.file)
-  const file = resume?.resumeUrl || resumeContent.resume.resumeUrl || "";
-  // ✅ FIX: lastUpdated from API or static fallback
-  const lastUpdated = resume?.lastUpdated || resumeContent.resume.lastUpdated || "";
+  useEffect(() => {
+    loadResume();
+  }, []);
 
-  const hasFile = !!file;
+  async function loadResume() {
+    try {
+      setLoading(true);
+      const username = window.location.hostname.split(".")[0] === "www"
+        ? "default"
+        : window.location.hostname.split(".")[0];
+
+      const res = await apiClient.get(`/api/public/portfolio/${username}/resume`);
+      const apiData = res?.data || res;
+      const data = apiData?.data || apiData;
+
+      if (data) {
+        setResumeUrl(data.resumeUrl || null);
+        setLastUpdated(data.lastUpdated || "");
+      }
+    } catch (err) {
+      console.error("Failed to load resume", err);
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const hasFile = !!resumeUrl;
+
+  if (loading) {
+    return (
+      <div className="flex flex-col h-full w-full bg-[var(--os-bg)] text-[var(--os-text)] items-center justify-center p-10 text-[var(--os-text)]/50">
+        Loading resume...
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex flex-col h-full w-full bg-[var(--os-bg)] text-[var(--os-text)] items-center justify-center p-10 text-red-400">
+        Error loading resume
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col h-full w-full bg-[var(--os-bg)] text-[var(--os-text)]">
 
-      {/* Header — exact same UI */}
-      <div className="absolute top-1.5 left-20 lg:left-24 text-[12px] lg:text-[12px] opacity-80 p-1">
-        {lastUpdated ? `Last updated - ${lastUpdated}` : ""}
-      </div>
+      {/* Header */}
+      {lastUpdated && (
+        <div className="absolute top-1.5 left-20 lg:left-24 text-[12px] lg:text-[12px] opacity-80 p-1">
+          Last updated - {lastUpdated}
+        </div>
+      )}
 
       <div className="flex-1">
         <div className="h-full overflow-hidden border border-[var(--os-border)]">
 
           {hasFile ? (
-            <PDFViewer src={file} title="" />
+            <PDFViewer src={resumeUrl} title="" />
           ) : (
+
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               className="
                 flex flex-col items-center justify-center
                 h-full w-full text-[16px]
-                opacity-60 space-y-3
+                opacity-60
+                space-y-3
               "
             >
-              <p className="font-medium">Resume document not available</p>
+              <p className=" font-medium">
+                Resume document not available
+              </p>
+
               <p className="text-[13px] opacity-60">
                 The file may be updating or temporarily unavailable.
               </p>
+
               <button
                 onClick={() => open("contact")}
                 className="
-                  mt-2 px-3 py-1.5 rounded-md
+                  mt-2
+                  px-3 py-1.5
+                  rounded-md
                   border border-[var(--os-border)]
                   hover:bg-[var(--os-hover)]/70
-                  transition cursor-pointer
+                  transition
+                  cursor-pointer
                 "
               >
                 Request Resume
@@ -65,20 +117,25 @@ export default function ResumeApp() {
         </div>
       </div>
 
-      {/* Actions — exact same UI */}
+
+      {/* Actions */}
       <button
         onClick={() => open("contact")}
         className="
           absolute bottom-3 mb-3 lg:mb-0 left-3
-          rounded-full border border-white/70
+          rounded-full
+          border border-white/70
           bg-[var(--os-surface)]
           px-2 py-1.5
           text-[11px] lg:text-[13px]
-          text-white/70 hover:bg-white/10
-          transition cursor-pointer opacity-70
+          text-white/70
+          hover:bg-white/10
+          transition
+          cursor-pointer
+          opacity-70
         "
       >
-        {resumeContent.actions[0]?.label || "Contact Me . . ."}
+        {resumeContent.actions[0]?.label || "View Resume"}
       </button>
 
     </div>

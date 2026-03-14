@@ -2,15 +2,55 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { apiClient } from "@/lib/apiClient";
-import { clearMyPortfolioCache, fetchMyPortfolio } from "@/lib/portfolioCache";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, Trash2, Edit2, X, Briefcase, GraduationCap, Check } from "lucide-react";
+import {
+    Plus,
+    Trash2,
+    Edit2,
+    X,
+    Briefcase,
+    GraduationCap,
+    Check,
+    Save,
+    ChevronDown,
+    ChevronUp,
+    MapPin,
+} from "lucide-react";
+
+import { apiClient } from "@/lib/apiClient";
 import { ExperienceDto } from "@/lib/portfolio.types";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
 
-const emptyEntry: ExperienceDto = {
+// ─── Extended types ────────────────────────────────────────────────────────────
+// Academic entries carry extra fields the professional form doesn't need.
+// These are merged into the payload on save so the backend can split them.
+type AcademicEntry = ExperienceDto & {
+    level?: string;
+    institute?: string;
+    location?: string;
+    degree?: string;
+    scoreLabel?: string;
+    scoreValue?: string;
+};
+
+type FormState = AcademicEntry;
+
+// ─── Preset options ────────────────────────────────────────────────────────────
+const LEVEL_OPTIONS = [
+    "Graduation",
+    "Post Graduation",
+    "Intermediate",
+    "School",
+    "Diploma",
+    "Certification",
+    "Other",
+];
+
+const SCORE_LABEL_OPTIONS = ["GPA", "CGPA", "Percentage", "Score", "Grade"];
+
+// ─── Empty templates ───────────────────────────────────────────────────────────
+const emptyProfessional = (): FormState => ({
     company: "",
     roleTitle: "",
     duration: "",
@@ -18,97 +58,247 @@ const emptyEntry: ExperienceDto = {
     endYear: new Date().getFullYear(),
     current: false,
     responsibilities: [],
-    achievements: [],   // ✅ included
-    skills: [],          // ✅ included
-    academic: false,     // ✅ included
-};
+    achievements: [],
+    skills: [],
+    academic: false,
+});
 
+const emptyAcademic = (): FormState => ({
+    company: "",
+    roleTitle: "",
+    duration: "",
+    startYear: new Date().getFullYear(),
+    endYear: new Date().getFullYear(),
+    current: false,
+    responsibilities: [],
+    achievements: [],
+    skills: [],
+    academic: true,
+    // academic-specific
+    level: "",
+    institute: "",
+    location: "",
+    degree: "",
+    scoreLabel: "",
+    scoreValue: "",
+});
+
+const inputCls =
+    "w-full bg-[var(--os-hover)]/30 border border-[var(--os-border)] rounded-xl px-4 py-2.5 outline-none focus:border-orange-500 transition-all text-sm";
+
+const selectCls =
+    "w-full bg-[var(--os-hover)]/30 border border-[var(--os-border)] rounded-xl px-4 py-2.5 outline-none focus:border-orange-500 transition-all text-sm cursor-pointer";
+
+type Tab = "professional" | "academic";
+
+// ─── Main ──────────────────────────────────────────────────────────────────────
 export default function ExperienceAdminApp() {
-    const [entries, setEntries] = useState<ExperienceDto[]>([]);
+    const [activeTab, setActiveTab] = useState<Tab>("professional");
+    const [entries, setEntries] = useState<FormState[]>([]);
     const [loading, setLoading] = useState(true);
     const [showForm, setShowForm] = useState(false);
-    const [form, setForm] = useState<ExperienceDto>(emptyEntry);
+    const [form, setForm] = useState<FormState>(emptyProfessional());
     const [saving, setSaving] = useState(false);
     const [errorFields, setErrorFields] = useState<Set<string>>(new Set());
 
-    // Tag input states
+    // whether user is typing a custom level value
+    const [levelIsCustom, setLevelIsCustom] = useState(false);
+
+    // Professional-only list inputs
     const [skillInput, setSkillInput] = useState("");
+    const [responsibilityInput, setResponsibilityInput] = useState("");
+    const [achievementInput, setAchievementInput] = useState("");
 
-    useEffect(() => {
-        fetchEntries();
-    }, []);
+    useEffect(() => { fetchEntries(); }, []);
 
-    const fetchEntries = async () => {
+    // ── API ────────────────────────────────────────────────────────────────────
+    async function fetchEntries() {
         try {
             setLoading(true);
-            const data = await fetchMyPortfolio();
-            if (data?.experiences) {
-                setEntries(data.experiences);
-            }
-        } catch (e) {
-            console.error("Failed to fetch experiences", e);
+            const res = await apiClient.get("/api/me/experience");
+            const data = res?.data || res;
+            setEntries(data?.data || data || []);
+        } catch {
+            notify.error("Failed to load experience records");
         } finally {
             setLoading(false);
         }
-    };
+    }
 
-    const handleSave = async () => {
+    async function handleSave() {
         const errors = new Set<string>();
-        if (!form.company.trim()) errors.add("company");
-        if (!form.roleTitle.trim()) errors.add("roleTitle");
+
+        if (form.academic) {
+            if (!form.institute?.trim()) errors.add("institute");
+            if (!form.degree?.trim()) errors.add("degree");
+        } else {
+            if (!form.company.trim()) errors.add("company");
+            if (!form.roleTitle.trim()) errors.add("roleTitle");
+        }
 
         if (errors.size > 0) {
             setErrorFields(errors);
-            notify.warning("Company and Role Title are required.");
+            notify.warning(
+                form.academic
+                    ? "Institution and Degree are required."
+                    : "Company and Role Title are required."
+            );
             return;
         }
-
         setErrorFields(new Set());
+
         try {
             setSaving(true);
-            let updatedEntries: ExperienceDto[];
-            if (form.id) {
-                updatedEntries = entries.map((e) => (e.id === form.id ? form : e));
+
+            // For academic entries, mirror institute→company and degree→roleTitle
+            // so existing display logic in view app keeps working, while also
+            // sending the dedicated academic fields for backend to persist separately.
+            const payload: FormState = form.academic
+                ? {
+                    ...form,
+                    company: form.institute?.trim() || form.company,
+                    roleTitle: form.degree?.trim() || form.roleTitle,
+                }
+                : form;
+
+            if (payload.id) {
+                await apiClient.put(`/api/me/experience/${payload.id}`, payload);
+                setEntries((prev) =>
+                    prev.map((e) => (e.id === payload.id ? payload : e))
+                );
+                notify.success(form.academic ? "Education updated" : "Experience updated");
             } else {
-                updatedEntries = [...entries, form];
+                const res = await apiClient.post("/api/me/experience", payload);
+                const created =
+                    res?.data?.data || res?.data || { ...payload, id: Date.now().toString() };
+                setEntries((prev) => [...prev, created]);
+                notify.success(form.academic ? "Education added" : "Experience added");
             }
-            await apiClient.put(`/api/me/portfolio/experiences`, updatedEntries);
-            clearMyPortfolioCache();
-            setEntries(updatedEntries);
-            setShowForm(false);
-            setForm(emptyEntry);
-            setSkillInput("");
-            notify.success("Experience saved!");
-        } catch (e) {
-            notify.error("Failed to save experience.");
+            closeForm();
+        } catch {
+            notify.error("Failed to save entry");
         } finally {
             setSaving(false);
         }
-    };
+    }
 
-    const handleDelete = async (index: number) => {
-        if (!confirm("Delete this experience?")) return;
+    async function handleDelete(id?: string | number) {
+        if (!id) return;
+        if (!confirm("Delete this entry?")) return;
         try {
-            const updatedEntries = entries.filter((_, i) => i !== index);
-            await apiClient.put(`/api/me/portfolio/experiences`, updatedEntries);
-            clearMyPortfolioCache();
-            setEntries(updatedEntries);
-        } catch (e) {
-            console.error("Failed to delete", e);
+            await apiClient.delete(`/api/me/experience/${id}`);
+            setEntries((prev) => prev.filter((e) => String(e.id) !== String(id)));
+            notify.success("Entry deleted");
+        } catch {
+            notify.error("Failed to delete entry");
         }
-    };
+    }
 
-    const addSkillTag = () => {
-        const trimmed = skillInput.trim();
-        if (trimmed && !form.skills.includes(trimmed)) {
-            setForm({ ...form, skills: [...form.skills, trimmed] });
+    // ── Form helpers ───────────────────────────────────────────────────────────
+    function openCreate() {
+        const blank = activeTab === "academic" ? emptyAcademic() : emptyProfessional();
+        setForm(blank);
+        setLevelIsCustom(false);
+        resetInputs();
+        setErrorFields(new Set());
+        setShowForm(true);
+    }
+
+    function openEdit(entry: FormState) {
+        setForm(entry);
+        // if entry's level is not in presets, show custom input
+        setLevelIsCustom(
+            entry.academic
+                ? !!entry.level && !LEVEL_OPTIONS.includes(entry.level)
+                : false
+        );
+        resetInputs();
+        setErrorFields(new Set());
+        setShowForm(true);
+    }
+
+    function closeForm() {
+        setShowForm(false);
+        setForm(activeTab === "academic" ? emptyAcademic() : emptyProfessional());
+        setLevelIsCustom(false);
+        resetInputs();
+        setErrorFields(new Set());
+    }
+
+    function resetInputs() {
+        setSkillInput("");
+        setResponsibilityInput("");
+        setAchievementInput("");
+    }
+
+    function clearError(field: string) {
+        setErrorFields((prev) => {
+            const next = new Set(prev);
+            next.delete(field);
+            return next;
+        });
+    }
+
+    function setAcadField(key: keyof FormState, value: string) {
+        setForm((f) => ({ ...f, [key]: value }));
+        clearError(key as string);
+    }
+
+    // ── Level select handler ───────────────────────────────────────────────────
+    function handleLevelSelect(value: string) {
+        if (value === "__custom__") {
+            setLevelIsCustom(true);
+            setForm((f) => ({ ...f, level: "" }));
+        } else {
+            setLevelIsCustom(false);
+            setForm((f) => ({ ...f, level: value }));
+        }
+    }
+
+    // ── Professional list helpers ──────────────────────────────────────────────
+    function addSkill() {
+        const t = skillInput.trim();
+        if (t && !form.skills.includes(t)) {
+            setForm((f) => ({ ...f, skills: [...f.skills, t] }));
             setSkillInput("");
         }
-    };
+    }
+    function removeSkill(tag: string) {
+        setForm((f) => ({ ...f, skills: f.skills.filter((s) => s !== tag) }));
+    }
 
-    const removeSkillTag = (tag: string) => {
-        setForm({ ...form, skills: form.skills.filter((s) => s !== tag) });
-    };
+    function addResponsibility() {
+        const t = responsibilityInput.trim();
+        if (t) {
+            setForm((f) => ({ ...f, responsibilities: [...f.responsibilities, t] }));
+            setResponsibilityInput("");
+        }
+    }
+    function removeResponsibility(i: number) {
+        setForm((f) => ({
+            ...f,
+            responsibilities: f.responsibilities.filter((_, idx) => idx !== i),
+        }));
+    }
+
+    function addAchievement() {
+        const t = achievementInput.trim();
+        if (t) {
+            setForm((f) => ({ ...f, achievements: [...(f.achievements || []), t] }));
+            setAchievementInput("");
+        }
+    }
+    function removeAchievement(i: number) {
+        setForm((f) => ({
+            ...f,
+            achievements: (f.achievements || []).filter((_, idx) => idx !== i),
+        }));
+    }
+
+    // ── Derived ────────────────────────────────────────────────────────────────
+    const professional = entries.filter((e) => !e.academic);
+    const academic = entries.filter((e) => e.academic);
+    const visibleEntries = activeTab === "professional" ? professional : academic;
 
     if (loading) {
         return (
@@ -119,289 +309,664 @@ export default function ExperienceAdminApp() {
     }
 
     return (
-        <div className="p-6 lg:p-10 max-w-4xl mx-auto space-y-6 overflow-x-hidden">
-            <div className="flex justify-between items-center">
-                <div className="space-y-1">
-                    <h1 className="text-2xl font-semibold tracking-tight">{ADMIN_HEADERS.EXPERIENCE.title}</h1>
-                    <p className="text-sm opacity-50 text-[var(--os-text)]">
-                        {ADMIN_HEADERS.EXPERIENCE.subtitle}
-                    </p>
+        <div className="h-full overflow-y-auto no-scrollbar px-4 sm:px-6 lg:px-10 py-8 text-[var(--os-text)]">
+            <div className="max-w-4xl mx-auto space-y-8">
+
+                {/* ── Header ──────────────────────────────────────────────── */}
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <header>
+                        <h1 className="text-xl font-semibold text-[var(--os-text)]/80">
+                            {ADMIN_HEADERS.EXPERIENCE.title}
+                        </h1>
+                        <p className="text-sm text-[var(--os-text)]/65">
+                            {ADMIN_HEADERS.EXPERIENCE.subtitle}
+                        </p>
+                    </header>
+
+                    {!showForm && (
+                        <motion.button
+                            data-tooltip="ADMIN_EXP_ADD"
+                            whileTap={{ scale: 0.95 }}
+                            onClick={openCreate}
+                            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] text-sm font-semibold cursor-pointer shrink-0 self-start sm:self-auto"
+                        >
+                            <Plus size={16} />
+                            {activeTab === "professional" ? "Add Experience" : "Add Education"}
+                        </motion.button>
+                    )}
                 </div>
+
+                {/* ── Tabs ────────────────────────────────────────────────── */}
                 {!showForm && (
-                    <motion.button
-                        whileTap={{ scale: 0.95 }}
-                        onClick={() => { setForm(emptyEntry); setSkillInput(""); setErrorFields(new Set()); setShowForm(true); }}
-                        className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] text-sm font-semibold cursor-pointer"
-                    >
-                        <Plus size={16} /> Add Experience
-                    </motion.button>
-                )}
-            </div>
-
-
-            <AnimatePresence mode="wait">
-                {showForm ? (
-                    <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.95 }}
-                        className="p-6 rounded-2xl bg-[var(--os-hover)]/20 border border-[var(--os-border)] space-y-6"
-                    >
-                        <div className="flex items-center justify-between">
-                            <h2 className="text-lg font-semibold">{form.id ? "Edit" : "New"} Entry</h2>
-                            <button onClick={() => setShowForm(false)} className="opacity-50 hover:opacity-100">
-                                <X size={20} />
-                            </button>
-                        </div>
-
-                        {/* ✅ FIX: Academic toggle - was in DTO but never rendered */}
-                        <div className="flex items-center gap-3 p-3 rounded-xl bg-[var(--os-bg)] border border-[var(--os-border)]">
-                            <button
-                                type="button"
-                                onClick={() => setForm({ ...form, academic: !form.academic })}
-                                className={`w-5 h-5 rounded border flex items-center justify-center transition-colors ${form.academic
-                                    ? "bg-indigo-500 border-indigo-500"
-                                    : "border-[var(--os-border)]"
-                                    }`}
-                            >
-                                {form.academic && <Check size={12} className="text-white" />}
-                            </button>
-                            <div className="flex items-center gap-2">
-                                <GraduationCap size={16} className="text-indigo-400 opacity-70" />
-                                <span className="text-sm">This is an academic / education entry</span>
-                            </div>
-                        </div>
-
-                        {/* Company + Role */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div className="space-y-2">
-                                <label className={`text-xs font-medium uppercase tracking-wider transition-colors ${errorFields.has("company") ? "text-red-400 opacity-100" : "opacity-50"}`}>
-                                    {form.academic ? "Institution Name" : "Company Name"} {errorFields.has("company") && <span className="text-red-500">*</span>}
-                                </label>
-                                <input
-                                    type="text"
-                                    value={form.company}
-                                    onChange={(e) => {
-                                        setForm({ ...form, company: e.target.value });
-                                        if (errorFields.has("company")) {
-                                            setErrorFields(prev => {
-                                                const next = new Set(prev);
-                                                next.delete("company");
-                                                return next;
-                                            });
-                                        }
-                                    }}
-                                    className={`w-full bg-[var(--os-bg)] border rounded-xl px-4 py-2.5 outline-none transition-all focus:border-[var(--os-accent)] ${errorFields.has("company") ? "ring-2 ring-red-500/50 border-red-500/50" : "border-[var(--os-border)]"}`}
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <label className={`text-xs font-medium uppercase tracking-wider transition-colors ${errorFields.has("roleTitle") ? "text-red-400 opacity-100" : "opacity-50"}`}>
-                                    {form.academic ? "Degree / Program" : "Role Title"} {errorFields.has("roleTitle") && <span className="text-red-500">*</span>}
-                                </label>
-                                <input
-                                    type="text"
-                                    value={form.roleTitle}
-                                    onChange={(e) => {
-                                        setForm({ ...form, roleTitle: e.target.value });
-                                        if (errorFields.has("roleTitle")) {
-                                            setErrorFields(prev => {
-                                                const next = new Set(prev);
-                                                next.delete("roleTitle");
-                                                return next;
-                                            });
-                                        }
-                                    }}
-                                    className={`w-full bg-[var(--os-bg)] border rounded-xl px-4 py-2.5 outline-none transition-all focus:border-[var(--os-accent)] ${errorFields.has("roleTitle") ? "ring-2 ring-red-500/50 border-red-500/50" : "border-[var(--os-border)]"}`}
-                                />
-                            </div>
-                        </div>
-
-                        {/* Duration + Current */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div className="space-y-2">
-                                <label className="text-xs font-medium uppercase tracking-wider opacity-50">
-                                    Duration (e.g. Jan 2020 – Dec 2021)
-                                </label>
-                                <input
-                                    type="text"
-                                    placeholder="Jan 2020 – Dec 2021"
-                                    value={form.duration}
-                                    onChange={(e) => setForm({ ...form, duration: e.target.value })}
-                                    className="w-full bg-[var(--os-bg)] border border-[var(--os-border)] rounded-xl px-4 py-2.5 outline-none focus:border-[var(--os-accent)] transition-all"
-                                />
-                            </div>
-                            <div className="space-y-2 flex items-center pt-8">
-                                <label className="flex items-center gap-3 text-sm cursor-pointer select-none">
-                                    <div
-                                        className={`w-5 h-5 rounded border flex items-center justify-center transition-colors ${form.current
-                                            ? "bg-[var(--os-accent)] border-[var(--os-accent)]"
-                                            : "border-[var(--os-border)]"
-                                            }`}
-                                        onClick={() => setForm({ ...form, current: !form.current })}
-                                    >
-                                        {form.current && <Check size={14} className="text-white" />}
-                                    </div>
-                                    Currently Active
-                                </label>
-                            </div>
-                        </div>
-
-                        {/* Responsibilities */}
-                        <div className="space-y-2">
-                            <label className="text-xs font-medium uppercase tracking-wider opacity-50">
-                                Responsibilities (comma separated)
-                            </label>
-                            <textarea
-                                rows={3}
-                                value={form.responsibilities.join(", ")}
-                                onChange={(e) =>
-                                    setForm({
-                                        ...form,
-                                        responsibilities: e.target.value.split(",").map((s) => s.trim()).filter(Boolean),
-                                    })
-                                }
-                                className="w-full bg-[var(--os-bg)] border border-[var(--os-border)] rounded-xl px-4 py-3 outline-none focus:border-[var(--os-accent)] transition-all resize-none"
-                                placeholder="Built feature X, Improved performance by Y%"
-                            />
-                        </div>
-
-                        {/* ✅ FIX: Achievements field - was in DTO but never rendered */}
-                        <div className="space-y-2">
-                            <label className="text-xs font-medium uppercase tracking-wider opacity-50">
-                                Achievements (comma separated)
-                            </label>
-                            <textarea
-                                rows={3}
-                                value={(form.achievements || []).join(", ")}
-                                onChange={(e) =>
-                                    setForm({
-                                        ...form,
-                                        achievements: e.target.value.split(",").map((s) => s.trim()).filter(Boolean),
-                                    })
-                                }
-                                className="w-full bg-[var(--os-bg)] border border-[var(--os-border)] rounded-xl px-4 py-3 outline-none focus:border-[var(--os-accent)] transition-all resize-none"
-                                placeholder="Published 3 papers, Reduced build time by 30%"
-                            />
-                        </div>
-
-                        {/* ✅ FIX: Skills tags - was in DTO but never rendered */}
-                        <div className="space-y-2">
-                            <label className="text-xs font-medium uppercase tracking-wider opacity-50">
-                                Skills / Tech Used
-                            </label>
-                            <div className="flex flex-wrap gap-2 mb-2">
-                                {form.skills.map((tag) => (
-                                    <span
-                                        key={tag}
-                                        className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[var(--os-accent)]/20 text-[var(--os-accent)] text-xs border border-[var(--os-accent)]/30"
-                                    >
-                                        {tag}
-                                        <button onClick={() => removeSkillTag(tag)} className="hover:text-red-500">
-                                            <X size={12} />
-                                        </button>
-                                    </span>
-                                ))}
-                            </div>
-                            <div className="flex gap-2">
-                                <input
-                                    type="text"
-                                    value={skillInput}
-                                    onChange={(e) => setSkillInput(e.target.value)}
-                                    onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addSkillTag())}
-                                    className="flex-1 bg-[var(--os-bg)] border border-[var(--os-border)] rounded-xl px-4 py-2 text-sm outline-none focus:border-[var(--os-accent)]"
-                                    placeholder="Add a skill (e.g. React)"
-                                />
-                                <button
-                                    onClick={addSkillTag}
-                                    className="px-4 py-2 rounded-xl border border-[var(--os-border)] hover:bg-[var(--os-hover)]/30 text-sm transition-colors"
-                                >
-                                    Add
-                                </button>
-                            </div>
-                        </div>
-
-                        <div className="flex gap-4 pt-2">
-                            <motion.button
-                                whileTap={{ scale: 0.98 }}
-                                onClick={handleSave}
-                                disabled={saving}
-                                className="px-8 py-2.5 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] font-semibold disabled:opacity-50"
-                            >
-                                {saving ? "Saving..." : "Save Entry"}
-                            </motion.button>
-                            <button
-                                onClick={() => setShowForm(false)}
-                                className="px-8 py-2.5 rounded-xl border border-[var(--os-border)] hover:bg-[var(--os-hover)]/30 transition-colors"
-                            >
-                                Cancel
-                            </button>
-                        </div>
-                    </motion.div>
-                ) : (
-                    <div className="grid grid-cols-1 gap-4">
-                        {entries.length === 0 ? (
-                            <div className="flex flex-col items-center justify-center py-20 border border-dashed border-[var(--os-border)] rounded-2xl opacity-40 italic">
-                                No records found.
-                            </div>
-                        ) : (
-                            entries.map((entry, index) => (
-                                <motion.div
-                                    layout
-                                    key={`${entry.id ?? ''}-${index}`}
-                                    className="p-5 rounded-2xl bg-[var(--os-hover)]/20 border border-[var(--os-border)] flex items-start gap-5 group relative"
-                                >
-                                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${entry.academic
-                                        ? "bg-indigo-500/10 text-indigo-400"
-                                        : "bg-[var(--os-accent)]/10 text-[var(--os-accent)]"
-                                        }`}>
-                                        {entry.academic ? <GraduationCap size={24} /> : <Briefcase size={24} />}
-                                    </div>
-                                    <div className="flex-1 space-y-1 overflow-hidden">
-                                        <div className="flex items-center gap-2 flex-wrap">
-                                            <h3 className="font-semibold text-lg">{entry.company}</h3>
-                                            {entry.current && (
-                                                <span className="text-[10px] uppercase font-bold tracking-widest px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/20">
-                                                    Active
-                                                </span>
-                                            )}
-                                            {entry.academic && (
-                                                <span className="text-[10px] uppercase font-bold tracking-widest px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-400 border border-indigo-500/20">
-                                                    Academic
-                                                </span>
-                                            )}
-                                        </div>
-                                        <p className="text-sm opacity-70">{entry.roleTitle}</p>
-                                        <p className="text-xs opacity-40">{entry.duration}</p>
-                                        {entry.skills.length > 0 && (
-                                            <div className="flex flex-wrap gap-1 pt-1">
-                                                {entry.skills.map((s) => (
-                                                    <span key={s} className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--os-accent)]/10 text-[var(--os-accent)] border border-[var(--os-accent)]/20">
-                                                        {s}
-                                                    </span>
-                                                ))}
-                                            </div>
-                                        )}
-                                    </div>
-                                    <div className="flex gap-2 lg:opacity-0 group-hover:opacity-100 transition-opacity">
-                                        <button
-                                            onClick={() => { setForm(entry); setSkillInput(""); setErrorFields(new Set()); setShowForm(true); }}
-                                            className="p-2 rounded-lg hover:bg-[var(--os-hover)] text-indigo-400 cursor-pointer"
-                                        >
-                                            <Edit2 size={16} />
-                                        </button>
-                                        <button
-                                            onClick={() => handleDelete(index)}
-                                            className="p-2 rounded-lg hover:bg-red-500/20 text-red-500"
-                                        >
-                                            <Trash2 size={16} />
-                                        </button>
-                                    </div>
-                                </motion.div>
-                            ))
-                        )}
+                    <div className="flex items-center gap-1 p-1 rounded-xl bg-[var(--os-hover)]/20 border border-[var(--os-border)] w-fit">
+                        <TabBtn
+                            data-tooltip="ADMIN_EXP_TAB_PROFESSIONAL"
+                            active={activeTab === "professional"}
+                            onClick={() => setActiveTab("professional")}
+                            icon={<Briefcase size={14} />}
+                            label="Professional"
+                            count={professional.length}
+                        />
+                        <TabBtn
+                            data-tooltip="ADMIN_EXP_TAB_ACADEMIC"
+                            active={activeTab === "academic"}
+                            onClick={() => setActiveTab("academic")}
+                            icon={<GraduationCap size={14} />}
+                            label="Academic"
+                            count={academic.length}
+                        />
                     </div>
                 )}
+
+                {/* ── Form / List ──────────────────────────────────────────── */}
+                <AnimatePresence mode="wait">
+
+                    {showForm ? (
+                        <motion.div
+                            key="form"
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.97 }}
+                            className="rounded-2xl border border-[var(--os-border)] bg-[var(--os-hover)]/10 p-5 sm:p-6 space-y-6"
+                        >
+                            {/* Form header */}
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-2">
+                                    {form.academic
+                                        ? <GraduationCap size={18} className="text-orange-400" />
+                                        : <Briefcase size={18} className="text-orange-400" />
+                                    }
+                                    <h2 className="text-base font-semibold opacity-80">
+                                        {form.id ? "Edit" : "New"}{" "}
+                                        {form.academic ? "Academic Entry" : "Experience Entry"}
+                                    </h2>
+                                </div>
+                                <button
+                                    data-tooltip="ADMIN_EXP_CLOSE_FORM"
+                                    onClick={closeForm}
+                                    className="p-1.5 rounded-lg hover:bg-[var(--os-hover)] opacity-50 hover:opacity-100 transition cursor-pointer"
+                                >
+                                    <X size={18} />
+                                </button>
+                            </div>
+
+                            {/* ══════════ PROFESSIONAL FORM ══════════ */}
+                            {!form.academic && (
+                                <>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                        <Field label="Company Name" required error={errorFields.has("company")}>
+                                            <input
+                                                data-tooltip="ADMIN_EXP_COMPANY"
+                                                value={form.company}
+                                                onChange={(e) => {
+                                                    setForm((f) => ({ ...f, company: e.target.value }));
+                                                    clearError("company");
+                                                }}
+                                                className={`${inputCls} ${errorFields.has("company") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
+                                                placeholder="Google, Startup..."
+                                            />
+                                        </Field>
+
+                                        <Field label="Role Title" required error={errorFields.has("roleTitle")}>
+                                            <input
+                                                data-tooltip="ADMIN_EXP_ROLE"
+                                                value={form.roleTitle}
+                                                onChange={(e) => {
+                                                    setForm((f) => ({ ...f, roleTitle: e.target.value }));
+                                                    clearError("roleTitle");
+                                                }}
+                                                className={`${inputCls} ${errorFields.has("roleTitle") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
+                                                placeholder="Senior Engineer, Intern..."
+                                            />
+                                        </Field>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                        <Field label="Duration">
+                                            <input
+                                                data-tooltip="ADMIN_EXP_DURATION"
+                                                value={form.duration}
+                                                onChange={(e) => setForm((f) => ({ ...f, duration: e.target.value }))}
+                                                className={inputCls}
+                                                placeholder="Jan 2022 – Present"
+                                            />
+                                        </Field>
+
+                                        <div className="flex items-end pb-0.5">
+                                            <div
+                                                data-tooltip="ADMIN_EXP_CURRENT"
+                                                className={`flex items-center gap-3 p-3 w-full rounded-xl border cursor-pointer select-none transition-colors
+                                                    ${form.current ? "bg-orange-500/10 border-orange-500/40" : "bg-[var(--os-bg)]/30 border-[var(--os-border)]"}`}
+                                                onClick={() => setForm((f) => ({ ...f, current: !f.current }))}
+                                            >
+                                                <div className={`w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-colors
+                                                    ${form.current ? "bg-orange-500 border-orange-500" : "border-[var(--os-border)]"}`}>
+                                                    {form.current && <Check size={12} className="text-white" />}
+                                                </div>
+                                                <span className="text-sm">Currently Active</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <Field label="Responsibilities" hint="Press Enter or click Add after each item.">
+                                        <div className="space-y-2">
+                                            {form.responsibilities.length > 0 && (
+                                                <div className="space-y-1.5">
+                                                    {form.responsibilities.map((item, i) => (
+                                                        <div key={i} className="flex items-start gap-2 p-2.5 rounded-lg bg-[var(--os-bg)]/30 border border-[var(--os-border)]/50 group">
+                                                            <span className="text-xs mt-1 opacity-35 shrink-0">{i + 1}.</span>
+                                                            <span className="flex-1 text-sm opacity-80 leading-relaxed">{item}</span>
+                                                            <button
+                                                                data-tooltip="ADMIN_COMMON_REMOVE"
+                                                                onClick={() => removeResponsibility(i)}
+                                                                className="opacity-0 group-hover:opacity-100 text-red-400 hover:text-red-500 transition shrink-0 mt-0.5 cursor-pointer"
+                                                            >
+                                                                <X size={14} />
+                                                            </button>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                            <div className="flex gap-2">
+                                                <input
+                                                    data-tooltip="ADMIN_EXP_RESPONSIBILITY"
+                                                    value={responsibilityInput}
+                                                    onChange={(e) => setResponsibilityInput(e.target.value)}
+                                                    onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addResponsibility())}
+                                                    className={inputCls}
+                                                    placeholder="e.g. Built REST APIs using Spring Boot"
+                                                />
+                                                <button
+                                                    data-tooltip="ADMIN_COMMON_ADD"
+                                                    onClick={addResponsibility}
+                                                    className="shrink-0 px-4 py-2 border border-[var(--os-border)] rounded-xl text-sm hover:bg-orange-500/10 transition cursor-pointer"
+                                                >
+                                                    Add
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </Field>
+
+                                    <Field label="Achievements" hint="Press Enter or click Add after each item.">
+                                        <div className="space-y-2">
+                                            {(form.achievements || []).length > 0 && (
+                                                <div className="space-y-1.5">
+                                                    {(form.achievements || []).map((item, i) => (
+                                                        <div key={i} className="flex items-start gap-2 p-2.5 rounded-lg bg-[var(--os-bg)]/30 border border-[var(--os-border)]/50 group">
+                                                            <span className="text-xs mt-1 opacity-35 shrink-0">★</span>
+                                                            <span className="flex-1 text-sm opacity-80 leading-relaxed">{item}</span>
+                                                            <button
+                                                                data-tooltip="ADMIN_COMMON_REMOVE"
+                                                                onClick={() => removeAchievement(i)}
+                                                                className="opacity-0 group-hover:opacity-100 text-red-400 hover:text-red-500 transition shrink-0 mt-0.5 cursor-pointer"
+                                                            >
+                                                                <X size={14} />
+                                                            </button>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                            <div className="flex gap-2">
+                                                <input
+                                                    data-tooltip="ADMIN_EXP_ACHIEVEMENT"
+                                                    value={achievementInput}
+                                                    onChange={(e) => setAchievementInput(e.target.value)}
+                                                    onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addAchievement())}
+                                                    className={inputCls}
+                                                    placeholder="e.g. Reduced build time by 40%"
+                                                />
+                                                <button
+                                                    data-tooltip="ADMIN_COMMON_ADD"
+                                                    onClick={addAchievement}
+                                                    className="shrink-0 px-4 py-2 border border-[var(--os-border)] rounded-xl text-sm hover:bg-orange-500/10 transition cursor-pointer"
+                                                >
+                                                    Add
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </Field>
+
+                                    <Field label="Skills / Tech Used">
+                                        <div className="space-y-2">
+                                            {form.skills.length > 0 && (
+                                                <div className="flex flex-wrap gap-2">
+                                                    {form.skills.map((tag) => (
+                                                        <span key={tag} className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-500/15 border border-orange-500/25 text-xs text-orange-400">
+                                                            {tag}
+                                                            <button
+                                                                data-tooltip="ADMIN_COMMON_REMOVE"
+                                                                onClick={() => removeSkill(tag)}
+                                                                className="hover:text-red-400 transition cursor-pointer"
+                                                            >
+                                                                <X size={11} />
+                                                            </button>
+                                                        </span>
+                                                    ))}
+                                                </div>
+                                            )}
+                                            <div className="flex gap-2">
+                                                <input
+                                                    data-tooltip="ADMIN_EXP_SKILL"
+                                                    value={skillInput}
+                                                    onChange={(e) => setSkillInput(e.target.value)}
+                                                    onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addSkill())}
+                                                    className={inputCls}
+                                                    placeholder="e.g. React, Spring Boot, PostgreSQL"
+                                                />
+                                                <button
+                                                    data-tooltip="ADMIN_COMMON_ADD"
+                                                    onClick={addSkill}
+                                                    className="shrink-0 px-4 py-2 border border-[var(--os-border)] rounded-xl text-sm hover:bg-orange-500/10 transition cursor-pointer"
+                                                >
+                                                    Add
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </Field>
+                                </>
+                            )}
+
+                            {/* ══════════ ACADEMIC FORM ══════════ */}
+                            {form.academic && (
+                                <>
+                                    {/* Level */}
+                                    <Field label="Level" hint="Select a level or choose Other to type a custom one.">
+                                        <div className="space-y-2">
+                                            {/* preset options as pill buttons */}
+                                            <div className="flex flex-wrap gap-2">
+                                                {LEVEL_OPTIONS.map((opt) => {
+                                                    const isOther = opt === "Other";
+                                                    const isActive = isOther
+                                                        ? levelIsCustom
+                                                        : !levelIsCustom && form.level === opt;
+                                                    return (
+                                                        <button
+                                                            key={opt}
+                                                            type="button"
+                                                            data-tooltip="ADMIN_EXP_LEVEL"
+                                                            onClick={() => handleLevelSelect(isOther ? "__custom__" : opt)}
+                                                            className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all cursor-pointer
+                                                                ${isActive
+                                                                    ? "bg-orange-500/20 border-orange-500/50 text-orange-400"
+                                                                    : "bg-[var(--os-bg)]/30 border-[var(--os-border)] opacity-60 hover:opacity-100 hover:border-orange-500/30"
+                                                                }`}
+                                                        >
+                                                            {opt}
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+
+                                            {/* custom input shown when "Other" is selected */}
+                                            {levelIsCustom && (
+                                                <input
+                                                    data-tooltip="ADMIN_EXP_LEVEL_CUSTOM"
+                                                    value={form.level || ""}
+                                                    onChange={(e) => setForm((f) => ({ ...f, level: e.target.value }))}
+                                                    className={inputCls}
+                                                    placeholder="Type your level (e.g. Exchange Program)"
+                                                    autoFocus
+                                                />
+                                            )}
+                                        </div>
+                                    </Field>
+
+                                    {/* Institution + Location */}
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                        <Field label="Institution Name" required error={errorFields.has("institute")}>
+                                            <input
+                                                data-tooltip="ADMIN_EXP_INSTITUTION"
+                                                value={form.institute || ""}
+                                                onChange={(e) => setAcadField("institute", e.target.value)}
+                                                className={`${inputCls} ${errorFields.has("institute") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
+                                                placeholder="IIT Delhi, Stanford, MIT..."
+                                            />
+                                        </Field>
+
+                                        <Field label="Location">
+                                            <div className="relative">
+                                                <MapPin size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 opacity-40" />
+                                                <input
+                                                    data-tooltip="ADMIN_EXP_LOCATION"
+                                                    value={form.location || ""}
+                                                    onChange={(e) => setAcadField("location", e.target.value)}
+                                                    className={`${inputCls} pl-9`}
+                                                    placeholder="Hyderabad, Telangana, India"
+                                                />
+                                            </div>
+                                        </Field>
+                                    </div>
+
+                                    {/* Degree */}
+                                    <Field label="Degree / Program" required error={errorFields.has("degree")}>
+                                        <input
+                                            data-tooltip="ADMIN_EXP_DEGREE"
+                                            value={form.degree || ""}
+                                            onChange={(e) => setAcadField("degree", e.target.value)}
+                                            className={`${inputCls} ${errorFields.has("degree") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
+                                            placeholder="Bachelor of Computer Science Engineering"
+                                        />
+                                    </Field>
+
+                                    {/* Duration */}
+                                    <Field label="Duration">
+                                        <input
+                                            data-tooltip="ADMIN_EXP_ACADEMIC_DURATION"
+                                            value={form.duration}
+                                            onChange={(e) => setForm((f) => ({ ...f, duration: e.target.value }))}
+                                            className={inputCls}
+                                            placeholder="2019 – 2023"
+                                        />
+                                    </Field>
+
+                                    {/* Score label + value */}
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                        <Field label="Score Label">
+                                            <div className="space-y-2">
+                                                {/* preset score label pills */}
+                                                <div className="flex flex-wrap gap-2">
+                                                    {SCORE_LABEL_OPTIONS.map((opt) => (
+                                                        <button
+                                                            key={opt}
+                                                            type="button"
+                                                            data-tooltip="ADMIN_EXP_SCORE_LABEL"
+                                                            onClick={() => setForm((f) => ({ ...f, scoreLabel: f.scoreLabel === opt ? "" : opt }))}
+                                                            className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all cursor-pointer
+                                                                ${form.scoreLabel === opt
+                                                                    ? "bg-orange-500/20 border-orange-500/50 text-orange-400"
+                                                                    : "bg-[var(--os-bg)]/30 border-[var(--os-border)] opacity-60 hover:opacity-100 hover:border-orange-500/30"
+                                                                }`}
+                                                        >
+                                                            {opt}
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                                {/* or type a custom one */}
+                                                <input
+                                                    data-tooltip="ADMIN_EXP_SCORE_LABEL_CUSTOM"
+                                                    value={form.scoreLabel || ""}
+                                                    onChange={(e) => setForm((f) => ({ ...f, scoreLabel: e.target.value }))}
+                                                    className={inputCls}
+                                                    placeholder="Or type custom label..."
+                                                />
+                                            </div>
+                                        </Field>
+
+                                        <Field label="Score Value">
+                                            <input
+                                                data-tooltip="ADMIN_EXP_SCORE_VALUE"
+                                                value={form.scoreValue || ""}
+                                                onChange={(e) => setForm((f) => ({ ...f, scoreValue: e.target.value }))}
+                                                className={inputCls}
+                                                placeholder="8.3 / 10, 94%, A+"
+                                            />
+                                        </Field>
+                                    </div>
+                                </>
+                            )}
+
+                            {/* ── Save / Cancel — shared ────────────────────── */}
+                            <div className="flex flex-wrap gap-3 pt-2">
+                                <motion.button
+                                    data-tooltip="ADMIN_EXP_SAVE"
+                                    whileTap={{ scale: 0.95 }}
+                                    onClick={handleSave}
+                                    disabled={saving}
+                                    className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] font-medium hover:opacity-85 cursor-pointer disabled:opacity-50"
+                                >
+                                    <Save size={16} />
+                                    {saving ? "Saving..." : "Save Entry"}
+                                </motion.button>
+                                <button
+                                    data-tooltip="ADMIN_COMMON_CANCEL"
+                                    onClick={closeForm}
+                                    className="px-6 py-2.5 rounded-xl border border-[var(--os-border)] text-sm hover:bg-[var(--os-hover)]/30 transition cursor-pointer"
+                                >
+                                    Cancel
+                                </button>
+                            </div>
+                        </motion.div>
+
+                    ) : (
+                        /* ─────────── LIST ─────────── */
+                        <motion.div
+                            key="list"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            className="space-y-4"
+                        >
+                            {visibleEntries.length === 0 ? (
+                                <div className="flex flex-col items-center justify-center py-20 border border-dashed border-[var(--os-border)] rounded-2xl opacity-40 italic text-sm gap-2">
+                                    {activeTab === "professional"
+                                        ? "No professional experience yet."
+                                        : "No academic entries yet."
+                                    }
+                                </div>
+                            ) : (
+                                visibleEntries.map((entry) => (
+                                    <EntryCard
+                                        key={entry.id}
+                                        entry={entry}
+                                        onEdit={() => openEdit(entry)}
+                                        onDelete={() => handleDelete(entry.id)}
+                                    />
+                                ))
+                            )}
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+            </div>
+        </div>
+    );
+}
+
+// ─── Tab Button ────────────────────────────────────────────────────────────────
+function TabBtn({
+    active, onClick, icon, label, count, ...props
+}: {
+    active: boolean; onClick: () => void;
+    icon: React.ReactNode; label: string; count: number;
+    [key: string]: any;
+}) {
+    return (
+        <button
+            onClick={onClick}
+            {...props}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer
+                ${active
+                    ? "bg-[var(--os-text)] text-[var(--os-bg)]"
+                    : "hover:bg-[var(--os-hover)]/50 opacity-60 hover:opacity-100"
+                }`}
+        >
+            {icon}
+            {label}
+            <span className={`text-[11px] px-1.5 py-0.5 rounded-full
+                ${active ? "bg-[var(--os-bg)]/20" : "bg-[var(--os-hover)]"}`}
+            >
+                {count}
+            </span>
+        </button>
+    );
+}
+
+// ─── Entry Card ────────────────────────────────────────────────────────────────
+function EntryCard({
+    entry, onEdit, onDelete,
+}: {
+    entry: FormState; onEdit: () => void; onDelete: () => void;
+}) {
+    const [expanded, setExpanded] = useState(false);
+
+    const hasDetails =
+        !entry.academic && (
+            (entry.responsibilities?.length ?? 0) > 0 ||
+            (entry.achievements?.length ?? 0) > 0
+        );
+
+    // For academic cards, use dedicated fields with fallback to DTO fields
+    const displayName = entry.academic
+        ? (entry.institute || entry.company)
+        : entry.company;
+
+    const displayRole = entry.academic
+        ? (entry.degree || entry.roleTitle)
+        : entry.roleTitle;
+
+    return (
+        <motion.div
+            layout
+            className="rounded-2xl border border-[var(--os-border)] bg-[var(--os-hover)]/10 overflow-hidden group"
+        >
+            <div className="flex items-center gap-4 p-4 sm:p-5">
+
+                <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0
+                    ${entry.academic
+                        ? "bg-orange-500/15 text-orange-400"
+                        : "bg-orange-500/15 text-orange-400"
+                    }`}
+                >
+                    {entry.academic ? <GraduationCap size={22} /> : <Briefcase size={22} />}
+                </div>
+
+                <div className="flex-1 min-w-0 space-y-0.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-semibold text-[15px] truncate">{displayName}</h3>
+                        {entry.academic && entry.level && (
+                            <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-orange-500/15 text-orange-400 border border-orange-500/20 shrink-0">
+                                {entry.level}
+                            </span>
+                        )}
+                        {!entry.academic && entry.current && (
+                            <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-orange-500/15 text-orange-400 border border-orange-500/20 shrink-0">
+                                Active
+                            </span>
+                        )}
+                    </div>
+                    <p className="text-sm opacity-65">{displayRole}</p>
+
+                    {/* academic: show location + score inline */}
+                    {entry.academic && (
+                        <div className="flex flex-wrap items-center gap-3 pt-0.5">
+                            {entry.location && (
+                                <span className="flex items-center gap-1 text-xs opacity-40">
+                                    <MapPin size={11} /> {entry.location}
+                                </span>
+                            )}
+                            {entry.scoreLabel && entry.scoreValue && (
+                                <span className="text-xs opacity-50">
+                                    {entry.scoreLabel}: <span className="font-medium opacity-80">{entry.scoreValue}</span>
+                                </span>
+                            )}
+                        </div>
+                    )}
+
+                    {entry.duration && <p className="text-xs opacity-40">{entry.duration}</p>}
+
+                    {/* skills — professional only */}
+                    {!entry.academic && entry.skills && entry.skills.length > 0 && (
+                        <div className="flex flex-wrap gap-1 pt-1">
+                            {entry.skills.slice(0, 5).map((s) => (
+                                <span key={s} className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--os-accent)]/10 text-[var(--os-accent)] border border-[var(--os-accent)]/20">
+                                    {s}
+                                </span>
+                            ))}
+                            {entry.skills.length > 5 && (
+                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--os-hover)] opacity-50">
+                                    +{entry.skills.length - 5}
+                                </span>
+                            )}
+                        </div>
+                    )}
+                </div>
+
+                <div className="flex items-center gap-1 shrink-0 lg:opacity-0 group-hover:opacity-100 transition-opacity">
+                    {hasDetails && (
+                        <button
+                            data-tooltip={expanded ? "ADMIN_COMMON_COLLAPSE" : "ADMIN_COMMON_EXPAND"}
+                            onClick={() => setExpanded((v) => !v)}
+                            className="p-2 rounded-lg hover:bg-[var(--os-hover)] opacity-60 hover:opacity-100 transition cursor-pointer"
+                        >
+                            {expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                        </button>
+                    )}
+                    <button
+                        data-tooltip="ADMIN_EXP_EDIT"
+                        onClick={onEdit}
+                        className="p-2 rounded-lg hover:bg-[var(--os-hover)] text-indigo-400 cursor-pointer"
+                    >
+                        <Edit2 size={16} />
+                    </button>
+                    <button
+                        data-tooltip="ADMIN_EXP_DELETE"
+                        onClick={onDelete}
+                        className="p-2 rounded-lg hover:bg-red-500/15 text-red-400 cursor-pointer"
+                    >
+                        <Trash2 size={16} />
+                    </button>
+                </div>
+            </div>
+
+            {/* Expandable — professional only */}
+            <AnimatePresence>
+                {expanded && hasDetails && (
+                    <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="border-t border-[var(--os-border)]/40 px-5 py-4 space-y-4 text-sm"
+                    >
+                        {entry.responsibilities && entry.responsibilities.length > 0 && (
+                            <div className="space-y-1.5">
+                                <p className="text-[11px] uppercase tracking-wider opacity-40">Responsibilities</p>
+                                <ul className="space-y-1">
+                                    {entry.responsibilities.map((r, i) => (
+                                        <li key={i} className="flex gap-2 opacity-70 text-[13px]">
+                                            <span className="mt-1.5 w-1 h-1 rounded-full bg-current shrink-0" />
+                                            {r}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+                        {entry.achievements && entry.achievements.length > 0 && (
+                            <div className="space-y-1.5">
+                                <p className="text-[11px] uppercase tracking-wider opacity-40">Achievements</p>
+                                <ul className="space-y-1">
+                                    {entry.achievements.map((a, i) => (
+                                        <li key={i} className="flex gap-2 opacity-70 text-[13px]">
+                                            <span className="text-[var(--os-accent)] shrink-0">★</span>
+                                            {a}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+                    </motion.div>
+                )}
             </AnimatePresence>
+        </motion.div>
+    );
+}
+
+// ─── Field Wrapper ─────────────────────────────────────────────────────────────
+function Field({
+    label, hint, required, error, children,
+}: {
+    label: string; hint?: string; required?: boolean; error?: boolean; children: React.ReactNode;
+}) {
+    return (
+        <div className="space-y-2">
+            <label className={`text-sm font-medium uppercase tracking-wider flex items-center gap-1.5 transition-colors
+                ${error ? "text-red-400 opacity-100" : "opacity-70"}`}
+            >
+                {label}
+                {required && (
+                    <span className={`opacity-100 ${error ? "text-red-500" : "text-red-600"}`}>*</span>
+                )}
+            </label>
+            {children}
+            {hint && <p className="text-[12px] opacity-40">{hint}</p>}
         </div>
     );
 }

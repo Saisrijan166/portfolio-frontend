@@ -21,7 +21,7 @@ export const ADMIN_HEADERS = {
     },
     RESUME: {
         title: "Resume Management",
-        subtitle: "Update your resume document and metadata",
+        subtitle: "Update your resume document",
     },
     SKILLS: {
         title: "Skill Matrix",

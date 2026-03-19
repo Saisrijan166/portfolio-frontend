@@ -1,8 +1,7 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
 import { useAuthStore } from "@/store/useAuthStore";
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL;
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -12,16 +11,19 @@ export const apiClient = axios.create({
   },
 });
 
-/**
- * REQUEST INTERCEPTOR
- * Automatically attach access token
- */
+function isPublicOrAuthRoute(url: string | undefined): boolean {
+  if (!url) return false;
+  return url.includes("/api/public/") || url.includes("/api/auth/");
+}
+
 apiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     const token = useAuthStore.getState().accessToken;
 
-    if (token && config.headers) {
+    if (!isPublicOrAuthRoute(config.url) && token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
+    } else if (config.headers?.Authorization) {
+      delete config.headers.Authorization;
     }
 
     return config;
@@ -30,52 +32,50 @@ apiClient.interceptors.request.use(
 );
 
 let isRefreshing = false;
-let failedQueue: any[] = [];
+let failedQueue: Array<{
+  resolve: (token: string) => void;
+  reject: (error: unknown) => void;
+}> = [];
 
-const processQueue = (error: any, token: string | null = null) => {
+const processQueue = (error: unknown, token: string | null = null) => {
   failedQueue.forEach((prom) => {
-    if (error) {
+    if (error || !token) {
       prom.reject(error);
     } else {
       prom.resolve(token);
     }
   });
-
   failedQueue = [];
 };
 
-/**
- * RESPONSE INTERCEPTOR
- * Handles:
- * - token expiration
- * - refresh token flow
- */
 apiClient.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
-    const originalRequest: any = error.config;
+    const originalRequest = error.config as InternalAxiosRequestConfig & {
+      _retry?: boolean;
+    };
 
     if (!error.response) {
       return Promise.reject(error);
     }
 
-    /**
-     * ACCESS TOKEN EXPIRED
-     * Backend returns 401 or 403 when token is invalid/expired
-     */
-    if ((error.response.status === 401 || error.response.status === 403) && !originalRequest._retry) {
+    if (isPublicOrAuthRoute(originalRequest?.url)) {
+      return Promise.reject(error);
+    }
 
+    if (
+      (error.response.status === 401 || error.response.status === 403) &&
+      !originalRequest?._retry
+    ) {
       if (isRefreshing) {
-        return new Promise(function (resolve, reject) {
+        return new Promise<string>((resolve, reject) => {
           failedQueue.push({ resolve, reject });
         })
           .then((token) => {
-            originalRequest.headers.Authorization = "Bearer " + token;
+            originalRequest.headers.Authorization = `Bearer ${token}`;
             return apiClient(originalRequest);
           })
-          .catch((err) => {
-            return Promise.reject(err);
-          });
+          .catch((refreshError) => Promise.reject(refreshError));
       }
 
       originalRequest._retry = true;
@@ -83,29 +83,32 @@ apiClient.interceptors.response.use(
 
       try {
         const refreshToken = useAuthStore.getState().refreshToken;
-
         if (!refreshToken) {
           throw new Error("No refresh token");
         }
 
-        const response = await axios.post(
+        const refreshResponse = await axios.post(
           `${API_BASE_URL}/api/auth/refresh`,
-          { refreshToken }
+          { refreshToken },
+          {
+            withCredentials: true,
+            headers: {
+              "Content-Type": "application/json",
+            },
+          }
+        );
+        const refreshed = refreshResponse.data?.data ?? refreshResponse.data;
+        useAuthStore.getState().setTokens(
+          refreshed.accessToken,
+          refreshed.refreshToken
         );
 
-        const { accessToken } = response.data;
+        processQueue(null, refreshed.accessToken);
+        originalRequest.headers.Authorization = `Bearer ${refreshed.accessToken}`;
 
-        useAuthStore.getState().setAccessToken(accessToken);
-
-        processQueue(null, accessToken);
-
-        originalRequest.headers.Authorization = `Bearer ${accessToken}`;
         return apiClient(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError, null);
-        /**
-         * REFRESH FAILED → FORCE LOGOUT
-         */
         useAuthStore.getState().logout();
 
         if (typeof window !== "undefined") {

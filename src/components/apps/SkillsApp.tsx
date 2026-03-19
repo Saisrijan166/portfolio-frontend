@@ -6,7 +6,9 @@ import { memo, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { AppActions } from "@/components/system/AppActions";
 import { skillsContent } from "@/data/portfolioContent/skillsContent";
-import { apiClient } from "@/lib/apiClient";
+import { getApiErrorMessage, publicPortfolioApi } from "@/lib/api";
+import { getUsername } from "@/lib/username";
+
 import { SkillDto } from "@/lib/portfolio.types";
 
 const LEVEL_MAP: Record<number, string> = {
@@ -30,15 +32,10 @@ function SkillsApp() {
   async function loadSkills() {
     try {
       setLoading(true);
-      const username = window.location.hostname.split(".")[0] === "www"
-        ? "default"
-        : window.location.hostname.split(".")[0];
-
-      const res = await apiClient.get(`/api/public/portfolio/${username}/skills`);
-      const apiData = res?.data || res;
-      setSkills(apiData?.data || apiData || []);
-    } catch (err) {
-      console.error("Failed to load skills", err);
+      const username = getUsername();
+      setSkills((await publicPortfolioApi.getSkills(username)) ?? []);
+    } catch (err: unknown) {
+      console.error(getApiErrorMessage(err, "Failed to load skills"));
       setError(true);
     } finally {
       setLoading(false);

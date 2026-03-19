@@ -15,7 +15,7 @@ import {
     Trash2,
 } from "lucide-react";
 
-import { apiClient } from "@/lib/apiClient";
+import { adminPortfolioApi, getApiErrorMessage } from "@/lib/api";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
 
@@ -61,23 +61,21 @@ export default function AboutAdminApp() {
         try {
             setLoading(true);
 
-            const res = await apiClient.get("/api/me/profile");
-
-            const data = res?.data || res;
+            const data = await adminPortfolioApi.getProfile();
 
             setAboutData({
-                name: data.name || "",
-                roleTitle: data.roleTitle || "",
-                bio: data.bio || "",
-                about: data.about ? data.about.join("\n\n") : "",
-                image: data.image || "",
-                location: data.location || "",
-                availability: data.availability || "",
-                experienceYears: data.experienceYears || "",
-                principles: data.principles || [],
+                name: data?.name || "",
+                roleTitle: data?.roleTitle || "",
+                bio: data?.bio || "",
+                about: data?.about ? data.about.join("\n\n") : "",
+                image: data?.image || "",
+                location: data?.location || "",
+                availability: data?.availability || "",
+                experienceYears: data?.experienceYears || "",
+                principles: data?.principles || [],
             });
         } catch (err) {
-            console.error("Failed loading about settings", err);
+            notify.error(getApiErrorMessage(err, "Failed loading about settings"));
         } finally {
             setLoading(false);
         }
@@ -139,13 +137,11 @@ export default function AboutAdminApp() {
                     : [],
             };
 
-            await apiClient.put("/api/me/profile", payload);
+            await adminPortfolioApi.updateProfile(payload);
 
             notify.success("About settings updated successfully");
-        } catch (err) {
-            console.error(err);
-
-            notify.error("Failed to update about settings");
+        } catch (err: unknown) {
+            notify.error(getApiErrorMessage(err, "Failed to update about settings"));
         } finally {
             setSaving(false);
         }

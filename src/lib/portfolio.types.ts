@@ -3,12 +3,14 @@
 export interface PortfolioResponse {
     username: string;
     profile: ProfileDto | null;
-    projects: ProjectDto[];
-    experiences: ExperienceDto[];
-    skills: SkillDto[];
-    educations: EducationDto[];
+    projects?: ProjectDto[];
+    experiences?: ExperienceDto[];
+    skills?: SkillDto[];
+    educations?: EducationDto[];
     resume: ResumeDto | null;
     contact: ContactDto | null;
+    projectCount?: number;
+    experienceCount?: number;
 }
 
 export interface ProfileDto {
@@ -82,10 +84,8 @@ export interface SkillDto {
     id?: number;
     domain: string;
     name: string;
-    // ✅ FIX: Backend stores/returns level as String ("0","1","2","3","4")
-    // We keep number in frontend but must parse on receipt
     level: number;
-    isMetaSkill: boolean;          // backend: isMetaSkill → serialized as "metaSkill"
+    isMetaSkill: boolean;
     metaDescription?: string | null;
 }
 

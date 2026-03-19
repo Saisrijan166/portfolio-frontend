@@ -8,7 +8,9 @@ import { AppActions } from "@/components/system/AppActions";
 import { contactContent } from "@/data/portfolioContent/contactContent";
 import { EmailComposer } from "@/components/system/EmailComposer";
 import { useWindowManager } from "@/lib/windowManager";
-import { apiClient } from "@/lib/apiClient";
+import { getApiErrorMessage, publicPortfolioApi } from "@/lib/api";
+import { getUsername } from "@/lib/username";
+
 import { ContactDto } from "@/lib/portfolio.types";
 import {
   Linkedin,
@@ -104,15 +106,10 @@ function ContactApp() {
   async function loadContact() {
     try {
       setLoading(true);
-      const username = window.location.hostname.split(".")[0] === "www"
-        ? "default"
-        : window.location.hostname.split(".")[0];
-
-      const res = await apiClient.get(`/api/public/portfolio/${username}/contact`);
-      const apiData = res?.data || res;
-      setContactData(apiData?.data || apiData || null);
-    } catch (err) {
-      console.error("Failed to load contact", err);
+      const username = getUsername();
+      setContactData(await publicPortfolioApi.getContact(username));
+    } catch (err: unknown) {
+      console.error(getApiErrorMessage(err, "Failed to load contact"));
       setError(true);
     } finally {
       setLoading(false);

@@ -13,7 +13,7 @@ import {
     Save,
 } from "lucide-react";
 
-import { apiClient } from "@/lib/apiClient";
+import { adminPortfolioApi, getApiErrorMessage } from "@/lib/api";
 import { SkillDto } from "@/lib/portfolio.types";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
@@ -35,7 +35,7 @@ const DOMAIN_SUGGESTIONS = [
 const emptySkill = (): SkillDto => ({
     name: "",
     domain: "",
-    level: 0,
+    level: 1,
     isMetaSkill: false,
     metaDescription: "",
 });
@@ -58,11 +58,9 @@ export default function SkillsAdminApp() {
     async function fetchSkills() {
         try {
             setLoading(true);
-            const res = await apiClient.get("/api/me/skills");
-            const data = res?.data || res;
-            setSkills(data?.data || data || []);
-        } catch {
-            notify.error("Failed to load skills");
+            setSkills(await adminPortfolioApi.getSkills());
+        } catch (err: unknown) {
+            notify.error(getApiErrorMessage(err, "Failed to load skills"));
         } finally {
             setLoading(false);
         }
@@ -85,18 +83,17 @@ export default function SkillsAdminApp() {
         try {
             setSaving(true);
             if (payload.id) {
-                await apiClient.put(`/api/me/skills/${payload.id}`, payload);
-                setSkills((prev) => prev.map((s) => (s.id === payload.id ? payload : s)));
+                const updated = await adminPortfolioApi.updateSkill(payload.id, payload);
+                setSkills((prev) => prev.map((s) => (s.id === payload.id ? updated : s)));
                 notify.success("Skill updated");
             } else {
-                const res = await apiClient.post("/api/me/skills", payload);
-                const created = res?.data?.data || res?.data || { ...payload, id: Date.now().toString() };
+                const created = await adminPortfolioApi.createSkill(payload);
                 setSkills((prev) => [...prev, created]);
                 notify.success("Skill added");
             }
             closeForm();
-        } catch {
-            notify.error("Failed to save skill");
+        } catch (err: unknown) {
+            notify.error(getApiErrorMessage(err, "Failed to save skill"));
         } finally {
             setSaving(false);
         }
@@ -106,11 +103,11 @@ export default function SkillsAdminApp() {
         if (!id) return;
         if (!confirm("Delete this skill?")) return;
         try {
-            await apiClient.delete(`/api/me/skills/${id}`);
+            await adminPortfolioApi.deleteSkill(id);
             setSkills((prev) => prev.filter((s) => String(s.id) !== String(id)));
             notify.success("Skill deleted");
-        } catch {
-            notify.error("Failed to delete skill");
+        } catch (err: unknown) {
+            notify.error(getApiErrorMessage(err, "Failed to delete skill"));
         }
     }
 
@@ -320,7 +317,7 @@ export default function SkillsAdminApp() {
                                             </span>
                                         </div>
                                         <p className="text-[12px] opacity-50 leading-relaxed px-1">
-                                            Non-technical skill like "Problem Solving" or "Leadership"?<br></br>
+                                            Non-technical skill like &quot;Problem Solving&quot; or &quot;Leadership&quot;?<br />
                                             Fill this field, it will be auto-categorised as a Meta Skill
                                             and shown in the dedicated section on the viewer.
                                         </p>
@@ -434,9 +431,9 @@ export default function SkillsAdminApp() {
 
 // ─── Section Label ─────────────────────────────────────────────────────────────
 function SectionLabel({
-    icon, label, count, color,
+    icon, label, count,
 }: {
-    icon: React.ReactNode; label: string; count: number; color: "accent" | "indigo";
+    icon: React.ReactNode; label: string; count: number;
 }) {
     return (
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] pl-0.5 text-orange-400">

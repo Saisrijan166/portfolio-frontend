@@ -19,7 +19,7 @@ import {
     ChevronUp,
 } from "lucide-react";
 
-import { apiClient } from "@/lib/apiClient";
+import { adminPortfolioApi, getApiErrorMessage } from "@/lib/api";
 import { ProjectDto } from "@/lib/portfolio.types";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
@@ -65,11 +65,9 @@ export default function ProjectsAdminApp() {
     async function fetchProjects() {
         try {
             setLoading(true);
-            const res = await apiClient.get("/api/me/projects");
-            const data = res?.data || res;
-            setProjects(data?.data || data || []);
-        } catch {
-            notify.error("Failed to load projects");
+            setProjects(await adminPortfolioApi.getProjects());
+        } catch (err: unknown) {
+            notify.error(getApiErrorMessage(err, "Failed to load projects"));
         } finally {
             setLoading(false);
         }
@@ -90,18 +88,17 @@ export default function ProjectsAdminApp() {
         try {
             setSaving(true);
             if (form.id) {
-                await apiClient.put(`/api/me/projects/${form.id}`, form);
-                setProjects((prev) => prev.map((p) => (p.id === form.id ? form : p)));
+                const updated = await adminPortfolioApi.updateProject(form.id, form);
+                setProjects((prev) => prev.map((p) => (p.id === form.id ? updated : p)));
                 notify.success("Project updated");
             } else {
-                const res = await apiClient.post("/api/me/projects", form);
-                const created = res?.data?.data || res?.data || { ...form, id: Date.now().toString() };
+                const created = await adminPortfolioApi.createProject(form);
                 setProjects((prev) => [...prev, created]);
                 notify.success("Project added");
             }
             closeForm();
-        } catch {
-            notify.error("Failed to save project");
+        } catch (err: unknown) {
+            notify.error(getApiErrorMessage(err, "Failed to save project"));
         } finally {
             setSaving(false);
         }
@@ -111,11 +108,11 @@ export default function ProjectsAdminApp() {
         if (!id) return;
         if (!confirm("Delete this project?")) return;
         try {
-            await apiClient.delete(`/api/me/projects/${id}`);
+            await adminPortfolioApi.deleteProject(id);
             setProjects((prev) => prev.filter((p) => String(p.id) !== String(id)));
             notify.success("Project deleted");
-        } catch {
-            notify.error("Failed to delete project");
+        } catch (err: unknown) {
+            notify.error(getApiErrorMessage(err, "Failed to delete project"));
         }
     }
 

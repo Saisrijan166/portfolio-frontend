@@ -8,7 +8,9 @@ import { AppActions } from "@/components/system/AppActions";
 import { experienceContent } from "@/data/portfolioContent/experienceContent";
 import ExperienceTimelineGraph from "@/components/apps/experience/ExperienceTimelineGraph";
 import { AcademicJourney } from "@/components/apps/experience/AcademicJourney";
-import { apiClient } from "@/lib/apiClient";
+import { getApiErrorMessage, publicPortfolioApi } from "@/lib/api";
+import { getUsername } from "@/lib/username";
+
 
 type ExperienceData = {
   id?: string;
@@ -50,18 +52,10 @@ export default function ExperienceApp() {
   async function loadExperience() {
     try {
       setLoading(true);
-      const username =
-        window.location.hostname.split(".")[0] === "www"
-          ? "default"
-          : window.location.hostname.split(".")[0];
-
-      const res = await apiClient.get(
-        `/api/public/portfolio/${username}/experience`
-      );
-      const data = res?.data || res;
-      setExperiences(data?.data || data || []);
-    } catch (err) {
-      console.error("Failed loading experience content", err);
+      const username = getUsername();
+      setExperiences((await publicPortfolioApi.getExperience(username)) ?? []);
+    } catch (err: unknown) {
+      console.error(getApiErrorMessage(err, "Failed loading experience content"));
       setError(true);
     } finally {
       setLoading(false);
@@ -86,7 +80,7 @@ export default function ExperienceApp() {
   const academicExperiences = experiences.filter((e) => e.academic);
 
   // Sort by start year (descending), putting current roles first
-  const sortedExperiences = [...professionalExperiences].sort((a: any, b: any) => {
+  const sortedExperiences = [...professionalExperiences].sort((a, b) => {
     if (a.current && !b.current) return -1;
     if (!a.current && b.current) return 1;
     // Fallback to startYear descending
@@ -107,7 +101,7 @@ export default function ExperienceApp() {
       </header>
 
       <ul className="space-y-5">
-        {sortedExperiences.map((entry: any, index: number) => (
+        {sortedExperiences.map((entry, index) => (
           <li
             key={index}
             data-tooltip={expandedIndex !== index ? (entry.current ? "CURR_POS" : "MORE_DETAILS") : ""}

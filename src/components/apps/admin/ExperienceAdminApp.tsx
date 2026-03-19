@@ -17,7 +17,7 @@ import {
     MapPin,
 } from "lucide-react";
 
-import { apiClient } from "@/lib/apiClient";
+import { adminPortfolioApi, getApiErrorMessage } from "@/lib/api";
 import { ExperienceDto } from "@/lib/portfolio.types";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
@@ -86,9 +86,6 @@ const emptyAcademic = (): FormState => ({
 const inputCls =
     "w-full bg-[var(--os-hover)]/30 border border-[var(--os-border)] rounded-xl px-4 py-2.5 outline-none focus:border-orange-500 transition-all text-sm";
 
-const selectCls =
-    "w-full bg-[var(--os-hover)]/30 border border-[var(--os-border)] rounded-xl px-4 py-2.5 outline-none focus:border-orange-500 transition-all text-sm cursor-pointer";
-
 type Tab = "professional" | "academic";
 
 // ─── Main ──────────────────────────────────────────────────────────────────────
@@ -115,11 +112,9 @@ export default function ExperienceAdminApp() {
     async function fetchEntries() {
         try {
             setLoading(true);
-            const res = await apiClient.get("/api/me/experience");
-            const data = res?.data || res;
-            setEntries(data?.data || data || []);
-        } catch {
-            notify.error("Failed to load experience records");
+            setEntries(await adminPortfolioApi.getExperience());
+        } catch (err: unknown) {
+            notify.error(getApiErrorMessage(err, "Failed to load experience records"));
         } finally {
             setLoading(false);
         }
@@ -162,21 +157,19 @@ export default function ExperienceAdminApp() {
                 : form;
 
             if (payload.id) {
-                await apiClient.put(`/api/me/experience/${payload.id}`, payload);
+                const updated = await adminPortfolioApi.updateExperience(payload.id, payload);
                 setEntries((prev) =>
-                    prev.map((e) => (e.id === payload.id ? payload : e))
+                    prev.map((e) => (e.id === payload.id ? updated : e))
                 );
                 notify.success(form.academic ? "Education updated" : "Experience updated");
             } else {
-                const res = await apiClient.post("/api/me/experience", payload);
-                const created =
-                    res?.data?.data || res?.data || { ...payload, id: Date.now().toString() };
+                const created = await adminPortfolioApi.createExperience(payload);
                 setEntries((prev) => [...prev, created]);
                 notify.success(form.academic ? "Education added" : "Experience added");
             }
             closeForm();
-        } catch {
-            notify.error("Failed to save entry");
+        } catch (err: unknown) {
+            notify.error(getApiErrorMessage(err, "Failed to save entry"));
         } finally {
             setSaving(false);
         }
@@ -186,11 +179,11 @@ export default function ExperienceAdminApp() {
         if (!id) return;
         if (!confirm("Delete this entry?")) return;
         try {
-            await apiClient.delete(`/api/me/experience/${id}`);
+            await adminPortfolioApi.deleteExperience(id);
             setEntries((prev) => prev.filter((e) => String(e.id) !== String(id)));
             notify.success("Entry deleted");
-        } catch {
-            notify.error("Failed to delete entry");
+        } catch (err: unknown) {
+            notify.error(getApiErrorMessage(err, "Failed to delete entry"));
         }
     }
 
@@ -766,7 +759,7 @@ function TabBtn({
 }: {
     active: boolean; onClick: () => void;
     icon: React.ReactNode; label: string; count: number;
-    [key: string]: any;
+    [key: string]: string | number | boolean | React.ReactNode | (() => void);
 }) {
     return (
         <button

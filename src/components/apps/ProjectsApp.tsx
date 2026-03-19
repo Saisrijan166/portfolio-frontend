@@ -11,7 +11,10 @@ import { useDeviceType } from "@/hooks/useDeviceType";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu } from "lucide-react";
 import { showFirstTimeTip } from "@/lib/notifyHelpers";
-import { apiClient } from "@/lib/apiClient";
+import { getApiErrorMessage, publicPortfolioApi } from "@/lib/api";
+import { getUsername } from "@/lib/username";
+import { ProjectDto } from "@/lib/portfolio.types";
+
 
 export default function ProjectsApp() {
   const { isMobile } = useDeviceType();
@@ -40,16 +43,11 @@ export default function ProjectsApp() {
   async function loadProjects() {
     try {
       setLoading(true);
-      const username = window.location.hostname.split(".")[0] === "www"
-        ? "default"
-        : window.location.hostname.split(".")[0];
-
-      const res = await apiClient.get(`/api/public/portfolio/${username}/projects`);
-      const apiData = res?.data || res;
-      const rawProjects = apiData?.data || apiData || [];
+      const username = getUsername();
+      const rawProjects = (await publicPortfolioApi.getProjects(username)) ?? [];
 
       // Map ProjectDto to ProjectItem structure
-      const mappedProjects: ProjectItem[] = rawProjects.map((p: any) => ({
+      const mappedProjects: ProjectItem[] = rawProjects.map((p: ProjectDto) => ({
         id: String(p.id),
         name: p.name,
         type: p.type,
@@ -70,8 +68,8 @@ export default function ProjectsApp() {
       }));
 
       setData(mappedProjects);
-    } catch (err) {
-      console.error("Failed to load projects", err);
+    } catch (err: unknown) {
+      console.error(getApiErrorMessage(err, "Failed to load projects"));
       setError(true);
     } finally {
       setLoading(false);

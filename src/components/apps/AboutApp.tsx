@@ -10,7 +10,9 @@ import { AppActions } from "@/components/system/AppActions";
 import { aboutContent } from "@/data/portfolioContent/aboutContent";
 import { useWindowManager } from "@/lib/windowManager";
 import { useDeviceType } from "@/hooks/useDeviceType";
-import { apiClient } from "@/lib/apiClient";
+import { getApiErrorMessage, publicPortfolioApi } from "@/lib/api";
+import { getUsername } from "@/lib/username";
+
 
 type Principle = {
   title: string;
@@ -27,13 +29,6 @@ type AboutData = {
   experienceYears?: string;
   about?: string[];
   principles?: Principle[];
-};
-
-type ApiResponse = {
-  success: boolean;
-  data?: {
-    profile: AboutData;
-  };
 };
 
 const ICONS = {
@@ -63,20 +58,13 @@ export default function AboutApp() {
     try {
       setLoading(true);
 
-      const username =
-        window.location.hostname.split(".")[0] === "www"
-          ? "default"
-          : window.location.hostname.split(".")[0];
+      const username = getUsername();
 
-      const res = await apiClient.get<ApiResponse>(
-        `/api/public/portfolio/${username}/profile`
-      );
 
-      const data = res?.data || res;
-
-      setAboutData(data?.data?.profile || null);
-    } catch (err) {
-      console.error("Failed loading about content", err);
+      const profile = await publicPortfolioApi.getProfile(username);
+      setAboutData(profile);
+    } catch (err: unknown) {
+      console.error(getApiErrorMessage(err, "Failed loading about content"));
       setError(true);
     } finally {
       setLoading(false);

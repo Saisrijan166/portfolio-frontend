@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useAuthStore } from "@/store/useAuthStore";
-import { apiClient } from "@/lib/apiClient";
+import { authApi, getApiErrorMessage } from "@/lib/api";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import AuthLayout from "@/components/system/AuthLayout";
@@ -25,27 +25,21 @@ export default function RegisterPage() {
         setLoading(true);
       
         try {
-          const res = await apiClient.post("/api/auth/register", {
+          const auth = await authApi.register({
             username,
             email,
             password,
           });
       
           setAuth(
-            { id: res.data.userId, username: res.data.username },
-            res.data.accessToken,
-            res.data.refreshToken
+            { id: auth.userId, username: auth.username },
+            auth.accessToken,
+            auth.refreshToken
           );
       
-          router.push(`/dashboard/${res.data.username}`);
-        } catch (err: any) {
-          if (err.response?.data?.username) {
-            setError(err.response.data.username);
-          } else if (err.response?.data?.email) {
-            setError(err.response.data.email);
-          } else {
-            setError(err.response?.data?.error || "Registration failed");
-          }
+          router.push(`/dashboard/${auth.username}`);
+        } catch (err: unknown) {
+          setError(getApiErrorMessage(err, "Registration failed"));
         } finally {
           setLoading(false);
         }

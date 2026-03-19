@@ -17,7 +17,7 @@ import {
     type LucideIcon,
 } from "lucide-react";
 
-import { apiClient } from "@/lib/apiClient";
+import { adminPortfolioApi, getApiErrorMessage } from "@/lib/api";
 import { ContactDto, ContactLinkDto } from "@/lib/portfolio.types";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
@@ -56,15 +56,13 @@ export default function ContactAdminApp() {
     async function fetchContact() {
         try {
             setLoading(true);
-            const res = await apiClient.get("/api/me/contact");
-            const data = res?.data || res;
-            const contact = data?.data || data;
+            const contact = await adminPortfolioApi.getContact();
 
             setPrimaryEmail(contact?.primaryEmail || "");
             setProfessional(contact?.professionalLinks || []);
             setSocial(contact?.socialLinks || []);
-        } catch {
-            notify.error("Failed to load contact info");
+        } catch (err: unknown) {
+            notify.error(getApiErrorMessage(err, "Failed to load contact info"));
         } finally {
             setLoading(false);
         }
@@ -86,10 +84,10 @@ export default function ContactAdminApp() {
                 professionalLinks: professional,
                 socialLinks: social,
             };
-            await apiClient.put("/api/me/contact", payload);
+            await adminPortfolioApi.updateContact(payload);
             notify.success("Contact information saved!");
-        } catch {
-            notify.error("Failed to save contact");
+        } catch (err: unknown) {
+            notify.error(getApiErrorMessage(err, "Failed to save contact"));
         } finally {
             setSaving(false);
         }

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useAuthStore } from "@/store/useAuthStore";
-import { apiClient } from "@/lib/apiClient";
+import { authApi, getApiErrorMessage } from "@/lib/api";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import AuthLayout from "@/components/system/AuthLayout";
@@ -24,20 +24,20 @@ export default function LoginPage() {
         setLoading(true);
       
         try {
-          const res = await apiClient.post("/api/auth/login", {
+          const auth = await authApi.login({
             username,
             password,
           });
       
           setAuth(
-            { id: res.data.userId, username: res.data.username },
-            res.data.accessToken,
-            res.data.refreshToken
+            { id: auth.userId, username: auth.username },
+            auth.accessToken,
+            auth.refreshToken
           );
       
-          router.push(`/dashboard/${res.data.username}`);
-        } catch (err: any) {
-          setError(err.response?.data?.error || "Login failed");
+          router.push(`/dashboard/${auth.username}`);
+        } catch (err: unknown) {
+          setError(getApiErrorMessage(err, "Login failed"));
         } finally {
           setLoading(false);
         }

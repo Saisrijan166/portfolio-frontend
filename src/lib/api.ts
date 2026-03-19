@@ -1,0 +1,132 @@
+import type { AxiosError } from "axios";
+import { apiClient } from "@/lib/apiClient";
+import type {
+  ContactDto,
+  ExperienceDto,
+  PortfolioResponse,
+  ProfileDto,
+  ProjectDto,
+  ResumeDto,
+  SkillDto,
+} from "@/lib/portfolio.types";
+
+export interface ApiSuccessResponse<T> {
+  success: true;
+  data: T;
+  message?: string;
+}
+
+export interface ApiErrorResponse {
+  success: false;
+  error?: {
+    code?: string;
+    message?: string;
+  };
+}
+
+export interface AuthPayload {
+  accessToken: string;
+  refreshToken: string;
+  username: string;
+  userId: number;
+}
+
+export interface LoginPayload {
+  username: string;
+  password: string;
+}
+
+export interface RegisterPayload extends LoginPayload {
+  email: string;
+}
+
+export interface RefreshPayload {
+  accessToken: string;
+  refreshToken: string;
+}
+
+export type ApiEnvelope<T> = ApiSuccessResponse<T> | ApiErrorResponse;
+
+function unwrap<T>(payload: ApiEnvelope<T> | T): T {
+  if (payload && typeof payload === "object" && "success" in (payload as object)) {
+    const envelope = payload as ApiEnvelope<T>;
+    if (!envelope.success) {
+      throw new Error(envelope.error?.message ?? "Request failed");
+    }
+    return envelope.data;
+  }
+
+  return payload as T;
+}
+
+export function getApiErrorMessage(error: unknown, fallback: string): string {
+  const axiosError = error as AxiosError<ApiErrorResponse>;
+  return (
+    axiosError.response?.data?.error?.message ??
+    axiosError.message ??
+    fallback
+  );
+}
+
+export async function apiGet<T>(url: string): Promise<T> {
+  const response = await apiClient.get<ApiEnvelope<T>>(url);
+  return unwrap(response.data);
+}
+
+export async function apiPost<T, B>(url: string, body: B): Promise<T> {
+  const response = await apiClient.post<ApiEnvelope<T>>(url, body);
+  return unwrap(response.data);
+}
+
+export async function apiPut<T, B>(url: string, body: B): Promise<T> {
+  const response = await apiClient.put<ApiEnvelope<T>>(url, body);
+  return unwrap(response.data);
+}
+
+export async function apiDelete(url: string): Promise<void> {
+  const response = await apiClient.delete<ApiEnvelope<null>>(url);
+  unwrap(response.data);
+}
+
+export const authApi = {
+  login: (payload: LoginPayload) => apiPost<AuthPayload, LoginPayload>("/api/auth/login", payload),
+  register: (payload: RegisterPayload) =>
+    apiPost<AuthPayload, RegisterPayload>("/api/auth/register", payload),
+  refresh: (refreshToken: string) =>
+    apiPost<RefreshPayload, { refreshToken: string }>("/api/auth/refresh", { refreshToken }),
+};
+
+export const publicPortfolioApi = {
+  getBootstrap: (username: string) => apiGet<PortfolioResponse | null>(`/api/public/portfolio/${username}`),
+  getProfile: (username: string) => apiGet<ProfileDto | null>(`/api/public/portfolio/${username}/profile`),
+  getProjects: (username: string) => apiGet<ProjectDto[] | null>(`/api/public/portfolio/${username}/projects`),
+  getExperience: (username: string) => apiGet<ExperienceDto[] | null>(`/api/public/portfolio/${username}/experience`),
+  getSkills: (username: string) => apiGet<SkillDto[] | null>(`/api/public/portfolio/${username}/skills`),
+  getResume: (username: string) => apiGet<ResumeDto | null>(`/api/public/portfolio/${username}/resume`),
+  getContact: (username: string) => apiGet<ContactDto | null>(`/api/public/portfolio/${username}/contact`),
+};
+
+export const adminPortfolioApi = {
+  getProfile: () => apiGet<ProfileDto | null>("/api/me/profile"),
+  updateProfile: (payload: ProfileDto) => apiPut<ProfileDto, ProfileDto>("/api/me/profile", payload),
+  getProjects: () => apiGet<ProjectDto[]>("/api/me/projects"),
+  createProject: (payload: ProjectDto) => apiPost<ProjectDto, ProjectDto>("/api/me/projects", payload),
+  updateProject: (id: string | number, payload: ProjectDto) =>
+    apiPut<ProjectDto, ProjectDto>(`/api/me/projects/${id}`, payload),
+  deleteProject: (id: string | number) => apiDelete(`/api/me/projects/${id}`),
+  getExperience: () => apiGet<ExperienceDto[]>("/api/me/experience"),
+  createExperience: (payload: ExperienceDto) =>
+    apiPost<ExperienceDto, ExperienceDto>("/api/me/experience", payload),
+  updateExperience: (id: string | number, payload: ExperienceDto) =>
+    apiPut<ExperienceDto, ExperienceDto>(`/api/me/experience/${id}`, payload),
+  deleteExperience: (id: string | number) => apiDelete(`/api/me/experience/${id}`),
+  getSkills: () => apiGet<SkillDto[]>("/api/me/skills"),
+  createSkill: (payload: SkillDto) => apiPost<SkillDto, SkillDto>("/api/me/skills", payload),
+  updateSkill: (id: string | number, payload: SkillDto) =>
+    apiPut<SkillDto, SkillDto>(`/api/me/skills/${id}`, payload),
+  deleteSkill: (id: string | number) => apiDelete(`/api/me/skills/${id}`),
+  getResume: () => apiGet<ResumeDto | null>("/api/me/resume"),
+  updateResume: (payload: ResumeDto) => apiPut<ResumeDto, ResumeDto>("/api/me/resume", payload),
+  getContact: () => apiGet<ContactDto | null>("/api/me/contact"),
+  updateContact: (payload: ContactDto) => apiPut<ContactDto, ContactDto>("/api/me/contact", payload),
+};

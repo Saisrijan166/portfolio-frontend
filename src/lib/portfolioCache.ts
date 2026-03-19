@@ -1,20 +1,19 @@
-import { apiClient } from "@/lib/apiClient";
-import { PortfolioResponse } from "@/lib/portfolio.types";
+import { adminPortfolioApi } from "@/lib/api";
+import { ProfileDto } from "@/lib/portfolio.types";
 
-let cachedPortfolio: PortfolioResponse | null = null;
-let inFlight: Promise<PortfolioResponse> | null = null;
+let cachedProfile: ProfileDto | null = null;
+let inFlight: Promise<ProfileDto> | null = null;
 
-export async function fetchMyPortfolio(): Promise<PortfolioResponse> {
-  if (cachedPortfolio) {
-    return cachedPortfolio;
+export async function fetchMyPortfolio(): Promise<ProfileDto> {
+  if (cachedProfile) {
+    return cachedProfile;
   }
 
   if (!inFlight) {
-    inFlight = apiClient
-      .get("/api/me/portfolio")
-      .then((res) => res.data as PortfolioResponse)
+    inFlight = adminPortfolioApi
+      .getProfile()
       .then((data) => {
-        cachedPortfolio = data;
+        cachedProfile = data as ProfileDto;
         return data;
       })
       .finally(() => {
@@ -26,6 +25,6 @@ export async function fetchMyPortfolio(): Promise<PortfolioResponse> {
 }
 
 export function clearMyPortfolioCache() {
-  cachedPortfolio = null;
+  cachedProfile = null;
   inFlight = null;
 }

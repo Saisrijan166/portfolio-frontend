@@ -16,6 +16,7 @@ interface AuthState {
   ) => void;
 
   setAccessToken: (token: string) => void;
+  setTokens: (accessToken: string, refreshToken: string) => void;
   setHasHydrated: (state: boolean) => void;
 
   logout: () => void;
@@ -42,6 +43,13 @@ export const useAuthStore = create<AuthState>()(
       setHasHydrated: (state) => set({ hasHydrated: state }),
 
       setAccessToken: (token) => set({ accessToken: token }),
+
+      setTokens: (accessToken, refreshToken) =>
+        set({
+          accessToken,
+          refreshToken,
+          isAuthenticated: true,
+        }),
 
       logout: () =>
         set({

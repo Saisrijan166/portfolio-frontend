@@ -12,7 +12,7 @@ import {
     Info,
 } from "lucide-react";
 
-import { apiClient } from "@/lib/apiClient";
+import { adminPortfolioApi, getApiErrorMessage } from "@/lib/api";
 import { ResumeDto } from "@/lib/portfolio.types";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
@@ -56,15 +56,12 @@ export default function ResumeAdminApp() {
     async function fetchResume() {
         try {
             setLoading(true);
-            const res = await apiClient.get("/api/me/resume");
-            const data = res?.data || res;
-            const resume: ResumeDto = data?.data || data;
+            const resume = await adminPortfolioApi.getResume();
 
             setResumeUrl(resume?.resumeUrl || "");
-            // backend may return lastUpdated as ISO or human string
             setLastSaved(resume?.lastUpdated || "");
-        } catch {
-            notify.error("Failed to load resume info");
+        } catch (err: unknown) {
+            notify.error(getApiErrorMessage(err, "Failed to load resume info"));
         } finally {
             setLoading(false);
         }
@@ -83,14 +80,12 @@ export default function ResumeAdminApp() {
             setSaving(true);
             const payload: ResumeDto = {
                 resumeUrl: resumeUrl.trim(),
-                lastUpdated: new Date().toISOString(),
             };
-            await apiClient.put("/api/me/resume", payload);
-            // update local last-saved timestamp immediately
-            setLastSaved(payload.lastUpdated!);
+            const saved = await adminPortfolioApi.updateResume(payload);
+            setLastSaved(saved.lastUpdated || "");
             notify.success("Resume updated!");
-        } catch {
-            notify.error("Failed to save resume.");
+        } catch (err: unknown) {
+            notify.error(getApiErrorMessage(err, "Failed to save resume."));
         } finally {
             setSaving(false);
         }

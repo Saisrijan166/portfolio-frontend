@@ -7,7 +7,9 @@ import { motion } from "framer-motion";
 import { PDFViewer } from "@/components/system/PDFViewer";
 import { resumeContent } from "@/data/portfolioContent/resumeContent";
 import { useWindowManager } from "@/lib/windowManager";
-import { apiClient } from "@/lib/apiClient";
+import { getApiErrorMessage, publicPortfolioApi } from "@/lib/api";
+import { getUsername } from "@/lib/username";
+
 
 export default function ResumeApp() {
   const { open } = useWindowManager.getState();
@@ -24,20 +26,15 @@ export default function ResumeApp() {
   async function loadResume() {
     try {
       setLoading(true);
-      const username = window.location.hostname.split(".")[0] === "www"
-        ? "default"
-        : window.location.hostname.split(".")[0];
-
-      const res = await apiClient.get(`/api/public/portfolio/${username}/resume`);
-      const apiData = res?.data || res;
-      const data = apiData?.data || apiData;
+      const username = getUsername();
+      const data = await publicPortfolioApi.getResume(username);
 
       if (data) {
         setResumeUrl(data.resumeUrl || null);
         setLastUpdated(data.lastUpdated || "");
       }
-    } catch (err) {
-      console.error("Failed to load resume", err);
+    } catch (err: unknown) {
+      console.error(getApiErrorMessage(err, "Failed to load resume"));
       setError(true);
     } finally {
       setLoading(false);

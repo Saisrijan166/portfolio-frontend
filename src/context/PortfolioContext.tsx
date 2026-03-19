@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
-import { apiClient } from "@/lib/apiClient";
+import { getApiErrorMessage, publicPortfolioApi } from "@/lib/api";
 
 import { PortfolioResponse } from "@/lib/portfolio.types";
 
@@ -36,10 +36,11 @@ export const PortfolioProvider = ({
 
         const fetchPortfolio = async () => {
             try {
-                const res = await apiClient.get(`/api/public/portfolio/${username}`);
-                setData(res.data);
-            } catch (err: any) {
-                setError(err.response?.data?.error || "Failed to load portfolio");
+                const portfolio = await publicPortfolioApi.getBootstrap(username);
+                setData(portfolio);
+                setError(portfolio ? null : "User not found");
+            } catch (err: unknown) {
+                setError(getApiErrorMessage(err, "Failed to load portfolio"));
             } finally {
                 setLoading(false);
             }

@@ -3,12 +3,75 @@
 "use client";
 
 import Image from "next/image";
+import { useEffect, useState } from "react";
 import SettingRow from "../ui/SettingRow";
 import { useProfileStore } from "@/store/useProfileStore";
+import { buildOsProfile } from "@/lib/osProfileAdapter";
+import { getApiErrorMessage, adminPortfolioApi } from "@/lib/api";
+import { getUsername } from "@/lib/username";
 
 export default function ProfileSettings() {
-  const profile = useProfileStore((s) => s.profile);
+  const { profile, hydrateFromAPI } = useProfileStore((s) => ({
+    profile: s.profile,
+    hydrateFromAPI: s.hydrateFromAPI,
+  }));
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const { identity, role, presence, contacts } = profile;
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadProfile() {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const data = await adminPortfolioApi.getProfile(getUsername());
+        if (!active) {
+          return;
+        }
+
+        if (!data) {
+          setError("Profile not found");
+          return;
+        }
+
+        hydrateFromAPI(buildOsProfile(data));
+      } catch (err: unknown) {
+        if (!active) {
+          return;
+        }
+        setError(getApiErrorMessage(err, "Failed to load profile"));
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    void loadProfile();
+
+    return () => {
+      active = false;
+    };
+  }, [hydrateFromAPI]);
+
+  if (loading) {
+    return (
+      <div className="p-6 text-sm text-[var(--os-text)]/60">
+        Loading profile...
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="p-6 text-sm text-red-400">
+        {error}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5 lg:space-y-7 max-w-2xl p-2 mx-1 lg:mx-8">

@@ -15,26 +15,34 @@ export interface PortfolioResponse {
 
 export interface ProfileDto {
     id?: number;
-    name: string | null;           // was: fullName
-    roleTitle: string | null;      // was: role
-    bio: string | null;            // was: aboutMe
-    image: string | null;          // was: avatarUrl
-    location: string | null;       // new - exists in backend
-    availability: string | null;   // new - exists in backend
-    experienceYears: string | null;// new - exists in backend
-
-    // Arrays
-    about?: string[] | null;
-    principles?: PrincipleDto[] | null;
+    name: string | null;
+    roleTitle: string | null;
+    bio: string | null;
+    image: string | null;
+    location: string | null;
+    availability: string | null;
+    experienceYears: string | null;
+    primaryEmail?: string | null;
+    professionalLinks?: ContactLinkDto[] | null;
+    socialLinks?: ContactLinkDto[] | null;
 
     // OS Profile
     osName?: string | null;
     accountType?: string | null;
     access?: string | null;
     roleDescription?: string | null;
+}
 
-    // NOTE: githubUrl, linkedinUrl, twitterUrl do NOT exist in backend Profile entity
-    // Those belong in Contact if needed, or add them to the Profile entity
+export interface AboutDto {
+    name: string | null;
+    roleTitle: string | null;
+    bio: string | null;
+    image: string | null;
+    location: string | null;
+    availability: string | null;
+    experienceYears: string | null;
+    about: string[] | null;
+    principles: PrincipleDto[] | null;
 }
 
 export interface PrincipleDto {

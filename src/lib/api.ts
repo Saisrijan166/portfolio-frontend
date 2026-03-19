@@ -1,6 +1,7 @@
 import type { AxiosError } from "axios";
 import { apiClient } from "@/lib/apiClient";
 import type {
+  AboutDto,
   ContactDto,
   ExperienceDto,
   PortfolioResponse,
@@ -98,7 +99,8 @@ export const authApi = {
 
 export const publicPortfolioApi = {
   getBootstrap: (username: string) => apiGet<PortfolioResponse | null>(`/api/public/portfolio/${username}`),
-  getProfile: (username: string) => apiGet<ProfileDto | null>(`/api/public/portfolio/${username}/profile`),
+  getAbout: (username: string) => apiGet<ProjectDto[] | null>(`/api/public/portfolio/${username}/about`),
+  getProfile: (username: string) => apiGet<ProjectDto[] | null>(`/api/public/portfolio/${username}/profile`),
   getProjects: (username: string) => apiGet<ProjectDto[] | null>(`/api/public/portfolio/${username}/projects`),
   getExperience: (username: string) => apiGet<ExperienceDto[] | null>(`/api/public/portfolio/${username}/experience`),
   getSkills: (username: string) => apiGet<SkillDto[] | null>(`/api/public/portfolio/${username}/skills`),
@@ -107,8 +109,12 @@ export const publicPortfolioApi = {
 };
 
 export const adminPortfolioApi = {
-  getProfile: () => apiGet<ProfileDto | null>("/api/me/profile"),
-  updateProfile: (payload: ProfileDto) => apiPut<ProfileDto, ProfileDto>("/api/me/profile", payload),
+  getAbout: () => apiGet<ProjectDto[]>("/api/me/about"),
+  updateAbout: (id: string | number, payload: ProjectDto) =>
+    apiPut<ProjectDto, ProjectDto>(`/api/me/about/${id}`, payload),
+  getProfile: () => apiGet<ProjectDto[]>("/api/me/profile"),
+  updateProfile: (id: string | number, payload: ProjectDto) =>
+    apiPut<ProjectDto, ProjectDto>(`/api/me/profile/${id}`, payload),
   getProjects: () => apiGet<ProjectDto[]>("/api/me/projects"),
   createProject: (payload: ProjectDto) => apiPost<ProjectDto, ProjectDto>("/api/me/projects", payload),
   updateProject: (id: string | number, payload: ProjectDto) =>

@@ -10,26 +10,9 @@ import { AppActions } from "@/components/system/AppActions";
 import { aboutContent } from "@/data/portfolioContent/aboutContent";
 import { useWindowManager } from "@/lib/windowManager";
 import { useDeviceType } from "@/hooks/useDeviceType";
-import { getApiErrorMessage, publicPortfolioApi } from "@/lib/api";
+import { getApiErrorMessage, adminPortfolioApi } from "@/lib/api";
 import { getUsername } from "@/lib/username";
-
-
-type Principle = {
-  title: string;
-  description: string;
-};
-
-type AboutData = {
-  name?: string;
-  roleTitle?: string;
-  bio?: string;
-  image?: string;
-  location?: string;
-  availability?: string;
-  experienceYears?: string;
-  about?: string[];
-  principles?: Principle[];
-};
+import type { AboutDto } from "@/lib/portfolio.types";
 
 const ICONS = {
   MapPin: <MapPin size={15} />,
@@ -46,7 +29,7 @@ export default function AboutApp() {
 
   const { isMobile } = useDeviceType();
 
-  const [aboutData, setAboutData] = useState<AboutData | null>(null);
+  const [aboutData, setAboutData] = useState<AboutDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
@@ -60,9 +43,8 @@ export default function AboutApp() {
 
       const username = getUsername();
 
-
-      const profile = await publicPortfolioApi.getProfile(username);
-      setAboutData(profile);
+      const about = await adminPortfolioApi.getAbout(username);
+      setAboutData(about);
     } catch (err: unknown) {
       console.error(getApiErrorMessage(err, "Failed loading about content"));
       setError(true);

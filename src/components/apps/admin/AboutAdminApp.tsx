@@ -6,10 +6,10 @@ import { motion } from "framer-motion";
 import {
     Save,
     User,
-    MapPin,
     Briefcase,
-    Calendar,
     Image as ImageIcon,
+    MapPin,
+    Calendar,
     AlignLeft,
     Plus,
     Trash2,
@@ -18,21 +18,15 @@ import {
 import { adminPortfolioApi, getApiErrorMessage } from "@/lib/api";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
+import type { AboutDto } from "@/lib/portfolio.types";
 
 interface Principle {
     title: string;
     description: string;
 }
 
-interface AboutState {
-    name: string;
-    roleTitle: string;
-    bio: string;
-    about: string;
-    image: string;
-    location: string;
-    availability: string;
-    experienceYears: string;
+interface AboutState extends Omit<AboutDto, "about" | "principles"> {
+    aboutText: string;
     principles: Principle[];
 }
 
@@ -41,18 +35,16 @@ export default function AboutAdminApp() {
         name: "",
         roleTitle: "",
         bio: "",
-        about: "",
         image: "",
         location: "",
         availability: "",
         experienceYears: "",
+        aboutText: "",
         principles: [],
     });
 
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
-    const [errorFields, setErrorFields] = useState<Set<string>>(new Set());
-
     useEffect(() => {
         loadAboutData();
     }, []);
@@ -61,21 +53,21 @@ export default function AboutAdminApp() {
         try {
             setLoading(true);
 
-            const data = await adminPortfolioApi.getProfile();
+            const data = await adminPortfolioApi.getAbout();
 
             setAboutData({
                 name: data?.name || "",
                 roleTitle: data?.roleTitle || "",
                 bio: data?.bio || "",
-                about: data?.about ? data.about.join("\n\n") : "",
                 image: data?.image || "",
                 location: data?.location || "",
                 availability: data?.availability || "",
                 experienceYears: data?.experienceYears || "",
+                aboutText: data?.about ? data.about.join("\n\n") : "",
                 principles: data?.principles || [],
             });
         } catch (err) {
-            notify.error(getApiErrorMessage(err, "Failed loading about settings"));
+            notify.error(getApiErrorMessage(err, "Failed loading about content"));
         } finally {
             setLoading(false);
         }
@@ -85,13 +77,6 @@ export default function AboutAdminApp() {
         (field: keyof AboutState) =>
             (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
                 setAboutData((prev) => ({ ...prev, [field]: e.target.value }));
-                if (errorFields.has(field)) {
-                    setErrorFields((prev) => {
-                        const next = new Set(prev);
-                        next.delete(field);
-                        return next;
-                    });
-                }
             };
 
     function updatePrinciple(
@@ -119,29 +104,28 @@ export default function AboutAdminApp() {
     }
 
     async function saveAboutData() {
-        if (!aboutData.name.trim()) {
-            setErrorFields(new Set(["name"]));
-            notify.error("Name is required");
-            return;
-        }
-
-        setErrorFields(new Set());
-
         try {
             setSaving(true);
 
             const payload = {
-                ...aboutData,
-                about: aboutData.about
-                    ? aboutData.about.split("\n\n").filter(Boolean)
+                name: aboutData.name.trim() || null,
+                roleTitle: aboutData.roleTitle.trim() || null,
+                bio: aboutData.bio.trim() || null,
+                image: aboutData.image.trim() || null,
+                location: aboutData.location.trim() || null,
+                availability: aboutData.availability.trim() || null,
+                experienceYears: aboutData.experienceYears.trim() || null,
+                about: aboutData.aboutText
+                    ? aboutData.aboutText.split("\n\n").map((item) => item.trim()).filter(Boolean)
                     : [],
+                principles: aboutData.principles,
             };
 
-            await adminPortfolioApi.updateProfile(payload);
+            await adminPortfolioApi.updateAbout(payload);
 
-            notify.success("About settings updated successfully");
+            notify.success("About content updated successfully");
         } catch (err: unknown) {
-            notify.error(getApiErrorMessage(err, "Failed to update about settings"));
+            notify.error(getApiErrorMessage(err, "Failed to update about content"));
         } finally {
             setSaving(false);
         }
@@ -168,76 +152,74 @@ export default function AboutAdminApp() {
                 </header>
 
                 <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <Field label="Full Name" icon={<User size={16} />} required error={errorFields.has("name")}>
+                    <Field label="Name" icon={<User size={16} />}>
                         <input
                             data-tooltip="ADMIN_ABOUT_NAME"
-                            value={aboutData.name}
+                            value={aboutData.name || ""}
                             onChange={setField("name")}
-                            className={`${inputCls} ${errorFields.has("name") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
-                            placeholder="John Doe"
+                            className={inputCls}
+                            placeholder="Name"
                         />
                     </Field>
 
-                    <Field label="Role / Title" icon={<Briefcase size={16} />}>
+                    <Field label="Portfolio Role" icon={<Briefcase size={16} />}>
                         <input
                             data-tooltip="ADMIN_ABOUT_ROLE"
-                            value={aboutData.roleTitle}
+                            value={aboutData.roleTitle || ""}
                             onChange={setField("roleTitle")}
                             className={inputCls}
-                            placeholder="Full Stack Developer"
+                            placeholder="Full-Stack Developer • Creative Technologist"
                         />
                     </Field>
 
-                    <Field label="Profile Image URL" icon={<ImageIcon size={16} />}>
+                    <Field label="Short Bio" icon={<AlignLeft size={16} />} className="md:col-span-2">
+                        <textarea
+                            data-tooltip="ADMIN_ABOUT_BIO"
+                            rows={3}
+                            value={aboutData.bio || ""}
+                            onChange={setField("bio")}
+                            className={`${inputCls} resize-none no-scrollbar`}
+                            placeholder="A concise portfolio introduction..."
+                        />
+                    </Field>
+
+                    <Field label="Profile Image URL" icon={<ImageIcon size={16} />} className="md:col-span-2">
                         <input
                             data-tooltip="ADMIN_ABOUT_IMAGE"
-                            value={aboutData.image}
+                            value={aboutData.image || ""}
                             onChange={setField("image")}
                             className={inputCls}
                             placeholder="https://example.com/avatar.jpg"
                         />
                     </Field>
-                </section>
 
-                <Field label="Short Bio" icon={<AlignLeft size={16} />}>
-                    <textarea
-                        data-tooltip="ADMIN_ABOUT_BIO"
-                        rows={3}
-                        value={aboutData.bio}
-                        onChange={setField("bio")}
-                        className={`${inputCls} resize-none no-scrollbar`}
-                        placeholder="Short introduction . . ."
-                    />
-                </Field>
-
-                <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <Field label="Location" icon={<MapPin size={16} />}>
                         <input
                             data-tooltip="ADMIN_ABOUT_LOCATION"
-                            value={aboutData.location}
+                            value={aboutData.location || ""}
                             onChange={setField("location")}
                             className={inputCls}
-                            placeholder="Delhi, India"
+                            placeholder="India"
+                        />
+                    </Field>
+
+                    <Field label="Experience" icon={<Briefcase size={16} />}>
+                        <input
+                            data-tooltip="ADMIN_ABOUT_EXPERIENCE"
+                            value={aboutData.experienceYears || ""}
+                            onChange={setField("experienceYears")}
+                            className={inputCls}
+                            placeholder="3+ Years"
                         />
                     </Field>
 
                     <Field label="Availability" icon={<Calendar size={16} />}>
                         <input
                             data-tooltip="ADMIN_ABOUT_AVAILABILITY"
-                            value={aboutData.availability}
+                            value={aboutData.availability || ""}
                             onChange={setField("availability")}
                             className={inputCls}
                             placeholder="Open to opportunities"
-                        />
-                    </Field>
-
-                    <Field label="Experience" icon={<Calendar size={16} />}>
-                        <input
-                            data-tooltip="ADMIN_ABOUT_EXPERIENCE"
-                            value={aboutData.experienceYears}
-                            onChange={setField("experienceYears")}
-                            className={inputCls}
-                            placeholder="3+ years"
                         />
                     </Field>
                 </section>
@@ -249,9 +231,9 @@ export default function AboutAdminApp() {
                 >
                     <textarea
                         data-tooltip="ADMIN_ABOUT_ABOUT_ME"
-                        rows={7}
-                        value={aboutData.about}
-                        onChange={setField("about")}
+                        rows={10}
+                        value={aboutData.aboutText}
+                        onChange={setField("aboutText")}
                         className={`${inputCls} resize-none no-scrollbar`}
                         placeholder={"Paragraph 1 . . .\n\nParagraph 2 . . ."}
                     />
@@ -344,6 +326,7 @@ function Field({
     hint,
     required,
     error,
+    className,
     children,
 }: {
     label: string;
@@ -351,10 +334,11 @@ function Field({
     hint?: string;
     required?: boolean;
     error?: boolean;
+    className?: string;
     children: React.ReactNode;
 }) {
     return (
-        <div className="space-y-2">
+        <div className={`space-y-2 ${className || ""}`}>
             <label className={`text-sm font-medium uppercase tracking-wider flex items-center gap-2 transition-colors ${error ? "text-red-400 opacity-100" : "opacity-70"}`}>
                 {icon}
                 {label}

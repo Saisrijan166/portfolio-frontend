@@ -1,7 +1,7 @@
 // src/components/apps/admin/ExperienceAdminApp.tsx
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
     Plus,
@@ -105,8 +105,15 @@ export default function ExperienceAdminApp() {
     const [skillInput, setSkillInput] = useState("");
     const [responsibilityInput, setResponsibilityInput] = useState("");
     const [achievementInput, setAchievementInput] = useState("");
+    const fetchedRef = useRef(false);
 
-    useEffect(() => { fetchEntries(); }, []);
+    useEffect(() => {
+        if (fetchedRef.current) {
+            return;
+        }
+        fetchedRef.current = true;
+        void fetchEntries();
+    }, []);
 
     // ── API ────────────────────────────────────────────────────────────────────
     async function fetchEntries() {

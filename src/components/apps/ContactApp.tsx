@@ -2,7 +2,7 @@
 
 "use client";
 
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { AppActions } from "@/components/system/AppActions";
 import { contactContent } from "@/data/portfolioContent/contactContent";
@@ -98,15 +98,20 @@ function ContactApp() {
   const [contactData, setContactData] = useState<ContactDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const fetchedRef = useRef<string | null>(null);
 
   useEffect(() => {
-    loadContact();
+    const username = getUsername();
+    if (fetchedRef.current === username) {
+      return;
+    }
+    fetchedRef.current = username;
+    void loadContact(username);
   }, []);
 
-  async function loadContact() {
+  async function loadContact(username: string) {
     try {
       setLoading(true);
-      const username = getUsername();
       setContactData(await publicPortfolioApi.getContact(username));
     } catch (err: unknown) {
       console.error(getApiErrorMessage(err, "Failed to load contact"));

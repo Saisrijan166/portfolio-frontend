@@ -1,7 +1,7 @@
 // src/components/apps/admin/ProjectsAdminApp.tsx
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
     Plus,
@@ -54,12 +54,19 @@ export default function ProjectsAdminApp() {
     const [form, setForm] = useState<ProjectDto>(emptyProject());
     const [saving, setSaving] = useState(false);
     const [errorFields, setErrorFields] = useState<Set<string>>(new Set());
+    const fetchedRef = useRef(false);
 
     // list inputs
     const [tagInput, setTagInput] = useState("");
     const [screenshotInput, setScreenshotInput] = useState("");
 
-    useEffect(() => { fetchProjects(); }, []);
+    useEffect(() => {
+        if (fetchedRef.current) {
+            return;
+        }
+        fetchedRef.current = true;
+        void fetchProjects();
+    }, []);
 
     // ── API ────────────────────────────────────────────────────────────────────
     async function fetchProjects() {
@@ -80,7 +87,7 @@ export default function ProjectsAdminApp() {
             if (!form.overview.trim()) missing.push("overview");
 
             setErrorFields(new Set(missing));
-            notify.warning("Project name and overview are required.");
+            notify.warning(missing.length === 2 ? "Project title and description are required." : missing[0] === "name" ? "Project title is required." : "Project description is required.");
             return;
         }
         setErrorFields(new Set());

@@ -2,7 +2,7 @@
 
 "use client";
 
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { AppActions } from "@/components/system/AppActions";
 import { skillsContent } from "@/data/portfolioContent/skillsContent";
@@ -24,15 +24,20 @@ function SkillsApp() {
   const [skills, setSkills] = useState<SkillDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const fetchedRef = useRef<string | null>(null);
 
   useEffect(() => {
-    loadSkills();
+    const username = getUsername();
+    if (fetchedRef.current === username) {
+      return;
+    }
+    fetchedRef.current = username;
+    void loadSkills(username);
   }, []);
 
-  async function loadSkills() {
+  async function loadSkills(username: string) {
     try {
       setLoading(true);
-      const username = getUsername();
       setSkills((await publicPortfolioApi.getSkills(username)) ?? []);
     } catch (err: unknown) {
       console.error(getApiErrorMessage(err, "Failed to load skills"));
@@ -148,6 +153,7 @@ function SkillsApp() {
       </div>
 
       {/* META SKILLS */}
+      {metaSkills.length > 0 && (
       <section className="mt-10 mb-4">
         <div className="mb-2">
           <h3 className="text-base lg:text-[18px] font-semibold tracking-wide opacity-80">
@@ -177,6 +183,7 @@ function SkillsApp() {
           ))}
         </div>
       </section>
+      )}
 
       {/* Actions (same pattern as ExperienceApp) */}
       <div className="pt-8 lg:pt-12 pb-4">

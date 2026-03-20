@@ -7,12 +7,26 @@ import { experienceContent } from "@/data/portfolioContent/experienceContent";
 import { useWindowManager } from "@/lib/windowManager";
 import { useDeviceType } from "@/hooks/useDeviceType";
 
-export const AcademicJourney = memo(function AcademicJourney({ education }: { education: any[] }) {
+type EducationEntry = {
+    level?: string;
+    duration?: string;
+    degree?: string;
+    institute?: string;
+    location?: string;
+    scoreLabel?: string;
+    scoreValue?: string;
+};
+
+export const AcademicJourney = memo(function AcademicJourney({ education }: { education: EducationEntry[] }) {
     const isMaximized = useWindowManager(
         (s) => s.windows["win-experience"]?.maximized
     );
 
     const { isMobile } = useDeviceType();
+
+    if (!education?.length) {
+        return null;
+    }
 
     return (
         <section className="space-y-8 border-t-3 border-[var(--os-border)] lg:pt-10 pt-8 border-dashed">
@@ -51,29 +65,41 @@ export const AcademicJourney = memo(function AcademicJourney({ education }: { ed
                             `}
                         >
                             <div className="flex items-center gap-3">
-                                <span className="text-sm uppercase tracking-wide text-[var(--os-text)]/50">
-                                    {edu.level}
-                                </span>
+                                {edu.level && (
+                                    <span className="text-sm uppercase tracking-wide text-[var(--os-text)]/50">
+                                        {edu.level}
+                                    </span>
+                                )}
 
-                                <span className="text-[13px] text-[var(--os-text)]/40">|</span>
+                                {edu.level && edu.duration && (
+                                    <span className="text-[13px] text-[var(--os-text)]/40">|</span>
+                                )}
 
-                                <span className="text-[13px] text-[var(--os-text)]/50">
-                                    {edu.duration}
-                                </span>
+                                {edu.duration && (
+                                    <span className="text-[13px] text-[var(--os-text)]/50">
+                                        {edu.duration}
+                                    </span>
+                                )}
                             </div>
 
-                            <h3 className="text-[14px] font-medium">{edu.degree}</h3>
+                            {edu.degree && <h3 className="text-[14px] font-medium">{edu.degree}</h3>}
 
-                            <p className="text-[13px] text-[var(--os-text)]/70">
-                                {edu.institute}, {edu.location}
-                            </p>
+                            {(edu.institute || edu.location) && (
+                                <p className="text-[13px] text-[var(--os-text)]/70">
+                                    {[edu.institute, edu.location].filter(Boolean).join(", ")}
+                                </p>
+                            )}
 
-                            <p className="text-[14px] text-[var(--os-text)]/60">
-                                {edu.scoreLabel}:{" "}
-                                <span className="font-medium text-[var(--os-text)]/85">
-                                    {edu.scoreValue}
-                                </span>
-                            </p>
+                            {(edu.scoreLabel || edu.scoreValue) && (
+                                <p className="text-[14px] text-[var(--os-text)]/60">
+                                    {edu.scoreLabel && `${edu.scoreLabel}: `}
+                                    {edu.scoreValue && (
+                                        <span className="font-medium text-[var(--os-text)]/85">
+                                            {edu.scoreValue}
+                                        </span>
+                                    )}
+                                </p>
+                            )}
                         </div>
                     </div>
                 ))}

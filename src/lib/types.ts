@@ -24,6 +24,7 @@ export type WindowInstance = {
   zIndex: number;
   minimized: boolean;
   maximized: boolean;
+  element: React.ReactNode;
 };
 
 export type WindowManagerFns = {

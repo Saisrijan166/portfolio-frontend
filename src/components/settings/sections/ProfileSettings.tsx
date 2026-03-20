@@ -3,7 +3,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import SettingRow from "../ui/SettingRow";
 import { useProfileStore } from "@/store/useProfileStore";
 import { buildOsProfile } from "@/lib/osProfileAdapter";
@@ -11,33 +11,40 @@ import { getApiErrorMessage, publicProfileApi } from "@/lib/api";
 import { getUsername } from "@/lib/username";
 
 export default function ProfileSettings() {
-  const { profile, hydrateFromAPI } = useProfileStore((s) => ({
-    profile: s.profile,
-    hydrateFromAPI: s.hydrateFromAPI,
-  }));
+  const profile = useProfileStore((state) => state.profile);
+  const hydrateFromAPI = useProfileStore((state) => state.hydrateFromAPI);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const fetchedRef = useRef<string | null>(null);
   const { identity, role, presence, contacts } = profile;
 
   useEffect(() => {
     let active = true;
+    const username = getUsername();
+
+    if (fetchedRef.current === username) {
+      setLoading(false);
+      return;
+    }
 
     async function loadProfile() {
       try {
         setLoading(true);
         setError(null);
 
-        const data = await publicProfileApi.getProfile(getUsername());
+        const data = await publicProfileApi.getProfile(username);
         if (!active) {
           return;
         }
 
         if (!data) {
+          fetchedRef.current = username;
           setError("Profile not found");
           return;
         }
 
         hydrateFromAPI(buildOsProfile(data));
+        fetchedRef.current = username;
       } catch (err: unknown) {
         if (!active) {
           return;

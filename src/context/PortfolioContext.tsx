@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useRef } from "react";
 import { getApiErrorMessage, publicPortfolioApi } from "@/lib/api";
 
 import { PortfolioResponse } from "@/lib/portfolio.types";
@@ -27,12 +27,18 @@ export const PortfolioProvider = ({
     const [data, setData] = useState<PortfolioResponse | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const fetchedRef = useRef<string | null>(null);
 
     useEffect(() => {
         if (!username) {
             setLoading(false);
             return;
         }
+
+        if (fetchedRef.current === username) {
+            return;
+        }
+        fetchedRef.current = username;
 
         const fetchPortfolio = async () => {
             try {

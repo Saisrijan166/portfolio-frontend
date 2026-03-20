@@ -1,7 +1,7 @@
 // src/components/apps/admin/SkillsAdminApp.tsx
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
     Plus,
@@ -51,8 +51,15 @@ export default function SkillsAdminApp() {
     const [form, setForm] = useState<SkillDto>(emptySkill());
     const [saving, setSaving] = useState(false);
     const [errorFields, setErrorFields] = useState<Set<string>>(new Set());
+    const fetchedRef = useRef(false);
 
-    useEffect(() => { fetchSkills(); }, []);
+    useEffect(() => {
+        if (fetchedRef.current) {
+            return;
+        }
+        fetchedRef.current = true;
+        void fetchSkills();
+    }, []);
 
     // ── API ────────────────────────────────────────────────────────────────────
     async function fetchSkills() {

@@ -1,7 +1,7 @@
 // src/components/apps/admin/ProfileAdminApp.tsx
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
     Save,
@@ -30,7 +30,8 @@ const inputCls =
 
 // ─── Main ──────────────────────────────────────────────────────────────────────
 export default function ProfileAdminApp() {
-    const { profile, setProfile } = useProfileStore();
+    const profile = useProfileStore((state) => state.profile);
+    const setProfile = useProfileStore((state) => state.setProfile);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [errorFields, setErrorFields] = useState<Set<string>>(new Set());
@@ -45,8 +46,13 @@ export default function ProfileAdminApp() {
     const [linkedInUrl, setLinkedInUrl] = useState("");
     const [githubUrl, setGithubUrl] = useState("");
     const [extraLinks, setExtraLinks] = useState<ContactLinkDto[]>([]);
+    const fetchedRef = useRef(false);
 
     useEffect(() => {
+        if (fetchedRef.current) {
+            return;
+        }
+        fetchedRef.current = true;
         void loadProfile();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);

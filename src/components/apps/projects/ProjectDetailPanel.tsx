@@ -45,14 +45,16 @@ export function ProjectDetailPanel({ item }: Props) {
         <div className="h-px bg-[var(--os-border)] mt-1 opacity-50" />
       </div>
 
-      <div className="text-[14px] pl-2 space-y-2 opacity-70 border-l-2 rounded-[7px] border-[var(--os-border)]">
-        {item.type && <div>Type: {item.type}</div>}
-        {item.status && <div>Status: {item.status}</div>}
-        {item.year && <div>Year: {item.year}</div>}
-      </div>
+      {(item.type || item.status || item.year) && (
+        <div className="text-[14px] pl-2 space-y-2 opacity-70 border-l-2 rounded-[7px] border-[var(--os-border)]">
+          {item.type && <div>Type: {item.type}</div>}
+          {item.status && <div>Status: {item.status}</div>}
+          {item.year && <div>Year: {item.year}</div>}
+        </div>
+      )}
 
       {/* LINKS */}
-      {item.links && (
+      {(item.links?.live || item.links?.source || item.links?.pdf) && (
         <div className="flex gap-5 text-[14px] text-orange-600 flex-wrap">
           {item.links.live && (
             <a
@@ -86,19 +88,25 @@ export function ProjectDetailPanel({ item }: Props) {
         </div>
       )}
 
-      <p className="text-[14.5px] opacity-70 leading-relaxed border border-[var(--os-border)] rounded p-2 ">{item.overview}</p>
+      {item.overview?.trim() && (
+        <p className="text-[14.5px] opacity-70 leading-relaxed border border-[var(--os-border)] rounded p-2 ">
+          {item.overview}
+        </p>
+      )}
 
       {/* Tech */}
-      <div className="flex flex-wrap gap-3">
-        {item.techStack.map((tech) => (
-          <span
-            key={tech}
-            className="text-[13px] px-3 py-1 border border-[var(--os-border)] rounded"
-          >
-            {tech}
-          </span>
-        ))}
-      </div>
+      {!!item.techStack?.filter(Boolean).length && (
+        <div className="flex flex-wrap gap-3">
+          {item.techStack.filter(Boolean).map((tech) => (
+            <span
+              key={tech}
+              className="text-[13px] px-3 py-1 border border-[var(--os-border)] rounded"
+            >
+              {tech}
+            </span>
+          ))}
+        </div>
+      )}
 
       {/* VIDEO */}
       {item.media?.video && (
@@ -162,12 +170,14 @@ export function ProjectDetailPanel({ item }: Props) {
 
       )}
 
-      <div className="pt-4 mt-8">
-        <AppActions
-          actions={projectsContent.actions}
-          parentAppId={APP_ID}
-        />
-      </div>
+      {projectsContent.actions.length > 0 && (
+        <div className="pt-4 mt-8">
+          <AppActions
+            actions={projectsContent.actions}
+            parentAppId={APP_ID}
+          />
+        </div>
+      )}
     </div>
   );
 }

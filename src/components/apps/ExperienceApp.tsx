@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { AppActions } from "@/components/system/AppActions";
 import { experienceContent } from "@/data/portfolioContent/experienceContent";
@@ -39,6 +39,7 @@ export default function ExperienceApp() {
   const [experiences, setExperiences] = useState<ExperienceData[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const fetchedRef = useRef<string | null>(null);
 
   const APP_ID = "experience";
 
@@ -46,13 +47,17 @@ export default function ExperienceApp() {
     setExpandedIndex(expandedIndex === index ? null : index);
 
   useEffect(() => {
-    loadExperience();
+    const username = getUsername();
+    if (fetchedRef.current === username) {
+      return;
+    }
+    fetchedRef.current = username;
+    void loadExperience(username);
   }, []);
 
-  async function loadExperience() {
+  async function loadExperience(username: string) {
     try {
       setLoading(true);
-      const username = getUsername();
       setExperiences((await publicPortfolioApi.getExperience(username)) ?? []);
     } catch (err: unknown) {
       console.error(getApiErrorMessage(err, "Failed loading experience content"));
@@ -138,14 +143,16 @@ export default function ExperienceApp() {
                   transition={{ duration: 0.3 }}
                   className="mt-4 pl-6 space-y-4 text-[13px] lg:text-[14px]"
                 >
-                  <div>
-                    <p className="font-semibold opacity-80 mb-1">Responsibilities:</p>
-                    <ul className="list-disc pl-5 opacity-75 space-y-1">
-                      {entry.responsibilities?.map((item: string, i: number) => (
-                        <li key={i}>{item}</li>
-                      ))}
-                    </ul>
-                  </div>
+                  {!!entry.responsibilities?.filter((item) => item?.trim()).length && (
+                    <div>
+                      <p className="font-semibold opacity-80 mb-1">Responsibilities:</p>
+                      <ul className="list-disc pl-5 opacity-75 space-y-1">
+                        {entry.responsibilities?.filter((item) => item?.trim()).map((item: string, i: number) => (
+                          <li key={i}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </motion.div>
               )}
             </AnimatePresence>

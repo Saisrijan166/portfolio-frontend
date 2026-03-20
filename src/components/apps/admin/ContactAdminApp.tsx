@@ -1,7 +1,7 @@
 // src/components/apps/admin/ContactAdminApp.tsx
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import {
     Save,
@@ -49,8 +49,15 @@ export default function ContactAdminApp() {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [errorFields, setErrorFields] = useState<Set<string>>(new Set());
+    const fetchedRef = useRef(false);
 
-    useEffect(() => { fetchContact(); }, []);
+    useEffect(() => {
+        if (fetchedRef.current) {
+            return;
+        }
+        fetchedRef.current = true;
+        void fetchContact();
+    }, []);
 
     // ── API: Load ──────────────────────────────────────────────────────────────
     async function fetchContact() {

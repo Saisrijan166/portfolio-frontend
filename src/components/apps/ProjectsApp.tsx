@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ProjectItem } from "@/data/portfolioContent/projectsContent";
 import { ProjectSidebar } from "@/components/apps/projects/ProjectSidebar";
 import { ProjectDetailPanel } from "@/components/apps/projects/ProjectDetailPanel";
@@ -28,6 +28,7 @@ export default function ProjectsApp() {
   const [data, setData] = useState<ProjectItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const fetchedRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (isMobile) {
@@ -37,13 +38,20 @@ export default function ProjectsApp() {
         { duration: 3000, delay: 3000, priority: "normal" }
       );
     }
-    loadProjects();
   }, [isMobile]);
 
-  async function loadProjects() {
+  useEffect(() => {
+    const username = getUsername();
+    if (fetchedRef.current === username) {
+      return;
+    }
+    fetchedRef.current = username;
+    void loadProjects(username);
+  }, []);
+
+  async function loadProjects(username: string) {
     try {
       setLoading(true);
-      const username = getUsername();
       const rawProjects = (await publicPortfolioApi.getProjects(username)) ?? [];
 
       // Map ProjectDto to ProjectItem structure

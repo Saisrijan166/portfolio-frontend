@@ -1,7 +1,7 @@
 // src/components/apps/admin/ResumeAdminApp.tsx
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import {
     Save,
@@ -46,11 +46,18 @@ export default function ResumeAdminApp() {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [errorFields, setErrorFields] = useState<Set<string>>(new Set());
+    const fetchedRef = useRef(false);
 
     const { open } = useWindowManager.getState();
     const { openDocument } = useDocumentViewerStore();
 
-    useEffect(() => { fetchResume(); }, []);
+    useEffect(() => {
+        if (fetchedRef.current) {
+            return;
+        }
+        fetchedRef.current = true;
+        void fetchResume();
+    }, []);
 
     // ── API: Load ──────────────────────────────────────────────────────────────
     async function fetchResume() {

@@ -3,7 +3,7 @@
 "use client";
 
 import Image from "next/image";
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { MapPin, Briefcase, Calendar } from "lucide-react";
 
 import { AppActions } from "@/components/system/AppActions";
@@ -32,16 +32,20 @@ export default function AboutApp() {
   const [aboutData, setAboutData] = useState<AboutDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const fetchedRef = useRef<string | null>(null);
 
   useEffect(() => {
-    loadAboutContent();
+    const username = getUsername();
+    if (fetchedRef.current === username) {
+      return;
+    }
+    fetchedRef.current = username;
+    void loadAboutContent(username);
   }, []);
 
-  async function loadAboutContent() {
+  async function loadAboutContent(username: string) {
     try {
       setLoading(true);
-
-      const username = getUsername();
 
       const about = await publicAboutApi.getAbout(username);
       setAboutData(about);
@@ -97,7 +101,9 @@ export default function AboutApp() {
 
   const aboutParagraphs = p.about || [];
   const principles = p.principles || [];
-
+  
+  // console.log("renedring again again");
+  
   return (
     <div className="h-full px-4 lg:px-6 pt-4 w-full overflow-y-auto no-scrollbar bg-[var(--os-bg)] text-[var(--os-text)]">
       <div

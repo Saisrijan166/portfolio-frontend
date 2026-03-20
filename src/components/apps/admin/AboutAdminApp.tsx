@@ -1,7 +1,7 @@
 // src/components/apps/admin/AboutAdminApp.tsx
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import {
     Save,
@@ -25,7 +25,14 @@ interface Principle {
     description: string;
 }
 
-interface AboutState extends Omit<AboutDto, "about" | "principles"> {
+interface AboutState {
+    name: string;
+    roleTitle: string;
+    bio: string;
+    image: string;
+    location: string;
+    availability: string;
+    experienceYears: string;
     aboutText: string;
     principles: Principle[];
 }
@@ -46,8 +53,13 @@ export default function AboutAdminApp() {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [errorFields, setErrorFields] = useState<Set<string>>(new Set());
+    const fetchedRef = useRef(false);
     useEffect(() => {
-        loadAboutData();
+        if (fetchedRef.current) {
+            return;
+        }
+        fetchedRef.current = true;
+        void loadAboutData();
     }, []);
 
     async function loadAboutData() {
@@ -174,7 +186,7 @@ export default function AboutAdminApp() {
                     <Field label="Name" icon={<User size={16} />}>
                         <input
                             data-tooltip="ADMIN_ABOUT_NAME"
-                            value={aboutData.name || ""}
+                            value={aboutData.name}
                             onChange={setField("name")}
                             className={inputCls}
                             placeholder="Name"
@@ -189,7 +201,7 @@ export default function AboutAdminApp() {
                     >
                         <input
                             data-tooltip="ADMIN_ABOUT_ROLE"
-                            value={aboutData.roleTitle || ""}
+                            value={aboutData.roleTitle}
                             onChange={(event) => {
                                 setField("roleTitle")(event);
                                 if (errorFields.has("roleTitle")) {
@@ -211,7 +223,7 @@ export default function AboutAdminApp() {
                         <textarea
                             data-tooltip="ADMIN_ABOUT_BIO"
                             rows={3}
-                            value={aboutData.bio || ""}
+                            value={aboutData.bio}
                             onChange={setField("bio")}
                             className={`${inputCls} resize-none no-scrollbar`}
                             placeholder="A concise portfolio introduction..."
@@ -221,7 +233,7 @@ export default function AboutAdminApp() {
                     <Field label="Profile Image URL" icon={<ImageIcon size={16} />} className="md:col-span-2">
                         <input
                             data-tooltip="ADMIN_ABOUT_IMAGE"
-                            value={aboutData.image || ""}
+                            value={aboutData.image}
                             onChange={setField("image")}
                             className={inputCls}
                             placeholder="https://example.com/avatar.jpg"
@@ -231,7 +243,7 @@ export default function AboutAdminApp() {
                     <Field label="Location" icon={<MapPin size={16} />}>
                         <input
                             data-tooltip="ADMIN_ABOUT_LOCATION"
-                            value={aboutData.location || ""}
+                            value={aboutData.location}
                             onChange={setField("location")}
                             className={inputCls}
                             placeholder="India"
@@ -241,7 +253,7 @@ export default function AboutAdminApp() {
                     <Field label="Experience" icon={<Briefcase size={16} />}>
                         <input
                             data-tooltip="ADMIN_ABOUT_EXPERIENCE"
-                            value={aboutData.experienceYears || ""}
+                            value={aboutData.experienceYears}
                             onChange={setField("experienceYears")}
                             className={inputCls}
                             placeholder="3+ Years"
@@ -251,7 +263,7 @@ export default function AboutAdminApp() {
                     <Field label="Availability" icon={<Calendar size={16} />}>
                         <input
                             data-tooltip="ADMIN_ABOUT_AVAILABILITY"
-                            value={aboutData.availability || ""}
+                            value={aboutData.availability}
                             onChange={setField("availability")}
                             className={inputCls}
                             placeholder="Open to opportunities"

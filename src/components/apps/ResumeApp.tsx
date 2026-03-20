@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { PDFViewer } from "@/components/system/PDFViewer";
 import { resumeContent } from "@/data/portfolioContent/resumeContent";
@@ -18,15 +18,20 @@ export default function ResumeApp() {
   const [lastUpdated, setLastUpdated] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const fetchedRef = useRef<string | null>(null);
 
   useEffect(() => {
-    loadResume();
+    const username = getUsername();
+    if (fetchedRef.current === username) {
+      return;
+    }
+    fetchedRef.current = username;
+    void loadResume(username);
   }, []);
 
-  async function loadResume() {
+  async function loadResume(username: string) {
     try {
       setLoading(true);
-      const username = getUsername();
       const data = await publicPortfolioApi.getResume(username);
 
       if (data) {

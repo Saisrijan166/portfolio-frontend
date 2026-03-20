@@ -69,6 +69,12 @@ export function getApiErrorMessage(error: unknown, fallback: string): string {
   );
 }
 
+function shouldFallback(error: unknown): boolean {
+  const axiosError = error as AxiosError<ApiErrorResponse>;
+  const status = axiosError.response?.status;
+  return status === 403 || status === 404 || status === 405;
+}
+
 export async function apiGet<T>(url: string): Promise<T> {
   const response = await apiClient.get<ApiEnvelope<T>>(url);
   return unwrap(response.data);
@@ -82,6 +88,28 @@ export async function apiPost<T, B>(url: string, body: B): Promise<T> {
 export async function apiPut<T, B>(url: string, body: B): Promise<T> {
   const response = await apiClient.put<ApiEnvelope<T>>(url, body);
   return unwrap(response.data);
+}
+
+async function apiGetWithFallback<T>(primaryUrl: string, fallbackUrl: string): Promise<T> {
+  try {
+    return await apiGet<T>(primaryUrl);
+  } catch (error) {
+    if (!shouldFallback(error)) {
+      throw error;
+    }
+    return apiGet<T>(fallbackUrl);
+  }
+}
+
+async function apiPutWithFallback<T, B>(primaryUrl: string, fallbackUrl: string, body: B): Promise<T> {
+  try {
+    return await apiPut<T, B>(primaryUrl, body);
+  } catch (error) {
+    if (!shouldFallback(error)) {
+      throw error;
+    }
+    return apiPut<T, B>(fallbackUrl, body);
+  }
 }
 
 export async function apiDelete(url: string): Promise<void> {
@@ -99,8 +127,6 @@ export const authApi = {
 
 export const publicPortfolioApi = {
   getBootstrap: (username: string) => apiGet<PortfolioResponse | null>(`/api/public/portfolio/${username}`),
-  getAbout: (username: string) => apiGet<ProjectDto[] | null>(`/api/public/portfolio/${username}/about`),
-  getProfile: (username: string) => apiGet<ProjectDto[] | null>(`/api/public/portfolio/${username}/profile`),
   getProjects: (username: string) => apiGet<ProjectDto[] | null>(`/api/public/portfolio/${username}/projects`),
   getExperience: (username: string) => apiGet<ExperienceDto[] | null>(`/api/public/portfolio/${username}/experience`),
   getSkills: (username: string) => apiGet<SkillDto[] | null>(`/api/public/portfolio/${username}/skills`),
@@ -108,13 +134,35 @@ export const publicPortfolioApi = {
   getContact: (username: string) => apiGet<ContactDto | null>(`/api/public/portfolio/${username}/contact`),
 };
 
+export const publicAboutApi = {
+  getAbout: (username: string) =>
+    apiGetWithFallback<AboutDto | null>(
+      `/api/public/about/${username}`,
+      `/api/public/portfolio/${username}/about`
+    ),
+};
+
+export const publicProfileApi = {
+  getProfile: (username: string) =>
+    apiGetWithFallback<ProfileDto | null>(
+      `/api/public/profile/${username}`,
+      `/api/public/portfolio/${username}/profile`
+    ),
+};
+
+export const adminAboutApi = {
+  getAbout: () => apiGetWithFallback<AboutDto | null>("/api/admin/about", "/api/me/about"),
+  updateAbout: (payload: AboutDto) =>
+    apiPutWithFallback<AboutDto, AboutDto>("/api/admin/about", "/api/me/about", payload),
+};
+
+export const adminProfileApi = {
+  getProfile: () => apiGetWithFallback<ProfileDto | null>("/api/admin/profile", "/api/me/profile"),
+  updateProfile: (payload: ProfileDto) =>
+    apiPutWithFallback<ProfileDto, ProfileDto>("/api/admin/profile", "/api/me/profile", payload),
+};
+
 export const adminPortfolioApi = {
-  getAbout: () => apiGet<ProjectDto[]>("/api/me/about"),
-  updateAbout: (id: string | number, payload: ProjectDto) =>
-    apiPut<ProjectDto, ProjectDto>(`/api/me/about/${id}`, payload),
-  getProfile: () => apiGet<ProjectDto[]>("/api/me/profile"),
-  updateProfile: (id: string | number, payload: ProjectDto) =>
-    apiPut<ProjectDto, ProjectDto>(`/api/me/profile/${id}`, payload),
   getProjects: () => apiGet<ProjectDto[]>("/api/me/projects"),
   createProject: (payload: ProjectDto) => apiPost<ProjectDto, ProjectDto>("/api/me/projects", payload),
   updateProject: (id: string | number, payload: ProjectDto) =>

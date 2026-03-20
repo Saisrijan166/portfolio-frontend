@@ -4,7 +4,7 @@ import { Linkedin, Github, Mail } from "lucide-react";
 
 export const OS_PROFILE_DEFAULTS = {
   identity: {
-    name: "Saisrijan Reddy",
+    name: "",
     osName: "SrijanOS",
     accountType: "Primary Account",
     avatar: "/icons/profile_icon.png",

@@ -10,7 +10,7 @@ import { AppActions } from "@/components/system/AppActions";
 import { aboutContent } from "@/data/portfolioContent/aboutContent";
 import { useWindowManager } from "@/lib/windowManager";
 import { useDeviceType } from "@/hooks/useDeviceType";
-import { getApiErrorMessage, adminPortfolioApi } from "@/lib/api";
+import { getApiErrorMessage, publicAboutApi } from "@/lib/api";
 import { getUsername } from "@/lib/username";
 import type { AboutDto } from "@/lib/portfolio.types";
 
@@ -43,7 +43,7 @@ export default function AboutApp() {
 
       const username = getUsername();
 
-      const about = await adminPortfolioApi.getAbout(username);
+      const about = await publicAboutApi.getAbout(username);
       setAboutData(about);
     } catch (err: unknown) {
       console.error(getApiErrorMessage(err, "Failed loading about content"));

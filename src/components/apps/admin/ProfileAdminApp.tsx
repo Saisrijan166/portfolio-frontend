@@ -9,13 +9,20 @@ import {
     MapPin,
     Shield,
     Terminal,
+    Plus,
+    Trash2,
+    Mail,
+    Github,
+    Linkedin,
+    Globe,
 } from "lucide-react";
 
-import { adminPortfolioApi, getApiErrorMessage } from "@/lib/api";
+import { adminProfileApi, getApiErrorMessage } from "@/lib/api";
 import { buildOsProfile } from "@/lib/osProfileAdapter";
 import { useProfileStore } from "@/store/useProfileStore";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
+import type { ContactLinkDto, ProfileDto } from "@/lib/portfolio.types";
 
 // ─── Shared input style ────────────────────────────────────────────────────────
 const inputCls =
@@ -34,6 +41,10 @@ export default function ProfileAdminApp() {
     const [identity, setIdentity] = useState({ ...profile.identity });
     const [roleData, setRoleData] = useState({ ...profile.role });
     const [presence, setPresence] = useState({ ...profile.presence });
+    const [primaryEmail, setPrimaryEmail] = useState("");
+    const [linkedInUrl, setLinkedInUrl] = useState("");
+    const [githubUrl, setGithubUrl] = useState("");
+    const [extraLinks, setExtraLinks] = useState<ContactLinkDto[]>([]);
 
     useEffect(() => {
         void loadProfile();
@@ -43,12 +54,28 @@ export default function ProfileAdminApp() {
     async function loadProfile() {
         try {
             setLoading(true);
-            const profileData = await adminPortfolioApi.getProfile();
+            const profileData = await adminProfileApi.getProfile();
             const hydrated = buildOsProfile(profileData);
             setProfile(hydrated);
             setIdentity(hydrated.identity);
             setRoleData(hydrated.role);
             setPresence(hydrated.presence);
+            setPrimaryEmail(profileData?.primaryEmail || "");
+            const allLinks = [
+                ...(profileData?.professionalLinks || []),
+                ...(profileData?.socialLinks || []),
+            ];
+
+            const linkedInLink = allLinks.find((link) => normalizeLabel(link.label) === "linkedin");
+            const githubLink = allLinks.find((link) => normalizeLabel(link.label) === "github");
+            const remainingLinks = allLinks.filter((link) => {
+                const normalized = normalizeLabel(link.label);
+                return normalized !== "linkedin" && normalized !== "github";
+            });
+
+            setLinkedInUrl(linkedInLink?.url || "");
+            setGithubUrl(githubLink?.url || "");
+            setExtraLinks(remainingLinks);
         } catch (err: unknown) {
             notify.error(getApiErrorMessage(err, "Failed to load profile settings"));
         } finally {
@@ -62,11 +89,16 @@ export default function ProfileAdminApp() {
             notify.warning("Display Name is required.");
             return;
         }
+        if (primaryEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(primaryEmail.trim())) {
+            setErrorFields(new Set(["primaryEmail"]));
+            notify.warning("Primary email must be valid.");
+            return;
+        }
         setErrorFields(new Set());
 
         try {
             setSaving(true);
-            const savedProfile = await adminPortfolioApi.updateProfile({
+            const payload: ProfileDto = {
                 name: identity.name,
                 roleTitle: roleData.title,
                 location: presence.location,
@@ -75,7 +107,16 @@ export default function ProfileAdminApp() {
                 accountType: identity.accountType,
                 access: roleData.access,
                 roleDescription: roleData.description,
-            });
+                primaryEmail: primaryEmail.trim() || null,
+                professionalLinks: [
+                    ...(linkedInUrl.trim() ? [{ label: "LinkedIn", url: linkedInUrl.trim() }] : []),
+                    ...(githubUrl.trim() ? [{ label: "GitHub", url: githubUrl.trim() }] : []),
+                    ...extraLinks.filter((link) => link.label.trim() && link.url.trim()),
+                ],
+                socialLinks: [],
+            };
+
+            const savedProfile = await adminProfileApi.updateProfile(payload);
 
             const nextProfile = buildOsProfile(savedProfile);
             setProfile(nextProfile);
@@ -91,6 +132,35 @@ export default function ProfileAdminApp() {
         setErrorFields((prev) => {
             const next = new Set(prev);
             next.delete(field);
+            return next;
+        });
+    }
+
+    function addLink(type: "professional" | "social") {
+        const blankLink: ContactLinkDto = { label: "", url: "" };
+        if (type === "professional" || type === "social") {
+            setExtraLinks((prev) => [...prev, blankLink]);
+        }
+    }
+
+    function removeLink(type: "professional" | "social", index: number) {
+        if (type === "professional" || type === "social") {
+            setExtraLinks((prev) => prev.filter((_, currentIndex) => currentIndex !== index));
+        }
+    }
+
+    function updateLink(
+        type: "professional" | "social",
+        index: number,
+        field: keyof ContactLinkDto,
+        value: string
+    ) {
+        if (type !== "professional" && type !== "social") {
+            return;
+        }
+        setExtraLinks((prev) => {
+            const next = [...prev];
+            next[index] = { ...next[index], [field]: value };
             return next;
         });
     }
@@ -122,7 +192,7 @@ export default function ProfileAdminApp() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
 
                         <Field
-                            label="Display Name"
+                            label="Profile Name"
                             required
                             error={errorFields.has("name")}
                         >
@@ -148,7 +218,7 @@ export default function ProfileAdminApp() {
                                     setIdentity((p) => ({ ...p, osName: e.target.value }))
                                 }
                                 className={inputCls}
-                                placeholder="AntiGravity OS"
+                                placeholder="SrijanOS"
                             />
                         </Field>
 
@@ -244,31 +314,111 @@ export default function ProfileAdminApp() {
                 <Section title="Contacts" icon={<Terminal size={15} />}>
                     <div className="space-y-3">
                         <div className="rounded-xl border border-[var(--os-border)]/50 bg-[var(--os-hover)]/10 p-4 text-sm opacity-70">
-                            Contact links are sourced from the Contact module and shown here as part of the system profile view.
+                            Profile contacts are saved only to the Profile module. If none exist yet, the initial values are loaded from the global Contact module as fallback.
                         </div>
 
-                        {profile.contacts.length === 0 ? (
-                            <div className="rounded-xl border border-dashed border-[var(--os-border)]/60 p-4 text-sm opacity-50">
-                                No contact links configured yet.
+                        <Field
+                            label="Primary Email"
+                            error={errorFields.has("primaryEmail")}
+                        >
+                            <div className="flex items-center gap-3">
+                                <div className={`flex items-center justify-center w-10 h-10 rounded-xl border ${errorFields.has("primaryEmail")
+                                    ? "border-red-500/50 bg-red-500/10"
+                                    : "border-[var(--os-border)] bg-[var(--os-bg)]/40"
+                                    }`}>
+                                    <Mail size={16} className={errorFields.has("primaryEmail") ? "text-red-400" : "opacity-50"} />
+                                </div>
+                                <input
+                                    value={primaryEmail}
+                                    onChange={(event) => {
+                                        setPrimaryEmail(event.target.value);
+                                        clearError("primaryEmail");
+                                    }}
+                                    className={`${inputCls} ${errorFields.has("primaryEmail")
+                                        ? "ring-1 ring-red-500/50 border-red-500/70"
+                                        : ""}`}
+                                    placeholder="you@example.com"
+                                />
                             </div>
-                        ) : (
-                            profile.contacts.map((contact) => {
-                                const Icon = contact.icon;
+                        </Field>
 
-                                return (
-                                    <div
-                                        key={contact.id}
-                                        className="flex items-center justify-between rounded-xl border border-[var(--os-border)]/60 px-4 py-3 text-sm"
-                                    >
-                                        <div>
-                                            <div className="font-medium">{contact.label}</div>
-                                            <div className="opacity-60">{contact.value}</div>
-                                        </div>
-                                        <Icon size={16} className="opacity-55" />
+                        <Field label="LinkedIn">
+                            <div className="flex items-center gap-3">
+                                <div className="flex items-center justify-center w-10 h-10 rounded-xl border border-[var(--os-border)] bg-[var(--os-bg)]/40">
+                                    <Linkedin size={16} className="opacity-60" />
+                                </div>
+                                <input
+                                    value={linkedInUrl}
+                                    onChange={(event) => setLinkedInUrl(event.target.value)}
+                                    className={inputCls}
+                                    placeholder="https://linkedin.com/in/username"
+                                />
+                            </div>
+                        </Field>
+
+                        <Field label="GitHub">
+                            <div className="flex items-center gap-3">
+                                <div className="flex items-center justify-center w-10 h-10 rounded-xl border border-[var(--os-border)] bg-[var(--os-bg)]/40">
+                                    <Github size={16} className="opacity-60" />
+                                </div>
+                                <input
+                                    value={githubUrl}
+                                    onChange={(event) => setGithubUrl(event.target.value)}
+                                    className={inputCls}
+                                    placeholder="https://github.com/username"
+                                />
+                            </div>
+                        </Field>
+
+                        <div className="space-y-3">
+                            <div className="flex items-center justify-between">
+                                <div className="text-sm font-medium uppercase tracking-wider opacity-65">
+                                    Additional Links
+                                </div>
+                                <button
+                                    onClick={() => addLink("professional")}
+                                    className="flex items-center gap-1 rounded-full bg-[var(--os-text)]/10 px-3 py-1 text-xs opacity-70 transition hover:opacity-100 cursor-pointer"
+                                >
+                                    <Plus size={12} />
+                                    Add
+                                </button>
+                            </div>
+
+                            {extraLinks.length === 0 && (
+                                <div className="rounded-xl border border-dashed border-[var(--os-border)]/60 p-4 text-sm opacity-50">
+                                    No additional links configured.
+                                </div>
+                            )}
+
+                            {extraLinks.map((link, index) => (
+                                <div
+                                    key={`extra-link-${index}`}
+                                    className="grid grid-cols-1 gap-3 rounded-xl border border-[var(--os-border)]/60 p-4 md:grid-cols-[auto_0.9fr_1.8fr_auto]"
+                                >
+                                    <div className="flex items-center justify-center w-10 h-10 rounded-xl border border-[var(--os-border)] bg-[var(--os-bg)]/40">
+                                        <Globe size={16} className="opacity-60" />
                                     </div>
-                                );
-                            })
-                        )}
+                                    <input
+                                        value={link.label}
+                                        onChange={(event) => updateLink("professional", index, "label", event.target.value)}
+                                        className={inputCls}
+                                        placeholder="Label"
+                                    />
+                                    <input
+                                        value={link.url}
+                                        onChange={(event) => updateLink("professional", index, "url", event.target.value)}
+                                        className={inputCls}
+                                        placeholder="https://..."
+                                    />
+                                    <button
+                                        onClick={() => removeLink("professional", index)}
+                                        className="flex items-center justify-center rounded-xl border border-red-500/40 px-4 text-red-400 transition hover:bg-red-500/10 cursor-pointer"
+                                    >
+                                        <Trash2 size={16} />
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
                     </div>
                 </Section>
 
@@ -328,4 +478,8 @@ function Field({
             {children}
         </div>
     );
+}
+
+function normalizeLabel(label: string) {
+    return label.trim().toLowerCase();
 }

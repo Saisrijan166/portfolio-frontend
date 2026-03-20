@@ -2,7 +2,7 @@
 
 export interface PortfolioResponse {
     username: string;
-    profile: ProfileDto | null;
+    profile: PortfolioIdentityDto | null;
     projects?: ProjectDto[];
     experiences?: ExperienceDto[];
     skills?: SkillDto[];
@@ -13,15 +13,17 @@ export interface PortfolioResponse {
     experienceCount?: number;
 }
 
+export interface PortfolioIdentityDto {
+    name: string | null;
+    image: string | null;
+}
+
 export interface ProfileDto {
     id?: number;
     name: string | null;
     roleTitle: string | null;
-    bio: string | null;
-    image: string | null;
     location: string | null;
     availability: string | null;
-    experienceYears: string | null;
     primaryEmail?: string | null;
     professionalLinks?: ContactLinkDto[] | null;
     socialLinks?: ContactLinkDto[] | null;

@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import SettingRow from "../ui/SettingRow";
 import { useProfileStore } from "@/store/useProfileStore";
 import { buildOsProfile } from "@/lib/osProfileAdapter";
-import { getApiErrorMessage, adminPortfolioApi } from "@/lib/api";
+import { getApiErrorMessage, publicProfileApi } from "@/lib/api";
 import { getUsername } from "@/lib/username";
 
 export default function ProfileSettings() {
@@ -27,7 +27,7 @@ export default function ProfileSettings() {
         setLoading(true);
         setError(null);
 
-        const data = await adminPortfolioApi.getProfile(getUsername());
+        const data = await publicProfileApi.getProfile(getUsername());
         if (!active) {
           return;
         }

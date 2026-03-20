@@ -15,7 +15,7 @@ import {
     Trash2,
 } from "lucide-react";
 
-import { adminPortfolioApi, getApiErrorMessage } from "@/lib/api";
+import { adminAboutApi, getApiErrorMessage } from "@/lib/api";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
 import type { AboutDto } from "@/lib/portfolio.types";
@@ -45,6 +45,7 @@ export default function AboutAdminApp() {
 
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
+    const [errorFields, setErrorFields] = useState<Set<string>>(new Set());
     useEffect(() => {
         loadAboutData();
     }, []);
@@ -53,7 +54,7 @@ export default function AboutAdminApp() {
         try {
             setLoading(true);
 
-            const data = await adminPortfolioApi.getAbout();
+            const data = await adminAboutApi.getAbout();
 
             setAboutData({
                 name: data?.name || "",
@@ -104,6 +105,24 @@ export default function AboutAdminApp() {
     }
 
     async function saveAboutData() {
+        const nextErrors = new Set<string>();
+
+        if (!aboutData.roleTitle.trim()) {
+            nextErrors.add("roleTitle");
+            notify.warning("About title is required.");
+        }
+        if (!aboutData.aboutText.trim()) {
+            nextErrors.add("aboutText");
+            notify.warning("Description is required.");
+        }
+
+        if (nextErrors.size > 0) {
+            setErrorFields(nextErrors);
+            return;
+        }
+
+        setErrorFields(new Set());
+
         try {
             setSaving(true);
 
@@ -121,7 +140,7 @@ export default function AboutAdminApp() {
                 principles: aboutData.principles,
             };
 
-            await adminPortfolioApi.updateAbout(payload);
+            await adminAboutApi.updateAbout(payload);
 
             notify.success("About content updated successfully");
         } catch (err: unknown) {
@@ -162,12 +181,28 @@ export default function AboutAdminApp() {
                         />
                     </Field>
 
-                    <Field label="Portfolio Role" icon={<Briefcase size={16} />}>
+                    <Field
+                        label="Portfolio Role"
+                        icon={<Briefcase size={16} />}
+                        required
+                        error={errorFields.has("roleTitle")}
+                    >
                         <input
                             data-tooltip="ADMIN_ABOUT_ROLE"
                             value={aboutData.roleTitle || ""}
-                            onChange={setField("roleTitle")}
-                            className={inputCls}
+                            onChange={(event) => {
+                                setField("roleTitle")(event);
+                                if (errorFields.has("roleTitle")) {
+                                    setErrorFields((prev) => {
+                                        const next = new Set(prev);
+                                        next.delete("roleTitle");
+                                        return next;
+                                    });
+                                }
+                            }}
+                            className={`${inputCls} ${errorFields.has("roleTitle")
+                                ? "ring-1 ring-red-500/50 border-red-500/70"
+                                : ""}`}
                             placeholder="Full-Stack Developer • Creative Technologist"
                         />
                     </Field>
@@ -228,13 +263,26 @@ export default function AboutAdminApp() {
                     label="About Me Text"
                     icon={<AlignLeft size={16} />}
                     hint="Separate paragraphs with a blank line."
+                    required
+                    error={errorFields.has("aboutText")}
                 >
                     <textarea
                         data-tooltip="ADMIN_ABOUT_ABOUT_ME"
                         rows={10}
                         value={aboutData.aboutText}
-                        onChange={setField("aboutText")}
-                        className={`${inputCls} resize-none no-scrollbar`}
+                        onChange={(event) => {
+                            setField("aboutText")(event);
+                            if (errorFields.has("aboutText")) {
+                                setErrorFields((prev) => {
+                                    const next = new Set(prev);
+                                    next.delete("aboutText");
+                                    return next;
+                                });
+                            }
+                        }}
+                        className={`${inputCls} resize-none no-scrollbar ${errorFields.has("aboutText")
+                            ? "ring-1 ring-red-500/50 border-red-500/70"
+                            : ""}`}
                         placeholder={"Paragraph 1 . . .\n\nParagraph 2 . . ."}
                     />
                 </Field>

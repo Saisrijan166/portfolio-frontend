@@ -4,6 +4,7 @@
 
 import { memo, useState, lazy, Suspense } from "react";
 import {
+    CircleUserRound,
     Wifi,
     WifiOff,
     Volume2,
@@ -12,11 +13,15 @@ import {
     Bluetooth,
     Settings2,
     Zap,
+    ExternalLink,
     Plane
 } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 import { useDeviceType } from "@/hooks";
 import { useSystemControlsStore } from "@/store/useSystemControlsStore";
+import { useAuthStore } from "@/store/useAuthStore";
+import { useWindowManager } from "@/lib/windowManager";
+import { usePathname } from "next/navigation";
 
 const SystemControlPopup = lazy(
     () => import("../popups/SystemControlPopup")
@@ -28,6 +33,9 @@ const MemoSystemControlPopup = memo(SystemControlPopup);
 const TopBarRight = () => {
     const { isMobile } = useDeviceType();
     const [systemPopupOpen, setSystemPopupOpen] = useState(false);
+    const pathname = usePathname();
+    const authUser = useAuthStore(s => s.user);
+    const openWindow = useWindowManager(s => s.open);
 
     const wifi = useSystemControlsStore(s => s.wifi);
     const toggleWifi = useSystemControlsStore(s => s.toggleWifi);
@@ -48,12 +56,62 @@ const TopBarRight = () => {
         s => s.closeLowBatteryPopup
     );
     const isAirPlaneMode = useSystemControlsStore(s => s.isAirPlaneMode);
+    const isAdminView = !isMobile && pathname.startsWith("/dashboard/") && !!authUser;
+
+    const portfolioUrl = authUser ? `/portfolio/${authUser.username}` : "/portfolio";
 
     return (
         <>
             {/* Right section */}
             {!isMobile &&
-                <div className="flex justify-end items-center gap-3 w-1/3">
+                <div className="flex justify-end items-center gap-2 w-1/3">
+                    {isAdminView && (
+                        <div className="flex items-center gap-3">
+                            <button
+                                type="button"
+                                
+                                onClick={() => window.open(portfolioUrl, "_blank", "noopener,noreferrer")}
+                                className="group relative inline-flex cursor-pointer items-center gap-1 overflow-hidden rounded-full px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.15em] text-black transition-all duration-300"
+                                data-tooltip="OPEN_LIVE_PORTFOLIO"
+                            >
+                                {/* Animated Background Glow */}
+                                <span className="absolute inset-0 bg-gradient-to-r from-orange-500 via-orange-400 to-orange-500 opacity-100 blur-[6px] group-hover:blur-[10px] transition-all duration-300"></span>
+
+                                {/* Base Layer */}
+                                {/* <span className="absolute inset-0 rounded-full bg-gradient-to-r from-orange-500 via-orange-400 to-orange-500"></span> */}
+
+                                {/* Shine Sweep Effect */}
+                                <span className="absolute inset-0 overflow-hidden rounded-full">
+                                    <span className="absolute -left-1/2 top-0 h-full w-1/2 bg-white/30 skew-x-[-25deg] opacity-0 group-hover:animate-shine"></span>
+                                </span>
+
+                                {/* Content */}
+                                <span className="relative z-10 flex items-center gap-2">
+
+                                    {/* Live Indicator Dot */}
+                                    <span className="-ml-3 absolute flex h-[65%] w-[75%]">
+                                        <span className="absolute inline-flex h-full w-full rounded-full bg-black opacity-45 animate-ping"></span>
+                                        <span className="relative inline-flex"></span>
+                                    </span>
+
+                                    <ExternalLink size={13} className="transition-transform group-hover:scale-110" />
+
+                                    <span>Your Live Portfolio</span>
+                                </span>
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={() => openWindow("account")}
+                                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--os-border)] bg-[var(--os-hover)]/30 px-2 py-0 text-[11.5px] font-semibold uppercase tracking-[0.1em] transition hover:bg-[var(--os-hover)]/55"
+                                data-tooltip="OPEN_ACCOUNT"
+                            >
+                                <CircleUserRound size={13} />
+                                Account
+                            </button>
+                        </div>
+                    )}
+
                     <div className="flex items-center gap-3 pr-2 px-2 py-0.5">
 
                         {/* Airplane Mode */}

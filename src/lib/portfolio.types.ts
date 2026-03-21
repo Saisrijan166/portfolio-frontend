@@ -128,3 +128,16 @@ export interface ContactDto {
     professionalLinks: ContactLinkDto[];
     socialLinks: ContactLinkDto[];
 }
+
+export interface AccountDto {
+    userId: number;
+    username: string;
+    email: string;
+    role: string;
+    createdAt?: string | null;
+}
+
+export interface UsernameAvailabilityDto {
+    username: string;
+    available: boolean;
+}

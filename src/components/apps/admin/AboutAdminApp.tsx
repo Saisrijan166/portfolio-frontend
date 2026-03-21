@@ -147,11 +147,11 @@ export default function AboutAdminApp() {
         const issues: ValidationIssue[] = [];
 
         validateRequired(issues, "name", aboutData.name, "Name");
-        validateRequired(issues, "roleTitle", aboutData.roleTitle, "Portfolio role");
+        validateRequired(issues, "roleTitle", aboutData.roleTitle, "Your role");
         validateRequired(issues, "aboutText", aboutData.aboutText, "About me text");
 
         validateMaxLength(issues, "name", aboutData.name, ADMIN_LIMITS.shared.shortText, "Name");
-        validateMaxLength(issues, "roleTitle", aboutData.roleTitle, ADMIN_LIMITS.shared.shortText, "Portfolio role");
+        validateMaxLength(issues, "roleTitle", aboutData.roleTitle, ADMIN_LIMITS.shared.shortText, "Your role");
         validateMaxLength(issues, "bio", aboutData.bio, ADMIN_LIMITS.about.shortBio, "Short bio");
         validateMaxLength(issues, "image", aboutData.image, ADMIN_LIMITS.shared.url, "Profile image URL");
         validateMaxLength(issues, "location", aboutData.location, ADMIN_LIMITS.shared.shortText, "Location");
@@ -248,7 +248,7 @@ export default function AboutAdminApp() {
                     </Field>
 
                     <Field
-                        label="Portfolio Role"
+                        label="Your Role"
                         icon={<Briefcase size={16} />}
                         required
                         error={errorFields.has("roleTitle")}

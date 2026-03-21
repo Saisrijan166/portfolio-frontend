@@ -43,3 +43,27 @@ export function getUsername(): string {
 
     return "default";
 }
+
+const USERNAME_PATTERN = /^[a-z0-9][a-z0-9-]{2,30}$/;
+
+export function normalizeUsernameInput(value: string): string {
+    return value.trim().toLowerCase();
+}
+
+export function isValidUsername(value: string): boolean {
+    return USERNAME_PATTERN.test(normalizeUsernameInput(value));
+}
+
+export function getUsernameValidationMessage(value: string): string | null {
+    const normalized = normalizeUsernameInput(value);
+
+    if (!normalized) {
+        return "Username is required.";
+    }
+
+    if (!USERNAME_PATTERN.test(normalized)) {
+        return "Use 3-31 lowercase letters, numbers, or hyphens.";
+    }
+
+    return null;
+}

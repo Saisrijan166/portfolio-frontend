@@ -64,6 +64,28 @@ export default function ProfileSettings() {
     };
   }, [hydrateFromAPI]);
 
+  function formatNameInfo(name: string | null | undefined) {
+    if (!name) return { capitalized: "", initials: "" };
+
+    const words = name.trim().split(/\s+/).filter(Boolean);
+    if (words.length === 0) return { capitalized: "", initials: "" };
+
+    const capitalized = words
+      .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+      .join(" ");
+
+    let initials = "";
+    if (words.length === 1) {
+      initials = words[0].charAt(0).toUpperCase();
+    } else {
+      initials = (words[0].charAt(0) + words[words.length - 1].charAt(0)).toUpperCase();
+    }
+
+    return { capitalized, initials };
+  }
+
+  const { capitalized, initials } = formatNameInfo(identity.name);
+
   if (loading) {
     return (
       <div className="p-6 text-sm text-[var(--os-text)]/60">
@@ -84,17 +106,12 @@ export default function ProfileSettings() {
     <div className="space-y-5 lg:space-y-7 max-w-2xl p-2 mx-1 lg:mx-8">
       {/* ACCOUNT HEADER */}
       <div className="flex items-center gap-4">
-        <div className="relative w-18 h-18 rounded-full overflow-hidden border border-[var(--os-border)]">
-          <Image
-            src="/icons/profile_icon.png"
-            alt="OS Account Avatar"
-            fill
-            className="object-cover"
-          />
+        <div className="relative w-18 h-18 rounded-full overflow-hidden border border-[var(--os-border)] bg-orange-500/10 flex items-center justify-center text-2xl font-bold text-orange-500">
+          {initials || "?"}
         </div>
 
         <div>
-          <div className="text-xl lg:text-2xl font-semibold">{identity.name}</div>
+          <div className="text-xl lg:text-2xl font-semibold">{capitalized || identity.name}</div>
           <div className="text-[12px] lg:text-[13px] opacity-70">
             {identity.osName} · {identity.accountType}
           </div>

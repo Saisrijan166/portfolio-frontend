@@ -6,10 +6,12 @@ import { useRef } from "react";
 import { motion } from "framer-motion";
 import { PDFViewer } from "@/components/system/PDFViewer";
 import { useDocumentViewerStore } from "@/store/useDocumentViewerStore";
+import { useConfirmationDialogStore } from "@/store/useConfirmationDialogStore";
 import { ChevronLeft } from "lucide-react";
 
 export default function DocumentViewerApp() {
     const inputRef = useRef<HTMLInputElement>(null);
+    const alertDialog = useConfirmationDialogStore((state) => state.alert);
 
     const { file, title, openDocument, clearDocument } = useDocumentViewerStore();
 
@@ -18,7 +20,12 @@ export default function DocumentViewerApp() {
         if (!selected) return;
 
         if (selected.type !== "application/pdf") {
-            alert("Only PDF files are supported.");
+            void alertDialog({
+                title: "Unsupported file",
+                message: "Only PDF files are supported.",
+                confirmText: "OK",
+            });
+            e.target.value = "";
             return;
         }
 

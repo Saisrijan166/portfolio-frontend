@@ -13,7 +13,6 @@ import {
     Zap,
     Volume2,
     SunMedium,
-    Lock,
     Settings,
     Plane,
     BatteryFull,
@@ -29,7 +28,7 @@ import { useRouter } from "next/navigation";
 import { useWindowManager } from '@/lib/windowManager';
 import { useActivitiesStore } from "@/store/useActivitiesStore";
 import { useSystemControlsStore } from "@/store/useSystemControlsStore";
-import { useGlobalNotifyStore } from "@/store/useGlobalNotifyStore";
+import { useConfirmationDialogStore } from "@/store/useConfirmationDialogStore";
 
 export default function SystemControlPopup({
     onClose,
@@ -76,7 +75,7 @@ export default function SystemControlPopup({
 
     const isDark = theme === "dark";
 
-    const notify = useGlobalNotifyStore.getState();
+    const confirm = useConfirmationDialogStore(s => s.confirm);
 
     return (
         <motion.div
@@ -153,20 +152,25 @@ export default function SystemControlPopup({
                             size={16}
                             className="cursor-pointer hover:text-red-500"
                             data-tooltip="POWER"
-                            onClick={() => {
-                                const confirmShutdown = window.confirm(
-                                    "Are you sure you want to shut down?\n\nThis will close all the open applications."
-                                );
+                            onClick={async () => {
+                                const confirmShutdown = await confirm({
+                                    title: "Shut down desktop",
+                                    message: "Are you sure you want to shut down? This will close all open applications.",
+                                    confirmText: "Shut Down",
+                                    cancelText: "Cancel",
+                                    variant: "danger",
+                                });
 
-                                if (confirmShutdown) {
-                                    setIsShuttingDown(true);
-
-                                    setTimeout(() => {
-                                        closeAll();
-                                        router.push("/");
-                                    }, 1300);
+                                if (!confirmShutdown) {
+                                    return;
                                 }
 
+                                setIsShuttingDown(true);
+
+                                setTimeout(() => {
+                                    closeAll();
+                                    router.push("/");
+                                }, 1300);
                             }}
                         />
                     </button>

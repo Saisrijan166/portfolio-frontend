@@ -3,6 +3,10 @@ export const ADMIN_HEADERS = {
         title: "About Editor",
         subtitle: "Manage how your About page appears on your portfolio.",
     },
+    ACCOUNT: {
+        title: "Account Center",
+        subtitle: "Manage your login identity, password, and live portfolio address.",
+    },
     CONTACT: {
         title: "Contact & Connections",
         subtitle: "Manage how people reach out to you",

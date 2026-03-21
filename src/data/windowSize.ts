@@ -13,6 +13,11 @@ export const windowSizeMap: Record<string, WindowSizeConfig> = {
     minSize: { width: 480, height: 420 }
   },
 
+  account: {
+    defaultSize: { width: 0.55, height: 0.72 },
+    minSize: { width: 720, height: 560 }
+  },
+
   experience: {
     defaultSize: { width: 0.55, height: 0.7 },
     minSize: { width: 700, height: 500 }
@@ -69,4 +74,3 @@ export const windowSizeMap: Record<string, WindowSizeConfig> = {
   },
 
 };
-

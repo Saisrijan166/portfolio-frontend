@@ -42,6 +42,7 @@ import {
 import { ExperienceDto } from "@/lib/portfolio.types";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
+import { useConfirmationDialogStore } from "@/store/useConfirmationDialogStore";
 import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
 
 // ─── Extended types ────────────────────────────────────────────────────────────
@@ -116,6 +117,7 @@ type Tab = "professional" | "academic";
 
 // ─── Main ──────────────────────────────────────────────────────────────────────
 export default function ExperienceAdminApp() {
+    const confirm = useConfirmationDialogStore((state) => state.confirm);
     const [activeTab, setActiveTab] = useState<Tab>("professional");
     const [entries, setEntries] = useState<FormState[]>([]);
     const [loading, setLoading] = useState(true);
@@ -176,7 +178,7 @@ export default function ExperienceAdminApp() {
         const issues: ValidationIssue[] = [];
 
         if (form.academic) {
-            validateRequired(issues, "level", payload.level, "Level");
+            validateRequired(issues, "level", payload.level, "Academic level");
             validateRequired(issues, "institute", payload.institute, "Institution name");
             validateRequired(issues, "degree", payload.degree, "Degree / program");
         } else {
@@ -199,7 +201,7 @@ export default function ExperienceAdminApp() {
         validateMaxLength(issues, "company", payload.company, ADMIN_LIMITS.shared.shortText, "Company name");
         validateMaxLength(issues, "roleTitle", payload.roleTitle, ADMIN_LIMITS.shared.shortText, "Role title");
         validateMaxLength(issues, "duration", payload.duration, ADMIN_LIMITS.shared.shortText, "Duration");
-        validateMaxLength(issues, "level", payload.level, ADMIN_LIMITS.shared.shortText, "Level");
+        validateMaxLength(issues, "level", payload.level, ADMIN_LIMITS.shared.shortText, "Academic level");
         validateMaxLength(issues, "institute", payload.institute, ADMIN_LIMITS.shared.shortText, "Institution name");
         validateMaxLength(issues, "location", payload.location, ADMIN_LIMITS.shared.shortText, "Location");
         validateMaxLength(issues, "degree", payload.degree, ADMIN_LIMITS.shared.shortText, "Degree / program");
@@ -273,7 +275,14 @@ export default function ExperienceAdminApp() {
 
     async function handleDelete(id?: string | number) {
         if (!id) return;
-        if (!confirm("Delete this entry?")) return;
+        const confirmed = await confirm({
+            title: "Delete entry",
+            message: "This entry will be removed from your portfolio.",
+            confirmText: "Delete",
+            cancelText: "Cancel",
+            variant: "danger",
+        });
+        if (!confirmed) return;
         try {
             await adminPortfolioApi.deleteExperience(id);
             setEntries((prev) => prev.filter((e) => String(e.id) !== String(id)));

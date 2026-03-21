@@ -1,5 +1,6 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
 import { useAuthStore } from "@/store/useAuthStore";
+import { logoutAndRedirect } from "@/lib/session";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -109,11 +110,7 @@ apiClient.interceptors.response.use(
         return apiClient(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError, null);
-        useAuthStore.getState().logout();
-
-        if (typeof window !== "undefined") {
-          window.location.href = "/login";
-        }
+        logoutAndRedirect();
 
         return Promise.reject(refreshError);
       } finally {

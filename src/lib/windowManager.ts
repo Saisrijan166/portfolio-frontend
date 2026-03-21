@@ -38,7 +38,7 @@ export const useWindowManager = create<Store>((set, get) => ({
           "Tip: Shift + Enter to switch windows",
           { duration: 2000, delay: 3000 }
         );
-        
+
         return { windows: { ...s.windows } };
       }
 
@@ -64,7 +64,7 @@ export const useWindowManager = create<Store>((set, get) => ({
         : Math.min(vh * 0.6, 500);
 
       useGlobalNotifyStore.getState().show({
-        message: `Opening ${entry.title}`,
+        message: `Opening ${entry?.title ?? appId}`,
         type: "system",
       });
 

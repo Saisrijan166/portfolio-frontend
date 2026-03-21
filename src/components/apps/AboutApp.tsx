@@ -101,9 +101,9 @@ export default function AboutApp() {
 
   const aboutParagraphs = p.about || [];
   const principles = p.principles || [];
-  
+
   // console.log("renedring again again");
-  
+
   return (
     <div className="h-full px-4 lg:px-6 pt-4 w-full overflow-y-auto no-scrollbar bg-[var(--os-bg)] text-[var(--os-text)]">
       <div
@@ -113,8 +113,8 @@ export default function AboutApp() {
         {/* ABOUT HEADER */}
 
         <section className="flex flex-col gap-6 sm:flex-row sm:items-center">
-          <div className="relative h-32 w-32 shrink-0 rounded-xl overflow-hidden shadow-2xl border-l-3 border-b-3 border-1 border-[var(--os-border)]/80 bg-[var(--os-bg)]/20">
-            {p.image ? (
+          {p.image && (
+            <div className="relative h-32 w-32 shrink-0 rounded-xl overflow-hidden shadow-2xl border-l-3 border-b-3 border-1 border-[var(--os-border)]/80 bg-[var(--os-bg)]/20">
               <Image
                 src={p.image}
                 alt="Profile"
@@ -122,16 +122,12 @@ export default function AboutApp() {
                 className="object-cover"
                 priority
               />
-            ) : (
-              <div className="w-full h-full bg-indigo-500/20 flex items-center justify-center text-3xl font-bold">
-                {p.name?.charAt(0) ?? "?"}
-              </div>
-            )}
-          </div>
+            </div>
+          )}
 
           <div className="space-y-2">
             {p.name && (
-              <h1 className="text-2xl sm:text-3xl font-semibold tracking-wide">
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-wide capitalize">
                 {p.name}
               </h1>
             )}
@@ -143,7 +139,7 @@ export default function AboutApp() {
             )}
 
             {p.bio && (
-              <p className="text-sm sm:text-base text-[var(--os-text)]/70 mt-2 max-w-xl leading-relaxed">
+              <p className="text-sm sm:text-base text-[var(--os-text)]/70 mt-2 leading-relaxed">
                 {p.bio}
               </p>
             )}

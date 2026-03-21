@@ -1,8 +1,8 @@
 // src/lib/windowRegistry.ts
-import { appRegistry } from "@/lib/appRegistry";
+import { allAppsRegistry } from "@/lib/appRegistry";
 
 export const windowRegistry = Object.fromEntries(
-  Object.values(appRegistry).map((app) => [
+  Object.values(allAppsRegistry).map((app) => [
     app.id,
     {
       id: app.id,

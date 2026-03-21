@@ -387,7 +387,7 @@ function LinkRow({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="flex gap-2 items-center">
                     {/* Dynamic icon based on label */}
-                    <div className="w-9 h-9 shrink-0 rounded-lg border border-[var(--os-border)] bg-[var(--os-bg)]/40 flex items-center justify-center">
+                    <div className="w-10 h-10 -mt-4 shrink-0 rounded-lg border border-[var(--os-border)] bg-[var(--os-bg)]/40 flex items-center justify-center">
                         {Icon
                             ? <Icon size={15} className="opacity-60" />
                             : <Globe size={15} className="opacity-25" />
@@ -404,7 +404,7 @@ function LinkRow({
                                 : ""}`}
                             placeholder="Platform name"
                         />
-                        <AdminCharacterCount value={item.label} max={ADMIN_LIMITS.shared.shortText} />
+                        <AdminCharacterCount value={item.label} max={ADMIN_LIMITS.shared.shortText} className="mt-1"/>
                     </div>
                 </div>
 
@@ -419,7 +419,7 @@ function LinkRow({
                             : ""}`}
                         placeholder="https://..."
                     />
-                    <AdminCharacterCount value={item.url} max={ADMIN_LIMITS.shared.url} />
+                    <AdminCharacterCount value={item.url} max={ADMIN_LIMITS.shared.url} className="mt-1" />
                 </div>
             </div>
 

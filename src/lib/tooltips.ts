@@ -112,6 +112,10 @@ export type TooltipPayload = {
 };
 
 export const ADMIN_TOOLTIP = {
+    OPEN_LIVE_PORTFOLIO: "Open your live portfolio",
+    OPEN_ACCOUNT: "Open account settings",
+    
+
     // About Admin App
     ADMIN_ABOUT_NAME: "Enter your full name",
     ADMIN_ABOUT_ROLE: "Enter your current role or job title",

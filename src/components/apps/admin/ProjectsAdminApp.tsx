@@ -36,6 +36,7 @@ import {
 import { ProjectDto } from "@/lib/portfolio.types";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
+import { useConfirmationDialogStore } from "@/store/useConfirmationDialogStore";
 import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
@@ -62,6 +63,7 @@ const STATUS_OPTIONS = ["Production", "WIP", "Archived", "Prototype"];
 
 // ─── Main ──────────────────────────────────────────────────────────────────────
 export default function ProjectsAdminApp() {
+    const confirm = useConfirmationDialogStore((state) => state.confirm);
     const [projects, setProjects] = useState<ProjectDto[]>([]);
     const [loading, setLoading] = useState(true);
     const [showForm, setShowForm] = useState(false);
@@ -161,7 +163,14 @@ export default function ProjectsAdminApp() {
 
     async function handleDelete(id?: string | number) {
         if (!id) return;
-        if (!confirm("Delete this project?")) return;
+        const confirmed = await confirm({
+            title: "Delete project",
+            message: "This project will be removed from your portfolio.",
+            confirmText: "Delete",
+            cancelText: "Cancel",
+            variant: "danger",
+        });
+        if (!confirmed) return;
         try {
             await adminPortfolioApi.deleteProject(id);
             setProjects((prev) => prev.filter((p) => String(p.id) !== String(id)));

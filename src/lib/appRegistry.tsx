@@ -306,8 +306,20 @@ export const adminAppRegistry: Record<string, AppDefinition> = {
     }),
     showInDock: true,
     showInAppSwitcher: true,
-  },  
-  
+  },
+
+  account: {
+    id: "account",
+    title: "Account",
+    icon: "/icons/profile_icon.png",
+    component: dynamic(() => import("@/components/apps/admin/AccountAdminApp"), {
+      loading: () => loaderWrapper("Opening account center . . ."),
+      ssr: false,
+    }),
+    showInDock: false,
+    showInAppSwitcher: true,
+  },
+
   settings: {
     id: "settings",
     title: "Settings",
@@ -321,6 +333,12 @@ export const adminAppRegistry: Record<string, AppDefinition> = {
     showInAppSwitcher: true,
   },
 
+};
+
+// --- All Apps (Combined for Window Manager Metadata) ---
+export const allAppsRegistry: Record<string, AppDefinition> = {
+  ...publicAppRegistry,
+  ...adminAppRegistry,
 };
 
 // Default export for backward compatibility where needed

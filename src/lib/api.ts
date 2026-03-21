@@ -3,12 +3,14 @@ import { apiClient } from "@/lib/apiClient";
 import type {
   AboutDto,
   ContactDto,
+  AccountDto,
   ExperienceDto,
   PortfolioResponse,
   ProfileDto,
   ProjectDto,
   ResumeDto,
   SkillDto,
+  UsernameAvailabilityDto,
 } from "@/lib/portfolio.types";
 
 export interface ApiSuccessResponse<T> {
@@ -44,6 +46,15 @@ export interface RegisterPayload extends LoginPayload {
 export interface RefreshPayload {
   accessToken: string;
   refreshToken: string;
+}
+
+export interface ChangePasswordPayload {
+  currentPassword: string;
+  newPassword: string;
+}
+
+export interface ChangeUsernamePayload {
+  username: string;
 }
 
 export type ApiEnvelope<T> = ApiSuccessResponse<T> | ApiErrorResponse;
@@ -183,4 +194,14 @@ export const adminPortfolioApi = {
   updateResume: (payload: ResumeDto) => apiPut<ResumeDto, ResumeDto>("/api/me/resume", payload),
   getContact: () => apiGet<ContactDto | null>("/api/me/contact"),
   updateContact: (payload: ContactDto) => apiPut<ContactDto, ContactDto>("/api/me/contact", payload),
+};
+
+export const accountApi = {
+  getAccount: () => apiGet<AccountDto>("/api/me/account"),
+  checkUsernameAvailability: (username: string) =>
+    apiGet<UsernameAvailabilityDto>(`/api/me/account/username-availability?username=${encodeURIComponent(username)}`),
+  updateUsername: (payload: ChangeUsernamePayload) =>
+    apiPut<AccountDto, ChangeUsernamePayload>("/api/me/account/username", payload),
+  changePassword: (payload: ChangePasswordPayload) =>
+    apiPut<null, ChangePasswordPayload>("/api/me/account/password", payload),
 };

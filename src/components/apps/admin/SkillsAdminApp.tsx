@@ -27,6 +27,7 @@ import {
 import { SkillDto } from "@/lib/portfolio.types";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
+import { useConfirmationDialogStore } from "@/store/useConfirmationDialogStore";
 import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
@@ -56,6 +57,7 @@ const inputCls =
 
 // ─── Main ──────────────────────────────────────────────────────────────────────
 export default function SkillsAdminApp() {
+    const confirm = useConfirmationDialogStore((state) => state.confirm);
     const [skills, setSkills] = useState<SkillDto[]>([]);
     const [loading, setLoading] = useState(true);
     const [showForm, setShowForm] = useState(false);
@@ -128,7 +130,14 @@ export default function SkillsAdminApp() {
 
     async function handleDelete(id?: string | number) {
         if (!id) return;
-        if (!confirm("Delete this skill?")) return;
+        const confirmed = await confirm({
+            title: "Delete skill",
+            message: "This skill will be removed from your portfolio.",
+            confirmText: "Delete",
+            cancelText: "Cancel",
+            variant: "danger",
+        });
+        if (!confirmed) return;
         try {
             await adminPortfolioApi.deleteSkill(id);
             setSkills((prev) => prev.filter((s) => String(s.id) !== String(id)));

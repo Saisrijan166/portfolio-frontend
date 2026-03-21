@@ -5,6 +5,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { TooltipProvider } from "@/components/system/TooltipProvider";
 import { SystemThemeProvider } from "@/context/SystemThemeContext";
+import ConfirmationDialogHost from "@/components/system/ConfirmationDialogHost";
 
 
 const geistSans = Geist({
@@ -34,8 +35,9 @@ export default function RootLayout({
       >
         <SystemThemeProvider>
           <TooltipProvider>
-          {children}
-        </TooltipProvider>
+            {children}
+            <ConfirmationDialogHost />
+          </TooltipProvider>
         </SystemThemeProvider>
         
       </body>

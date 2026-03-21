@@ -20,9 +20,23 @@ import {
 } from "lucide-react";
 
 import { adminPortfolioApi, getApiErrorMessage } from "@/lib/api";
+import {
+    ADMIN_LIMITS,
+    collectErrorFields,
+    notifyValidationIssue,
+    nullIfBlank,
+    sanitizeStringArray,
+    trimValue,
+    validateHttpUrl,
+    validateListCount,
+    validateMaxLength,
+    validateRequired,
+    type ValidationIssue,
+} from "@/lib/adminValidation";
 import { ProjectDto } from "@/lib/portfolio.types";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
+import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
 const emptyProject = (): ProjectDto => ({
@@ -81,25 +95,59 @@ export default function ProjectsAdminApp() {
     }
 
     async function handleSave() {
-        if (!form.name.trim() || !form.overview.trim()) {
-            const missing = [];
-            if (!form.name.trim()) missing.push("name");
-            if (!form.overview.trim()) missing.push("overview");
+        const payload: ProjectDto = {
+            ...form,
+            name: trimValue(form.name),
+            type: trimValue(form.type),
+            status: trimValue(form.status),
+            year: trimValue(form.year),
+            overview: trimValue(form.overview),
+            liveLink: nullIfBlank(form.liveLink) || "",
+            sourceLink: nullIfBlank(form.sourceLink) || "",
+            pdfLink: nullIfBlank(form.pdfLink) || "",
+            mediaVideo: nullIfBlank(form.mediaVideo) || "",
+            techStack: sanitizeStringArray(form.techStack),
+            screenshots: sanitizeStringArray(form.screenshots),
+        };
+        const issues: ValidationIssue[] = [];
 
-            setErrorFields(new Set(missing));
-            notify.warning(missing.length === 2 ? "Project title and description are required." : missing[0] === "name" ? "Project title is required." : "Project description is required.");
+        validateRequired(issues, "name", payload.name, "Project title");
+        validateRequired(issues, "overview", payload.overview, "Project description");
+        validateMaxLength(issues, "name", payload.name, ADMIN_LIMITS.shared.shortText, "Project title");
+        validateMaxLength(issues, "type", payload.type, ADMIN_LIMITS.shared.shortText, "Type");
+        validateMaxLength(issues, "status", payload.status, ADMIN_LIMITS.shared.shortText, "Status");
+        validateMaxLength(issues, "year", payload.year, ADMIN_LIMITS.shared.shortText, "Year");
+        validateMaxLength(issues, "overview", payload.overview, ADMIN_LIMITS.shared.longText, "Project description");
+        validateHttpUrl(issues, "sourceLink", payload.sourceLink, "Repository URL");
+        validateHttpUrl(issues, "liveLink", payload.liveLink, "Live demo URL");
+        validateHttpUrl(issues, "pdfLink", payload.pdfLink, "PDF URL");
+        validateHttpUrl(issues, "mediaVideo", payload.mediaVideo, "Demo video URL");
+        validateListCount(issues, "techStack", payload.techStack, ADMIN_LIMITS.projects.maxTechStack, "Tech stack");
+        validateListCount(issues, "screenshots", payload.screenshots || [], ADMIN_LIMITS.projects.maxScreenshots, "Screenshots");
+
+        payload.techStack.forEach((item, index) =>
+            validateMaxLength(issues, `techStack.${index}`, item, ADMIN_LIMITS.shared.listItem, `Tech stack item ${index + 1}`)
+        );
+        (payload.screenshots || []).forEach((item, index) =>
+            validateMaxLength(issues, `screenshots.${index}`, item, ADMIN_LIMITS.shared.url, `Screenshot ${index + 1}`)
+        );
+
+        if (issues.length > 0) {
+            setErrorFields(collectErrorFields(issues));
+            notifyValidationIssue(issues);
             return;
         }
+
         setErrorFields(new Set());
 
         try {
             setSaving(true);
             if (form.id) {
-                const updated = await adminPortfolioApi.updateProject(form.id, form);
+                const updated = await adminPortfolioApi.updateProject(form.id, payload);
                 setProjects((prev) => prev.map((p) => (p.id === form.id ? updated : p)));
                 notify.success("Project updated");
             } else {
-                const created = await adminPortfolioApi.createProject(form);
+                const created = await adminPortfolioApi.createProject(payload);
                 setProjects((prev) => [...prev, created]);
                 notify.success("Project added");
             }
@@ -161,7 +209,16 @@ export default function ProjectsAdminApp() {
     // ── Tag helpers ────────────────────────────────────────────────────────────
     function addTag() {
         const t = tagInput.trim();
-        if (t && !form.techStack.includes(t)) {
+        if (!t) return;
+        if (t.length > ADMIN_LIMITS.shared.listItem) {
+            notify.warning(`Tech stack item exceeds ${ADMIN_LIMITS.shared.listItem} characters.`);
+            return;
+        }
+        if (form.techStack.length >= ADMIN_LIMITS.projects.maxTechStack) {
+            notify.warning(`Tech stack cannot contain more than ${ADMIN_LIMITS.projects.maxTechStack} items.`);
+            return;
+        }
+        if (!form.techStack.includes(t)) {
             setForm((f) => ({ ...f, techStack: [...f.techStack, t] }));
             setTagInput("");
         }
@@ -172,7 +229,16 @@ export default function ProjectsAdminApp() {
 
     function addScreenshot() {
         const t = screenshotInput.trim();
-        if (t && !(form.screenshots || []).includes(t)) {
+        if (!t) return;
+        if (t.length > ADMIN_LIMITS.shared.url) {
+            notify.warning(`Screenshot URL exceeds ${ADMIN_LIMITS.shared.url} characters.`);
+            return;
+        }
+        if ((form.screenshots || []).length >= ADMIN_LIMITS.projects.maxScreenshots) {
+            notify.warning(`Screenshots cannot contain more than ${ADMIN_LIMITS.projects.maxScreenshots} items.`);
+            return;
+        }
+        if (!(form.screenshots || []).includes(t)) {
             setForm((f) => ({ ...f, screenshots: [...(f.screenshots || []), t] }));
             setScreenshotInput("");
         }
@@ -251,7 +317,7 @@ export default function ProjectsAdminApp() {
                                     onClick={closeForm}
                                     className="p-1.5 rounded-lg hover:bg-[var(--os-hover)] opacity-50 hover:opacity-100 transition cursor-pointer"
                                 >
-                                    <X size={18} />
+                                    <X size={20} />
                                 </button>
                             </div>
 
@@ -285,9 +351,11 @@ export default function ProjectsAdminApp() {
                                         setForm((f) => ({ ...f, name: e.target.value }));
                                         clearError("name");
                                     }}
+                                    maxLength={ADMIN_LIMITS.shared.shortText}
                                     className={`${inputCls} ${errorFields.has("name") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
                                     placeholder="My Awesome Project"
                                 />
+                                <AdminCharacterCount value={form.name} max={ADMIN_LIMITS.shared.shortText} />
                             </Field>
 
                             {/* Type + Year + Status */}
@@ -321,9 +389,11 @@ export default function ProjectsAdminApp() {
                                             data-tooltip="ADMIN_PROJ_TYPE"
                                             value={form.type}
                                             onChange={(e) => setForm((f) => ({ ...f, type: e.target.value }))}
+                                            maxLength={ADMIN_LIMITS.shared.shortText}
                                             className={inputCls}
                                             placeholder="Or type custom..."
                                         />
+                                        <AdminCharacterCount value={form.type} max={ADMIN_LIMITS.shared.shortText} />
                                     </div>
                                 </Field>
 
@@ -356,9 +426,11 @@ export default function ProjectsAdminApp() {
                                             data-tooltip="ADMIN_PROJ_STATUS"
                                             value={form.status}
                                             onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
+                                            maxLength={ADMIN_LIMITS.shared.shortText}
                                             className={inputCls}
                                             placeholder="Or type custom..."
                                         />
+                                        <AdminCharacterCount value={form.status} max={ADMIN_LIMITS.shared.shortText} />
                                     </div>
                                 </Field>
 
@@ -367,10 +439,17 @@ export default function ProjectsAdminApp() {
                                     <input
                                         data-tooltip="ADMIN_PROJ_YEAR"
                                         value={form.year}
-                                        onChange={(e) => setForm((f) => ({ ...f, year: e.target.value }))}
+                                        onChange={(e) => {
+                                            const nextValue = e.target.value.replace(/\D+/g, "");
+                                            setForm((f) => ({ ...f, year: nextValue }));
+                                        }}
+                                        inputMode="numeric"
+                                        pattern="[0-9]*"
+                                        maxLength={4}
                                         className={inputCls}
                                         placeholder="2024"
                                     />
+                                    <AdminCharacterCount value={form.year} max={4} />
                                 </Field>
                             </div>
 
@@ -384,45 +463,51 @@ export default function ProjectsAdminApp() {
                                         setForm((f) => ({ ...f, overview: e.target.value }));
                                         clearError("overview");
                                     }}
-                                    className={`${inputCls} ${errorFields.has("overview") ? "ring-1 ring-red-500/50 border-red-500/70" : ""} resize-none no-scrollbar`}
+                                    maxLength={ADMIN_LIMITS.shared.longText}
+                                    className={`${inputCls} ${errorFields.has("overview") ? "ring-1 ring-red-500/50 border-red-500/70" : ""} no-scrollbar`}
                                     placeholder="What does this project do?"
                                 />
+                                <AdminCharacterCount value={form.overview} max={ADMIN_LIMITS.shared.longText} />
                             </Field>
 
                             {/* Tech Stack */}
-                            <Field label="Tech Stack">
+                            <Field label="Tech Stack" hint="Press Enter or click Add after each item.">
                                 <div className="space-y-2">
                                     {form.techStack.length > 0 && (
                                         <div className="flex flex-wrap gap-2">
                                             {form.techStack.map((tag) => (
                                                 <span
                                                     key={tag}
-                                                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-500/15 border border-orange-500/25 text-xs text-orange-400"
+                                                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-500/15 border border-orange-500/25 text-base text-[var(--os-text)] opacity-80"
                                                 >
                                                     {tag}
                                                     <button
                                                         onClick={() => removeTag(tag)}
-                                                        className="hover:text-red-400 transition cursor-pointer"
+                                                        className="text-red-500 transition cursor-pointer"
                                                     >
-                                                        <X size={11} />
+                                                        <X size={16} />
                                                     </button>
                                                 </span>
                                             ))}
                                         </div>
                                     )}
                                     <div className="flex gap-2">
-                                        <input
-                                            data-tooltip="ADMIN_PROJ_TECH"
-                                            value={tagInput}
-                                            onChange={(e) => setTagInput(e.target.value)}
-                                            onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTag())}
-                                            className={inputCls}
-                                            placeholder="e.g. Next.js, Spring Boot, PostgreSQL"
-                                        />
+                                        <div className="flex-1">
+                                            <input
+                                                data-tooltip="ADMIN_PROJ_TECH"
+                                                value={tagInput}
+                                                onChange={(e) => setTagInput(e.target.value)}
+                                                onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTag())}
+                                                maxLength={ADMIN_LIMITS.shared.listItem}
+                                                className={inputCls}
+                                                placeholder="e.g. Next.js, Spring Boot, PostgreSQL"
+                                            />
+                                            <AdminCharacterCount value={tagInput} max={ADMIN_LIMITS.shared.listItem} className="mt-1" />
+                                        </div>
                                         <button
                                             data-tooltip="ADMIN_COMMON_ADD"
                                             onClick={addTag}
-                                            className="shrink-0 px-4 py-2 border border-[var(--os-border)] rounded-xl text-sm hover:bg-orange-500/10 transition cursor-pointer"
+                                            className="shrink-0 px-4 py-2 h-[44px] border border-[var(--os-border)] rounded-xl text-sm hover:bg-orange-500/10 transition cursor-pointer"
                                         >
                                             Add
                                         </button>
@@ -436,40 +521,60 @@ export default function ProjectsAdminApp() {
                                     <input
                                         data-tooltip="ADMIN_PROJ_SOURCE"
                                         value={form.sourceLink || ""}
-                                        onChange={(e) => setForm((f) => ({ ...f, sourceLink: e.target.value }))}
-                                        className={inputCls}
+                                        onChange={(e) => {
+                                            setForm((f) => ({ ...f, sourceLink: e.target.value }));
+                                            clearError("sourceLink");
+                                        }}
+                                        maxLength={ADMIN_LIMITS.shared.url}
+                                        className={`${inputCls} ${errorFields.has("sourceLink") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
                                         placeholder="https://github.com/..."
                                     />
+                                    <AdminCharacterCount value={form.sourceLink} max={ADMIN_LIMITS.shared.url} />
                                 </Field>
 
                                 <Field label="Live Demo URL" icon={<LinkIcon size={14} />}>
                                     <input
                                         data-tooltip="ADMIN_PROJ_LIVE"
                                         value={form.liveLink || ""}
-                                        onChange={(e) => setForm((f) => ({ ...f, liveLink: e.target.value }))}
-                                        className={inputCls}
+                                        onChange={(e) => {
+                                            setForm((f) => ({ ...f, liveLink: e.target.value }));
+                                            clearError("liveLink");
+                                        }}
+                                        maxLength={ADMIN_LIMITS.shared.url}
+                                        className={`${inputCls} ${errorFields.has("liveLink") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
                                         placeholder="https://demo.com"
                                     />
+                                    <AdminCharacterCount value={form.liveLink} max={ADMIN_LIMITS.shared.url} />
                                 </Field>
 
                                 <Field label="PDF / Document URL" icon={<FileText size={14} />}>
                                     <input
                                         data-tooltip="ADMIN_PROJ_PDF"
                                         value={form.pdfLink || ""}
-                                        onChange={(e) => setForm((f) => ({ ...f, pdfLink: e.target.value }))}
-                                        className={inputCls}
-                                        placeholder="/documents/research.pdf"
+                                        onChange={(e) => {
+                                            setForm((f) => ({ ...f, pdfLink: e.target.value }));
+                                            clearError("pdfLink");
+                                        }}
+                                        maxLength={ADMIN_LIMITS.shared.url}
+                                        className={`${inputCls} ${errorFields.has("pdfLink") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
+                                        placeholder="https://example.com/research.pdf"
                                     />
+                                    <AdminCharacterCount value={form.pdfLink} max={ADMIN_LIMITS.shared.url} />
                                 </Field>
 
                                 <Field label="Demo Video URL" icon={<Video size={14} />}>
                                     <input
                                         data-tooltip="ADMIN_PROJ_VIDEO"
                                         value={form.mediaVideo || ""}
-                                        onChange={(e) => setForm((f) => ({ ...f, mediaVideo: e.target.value }))}
-                                        className={inputCls}
-                                        placeholder="/media/demo.mp4"
+                                        onChange={(e) => {
+                                            setForm((f) => ({ ...f, mediaVideo: e.target.value }));
+                                            clearError("mediaVideo");
+                                        }}
+                                        maxLength={ADMIN_LIMITS.shared.url}
+                                        className={`${inputCls} ${errorFields.has("mediaVideo") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
+                                        placeholder="https://example.com/demo.mp4"
                                     />
+                                    <AdminCharacterCount value={form.mediaVideo} max={ADMIN_LIMITS.shared.url} />
                                 </Field>
                             </div>
 
@@ -492,25 +597,29 @@ export default function ProjectsAdminApp() {
                                                         onClick={() => removeScreenshot(url)}
                                                         className="opacity-0 group-hover:opacity-100 text-red-400 hover:text-red-500 transition shrink-0 cursor-pointer"
                                                     >
-                                                        <X size={14} />
+                                                        <X size={18} />
                                                     </button>
                                                 </div>
                                             ))}
                                         </div>
                                     )}
                                     <div className="flex gap-2">
-                                        <input
-                                            data-tooltip="ADMIN_PROJ_SCREENSHOT"
-                                            value={screenshotInput}
-                                            onChange={(e) => setScreenshotInput(e.target.value)}
-                                            onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addScreenshot())}
-                                            className={inputCls}
-                                            placeholder="https://... or /media/screenshot.png"
-                                        />
+                                        <div className="flex-1">
+                                            <input
+                                                data-tooltip="ADMIN_PROJ_SCREENSHOT"
+                                                value={screenshotInput}
+                                                onChange={(e) => setScreenshotInput(e.target.value)}
+                                                onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addScreenshot())}
+                                                maxLength={ADMIN_LIMITS.shared.url}
+                                                className={inputCls}
+                                                placeholder="https://... or /media/screenshot.png"
+                                            />
+                                            <AdminCharacterCount value={screenshotInput} max={ADMIN_LIMITS.shared.url} className="mt-1" />
+                                        </div>
                                         <button
                                             data-tooltip="ADMIN_COMMON_ADD"
                                             onClick={addScreenshot}
-                                            className="shrink-0 px-4 py-2 border border-[var(--os-border)] rounded-xl text-sm hover:bg-orange-500/10 transition cursor-pointer"
+                                            className="shrink-0 px-4 py-2 h-[44px] border border-[var(--os-border)] rounded-xl text-sm hover:bg-orange-500/10 transition cursor-pointer"
                                         >
                                             Add
                                         </button>
@@ -519,7 +628,7 @@ export default function ProjectsAdminApp() {
                             </Field>
 
                             {/* Save / Cancel */}
-                            <div className="flex flex-wrap gap-3 pt-2 border-t border-[var(--os-border)]/40">
+                            <div className="flex flex-wrap gap-3 pt-2">
                                 <motion.button
                                     data-tooltip="ADMIN_PROJ_SAVE"
                                     whileTap={{ scale: 0.95 }}
@@ -819,7 +928,7 @@ function Field({
                 )}
             </label>
             {children}
-            {hint && <p className="text-[12px] opacity-40">{hint}</p>}
+            {hint && <p className="text-[12px] opacity-40 -mt-5 mb-10">{hint}</p>}
         </div>
     );
 }

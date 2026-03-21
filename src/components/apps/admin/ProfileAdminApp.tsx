@@ -18,11 +18,26 @@ import {
 } from "lucide-react";
 
 import { adminProfileApi, getApiErrorMessage } from "@/lib/api";
+import {
+    ADMIN_LIMITS,
+    collectErrorFields,
+    notifyValidationIssue,
+    nullIfBlank,
+    sanitizeLinks,
+    trimValue,
+    validateEmail,
+    validateHttpUrl,
+    validateLinkRows,
+    validateMaxLength,
+    validateRequired,
+    type ValidationIssue,
+} from "@/lib/adminValidation";
 import { buildOsProfile } from "@/lib/osProfileAdapter";
 import { useProfileStore } from "@/store/useProfileStore";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
 import type { ContactLinkDto, ProfileDto } from "@/lib/portfolio.types";
+import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
 
 // ─── Shared input style ────────────────────────────────────────────────────────
 const inputCls =
@@ -90,35 +105,61 @@ export default function ProfileAdminApp() {
     }
 
     async function handleSave() {
-        if (!identity.name?.trim()) {
-            setErrorFields(new Set(["name"]));
-            notify.warning("Display Name is required.");
+        const professionalLinks = sanitizeLinks([
+            ...(trimValue(linkedInUrl) ? [{ label: "LinkedIn", url: trimValue(linkedInUrl) }] : []),
+            ...(trimValue(githubUrl) ? [{ label: "GitHub", url: trimValue(githubUrl) }] : []),
+            ...extraLinks,
+        ]);
+        const issues: ValidationIssue[] = [];
+
+        validateRequired(issues, "name", identity.name, "Display name");
+        validateEmail(issues, "primaryEmail", primaryEmail, "Primary email");
+        validateMaxLength(issues, "name", identity.name, ADMIN_LIMITS.shared.shortText, "Display name");
+        validateMaxLength(issues, "osName", identity.osName, ADMIN_LIMITS.shared.shortText, "OS name");
+        validateMaxLength(issues, "accountType", identity.accountType, ADMIN_LIMITS.shared.shortText, "Account type");
+        validateMaxLength(issues, "roleTitle", roleData.title, ADMIN_LIMITS.shared.shortText, "Role title");
+        validateMaxLength(issues, "access", roleData.access, ADMIN_LIMITS.shared.shortText, "Access level");
+        validateMaxLength(issues, "roleDescription", roleData.description, ADMIN_LIMITS.shared.shortText, "Role description");
+        validateMaxLength(issues, "location", presence.location, ADMIN_LIMITS.shared.shortText, "Based in");
+        validateMaxLength(issues, "availability", presence.availability, ADMIN_LIMITS.shared.shortText, "Availability status");
+        validateHttpUrl(issues, "linkedInUrl", linkedInUrl, "LinkedIn URL");
+        validateHttpUrl(issues, "githubUrl", githubUrl, "GitHub URL");
+        validateLinkRows(
+            issues,
+            professionalLinks.slice(2),
+            "professionalLinks",
+            "Additional links",
+            ADMIN_LIMITS.profile.maxProfessionalLinks - 2
+        );
+
+        if (professionalLinks.length > ADMIN_LIMITS.profile.maxProfessionalLinks) {
+            issues.push({
+                field: "professionalLinks",
+                message: `Professional links cannot contain more than ${ADMIN_LIMITS.profile.maxProfessionalLinks} items.`,
+            });
+        }
+
+        if (issues.length > 0) {
+            setErrorFields(collectErrorFields(issues));
+            notifyValidationIssue(issues);
             return;
         }
-        if (primaryEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(primaryEmail.trim())) {
-            setErrorFields(new Set(["primaryEmail"]));
-            notify.warning("Primary email must be valid.");
-            return;
-        }
+
         setErrorFields(new Set());
 
         try {
             setSaving(true);
             const payload: ProfileDto = {
-                name: identity.name,
-                roleTitle: roleData.title,
-                location: presence.location,
-                availability: presence.availability,
-                osName: identity.osName,
-                accountType: identity.accountType,
-                access: roleData.access,
-                roleDescription: roleData.description,
-                primaryEmail: primaryEmail.trim() || null,
-                professionalLinks: [
-                    ...(linkedInUrl.trim() ? [{ label: "LinkedIn", url: linkedInUrl.trim() }] : []),
-                    ...(githubUrl.trim() ? [{ label: "GitHub", url: githubUrl.trim() }] : []),
-                    ...extraLinks.filter((link) => link.label.trim() && link.url.trim()),
-                ],
+                name: nullIfBlank(identity.name),
+                roleTitle: nullIfBlank(roleData.title),
+                location: nullIfBlank(presence.location),
+                availability: nullIfBlank(presence.availability),
+                osName: nullIfBlank(identity.osName),
+                accountType: nullIfBlank(identity.accountType),
+                access: nullIfBlank(roleData.access),
+                roleDescription: nullIfBlank(roleData.description),
+                primaryEmail: nullIfBlank(primaryEmail),
+                professionalLinks,
                 socialLinks: [],
             };
 
@@ -169,6 +210,7 @@ export default function ProfileAdminApp() {
             next[index] = { ...next[index], [field]: value };
             return next;
         });
+        clearError(`professionalLinks.${index}.${field}`);
     }
 
     if (loading) {
@@ -209,11 +251,13 @@ export default function ProfileAdminApp() {
                                     setIdentity((p) => ({ ...p, name: e.target.value }));
                                     clearError("name");
                                 }}
+                                maxLength={ADMIN_LIMITS.shared.shortText}
                                 className={`${inputCls} ${errorFields.has("name")
                                     ? "ring-1 ring-red-500/50 border-red-500/70"
                                     : ""}`}
                                 placeholder="John Doe"
                             />
+                            <AdminCharacterCount value={identity.name} max={ADMIN_LIMITS.shared.shortText} />
                         </Field>
 
                         <Field label="OS Name">
@@ -223,9 +267,11 @@ export default function ProfileAdminApp() {
                                 onChange={(e) =>
                                     setIdentity((p) => ({ ...p, osName: e.target.value }))
                                 }
+                                maxLength={ADMIN_LIMITS.shared.shortText}
                                 className={inputCls}
                                 placeholder="SrijanOS"
                             />
+                            <AdminCharacterCount value={identity.osName} max={ADMIN_LIMITS.shared.shortText} />
                         </Field>
 
                         <Field label="Account Type">
@@ -235,9 +281,11 @@ export default function ProfileAdminApp() {
                                 onChange={(e) =>
                                     setIdentity((p) => ({ ...p, accountType: e.target.value }))
                                 }
+                                maxLength={ADMIN_LIMITS.shared.shortText}
                                 className={inputCls}
                                 placeholder="Administrator"
                             />
+                            <AdminCharacterCount value={identity.accountType} max={ADMIN_LIMITS.shared.shortText} />
                         </Field>
 
                     </div>
@@ -254,9 +302,11 @@ export default function ProfileAdminApp() {
                                 onChange={(e) =>
                                     setRoleData((p) => ({ ...p, title: e.target.value }))
                                 }
+                                maxLength={ADMIN_LIMITS.shared.shortText}
                                 className={inputCls}
                                 placeholder="Portfolio Admin"
                             />
+                            <AdminCharacterCount value={roleData.title} max={ADMIN_LIMITS.shared.shortText} />
                         </Field>
 
                         <Field label="Access Level">
@@ -266,9 +316,11 @@ export default function ProfileAdminApp() {
                                 onChange={(e) =>
                                     setRoleData((p) => ({ ...p, access: e.target.value }))
                                 }
+                                maxLength={ADMIN_LIMITS.shared.shortText}
                                 className={inputCls}
                                 placeholder="Full Access"
                             />
+                            <AdminCharacterCount value={roleData.access} max={ADMIN_LIMITS.shared.shortText} />
                         </Field>
 
                         <Field label="Role Description" className="md:col-span-2">
@@ -278,9 +330,11 @@ export default function ProfileAdminApp() {
                                 onChange={(e) =>
                                     setRoleData((p) => ({ ...p, description: e.target.value }))
                                 }
+                                maxLength={ADMIN_LIMITS.shared.shortText}
                                 className={inputCls}
                                 placeholder="Manages portfolio content and settings"
                             />
+                            <AdminCharacterCount value={roleData.description} max={ADMIN_LIMITS.shared.shortText} />
                         </Field>
 
                     </div>
@@ -297,9 +351,11 @@ export default function ProfileAdminApp() {
                                 onChange={(e) =>
                                     setPresence((p) => ({ ...p, location: e.target.value }))
                                 }
+                                maxLength={ADMIN_LIMITS.about.shortTags}
                                 className={inputCls}
                                 placeholder="India"
                             />
+                            <AdminCharacterCount value={presence.location} max={ADMIN_LIMITS.about.shortTags} />
                         </Field>
 
                         <Field label="Availability Status">
@@ -309,9 +365,11 @@ export default function ProfileAdminApp() {
                                 onChange={(e) =>
                                     setPresence((p) => ({ ...p, availability: e.target.value }))
                                 }
+                                maxLength={ADMIN_LIMITS.about.shortTags}
                                 className={inputCls}
                                 placeholder="Open to opportunities"
                             />
+                            <AdminCharacterCount value={presence.availability} max={ADMIN_LIMITS.about.shortTags} />
                         </Field>
 
                     </div>
@@ -340,12 +398,14 @@ export default function ProfileAdminApp() {
                                         setPrimaryEmail(event.target.value);
                                         clearError("primaryEmail");
                                     }}
+                                    maxLength={ADMIN_LIMITS.shared.email}
                                     className={`${inputCls} ${errorFields.has("primaryEmail")
                                         ? "ring-1 ring-red-500/50 border-red-500/70"
                                         : ""}`}
                                     placeholder="you@example.com"
                                 />
                             </div>
+                            <AdminCharacterCount value={primaryEmail} max={ADMIN_LIMITS.shared.email} />
                         </Field>
 
                         <Field label="LinkedIn">
@@ -355,11 +415,18 @@ export default function ProfileAdminApp() {
                                 </div>
                                 <input
                                     value={linkedInUrl}
-                                    onChange={(event) => setLinkedInUrl(event.target.value)}
-                                    className={inputCls}
+                                    onChange={(event) => {
+                                        setLinkedInUrl(event.target.value);
+                                        clearError("linkedInUrl");
+                                    }}
+                                    maxLength={ADMIN_LIMITS.shared.url}
+                                    className={`${inputCls} ${errorFields.has("linkedInUrl")
+                                        ? "ring-1 ring-red-500/50 border-red-500/70"
+                                        : ""}`}
                                     placeholder="https://linkedin.com/in/username"
                                 />
                             </div>
+                            <AdminCharacterCount value={linkedInUrl} max={ADMIN_LIMITS.shared.url} />
                         </Field>
 
                         <Field label="GitHub">
@@ -369,11 +436,18 @@ export default function ProfileAdminApp() {
                                 </div>
                                 <input
                                     value={githubUrl}
-                                    onChange={(event) => setGithubUrl(event.target.value)}
-                                    className={inputCls}
+                                    onChange={(event) => {
+                                        setGithubUrl(event.target.value);
+                                        clearError("githubUrl");
+                                    }}
+                                    maxLength={ADMIN_LIMITS.shared.url}
+                                    className={`${inputCls} ${errorFields.has("githubUrl")
+                                        ? "ring-1 ring-red-500/50 border-red-500/70"
+                                        : ""}`}
                                     placeholder="https://github.com/username"
                                 />
                             </div>
+                            <AdminCharacterCount value={githubUrl} max={ADMIN_LIMITS.shared.url} />
                         </Field>
 
                         <div className="space-y-3">
@@ -404,18 +478,30 @@ export default function ProfileAdminApp() {
                                     <div className="flex items-center justify-center w-10 h-10 rounded-xl border border-[var(--os-border)] bg-[var(--os-bg)]/40">
                                         <Globe size={16} className="opacity-60" />
                                     </div>
-                                    <input
-                                        value={link.label}
-                                        onChange={(event) => updateLink("professional", index, "label", event.target.value)}
-                                        className={inputCls}
-                                        placeholder="Label"
-                                    />
-                                    <input
-                                        value={link.url}
-                                        onChange={(event) => updateLink("professional", index, "url", event.target.value)}
-                                        className={inputCls}
-                                        placeholder="https://..."
-                                    />
+                                    <div>
+                                        <input
+                                            value={link.label}
+                                            onChange={(event) => updateLink("professional", index, "label", event.target.value)}
+                                            maxLength={ADMIN_LIMITS.shared.shortText}
+                                            className={`${inputCls} ${errorFields.has(`professionalLinks.${index}.label`)
+                                                ? "ring-1 ring-red-500/50 border-red-500/70"
+                                                : ""}`}
+                                            placeholder="Label"
+                                        />
+                                        <AdminCharacterCount value={link.label} max={ADMIN_LIMITS.shared.shortText} />
+                                    </div>
+                                    <div>
+                                        <input
+                                            value={link.url}
+                                            onChange={(event) => updateLink("professional", index, "url", event.target.value)}
+                                            maxLength={ADMIN_LIMITS.shared.url}
+                                            className={`${inputCls} ${errorFields.has(`professionalLinks.${index}.url`)
+                                                ? "ring-1 ring-red-500/50 border-red-500/70"
+                                                : ""}`}
+                                            placeholder="https://..."
+                                        />
+                                        <AdminCharacterCount value={link.url} max={ADMIN_LIMITS.shared.url} />
+                                    </div>
                                     <button
                                         onClick={() => removeLink("professional", index)}
                                         className="flex items-center justify-center rounded-xl border border-red-500/40 px-4 text-red-400 transition hover:bg-red-500/10 cursor-pointer"

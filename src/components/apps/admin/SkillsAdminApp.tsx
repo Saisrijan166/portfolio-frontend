@@ -14,9 +14,20 @@ import {
 } from "lucide-react";
 
 import { adminPortfolioApi, getApiErrorMessage } from "@/lib/api";
+import {
+    ADMIN_LIMITS,
+    collectErrorFields,
+    notifyValidationIssue,
+    nullIfBlank,
+    trimValue,
+    validateMaxLength,
+    validateRequired,
+    type ValidationIssue,
+} from "@/lib/adminValidation";
 import { SkillDto } from "@/lib/portfolio.types";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
+import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
 const LEVELS = ["Beginner", "Intermediate", "Advanced", "Expert"] as const;
@@ -74,18 +85,27 @@ export default function SkillsAdminApp() {
     }
 
     async function handleSave() {
-        if (!form.name.trim()) {
-            setErrorFields(new Set(["name"]));
-            notify.warning("Skill name is required.");
-            return;
-        }
-        setErrorFields(new Set());
-
-        // Auto-derive isMetaSkill from metaDescription
         const payload: SkillDto = {
             ...form,
-            isMetaSkill: !!form.metaDescription?.trim(),
+            name: trimValue(form.name),
+            domain: trimValue(form.domain),
+            metaDescription: nullIfBlank(form.metaDescription),
+            isMetaSkill: !!trimValue(form.metaDescription),
         };
+        const issues: ValidationIssue[] = [];
+
+        validateRequired(issues, "name", payload.name, "Skill name");
+        validateMaxLength(issues, "name", payload.name, ADMIN_LIMITS.shared.shortText, "Skill name");
+        validateMaxLength(issues, "domain", payload.domain, ADMIN_LIMITS.shared.shortText, "Domain");
+        validateMaxLength(issues, "metaDescription", payload.metaDescription, ADMIN_LIMITS.skills.metaDescription, "Meta description");
+
+        if (issues.length > 0) {
+            setErrorFields(collectErrorFields(issues));
+            notifyValidationIssue(issues);
+            return;
+        }
+
+        setErrorFields(new Set());
 
         try {
             setSaving(true);
@@ -217,7 +237,7 @@ export default function SkillsAdminApp() {
                                     onClick={closeForm}
                                     className="p-1.5 rounded-lg hover:bg-[var(--os-hover)] opacity-50 hover:opacity-100 transition cursor-pointer"
                                 >
-                                    <X size={18} />
+                                    <X size={20} />
                                 </button>
                             </div>
 
@@ -235,15 +255,17 @@ export default function SkillsAdminApp() {
                                                 setForm((f) => ({ ...f, name: e.target.value }));
                                                 clearNameError();
                                             }}
+                                            maxLength={ADMIN_LIMITS.shared.shortText}
                                             className={`${inputCls} ${errorFields.has("name") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
                                             placeholder="React, Java, Docker..."
                                         />
+                                        <AdminCharacterCount value={form.name} max={ADMIN_LIMITS.shared.shortText} />
                                     </Field>
 
                                     {/* Domain — pill suggestions + free input */}
                                     <Field
                                         label="Domain / Group"
-                                        hint="Pick a suggestion or type your own."
+                                        hint="Which group the skill should be categorized under."
                                     >
                                         <div className="space-y-2">
                                             <div className="flex flex-wrap gap-1.5">
@@ -274,9 +296,11 @@ export default function SkillsAdminApp() {
                                                 onChange={(e) =>
                                                     setForm((f) => ({ ...f, domain: e.target.value }))
                                                 }
+                                                maxLength={ADMIN_LIMITS.shared.shortText}
                                                 className={inputCls}
                                                 placeholder="Or type custom domain..."
                                             />
+                                            <AdminCharacterCount value={form.domain} max={ADMIN_LIMITS.shared.shortText} />
                                         </div>
                                     </Field>
 
@@ -335,9 +359,11 @@ export default function SkillsAdminApp() {
                                             onChange={(e) =>
                                                 setForm((f) => ({ ...f, metaDescription: e.target.value }))
                                             }
+                                            maxLength={ADMIN_LIMITS.skills.metaDescription}
                                             className="w-full bg-[var(--os-bg)]/40 border border-orange-500/20 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-orange-500/50 resize-none no-scrollbar transition-colors"
                                             placeholder="Describe your meta proficiency in detail..."
                                         />
+                                        <AdminCharacterCount value={form.metaDescription} max={ADMIN_LIMITS.skills.metaDescription} />
                                         {form.metaDescription?.trim() && (
                                             <p className="text-[10px] text-orange-400/70 flex items-center gap-1">
                                                 <Brain size={10} /> Will be saved as Meta Skill
@@ -348,7 +374,7 @@ export default function SkillsAdminApp() {
                             </div>
 
                             {/* Save / Cancel */}
-                            <div className="flex flex-wrap gap-3 pt-2 border-t border-[var(--os-border)]/40">
+                            <div className="flex flex-wrap gap-3 pt-2 mt-8">
                                 <motion.button
                                     data-tooltip="ADMIN_SKILLS_SAVE"
                                     whileTap={{ scale: 0.95 }}
@@ -440,10 +466,10 @@ export default function SkillsAdminApp() {
 function SectionLabel({
     icon, label, count,
 }: {
-    icon: React.ReactNode; label: string; count: number;
+    icon: React.ReactNode; label: string; count: number; color?: string;
 }) {
     return (
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] pl-0.5 text-orange-400">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] pl-0.5 text-[var(--os-text)] opacity-70">
             {icon}
             {label}
             <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-[var(--os-hover)] opacity-70 tracking-normal normal-case font-normal">
@@ -527,7 +553,7 @@ function Field({
                 )}
             </label>
             {children}
-            {hint && <p className="text-[12px] opacity-40">{hint}</p>}
+            {hint && <p className="text-[12px] opacity-40 -mt-4 mb-8">{hint}</p>}
         </div>
     );
 }

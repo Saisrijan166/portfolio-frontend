@@ -13,11 +13,21 @@ import {
 } from "lucide-react";
 
 import { adminPortfolioApi, getApiErrorMessage } from "@/lib/api";
+import {
+    ADMIN_LIMITS,
+    collectErrorFields,
+    notifyValidationIssue,
+    trimValue,
+    validateHttpUrlOrAbsolutePath,
+    validateRequired,
+    type ValidationIssue,
+} from "@/lib/adminValidation";
 import { ResumeDto } from "@/lib/portfolio.types";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
 import { useWindowManager } from "@/lib/windowManager";
 import { useDocumentViewerStore } from "@/store/useDocumentViewerStore";
+import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
 
 // ─── Shared input style ────────────────────────────────────────────────────────
 const inputCls =
@@ -76,17 +86,24 @@ export default function ResumeAdminApp() {
 
     // ── API: Save ──────────────────────────────────────────────────────────────
     async function handleSave() {
-        if (!resumeUrl.trim()) {
-            setErrorFields(new Set(["resumeUrl"]));
-            notify.warning("Resume URL is required.");
+        const nextResumeUrl = trimValue(resumeUrl);
+        const issues: ValidationIssue[] = [];
+
+        validateRequired(issues, "resumeUrl", nextResumeUrl, "Resume URL");
+        validateHttpUrlOrAbsolutePath(issues, "resumeUrl", nextResumeUrl, "Resume URL", true);
+
+        if (issues.length > 0) {
+            setErrorFields(collectErrorFields(issues));
+            notifyValidationIssue(issues);
             return;
         }
+
         setErrorFields(new Set());
 
         try {
             setSaving(true);
             const payload: ResumeDto = {
-                resumeUrl: resumeUrl.trim(),
+                resumeUrl: nextResumeUrl,
             };
             const saved = await adminPortfolioApi.updateResume(payload);
             setLastSaved(saved.lastUpdated || "");
@@ -231,11 +248,13 @@ export default function ResumeAdminApp() {
                                     });
                                 }
                             }}
+                            maxLength={ADMIN_LIMITS.shared.url}
                             placeholder="https://... or /documents/resume.pdf"
                             className={`${inputCls} ${errorFields.has("resumeUrl")
                                 ? "ring-1 ring-red-500/50 border-red-500/70"
                                 : ""}`}
                         />
+                        <AdminCharacterCount value={resumeUrl} max={ADMIN_LIMITS.shared.url} />
 
                         <p className="text-[12px] opacity-40">
                             Paste a direct URL to your PDF. This will be shown in the Resume viewer app.

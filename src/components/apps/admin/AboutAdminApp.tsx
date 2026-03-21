@@ -16,9 +16,21 @@ import {
 } from "lucide-react";
 
 import { adminAboutApi, getApiErrorMessage } from "@/lib/api";
+import {
+    ADMIN_LIMITS,
+    collectErrorFields,
+    notifyValidationIssue,
+    nullIfBlank,
+    sanitizeStringArray,
+    trimValue,
+    validateListCount,
+    validateMaxLength,
+    validateRequired,
+    type ValidationIssue,
+} from "@/lib/adminValidation";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
-import type { AboutDto } from "@/lib/portfolio.types";
+import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
 
 interface Principle {
     title: string;
@@ -90,6 +102,13 @@ export default function AboutAdminApp() {
         (field: keyof AboutState) =>
             (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
                 setAboutData((prev) => ({ ...prev, [field]: e.target.value }));
+                if (errorFields.has(field)) {
+                    setErrorFields((prev) => {
+                        const next = new Set(prev);
+                        next.delete(field);
+                        return next;
+                    });
+                }
             };
 
     function updatePrinciple(
@@ -117,19 +136,52 @@ export default function AboutAdminApp() {
     }
 
     async function saveAboutData() {
-        const nextErrors = new Set<string>();
+        const aboutParagraphs = sanitizeStringArray(aboutData.aboutText.split("\n\n"));
+        const principles = aboutData.principles
+            .map((principle) => ({
+                title: trimValue(principle.title),
+                description: trimValue(principle.description),
+            }))
+            .filter((principle) => principle.title || principle.description);
 
-        if (!aboutData.roleTitle.trim()) {
-            nextErrors.add("roleTitle");
-            notify.warning("About title is required.");
-        }
-        if (!aboutData.aboutText.trim()) {
-            nextErrors.add("aboutText");
-            notify.warning("Description is required.");
-        }
+        const issues: ValidationIssue[] = [];
 
-        if (nextErrors.size > 0) {
-            setErrorFields(nextErrors);
+        validateRequired(issues, "name", aboutData.name, "Name");
+        validateRequired(issues, "roleTitle", aboutData.roleTitle, "Portfolio role");
+        validateRequired(issues, "aboutText", aboutData.aboutText, "About me text");
+
+        validateMaxLength(issues, "name", aboutData.name, ADMIN_LIMITS.shared.shortText, "Name");
+        validateMaxLength(issues, "roleTitle", aboutData.roleTitle, ADMIN_LIMITS.shared.shortText, "Portfolio role");
+        validateMaxLength(issues, "bio", aboutData.bio, ADMIN_LIMITS.shared.longText, "Short bio");
+        validateMaxLength(issues, "image", aboutData.image, ADMIN_LIMITS.shared.url, "Profile image URL");
+        validateMaxLength(issues, "location", aboutData.location, ADMIN_LIMITS.shared.shortText, "Location");
+        validateMaxLength(issues, "availability", aboutData.availability, ADMIN_LIMITS.shared.shortText, "Availability");
+        validateMaxLength(issues, "experienceYears", aboutData.experienceYears, ADMIN_LIMITS.shared.shortText, "Experience");
+        validateListCount(issues, "aboutText", aboutParagraphs, ADMIN_LIMITS.about.maxParagraphs, "About paragraphs");
+        validateListCount(issues, "principles", principles, ADMIN_LIMITS.about.maxPrinciples, "Principles");
+
+        principles.forEach((principle, index) => {
+            validateRequired(issues, `principles.${index}.title`, principle.title, `Principle ${index + 1} title`);
+            validateRequired(issues, `principles.${index}.description`, principle.description, `Principle ${index + 1} description`);
+            validateMaxLength(
+                issues,
+                `principles.${index}.title`,
+                principle.title,
+                ADMIN_LIMITS.about.principleTitle,
+                `Principle ${index + 1} title`
+            );
+            validateMaxLength(
+                issues,
+                `principles.${index}.description`,
+                principle.description,
+                ADMIN_LIMITS.about.principleDescription,
+                `Principle ${index + 1} description`
+            );
+        });
+
+        if (issues.length > 0) {
+            setErrorFields(collectErrorFields(issues));
+            notifyValidationIssue(issues);
             return;
         }
 
@@ -139,17 +191,15 @@ export default function AboutAdminApp() {
             setSaving(true);
 
             const payload = {
-                name: aboutData.name.trim() || null,
-                roleTitle: aboutData.roleTitle.trim() || null,
-                bio: aboutData.bio.trim() || null,
-                image: aboutData.image.trim() || null,
-                location: aboutData.location.trim() || null,
-                availability: aboutData.availability.trim() || null,
-                experienceYears: aboutData.experienceYears.trim() || null,
-                about: aboutData.aboutText
-                    ? aboutData.aboutText.split("\n\n").map((item) => item.trim()).filter(Boolean)
-                    : [],
-                principles: aboutData.principles,
+                name: nullIfBlank(aboutData.name),
+                roleTitle: nullIfBlank(aboutData.roleTitle),
+                bio: nullIfBlank(aboutData.bio),
+                image: nullIfBlank(aboutData.image),
+                location: nullIfBlank(aboutData.location),
+                availability: nullIfBlank(aboutData.availability),
+                experienceYears: nullIfBlank(aboutData.experienceYears),
+                about: aboutParagraphs,
+                principles,
             };
 
             await adminAboutApi.updateAbout(payload);
@@ -183,14 +233,18 @@ export default function AboutAdminApp() {
                 </header>
 
                 <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <Field label="Name" icon={<User size={16} />}>
+                    <Field label="Name" required icon={<User size={16} />} error={errorFields.has("name")}>
                         <input
                             data-tooltip="ADMIN_ABOUT_NAME"
                             value={aboutData.name}
                             onChange={setField("name")}
-                            className={inputCls}
+                            maxLength={ADMIN_LIMITS.shared.shortText}
+                            className={`${inputCls} ${errorFields.has("name")
+                                ? "ring-1 ring-red-500/50 border-red-500/70"
+                                : ""}`}
                             placeholder="Name"
                         />
+                        <AdminCharacterCount value={aboutData.name} max={ADMIN_LIMITS.shared.shortText} />
                     </Field>
 
                     <Field
@@ -204,19 +258,14 @@ export default function AboutAdminApp() {
                             value={aboutData.roleTitle}
                             onChange={(event) => {
                                 setField("roleTitle")(event);
-                                if (errorFields.has("roleTitle")) {
-                                    setErrorFields((prev) => {
-                                        const next = new Set(prev);
-                                        next.delete("roleTitle");
-                                        return next;
-                                    });
-                                }
                             }}
+                            maxLength={ADMIN_LIMITS.shared.shortText}
                             className={`${inputCls} ${errorFields.has("roleTitle")
                                 ? "ring-1 ring-red-500/50 border-red-500/70"
                                 : ""}`}
                             placeholder="Full-Stack Developer • Creative Technologist"
                         />
+                        <AdminCharacterCount value={aboutData.roleTitle} max={ADMIN_LIMITS.shared.shortText} />
                     </Field>
 
                     <Field label="Short Bio" icon={<AlignLeft size={16} />} className="md:col-span-2">
@@ -225,9 +274,11 @@ export default function AboutAdminApp() {
                             rows={3}
                             value={aboutData.bio}
                             onChange={setField("bio")}
-                            className={`${inputCls} resize-none no-scrollbar`}
+                            maxLength={ADMIN_LIMITS.about.shortBio}
+                            className={`${inputCls} no-scrollbar`}
                             placeholder="A concise portfolio introduction..."
                         />
+                        <AdminCharacterCount value={aboutData.bio} max={ADMIN_LIMITS.about.shortBio} />
                     </Field>
 
                     <Field label="Profile Image URL" icon={<ImageIcon size={16} />} className="md:col-span-2">
@@ -235,9 +286,11 @@ export default function AboutAdminApp() {
                             data-tooltip="ADMIN_ABOUT_IMAGE"
                             value={aboutData.image}
                             onChange={setField("image")}
+                            maxLength={ADMIN_LIMITS.shared.url}
                             className={inputCls}
                             placeholder="https://example.com/avatar.jpg"
                         />
+                        <AdminCharacterCount value={aboutData.image} max={ADMIN_LIMITS.shared.url} />
                     </Field>
 
                     <Field label="Location" icon={<MapPin size={16} />}>
@@ -245,9 +298,11 @@ export default function AboutAdminApp() {
                             data-tooltip="ADMIN_ABOUT_LOCATION"
                             value={aboutData.location}
                             onChange={setField("location")}
+                            maxLength={ADMIN_LIMITS.about.shortTags}
                             className={inputCls}
                             placeholder="India"
                         />
+                        <AdminCharacterCount value={aboutData.location} max={ADMIN_LIMITS.about.shortTags} />
                     </Field>
 
                     <Field label="Experience" icon={<Briefcase size={16} />}>
@@ -255,9 +310,11 @@ export default function AboutAdminApp() {
                             data-tooltip="ADMIN_ABOUT_EXPERIENCE"
                             value={aboutData.experienceYears}
                             onChange={setField("experienceYears")}
+                            maxLength={ADMIN_LIMITS.about.shortTags}
                             className={inputCls}
                             placeholder="3+ Years"
                         />
+                        <AdminCharacterCount value={aboutData.experienceYears} max={ADMIN_LIMITS.about.shortTags} />
                     </Field>
 
                     <Field label="Availability" icon={<Calendar size={16} />}>
@@ -265,9 +322,11 @@ export default function AboutAdminApp() {
                             data-tooltip="ADMIN_ABOUT_AVAILABILITY"
                             value={aboutData.availability}
                             onChange={setField("availability")}
+                            maxLength={ADMIN_LIMITS.about.shortTags}
                             className={inputCls}
                             placeholder="Open to opportunities"
                         />
+                        <AdminCharacterCount value={aboutData.availability} max={ADMIN_LIMITS.about.shortTags} />
                     </Field>
                 </section>
 
@@ -284,19 +343,14 @@ export default function AboutAdminApp() {
                         value={aboutData.aboutText}
                         onChange={(event) => {
                             setField("aboutText")(event);
-                            if (errorFields.has("aboutText")) {
-                                setErrorFields((prev) => {
-                                    const next = new Set(prev);
-                                    next.delete("aboutText");
-                                    return next;
-                                });
-                            }
                         }}
-                        className={`${inputCls} resize-none no-scrollbar ${errorFields.has("aboutText")
+                        maxLength={ADMIN_LIMITS.shared.longText}
+                        className={`${inputCls} no-scrollbar ${errorFields.has("aboutText")
                             ? "ring-1 ring-red-500/50 border-red-500/70"
                             : ""}`}
                         placeholder={"Paragraph 1 . . .\n\nParagraph 2 . . ."}
                     />
+                    <AdminCharacterCount value={aboutData.aboutText} max={ADMIN_LIMITS.shared.longText} />
                 </Field>
 
                 <section className="space-y-4 border-t border-[var(--os-border)] pt-6">
@@ -340,9 +394,11 @@ export default function AboutAdminApp() {
                                     onChange={(e) =>
                                         updatePrinciple(i, "title", e.target.value)
                                     }
+                                    maxLength={ADMIN_LIMITS.about.principleTitle}
                                     className={`${inputCls} !w-[50%]`}
-                                    placeholder="Principle Title"
+                                    placeholder="Clarity First, Continuous Improvement . . ."
                                 />
+                                <AdminCharacterCount value={p.title} max={ADMIN_LIMITS.about.principleTitle} className="!w-[50%] -mt-2" />
 
                                 <textarea
                                     data-tooltip="ADMIN_ABOUT_PRINCIPLE_DESC"
@@ -351,9 +407,11 @@ export default function AboutAdminApp() {
                                     onChange={(e) =>
                                         updatePrinciple(i, "description", e.target.value)
                                     }
+                                    maxLength={ADMIN_LIMITS.about.principleDescription}
                                     className={`${inputCls} resize-none no-scrollbar !w-[90%]`}
-                                    placeholder="Principle description..."
+                                    placeholder="A short description of the principle . . ."
                                 />
+                                <AdminCharacterCount value={p.description} max={ADMIN_LIMITS.about.principleDescription} className="!w-[90%] -mt-2" />
                             </div>
                         ))}
                     </div>
@@ -407,7 +465,7 @@ function Field({
 
             {children}
 
-            {hint && <p className="text-[14px] opacity-50">{hint}</p>}
+            {hint && <p className="text-[14px] opacity-50 -mt-4 m">{hint}</p>}
         </div>
     );
 }

@@ -18,9 +18,20 @@ import {
 } from "lucide-react";
 
 import { adminPortfolioApi, getApiErrorMessage } from "@/lib/api";
+import {
+    ADMIN_LIMITS,
+    collectErrorFields,
+    notifyValidationIssue,
+    sanitizeLinks,
+    trimValue,
+    validateEmail,
+    validateLinkRows,
+    type ValidationIssue,
+} from "@/lib/adminValidation";
 import { ContactDto, ContactLinkDto } from "@/lib/portfolio.types";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
+import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
 
 // ─── Icon map ──────────────────────────────────────────────────────────────────
 const ICON_MAP: Record<string, LucideIcon> = {
@@ -77,19 +88,40 @@ export default function ContactAdminApp() {
 
     // ── API: Save ──────────────────────────────────────────────────────────────
     async function handleSave() {
-        if (!primaryEmail.trim()) {
-            setErrorFields(new Set(["primaryEmail"]));
-            notify.error("Primary email is required.");
+        const professionalLinks = sanitizeLinks(professional);
+        const socialLinks = sanitizeLinks(social);
+        const issues: ValidationIssue[] = [];
+
+        validateEmail(issues, "primaryEmail", primaryEmail, "Primary email", true);
+        validateLinkRows(
+            issues,
+            professionalLinks,
+            "professional",
+            "Professional links",
+            ADMIN_LIMITS.contact.maxProfessionalLinks
+        );
+        validateLinkRows(
+            issues,
+            socialLinks,
+            "social",
+            "Social links",
+            ADMIN_LIMITS.contact.maxSocialLinks
+        );
+
+        if (issues.length > 0) {
+            setErrorFields(collectErrorFields(issues));
+            notifyValidationIssue(issues);
             return;
         }
+
         setErrorFields(new Set());
 
         try {
             setSaving(true);
             const payload: ContactDto = {
-                primaryEmail,
-                professionalLinks: professional,
-                socialLinks: social,
+                primaryEmail: trimValue(primaryEmail),
+                professionalLinks,
+                socialLinks,
             };
             await adminPortfolioApi.updateContact(payload);
             notify.success("Contact information saved!");
@@ -133,6 +165,19 @@ export default function ContactAdminApp() {
                 return next;
             });
         }
+        clearLinkError(type, index, field);
+    }
+
+    function clearLinkError(
+        type: "professional" | "social",
+        index: number,
+        field: keyof ContactLinkDto
+    ) {
+        setErrorFields((prev) => {
+            const next = new Set(prev);
+            next.delete(`${type}.${index}.${field}`);
+            return next;
+        });
     }
 
     if (loading) {
@@ -206,12 +251,14 @@ export default function ContactAdminApp() {
                                             });
                                         }
                                     }}
+                                    maxLength={ADMIN_LIMITS.shared.email}
                                     className={`${inputCls} ${errorFields.has("primaryEmail")
                                         ? "ring-1 ring-red-500/50 border-red-500/70"
                                         : ""}`}
                                     placeholder="you@example.com"
                                 />
                             </div>
+                            <AdminCharacterCount value={primaryEmail} max={ADMIN_LIMITS.shared.email} />
                         </Field>
                     </div>
                 </section>
@@ -243,6 +290,7 @@ export default function ContactAdminApp() {
                                 presets={PROFESSIONAL_PRESETS}
                                 onUpdate={updateLink}
                                 onRemove={removeLink}
+                                errorFields={errorFields}
                             />
                         ))}
                     </div>
@@ -275,6 +323,7 @@ export default function ContactAdminApp() {
                                 presets={SOCIAL_PRESETS}
                                 onUpdate={updateLink}
                                 onRemove={removeLink}
+                                errorFields={errorFields}
                             />
                         ))}
                     </div>
@@ -294,6 +343,7 @@ function LinkRow({
     presets,
     onUpdate,
     onRemove,
+    errorFields,
 }: {
     item: ContactLinkDto;
     index: number;
@@ -301,6 +351,7 @@ function LinkRow({
     presets: string[];
     onUpdate: (type: "professional" | "social", index: number, field: keyof ContactLinkDto, value: string) => void;
     onRemove: (type: "professional" | "social", index: number) => void;
+    errorFields: Set<string>;
 }) {
     const Icon = ICON_MAP[item.label];
 
@@ -342,22 +393,34 @@ function LinkRow({
                             : <Globe size={15} className="opacity-25" />
                         }
                     </div>
-                    <input
-                        data-tooltip="ADMIN_CONTACT_LINK_LABEL"
-                        value={item.label}
-                        onChange={(e) => onUpdate(type, index, "label", e.target.value)}
-                        className={inputCls}
-                        placeholder="Platform name"
-                    />
+                    <div className="flex-1">
+                        <input
+                            data-tooltip="ADMIN_CONTACT_LINK_LABEL"
+                            value={item.label}
+                            onChange={(e) => onUpdate(type, index, "label", e.target.value)}
+                            maxLength={ADMIN_LIMITS.shared.shortText}
+                            className={`${inputCls} ${errorFields.has(`${type}.${index}.label`)
+                                ? "ring-1 ring-red-500/50 border-red-500/70"
+                                : ""}`}
+                            placeholder="Platform name"
+                        />
+                        <AdminCharacterCount value={item.label} max={ADMIN_LIMITS.shared.shortText} />
+                    </div>
                 </div>
 
-                <input
-                    data-tooltip="ADMIN_CONTACT_LINK_URL"
-                    value={item.url}
-                    onChange={(e) => onUpdate(type, index, "url", e.target.value)}
-                    className={inputCls}
-                    placeholder="https://..."
-                />
+                <div>
+                    <input
+                        data-tooltip="ADMIN_CONTACT_LINK_URL"
+                        value={item.url}
+                        onChange={(e) => onUpdate(type, index, "url", e.target.value)}
+                        maxLength={ADMIN_LIMITS.shared.url}
+                        className={`${inputCls} ${errorFields.has(`${type}.${index}.url`)
+                            ? "ring-1 ring-red-500/50 border-red-500/70"
+                            : ""}`}
+                        placeholder="https://..."
+                    />
+                    <AdminCharacterCount value={item.url} max={ADMIN_LIMITS.shared.url} />
+                </div>
             </div>
 
             {/* Remove */}

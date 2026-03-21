@@ -18,20 +18,34 @@ import {
 } from "lucide-react";
 
 import { adminPortfolioApi, getApiErrorMessage } from "@/lib/api";
+import {
+    ADMIN_LIMITS,
+    collectErrorFields,
+    notifyValidationIssue,
+    nullIfBlank,
+    sanitizeStringArray,
+    trimValue,
+    validateListCount,
+    validateMaxLength,
+    validateRequired,
+    validateYearRange,
+    type ValidationIssue,
+} from "@/lib/adminValidation";
 import { ExperienceDto } from "@/lib/portfolio.types";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
+import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
 
 // ─── Extended types ────────────────────────────────────────────────────────────
 // Academic entries carry extra fields the professional form doesn't need.
 // These are merged into the payload on save so the backend can split them.
 type AcademicEntry = ExperienceDto & {
-    level?: string;
-    institute?: string;
-    location?: string;
-    degree?: string;
-    scoreLabel?: string;
-    scoreValue?: string;
+    level?: string | null;
+    institute?: string | null;
+    location?: string | null;
+    degree?: string | null;
+    scoreLabel?: string | null;
+    scoreValue?: string | null;
 };
 
 type FormState = AcademicEntry;
@@ -128,25 +142,61 @@ export default function ExperienceAdminApp() {
     }
 
     async function handleSave() {
-        const errors = new Set<string>();
+        const payload: FormState = {
+            ...form,
+            company: trimValue(form.company),
+            roleTitle: trimValue(form.roleTitle),
+            duration: trimValue(form.duration),
+            responsibilities: sanitizeStringArray(form.responsibilities),
+            achievements: sanitizeStringArray(form.achievements),
+            skills: sanitizeStringArray(form.skills),
+            level: nullIfBlank(form.level) || "",
+            institute: nullIfBlank(form.institute) || "",
+            location: nullIfBlank(form.location) || "",
+            degree: nullIfBlank(form.degree) || "",
+            scoreLabel: nullIfBlank(form.scoreLabel) || "",
+            scoreValue: nullIfBlank(form.scoreValue) || "",
+        };
+        const issues: ValidationIssue[] = [];
 
         if (form.academic) {
-            if (!form.institute?.trim()) errors.add("institute");
-            if (!form.degree?.trim()) errors.add("degree");
+            validateRequired(issues, "institute", payload.institute, "Institution name");
+            validateRequired(issues, "degree", payload.degree, "Degree / program");
         } else {
-            if (!form.company.trim()) errors.add("company");
-            if (!form.roleTitle.trim()) errors.add("roleTitle");
+            validateRequired(issues, "company", payload.company, "Company name");
+            validateRequired(issues, "roleTitle", payload.roleTitle, "Role title");
         }
 
-        if (errors.size > 0) {
-            setErrorFields(errors);
-            notify.warning(
-                form.academic
-                    ? "Institution and Degree are required."
-                    : "Company and Role Title are required."
-            );
+        validateMaxLength(issues, "company", payload.company, ADMIN_LIMITS.shared.shortText, "Company name");
+        validateMaxLength(issues, "roleTitle", payload.roleTitle, ADMIN_LIMITS.shared.shortText, "Role title");
+        validateMaxLength(issues, "duration", payload.duration, ADMIN_LIMITS.shared.shortText, "Duration");
+        validateMaxLength(issues, "level", payload.level, ADMIN_LIMITS.shared.shortText, "Level");
+        validateMaxLength(issues, "institute", payload.institute, ADMIN_LIMITS.shared.shortText, "Institution name");
+        validateMaxLength(issues, "location", payload.location, ADMIN_LIMITS.shared.shortText, "Location");
+        validateMaxLength(issues, "degree", payload.degree, ADMIN_LIMITS.shared.shortText, "Degree / program");
+        validateMaxLength(issues, "scoreLabel", payload.scoreLabel, ADMIN_LIMITS.shared.shortText, "Score label");
+        validateMaxLength(issues, "scoreValue", payload.scoreValue, ADMIN_LIMITS.shared.shortText, "Score value");
+        validateListCount(issues, "responsibilities", payload.responsibilities, ADMIN_LIMITS.experience.maxResponsibilities, "Responsibilities");
+        validateListCount(issues, "achievements", payload.achievements || [], ADMIN_LIMITS.experience.maxAchievements, "Achievements");
+        validateListCount(issues, "skills", payload.skills, ADMIN_LIMITS.experience.maxSkills, "Skills");
+        validateYearRange(issues, payload.startYear, payload.endYear, payload.current);
+
+        payload.responsibilities.forEach((item, index) =>
+            validateMaxLength(issues, `responsibilities.${index}`, item, ADMIN_LIMITS.shared.listItem, `Responsibility ${index + 1}`)
+        );
+        (payload.achievements || []).forEach((item, index) =>
+            validateMaxLength(issues, `achievements.${index}`, item, ADMIN_LIMITS.shared.listItem, `Achievement ${index + 1}`)
+        );
+        payload.skills.forEach((item, index) =>
+            validateMaxLength(issues, `skills.${index}`, item, ADMIN_LIMITS.shared.listItem, `Skill ${index + 1}`)
+        );
+
+        if (issues.length > 0) {
+            setErrorFields(collectErrorFields(issues));
+            notifyValidationIssue(issues);
             return;
         }
+
         setErrorFields(new Set());
 
         try {
@@ -155,22 +205,22 @@ export default function ExperienceAdminApp() {
             // For academic entries, mirror institute→company and degree→roleTitle
             // so existing display logic in view app keeps working, while also
             // sending the dedicated academic fields for backend to persist separately.
-            const payload: FormState = form.academic
+            const requestPayload: FormState = form.academic
                 ? {
-                    ...form,
-                    company: form.institute?.trim() || form.company,
-                    roleTitle: form.degree?.trim() || form.roleTitle,
+                    ...payload,
+                    company: payload.institute || payload.company,
+                    roleTitle: payload.degree || payload.roleTitle,
                 }
-                : form;
+                : payload;
 
-            if (payload.id) {
-                const updated = await adminPortfolioApi.updateExperience(payload.id, payload);
+            if (requestPayload.id) {
+                const updated = await adminPortfolioApi.updateExperience(requestPayload.id, requestPayload);
                 setEntries((prev) =>
-                    prev.map((e) => (e.id === payload.id ? updated : e))
+                    prev.map((e) => (e.id === requestPayload.id ? updated : e))
                 );
                 notify.success(form.academic ? "Education updated" : "Experience updated");
             } else {
-                const created = await adminPortfolioApi.createExperience(payload);
+                const created = await adminPortfolioApi.createExperience(requestPayload);
                 setEntries((prev) => [...prev, created]);
                 notify.success(form.academic ? "Education added" : "Experience added");
             }
@@ -258,7 +308,16 @@ export default function ExperienceAdminApp() {
     // ── Professional list helpers ──────────────────────────────────────────────
     function addSkill() {
         const t = skillInput.trim();
-        if (t && !form.skills.includes(t)) {
+        if (!t) return;
+        if (t.length > ADMIN_LIMITS.shared.listItem) {
+            notify.warning(`Skill exceeds ${ADMIN_LIMITS.shared.listItem} characters.`);
+            return;
+        }
+        if (form.skills.length >= ADMIN_LIMITS.experience.maxSkills) {
+            notify.warning(`Skills cannot contain more than ${ADMIN_LIMITS.experience.maxSkills} items.`);
+            return;
+        }
+        if (!form.skills.includes(t)) {
             setForm((f) => ({ ...f, skills: [...f.skills, t] }));
             setSkillInput("");
         }
@@ -269,6 +328,15 @@ export default function ExperienceAdminApp() {
 
     function addResponsibility() {
         const t = responsibilityInput.trim();
+        if (!t) return;
+        if (t.length > ADMIN_LIMITS.shared.listItem) {
+            notify.warning(`Responsibility exceeds ${ADMIN_LIMITS.shared.listItem} characters.`);
+            return;
+        }
+        if (form.responsibilities.length >= ADMIN_LIMITS.experience.maxResponsibilities) {
+            notify.warning(`Responsibilities cannot contain more than ${ADMIN_LIMITS.experience.maxResponsibilities} items.`);
+            return;
+        }
         if (t) {
             setForm((f) => ({ ...f, responsibilities: [...f.responsibilities, t] }));
             setResponsibilityInput("");
@@ -283,6 +351,15 @@ export default function ExperienceAdminApp() {
 
     function addAchievement() {
         const t = achievementInput.trim();
+        if (!t) return;
+        if (t.length > ADMIN_LIMITS.shared.listItem) {
+            notify.warning(`Achievement exceeds ${ADMIN_LIMITS.shared.listItem} characters.`);
+            return;
+        }
+        if ((form.achievements || []).length >= ADMIN_LIMITS.experience.maxAchievements) {
+            notify.warning(`Achievements cannot contain more than ${ADMIN_LIMITS.experience.maxAchievements} items.`);
+            return;
+        }
         if (t) {
             setForm((f) => ({ ...f, achievements: [...(f.achievements || []), t] }));
             setAchievementInput("");
@@ -386,7 +463,7 @@ export default function ExperienceAdminApp() {
                                     onClick={closeForm}
                                     className="p-1.5 rounded-lg hover:bg-[var(--os-hover)] opacity-50 hover:opacity-100 transition cursor-pointer"
                                 >
-                                    <X size={18} />
+                                    <X size={20} />
                                 </button>
                             </div>
 
@@ -402,9 +479,11 @@ export default function ExperienceAdminApp() {
                                                     setForm((f) => ({ ...f, company: e.target.value }));
                                                     clearError("company");
                                                 }}
+                                                maxLength={ADMIN_LIMITS.shared.shortText}
                                                 className={`${inputCls} ${errorFields.has("company") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
                                                 placeholder="Google, Startup..."
                                             />
+                                            <AdminCharacterCount value={form.company} max={ADMIN_LIMITS.shared.shortText} />
                                         </Field>
 
                                         <Field label="Role Title" required error={errorFields.has("roleTitle")}>
@@ -415,9 +494,11 @@ export default function ExperienceAdminApp() {
                                                     setForm((f) => ({ ...f, roleTitle: e.target.value }));
                                                     clearError("roleTitle");
                                                 }}
+                                                maxLength={ADMIN_LIMITS.shared.shortText}
                                                 className={`${inputCls} ${errorFields.has("roleTitle") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
                                                 placeholder="Senior Engineer, Intern..."
                                             />
+                                            <AdminCharacterCount value={form.roleTitle} max={ADMIN_LIMITS.shared.shortText} />
                                         </Field>
                                     </div>
 
@@ -427,15 +508,17 @@ export default function ExperienceAdminApp() {
                                                 data-tooltip="ADMIN_EXP_DURATION"
                                                 value={form.duration}
                                                 onChange={(e) => setForm((f) => ({ ...f, duration: e.target.value }))}
+                                                maxLength={ADMIN_LIMITS.shared.shortText}
                                                 className={inputCls}
                                                 placeholder="Jan 2022 – Present"
                                             />
+                                            <AdminCharacterCount value={form.duration} max={ADMIN_LIMITS.shared.shortText} />
                                         </Field>
 
-                                        <div className="flex items-end pb-0.5">
+                                        <div className="flex items-end pb-5">
                                             <div
                                                 data-tooltip="ADMIN_EXP_CURRENT"
-                                                className={`flex items-center gap-3 p-3 w-full rounded-xl border cursor-pointer select-none transition-colors
+                                                className={`flex items-center gap-3 p-3 w-[50%] rounded-xl border cursor-pointer select-none transition-colors
                                                     ${form.current ? "bg-orange-500/10 border-orange-500/40" : "bg-[var(--os-bg)]/30 border-[var(--os-border)]"}`}
                                                 onClick={() => setForm((f) => ({ ...f, current: !f.current }))}
                                             >
@@ -461,25 +544,29 @@ export default function ExperienceAdminApp() {
                                                                 onClick={() => removeResponsibility(i)}
                                                                 className="opacity-0 group-hover:opacity-100 text-red-400 hover:text-red-500 transition shrink-0 mt-0.5 cursor-pointer"
                                                             >
-                                                                <X size={14} />
+                                                                <X size={18} />
                                                             </button>
                                                         </div>
                                                     ))}
                                                 </div>
                                             )}
                                             <div className="flex gap-2">
-                                                <input
-                                                    data-tooltip="ADMIN_EXP_RESPONSIBILITY"
-                                                    value={responsibilityInput}
-                                                    onChange={(e) => setResponsibilityInput(e.target.value)}
-                                                    onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addResponsibility())}
-                                                    className={inputCls}
-                                                    placeholder="e.g. Built REST APIs using Spring Boot"
-                                                />
+                                                <div className="flex-1">
+                                                    <input
+                                                        data-tooltip="ADMIN_EXP_RESPONSIBILITY"
+                                                        value={responsibilityInput}
+                                                        onChange={(e) => setResponsibilityInput(e.target.value)}
+                                                        onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addResponsibility())}
+                                                        maxLength={ADMIN_LIMITS.shared.listItem}
+                                                        className={inputCls}
+                                                        placeholder="e.g. Built REST APIs using Spring Boot"
+                                                    />
+                                                    <AdminCharacterCount value={responsibilityInput} max={ADMIN_LIMITS.shared.listItem} className="mt-1"/>
+                                                </div>
                                                 <button
                                                     data-tooltip="ADMIN_COMMON_ADD"
                                                     onClick={addResponsibility}
-                                                    className="shrink-0 px-4 py-2 border border-[var(--os-border)] rounded-xl text-sm hover:bg-orange-500/10 transition cursor-pointer"
+                                                    className="shrink-0 px-4 py-2 h-[45px] border border-[var(--os-border)] rounded-xl text-sm hover:bg-orange-500/10 transition cursor-pointer"
                                                 >
                                                     Add
                                                 </button>
@@ -500,25 +587,29 @@ export default function ExperienceAdminApp() {
                                                                 onClick={() => removeAchievement(i)}
                                                                 className="opacity-0 group-hover:opacity-100 text-red-400 hover:text-red-500 transition shrink-0 mt-0.5 cursor-pointer"
                                                             >
-                                                                <X size={14} />
+                                                                <X size={18} />
                                                             </button>
                                                         </div>
                                                     ))}
                                                 </div>
                                             )}
                                             <div className="flex gap-2">
-                                                <input
-                                                    data-tooltip="ADMIN_EXP_ACHIEVEMENT"
-                                                    value={achievementInput}
-                                                    onChange={(e) => setAchievementInput(e.target.value)}
-                                                    onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addAchievement())}
-                                                    className={inputCls}
-                                                    placeholder="e.g. Reduced build time by 40%"
-                                                />
+                                                <div className="flex-1">
+                                                    <input
+                                                        data-tooltip="ADMIN_EXP_ACHIEVEMENT"
+                                                        value={achievementInput}
+                                                        onChange={(e) => setAchievementInput(e.target.value)}
+                                                        onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addAchievement())}
+                                                        maxLength={ADMIN_LIMITS.shared.listItem}
+                                                        className={inputCls}
+                                                        placeholder="e.g. Reduced build time by 40%"
+                                                    />
+                                                    <AdminCharacterCount value={achievementInput} max={ADMIN_LIMITS.shared.listItem} className="mt-1" />
+                                                </div>
                                                 <button
                                                     data-tooltip="ADMIN_COMMON_ADD"
                                                     onClick={addAchievement}
-                                                    className="shrink-0 px-4 py-2 border border-[var(--os-border)] rounded-xl text-sm hover:bg-orange-500/10 transition cursor-pointer"
+                                                    className="shrink-0 px-4 py-2 h-[45px] border border-[var(--os-border)] rounded-xl text-sm hover:bg-orange-500/10 transition cursor-pointer"
                                                 >
                                                     Add
                                                 </button>
@@ -526,37 +617,41 @@ export default function ExperienceAdminApp() {
                                         </div>
                                     </Field>
 
-                                    <Field label="Skills / Tech Used">
+                                    <Field label="Skills / Tech Used" hint="Press Enter or click Add after each item.">
                                         <div className="space-y-2">
                                             {form.skills.length > 0 && (
                                                 <div className="flex flex-wrap gap-2">
                                                     {form.skills.map((tag) => (
-                                                        <span key={tag} className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-500/15 border border-orange-500/25 text-xs text-orange-400">
+                                                        <span key={tag} className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-500/15 border border-orange-500/25 text-base text-[var(--os-text)] opacity-80">
                                                             {tag}
                                                             <button
                                                                 data-tooltip="ADMIN_COMMON_REMOVE"
                                                                 onClick={() => removeSkill(tag)}
-                                                                className="hover:text-red-400 transition cursor-pointer"
+                                                                className="text-red-500 transition cursor-pointer opacity-90"
                                                             >
-                                                                <X size={11} />
+                                                                <X size={16} />
                                                             </button>
                                                         </span>
                                                     ))}
                                                 </div>
                                             )}
                                             <div className="flex gap-2">
-                                                <input
-                                                    data-tooltip="ADMIN_EXP_SKILL"
-                                                    value={skillInput}
-                                                    onChange={(e) => setSkillInput(e.target.value)}
-                                                    onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addSkill())}
-                                                    className={inputCls}
-                                                    placeholder="e.g. React, Spring Boot, PostgreSQL"
-                                                />
+                                                <div className="flex-1">
+                                                    <input
+                                                        data-tooltip="ADMIN_EXP_SKILL"
+                                                        value={skillInput}
+                                                        onChange={(e) => setSkillInput(e.target.value)}
+                                                        onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addSkill())}
+                                                        maxLength={ADMIN_LIMITS.shared.listItem}
+                                                        className={inputCls}
+                                                        placeholder="e.g. React, Spring Boot, PostgreSQL"
+                                                    />
+                                                    <AdminCharacterCount value={skillInput} max={ADMIN_LIMITS.shared.listItem} className="mt-1"/>
+                                                </div>
                                                 <button
                                                     data-tooltip="ADMIN_COMMON_ADD"
                                                     onClick={addSkill}
-                                                    className="shrink-0 px-4 py-2 border border-[var(--os-border)] rounded-xl text-sm hover:bg-orange-500/10 transition cursor-pointer"
+                                                    className="shrink-0 px-4 py-2 h-[45px] border border-[var(--os-border)] rounded-xl text-sm hover:bg-orange-500/10 transition cursor-pointer"
                                                 >
                                                     Add
                                                 </button>
@@ -570,7 +665,7 @@ export default function ExperienceAdminApp() {
                             {form.academic && (
                                 <>
                                     {/* Level */}
-                                    <Field label="Level" hint="Select a level or choose Other to type a custom one.">
+                                    <Field label="Level">
                                         <div className="space-y-2">
                                             {/* preset options as pill buttons */}
                                             <div className="flex flex-wrap gap-2">
@@ -602,7 +697,11 @@ export default function ExperienceAdminApp() {
                                                 <input
                                                     data-tooltip="ADMIN_EXP_LEVEL_CUSTOM"
                                                     value={form.level || ""}
-                                                    onChange={(e) => setForm((f) => ({ ...f, level: e.target.value }))}
+                                                    onChange={(e) => {
+                                                        setForm((f) => ({ ...f, level: e.target.value }));
+                                                        clearError("level");
+                                                    }}
+                                                    maxLength={ADMIN_LIMITS.shared.shortText}
                                                     className={inputCls}
                                                     placeholder="Type your level (e.g. Exchange Program)"
                                                     autoFocus
@@ -618,9 +717,11 @@ export default function ExperienceAdminApp() {
                                                 data-tooltip="ADMIN_EXP_INSTITUTION"
                                                 value={form.institute || ""}
                                                 onChange={(e) => setAcadField("institute", e.target.value)}
+                                                maxLength={ADMIN_LIMITS.shared.shortText}
                                                 className={`${inputCls} ${errorFields.has("institute") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
                                                 placeholder="IIT Delhi, Stanford, MIT..."
                                             />
+                                            <AdminCharacterCount value={form.institute} max={ADMIN_LIMITS.shared.shortText} />
                                         </Field>
 
                                         <Field label="Location">
@@ -630,10 +731,12 @@ export default function ExperienceAdminApp() {
                                                     data-tooltip="ADMIN_EXP_LOCATION"
                                                     value={form.location || ""}
                                                     onChange={(e) => setAcadField("location", e.target.value)}
+                                                    maxLength={ADMIN_LIMITS.shared.shortText}
                                                     className={`${inputCls} pl-9`}
                                                     placeholder="Hyderabad, Telangana, India"
                                                 />
                                             </div>
+                                            <AdminCharacterCount value={form.location} max={ADMIN_LIMITS.shared.shortText} />
                                         </Field>
                                     </div>
 
@@ -643,9 +746,11 @@ export default function ExperienceAdminApp() {
                                             data-tooltip="ADMIN_EXP_DEGREE"
                                             value={form.degree || ""}
                                             onChange={(e) => setAcadField("degree", e.target.value)}
+                                            maxLength={ADMIN_LIMITS.shared.shortText}
                                             className={`${inputCls} ${errorFields.has("degree") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
                                             placeholder="Bachelor of Computer Science Engineering"
                                         />
+                                        <AdminCharacterCount value={form.degree} max={ADMIN_LIMITS.shared.shortText} />
                                     </Field>
 
                                     {/* Duration */}
@@ -654,9 +759,11 @@ export default function ExperienceAdminApp() {
                                             data-tooltip="ADMIN_EXP_ACADEMIC_DURATION"
                                             value={form.duration}
                                             onChange={(e) => setForm((f) => ({ ...f, duration: e.target.value }))}
+                                            maxLength={ADMIN_LIMITS.shared.shortText}
                                             className={inputCls}
                                             placeholder="2019 – 2023"
                                         />
+                                        <AdminCharacterCount value={form.duration} max={ADMIN_LIMITS.shared.shortText} />
                                     </Field>
 
                                     {/* Score label + value */}
@@ -686,9 +793,11 @@ export default function ExperienceAdminApp() {
                                                     data-tooltip="ADMIN_EXP_SCORE_LABEL_CUSTOM"
                                                     value={form.scoreLabel || ""}
                                                     onChange={(e) => setForm((f) => ({ ...f, scoreLabel: e.target.value }))}
+                                                    maxLength={ADMIN_LIMITS.shared.shortText}
                                                     className={inputCls}
                                                     placeholder="Or type custom label..."
                                                 />
+                                                <AdminCharacterCount value={form.scoreLabel} max={ADMIN_LIMITS.shared.shortText} />
                                             </div>
                                         </Field>
 
@@ -697,9 +806,11 @@ export default function ExperienceAdminApp() {
                                                 data-tooltip="ADMIN_EXP_SCORE_VALUE"
                                                 value={form.scoreValue || ""}
                                                 onChange={(e) => setForm((f) => ({ ...f, scoreValue: e.target.value }))}
+                                                maxLength={ADMIN_LIMITS.shared.shortText}
                                                 className={inputCls}
                                                 placeholder="8.3 / 10, 94%, A+"
                                             />
+                                            <AdminCharacterCount value={form.scoreValue} max={ADMIN_LIMITS.shared.shortText} />
                                         </Field>
                                     </div>
                                 </>
@@ -966,7 +1077,7 @@ function Field({
                 )}
             </label>
             {children}
-            {hint && <p className="text-[12px] opacity-40">{hint}</p>}
+            {hint && <p className="text-[12px] opacity-40 -mt-5 mb-8">{hint}</p>}
         </div>
     );
 }

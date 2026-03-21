@@ -31,6 +31,14 @@ import {
     validateYearRange,
     type ValidationIssue,
 } from "@/lib/adminValidation";
+import {
+    compareExperiencePeriods,
+    emptyParsedDuration,
+    formatExperienceDuration,
+    MONTH_OPTIONS,
+    parseExperienceDuration,
+    calculateTotalDuration,
+} from "@/lib/experienceDuration";
 import { ExperienceDto } from "@/lib/portfolio.types";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
@@ -68,8 +76,10 @@ const emptyProfessional = (): FormState => ({
     company: "",
     roleTitle: "",
     duration: "",
-    startYear: new Date().getFullYear(),
-    endYear: new Date().getFullYear(),
+    startMonth: null,
+    startYear: null,
+    endMonth: null,
+    endYear: null,
     current: false,
     responsibilities: [],
     achievements: [],
@@ -81,8 +91,10 @@ const emptyAcademic = (): FormState => ({
     company: "",
     roleTitle: "",
     duration: "",
-    startYear: new Date().getFullYear(),
-    endYear: new Date().getFullYear(),
+    startMonth: null,
+    startYear: null,
+    endMonth: null,
+    endYear: null,
     current: false,
     responsibilities: [],
     achievements: [],
@@ -126,27 +138,31 @@ export default function ExperienceAdminApp() {
             return;
         }
         fetchedRef.current = true;
-        void fetchEntries();
+        void (async () => {
+            try {
+                setLoading(true);
+                setEntries((await adminPortfolioApi.getExperience()).map(hydrateEntry));
+            } catch (err: unknown) {
+                notify.error(getApiErrorMessage(err, "Failed to load experience records"));
+            } finally {
+                setLoading(false);
+            }
+        })();
     }, []);
 
-    // ── API ────────────────────────────────────────────────────────────────────
-    async function fetchEntries() {
-        try {
-            setLoading(true);
-            setEntries(await adminPortfolioApi.getExperience());
-        } catch (err: unknown) {
-            notify.error(getApiErrorMessage(err, "Failed to load experience records"));
-        } finally {
-            setLoading(false);
-        }
-    }
-
     async function handleSave() {
+        const duration = formatExperienceDuration({
+            startMonth: form.startMonth ?? null,
+            startYear: form.startYear ?? null,
+            endMonth: form.current ? null : form.endMonth ?? null,
+            endYear: form.current ? null : form.endYear ?? null,
+            current: form.current,
+        });
         const payload: FormState = {
             ...form,
             company: trimValue(form.company),
             roleTitle: trimValue(form.roleTitle),
-            duration: trimValue(form.duration),
+            duration,
             responsibilities: sanitizeStringArray(form.responsibilities),
             achievements: sanitizeStringArray(form.achievements),
             skills: sanitizeStringArray(form.skills),
@@ -160,6 +176,7 @@ export default function ExperienceAdminApp() {
         const issues: ValidationIssue[] = [];
 
         if (form.academic) {
+            validateRequired(issues, "level", payload.level, "Level");
             validateRequired(issues, "institute", payload.institute, "Institution name");
             validateRequired(issues, "degree", payload.degree, "Degree / program");
         } else {
@@ -167,6 +184,18 @@ export default function ExperienceAdminApp() {
             validateRequired(issues, "roleTitle", payload.roleTitle, "Role title");
         }
 
+        if (!payload.startMonth) {
+            issues.push({ field: "startMonth", message: "Start month is required." });
+        }
+        if (!payload.startYear) {
+            issues.push({ field: "startYear", message: "Start year is required." });
+        }
+        if (!payload.current && !payload.endMonth) {
+            issues.push({ field: "endMonth", message: "End month is required." });
+        }
+        if (!payload.current && !payload.endYear) {
+            issues.push({ field: "endYear", message: "End year is required." });
+        }
         validateMaxLength(issues, "company", payload.company, ADMIN_LIMITS.shared.shortText, "Company name");
         validateMaxLength(issues, "roleTitle", payload.roleTitle, ADMIN_LIMITS.shared.shortText, "Role title");
         validateMaxLength(issues, "duration", payload.duration, ADMIN_LIMITS.shared.shortText, "Duration");
@@ -180,6 +209,16 @@ export default function ExperienceAdminApp() {
         validateListCount(issues, "achievements", payload.achievements || [], ADMIN_LIMITS.experience.maxAchievements, "Achievements");
         validateListCount(issues, "skills", payload.skills, ADMIN_LIMITS.experience.maxSkills, "Skills");
         validateYearRange(issues, payload.startYear, payload.endYear, payload.current);
+        if (
+            payload.startMonth &&
+            payload.startYear &&
+            !payload.current &&
+            payload.endMonth &&
+            payload.endYear &&
+            compareExperiencePeriods(payload.startYear, payload.startMonth, payload.endYear, payload.endMonth) > 0
+        ) {
+            issues.push({ field: "startMonth", message: "Start duration must be before or equal to end duration." });
+        }
 
         payload.responsibilities.forEach((item, index) =>
             validateMaxLength(issues, `responsibilities.${index}`, item, ADMIN_LIMITS.shared.listItem, `Responsibility ${index + 1}`)
@@ -216,12 +255,12 @@ export default function ExperienceAdminApp() {
             if (requestPayload.id) {
                 const updated = await adminPortfolioApi.updateExperience(requestPayload.id, requestPayload);
                 setEntries((prev) =>
-                    prev.map((e) => (e.id === requestPayload.id ? updated : e))
+                    prev.map((e) => (e.id === requestPayload.id ? hydrateEntry(updated) : e))
                 );
                 notify.success(form.academic ? "Education updated" : "Experience updated");
             } else {
                 const created = await adminPortfolioApi.createExperience(requestPayload);
-                setEntries((prev) => [...prev, created]);
+                setEntries((prev) => [...prev, hydrateEntry(created)]);
                 notify.success(form.academic ? "Education added" : "Experience added");
             }
             closeForm();
@@ -255,7 +294,7 @@ export default function ExperienceAdminApp() {
     }
 
     function openEdit(entry: FormState) {
-        setForm(entry);
+        setForm(hydrateEntry(entry));
         // if entry's level is not in presets, show custom input
         setLevelIsCustom(
             entry.academic
@@ -294,6 +333,76 @@ export default function ExperienceAdminApp() {
         clearError(key as string);
     }
 
+    function hydrateEntry(entry: FormState): FormState {
+        const parsed = entry.duration ? parseExperienceDuration(entry.duration) : emptyParsedDuration();
+        const current = Boolean(entry.current ?? parsed.current);
+        const next: FormState = {
+            ...entry,
+            startMonth: entry.startMonth ?? parsed.startMonth,
+            startYear: entry.startYear ?? parsed.startYear,
+            endMonth: current ? null : entry.endMonth ?? parsed.endMonth,
+            endYear: current ? null : entry.endYear ?? parsed.endYear,
+            current,
+            responsibilities: entry.responsibilities || [],
+            achievements: entry.achievements || [],
+            skills: entry.skills || [],
+        };
+
+        return {
+            ...next,
+            duration: formatExperienceDuration({
+                startMonth: next.startMonth ?? null,
+                startYear: next.startYear ?? null,
+                endMonth: next.current ? null : next.endMonth ?? null,
+                endYear: next.current ? null : next.endYear ?? null,
+                current: next.current,
+            }) || trimValue(entry.duration),
+        };
+    }
+
+    function setPeriodField(
+        key: "startMonth" | "startYear" | "endMonth" | "endYear",
+        value: number | null
+    ) {
+        setForm((currentForm) => {
+            const next = { ...currentForm, [key]: value };
+            next.duration = formatExperienceDuration({
+                startMonth: next.startMonth ?? null,
+                startYear: next.startYear ?? null,
+                endMonth: next.current ? null : next.endMonth ?? null,
+                endYear: next.current ? null : next.endYear ?? null,
+                current: next.current,
+            });
+            return next;
+        });
+        clearError(key);
+        if (key === "startMonth" || key === "startYear") {
+            clearError("duration");
+        }
+    }
+
+    function toggleCurrent() {
+        setForm((currentForm) => {
+            const nextCurrent = !currentForm.current;
+            const next = {
+                ...currentForm,
+                current: nextCurrent,
+                endMonth: nextCurrent ? null : currentForm.endMonth ?? currentForm.startMonth,
+                endYear: nextCurrent ? null : currentForm.endYear ?? currentForm.startYear,
+            };
+            next.duration = formatExperienceDuration({
+                startMonth: next.startMonth ?? null,
+                startYear: next.startYear ?? null,
+                endMonth: next.current ? null : next.endMonth ?? null,
+                endYear: next.current ? null : next.endYear ?? null,
+                current: next.current,
+            });
+            return next;
+        });
+        clearError("endMonth");
+        clearError("endYear");
+    }
+
     // ── Level select handler ───────────────────────────────────────────────────
     function handleLevelSelect(value: string) {
         if (value === "__custom__") {
@@ -303,6 +412,7 @@ export default function ExperienceAdminApp() {
             setLevelIsCustom(false);
             setForm((f) => ({ ...f, level: value }));
         }
+        clearError("level");
     }
 
     // ── Professional list helpers ──────────────────────────────────────────────
@@ -503,14 +613,20 @@ export default function ExperienceAdminApp() {
                                     </div>
 
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                                        <Field label="Duration">
-                                            <input
-                                                data-tooltip="ADMIN_EXP_DURATION"
-                                                value={form.duration}
-                                                onChange={(e) => setForm((f) => ({ ...f, duration: e.target.value }))}
-                                                maxLength={ADMIN_LIMITS.shared.shortText}
-                                                className={inputCls}
-                                                placeholder="Jan 2022 – Present"
+                                        <Field
+                                            label="Duration"
+                                            required
+                                            error={
+                                                errorFields.has("startMonth") ||
+                                                errorFields.has("startYear") ||
+                                                errorFields.has("endMonth") ||
+                                                errorFields.has("endYear")
+                                            }
+                                        >
+                                            <DurationEditor
+                                                form={form}
+                                                setPeriodField={setPeriodField}
+                                                errorFields={errorFields}
                                             />
                                             <AdminCharacterCount value={form.duration} max={ADMIN_LIMITS.shared.shortText} />
                                         </Field>
@@ -520,13 +636,13 @@ export default function ExperienceAdminApp() {
                                                 data-tooltip="ADMIN_EXP_CURRENT"
                                                 className={`flex items-center gap-3 p-3 w-[50%] rounded-xl border cursor-pointer select-none transition-colors
                                                     ${form.current ? "bg-orange-500/10 border-orange-500/40" : "bg-[var(--os-bg)]/30 border-[var(--os-border)]"}`}
-                                                onClick={() => setForm((f) => ({ ...f, current: !f.current }))}
+                                                onClick={toggleCurrent}
                                             >
                                                 <div className={`w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-colors
                                                     ${form.current ? "bg-orange-500 border-orange-500" : "border-[var(--os-border)]"}`}>
                                                     {form.current && <Check size={12} className="text-white" />}
                                                 </div>
-                                                <span className="text-sm">Currently Active</span>
+                                                <span className="text-sm">Current Position</span>
                                             </div>
                                         </div>
                                     </div>
@@ -561,7 +677,7 @@ export default function ExperienceAdminApp() {
                                                         className={inputCls}
                                                         placeholder="e.g. Built REST APIs using Spring Boot"
                                                     />
-                                                    <AdminCharacterCount value={responsibilityInput} max={ADMIN_LIMITS.shared.listItem} className="mt-1"/>
+                                                    <AdminCharacterCount value={responsibilityInput} max={ADMIN_LIMITS.shared.listItem} className="mt-1" />
                                                 </div>
                                                 <button
                                                     data-tooltip="ADMIN_COMMON_ADD"
@@ -646,7 +762,7 @@ export default function ExperienceAdminApp() {
                                                         className={inputCls}
                                                         placeholder="e.g. React, Spring Boot, PostgreSQL"
                                                     />
-                                                    <AdminCharacterCount value={skillInput} max={ADMIN_LIMITS.shared.listItem} className="mt-1"/>
+                                                    <AdminCharacterCount value={skillInput} max={ADMIN_LIMITS.shared.listItem} className="mt-1" />
                                                 </div>
                                                 <button
                                                     data-tooltip="ADMIN_COMMON_ADD"
@@ -665,7 +781,7 @@ export default function ExperienceAdminApp() {
                             {form.academic && (
                                 <>
                                     {/* Level */}
-                                    <Field label="Level">
+                                    <Field label="Level" required error={errorFields.has("level")}>
                                         <div className="space-y-2">
                                             {/* preset options as pill buttons */}
                                             <div className="flex flex-wrap gap-2">
@@ -702,8 +818,8 @@ export default function ExperienceAdminApp() {
                                                         clearError("level");
                                                     }}
                                                     maxLength={ADMIN_LIMITS.shared.shortText}
-                                                    className={inputCls}
-                                                    placeholder="Type your level (e.g. Exchange Program)"
+                                                    className={`${inputCls} ${errorFields.has("level") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
+                                                    placeholder="Enter your academic level . . ."
                                                     autoFocus
                                                 />
                                             )}
@@ -754,14 +870,20 @@ export default function ExperienceAdminApp() {
                                     </Field>
 
                                     {/* Duration */}
-                                    <Field label="Duration">
-                                        <input
-                                            data-tooltip="ADMIN_EXP_ACADEMIC_DURATION"
-                                            value={form.duration}
-                                            onChange={(e) => setForm((f) => ({ ...f, duration: e.target.value }))}
-                                            maxLength={ADMIN_LIMITS.shared.shortText}
-                                            className={inputCls}
-                                            placeholder="2019 – 2023"
+                                    <Field
+                                        label="Duration"
+                                        required
+                                        error={
+                                            errorFields.has("startMonth") ||
+                                            errorFields.has("startYear") ||
+                                            errorFields.has("endMonth") ||
+                                            errorFields.has("endYear")
+                                        }
+                                    >
+                                        <DurationEditor
+                                            form={form}
+                                            setPeriodField={setPeriodField}
+                                            errorFields={errorFields}
                                         />
                                         <AdminCharacterCount value={form.duration} max={ADMIN_LIMITS.shared.shortText} />
                                     </Field>
@@ -971,7 +1093,21 @@ function EntryCard({
                         </div>
                     )}
 
-                    {entry.duration && <p className="text-xs opacity-40">{entry.duration}</p>}
+                    {entry.duration && (
+                        <p
+                            data-tooltip="DURATION_DETAILS"
+                            data-tooltip-title={calculateTotalDuration(
+                                entry.startMonth,
+                                entry.startYear,
+                                entry.endMonth,
+                                entry.endYear,
+                                entry.current ?? false
+                            )}
+                            className="text-xs opacity-40 cursor-help"
+                        >
+                            {entry.duration}
+                        </p>
+                    )}
 
                     {/* skills — professional only */}
                     {!entry.academic && entry.skills && entry.skills.length > 0 && (
@@ -1057,6 +1193,92 @@ function EntryCard({
                 )}
             </AnimatePresence>
         </motion.div>
+    );
+}
+
+function DurationEditor({
+    form,
+    setPeriodField,
+    errorFields,
+}: {
+    form: FormState;
+    setPeriodField: (key: "startMonth" | "startYear" | "endMonth" | "endYear", value: number | null) => void;
+    errorFields: Set<string>;
+}) {
+    return (
+        <div className="space-y-3 w-full">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-2">
+                    <p className="text-[11px] uppercase tracking-wider opacity-45">Start</p>
+                    <div className="grid grid-cols-[minmax(0,1fr)_120px] gap-2">
+                        <select
+                            data-tooltip="ADMIN_EXP_DURATION_START_MONTH"
+                            value={form.startMonth ?? ""}
+                            onChange={(event) => setPeriodField("startMonth", event.target.value ? Number(event.target.value) : null)}
+                            className={`${inputCls} ${errorFields.has("startMonth") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
+                        >
+                            <option value="">Month</option>
+                            {MONTH_OPTIONS.map((month) => (
+                                <option key={month.value} value={month.value}>
+                                    {month.label}
+                                </option>
+                            ))}
+                        </select>
+                        <input
+                            data-tooltip="ADMIN_EXP_DURATION_START_YEAR"
+                            type="number"
+                            inputMode="numeric"
+                            min={ADMIN_LIMITS.experience.minYear}
+                            max={ADMIN_LIMITS.experience.maxYear}
+                            value={form.startYear ?? ""}
+                            onChange={(event) => setPeriodField("startYear", event.target.value ? Number(event.target.value) : null)}
+                            className={`${inputCls} ${errorFields.has("startYear") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
+                            placeholder="Year"
+                        />
+                    </div>
+                </div>
+
+                <div className="space-y-2">
+                    <p className="text-[11px] uppercase tracking-wider opacity-45">End</p>
+                    {form.current ? (
+                        <div className="rounded-xl border border-dashed border-orange-500/35 bg-orange-500/8 px-4 py-2.5 text-sm text-[var(--os-text)]/70">
+                            Present
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-[minmax(0,1fr)_120px] gap-2">
+                            <select
+                                data-tooltip="ADMIN_EXP_DURATION_END_MONTH"
+                                value={form.endMonth ?? ""}
+                                onChange={(event) => setPeriodField("endMonth", event.target.value ? Number(event.target.value) : null)}
+                                className={`${inputCls} ${errorFields.has("endMonth") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
+                            >
+                                <option value="">Month</option>
+                                {MONTH_OPTIONS.map((month) => (
+                                    <option key={month.value} value={month.value}>
+                                        {month.label}
+                                    </option>
+                                ))}
+                            </select>
+                            <input
+                                data-tooltip="ADMIN_EXP_DURATION_END_YEAR"
+                                type="number"
+                                inputMode="numeric"
+                                min={ADMIN_LIMITS.experience.minYear}
+                                max={ADMIN_LIMITS.experience.maxYear}
+                                value={form.endYear ?? ""}
+                                onChange={(event) => setPeriodField("endYear", event.target.value ? Number(event.target.value) : null)}
+                                className={`${inputCls} ${errorFields.has("endYear") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
+                                placeholder="Year"
+                            />
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            <div className="rounded-xl border border-[var(--os-border)]/60 bg-[var(--os-bg)]/25 px-4 py-3 text-sm opacity-75">
+                {form.duration || "Select month and year to generate duration"}
+            </div>
+        </div>
     );
 }
 

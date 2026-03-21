@@ -74,8 +74,10 @@ export interface ExperienceDto {
     company: string;
     roleTitle: string;
     duration: string;
-    startYear: number;
-    endYear: number;
+    startMonth?: number | null;
+    startYear?: number | null;
+    endMonth?: number | null;
+    endYear?: number | null;
     current: boolean;              // backend: isCurrent → serialized as "current"
     responsibilities: string[];
     achievements?: string[];

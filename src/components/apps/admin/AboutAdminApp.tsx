@@ -152,7 +152,7 @@ export default function AboutAdminApp() {
 
         validateMaxLength(issues, "name", aboutData.name, ADMIN_LIMITS.shared.shortText, "Name");
         validateMaxLength(issues, "roleTitle", aboutData.roleTitle, ADMIN_LIMITS.shared.shortText, "Portfolio role");
-        validateMaxLength(issues, "bio", aboutData.bio, ADMIN_LIMITS.shared.longText, "Short bio");
+        validateMaxLength(issues, "bio", aboutData.bio, ADMIN_LIMITS.about.shortBio, "Short bio");
         validateMaxLength(issues, "image", aboutData.image, ADMIN_LIMITS.shared.url, "Profile image URL");
         validateMaxLength(issues, "location", aboutData.location, ADMIN_LIMITS.shared.shortText, "Location");
         validateMaxLength(issues, "availability", aboutData.availability, ADMIN_LIMITS.shared.shortText, "Availability");
@@ -465,7 +465,7 @@ function Field({
 
             {children}
 
-            {hint && <p className="text-[14px] opacity-50 -mt-4 m">{hint}</p>}
+            {hint && <p className="text-[14px] opacity-50 -mt-4">{hint}</p>}
         </div>
     );
 }

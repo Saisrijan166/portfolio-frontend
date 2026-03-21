@@ -10,33 +10,12 @@ import ExperienceTimelineGraph from "@/components/apps/experience/ExperienceTime
 import { AcademicJourney } from "@/components/apps/experience/AcademicJourney";
 import { getApiErrorMessage, publicPortfolioApi } from "@/lib/api";
 import { getUsername } from "@/lib/username";
-
-
-type ExperienceData = {
-  id?: string;
-  company?: string;
-  roleTitle?: string;
-  duration?: string;
-  startYear?: number;
-  endYear?: number;
-  current?: boolean;
-  responsibilities?: string[];
-  achievements?: string[];
-  skills?: string[];
-  academic?: boolean;
-
-  // academic fields
-  level?: string;
-  institute?: string;
-  location?: string;
-  degree?: string;
-  scoreLabel?: string;
-  scoreValue?: string;
-};
+import { calculateTotalDuration } from "@/lib/experienceDuration";
+import { ExperienceDto } from "@/lib/portfolio.types";
 
 export default function ExperienceApp() {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
-  const [experiences, setExperiences] = useState<ExperienceData[]>([]);
+  const [experiences, setExperiences] = useState<ExperienceDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const fetchedRef = useRef<string | null>(null);
@@ -89,8 +68,10 @@ export default function ExperienceApp() {
     if (a.current && !b.current) return -1;
     if (!a.current && b.current) return 1;
     // Fallback to startYear descending
-    if (a.startYear > b.startYear) return -1;
-    if (a.startYear < b.startYear) return 1;
+    const aStart = a.startYear ?? 0;
+    const bStart = b.startYear ?? 0;
+    if (aStart > bStart) return -1;
+    if (aStart < bStart) return 1;
     return 0;
   });
 
@@ -130,7 +111,19 @@ export default function ExperienceApp() {
                   <p className="text-[13px] lg:text-[16px]">{entry.roleTitle}</p>
                 </div>
               </div>
-              <p className="text-[13px] lg:text-[16px]">{entry.duration}</p>
+              <p
+                data-tooltip="DURATION_DETAILS"
+                data-tooltip-title={calculateTotalDuration(
+                  entry.startMonth,
+                  entry.startYear,
+                  entry.endMonth,
+                  entry.endYear,
+                  entry.current ?? false
+                )}
+                className="text-[13px] lg:text-[16px] cursor-help"
+              >
+                {entry.duration}
+              </p>
             </div>
 
             {/* Expanded Details */}

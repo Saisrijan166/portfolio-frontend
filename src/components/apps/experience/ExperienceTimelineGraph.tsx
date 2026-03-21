@@ -3,12 +3,23 @@
 "use client";
 
 import { motion } from "framer-motion";
+import type { ExperienceDto } from "@/lib/portfolio.types";
 
-export default function ExperienceTimelineGraph({ experiences }: { experiences: any[] }) {
+export default function ExperienceTimelineGraph({ experiences }: { experiences: ExperienceDto[] }) {
   const currentYear = new Date().getFullYear();
+  const timelineExperiences = experiences.filter(
+    (experience) =>
+      typeof experience?.startYear === "number" &&
+      Number.isFinite(experience.startYear) &&
+      (experience.current || typeof experience?.endYear === "number")
+  );
 
-  const minYear = Math.min(...experiences.map(e => e.startYear));
-  const maxYear = Math.max(...experiences.map(e => e.endYear ?? currentYear));
+  if (timelineExperiences.length === 0) {
+    return null;
+  }
+
+  const minYear = Math.min(...timelineExperiences.map((e) => e.startYear));
+  const maxYear = Math.max(...timelineExperiences.map((e) => e.endYear ?? currentYear));
   const totalSpan = maxYear - minYear || 1;
 
   const years = Array.from(
@@ -29,7 +40,7 @@ export default function ExperienceTimelineGraph({ experiences }: { experiences: 
         {/* <div className="absolute left-4 right-4 top-1/3 h-[1px] bg-[var(--os-text)]/20" /> */}
 
         {/* Experience bars */}
-        {experiences.map((exp, i) => {
+        {timelineExperiences.map((exp, i) => {
           const startPct =
             ((exp.startYear - minYear) / totalSpan) * 100;
           const endPct =

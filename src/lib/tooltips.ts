@@ -82,6 +82,8 @@ export const TOOLTIP = {
     EXPERIENCE_TIMELINE: (title: string) => title,
     PROJECT_NAME: (title: string) => title,
 
+    DURATION_DETAILS: (details: string) => details,
+
 } as const;
 
 export const THEME_TOOLTIP: Record<SystemTheme, string> = {
@@ -149,7 +151,10 @@ export const ADMIN_TOOLTIP = {
     ADMIN_EXP_CLOSE_FORM: "Close the experience form",
     ADMIN_EXP_COMPANY: "Enter the name of the company or organization",
     ADMIN_EXP_ROLE: "Enter your role or job title",
-    ADMIN_EXP_DURATION: "Enter the duration (e.g., Jan 2022 – Present)",
+    ADMIN_EXP_DURATION_START_MONTH: "Start month",
+    ADMIN_EXP_DURATION_START_YEAR: "Start year",
+    ADMIN_EXP_DURATION_END_MONTH: "End month",
+    ADMIN_EXP_DURATION_END_YEAR: "End year",
     ADMIN_EXP_CURRENT: "Check if this is your current position",
     ADMIN_EXP_RESPONSIBILITY: "Add a responsibility or task performed",
     ADMIN_EXP_ACHIEVEMENT: "Add an achievement or milestone reached",

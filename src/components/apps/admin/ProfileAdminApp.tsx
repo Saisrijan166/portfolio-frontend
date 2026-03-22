@@ -38,6 +38,7 @@ import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
 import type { ContactLinkDto, ProfileDto } from "@/lib/portfolio.types";
 import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
+import { usePortfolio } from "@/context/PortfolioContext";
 
 // ─── Shared input style ────────────────────────────────────────────────────────
 const inputCls =
@@ -45,6 +46,7 @@ const inputCls =
 
 // ─── Main ──────────────────────────────────────────────────────────────────────
 export default function ProfileAdminApp() {
+    const { patchProfile, refresh } = usePortfolio();
     const profile = useProfileStore((state) => state.profile);
     const setProfile = useProfileStore((state) => state.setProfile);
     const [loading, setLoading] = useState(true);
@@ -167,6 +169,8 @@ export default function ProfileAdminApp() {
 
             const nextProfile = buildOsProfile(savedProfile);
             setProfile(nextProfile);
+            patchProfile(savedProfile);
+            await refresh();
             notify.success("OS profile updated successfully!");
         } catch (err: unknown) {
             notify.error(getApiErrorMessage(err, "Failed to save profile"));

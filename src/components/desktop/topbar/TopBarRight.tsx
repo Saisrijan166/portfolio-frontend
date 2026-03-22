@@ -22,6 +22,7 @@ import { useSystemControlsStore } from "@/store/useSystemControlsStore";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useWindowManager } from "@/lib/windowManager";
 import { usePathname } from "next/navigation";
+import { buildLandingPageUrl } from "@/lib/publicUrls";
 
 const SystemControlPopup = lazy(
     () => import("../popups/SystemControlPopup")
@@ -58,7 +59,7 @@ const TopBarRight = () => {
     const isAirPlaneMode = useSystemControlsStore(s => s.isAirPlaneMode);
     const isAdminView = !isMobile && pathname.startsWith("/dashboard/") && !!authUser;
 
-    const portfolioUrl = authUser ? `/portfolio/${authUser.username}` : "/portfolio";
+    const landingPageUrl = authUser ? buildLandingPageUrl(authUser.username) : "/";
 
     return (
         <>
@@ -70,7 +71,7 @@ const TopBarRight = () => {
                             <button
                                 type="button"
                                 
-                                onClick={() => window.open(portfolioUrl, "_blank", "noopener,noreferrer")}
+                                onClick={() => window.open(landingPageUrl, "_blank", "noopener,noreferrer")}
                                 className="group relative inline-flex cursor-pointer items-center gap-1 overflow-hidden rounded-full px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.15em] text-black transition-all duration-300"
                                 data-tooltip="OPEN_LIVE_PORTFOLIO"
                             >

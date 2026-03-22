@@ -8,13 +8,13 @@ import { useWindowManager } from "@/lib/windowManager";
 import { useDeviceType } from "@/hooks/useDeviceType";
 
 type EducationEntry = {
-    level?: string;
-    duration?: string;
-    degree?: string;
-    institute?: string;
-    location?: string;
-    scoreLabel?: string;
-    scoreValue?: string;
+    level?: string | null;
+    duration?: string | null;
+    degree?: string | null;
+    institute?: string | null;
+    location?: string | null;
+    scoreLabel?: string | null;
+    scoreValue?: string | null;
 };
 
 export const AcademicJourney = memo(function AcademicJourney({ education }: { education: EducationEntry[] }) {

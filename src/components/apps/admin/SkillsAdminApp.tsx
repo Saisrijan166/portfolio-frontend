@@ -29,6 +29,7 @@ import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
 import { useConfirmationDialogStore } from "@/store/useConfirmationDialogStore";
 import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
+import { usePortfolio } from "@/context/PortfolioContext";
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
 const LEVELS = ["Beginner", "Intermediate", "Advanced", "Expert"] as const;
@@ -57,6 +58,7 @@ const inputCls =
 
 // ─── Main ──────────────────────────────────────────────────────────────────────
 export default function SkillsAdminApp() {
+    const { refresh } = usePortfolio();
     const confirm = useConfirmationDialogStore((state) => state.confirm);
     const [skills, setSkills] = useState<SkillDto[]>([]);
     const [loading, setLoading] = useState(true);
@@ -114,10 +116,12 @@ export default function SkillsAdminApp() {
             if (payload.id) {
                 const updated = await adminPortfolioApi.updateSkill(payload.id, payload);
                 setSkills((prev) => prev.map((s) => (s.id === payload.id ? updated : s)));
+                await refresh();
                 notify.success("Skill updated");
             } else {
                 const created = await adminPortfolioApi.createSkill(payload);
                 setSkills((prev) => [...prev, created]);
+                await refresh();
                 notify.success("Skill added");
             }
             closeForm();
@@ -141,6 +145,7 @@ export default function SkillsAdminApp() {
         try {
             await adminPortfolioApi.deleteSkill(id);
             setSkills((prev) => prev.filter((s) => String(s.id) !== String(id)));
+            await refresh();
             notify.success("Skill deleted");
         } catch (err: unknown) {
             notify.error(getApiErrorMessage(err, "Failed to delete skill"));

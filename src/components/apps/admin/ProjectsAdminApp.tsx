@@ -38,6 +38,7 @@ import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
 import { useConfirmationDialogStore } from "@/store/useConfirmationDialogStore";
 import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
+import { usePortfolio } from "@/context/PortfolioContext";
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
 const emptyProject = (): ProjectDto => ({
@@ -63,6 +64,7 @@ const STATUS_OPTIONS = ["Production", "WIP", "Archived", "Prototype"];
 
 // ─── Main ──────────────────────────────────────────────────────────────────────
 export default function ProjectsAdminApp() {
+    const { refresh } = usePortfolio();
     const confirm = useConfirmationDialogStore((state) => state.confirm);
     const [projects, setProjects] = useState<ProjectDto[]>([]);
     const [loading, setLoading] = useState(true);
@@ -147,10 +149,12 @@ export default function ProjectsAdminApp() {
             if (form.id) {
                 const updated = await adminPortfolioApi.updateProject(form.id, payload);
                 setProjects((prev) => prev.map((p) => (p.id === form.id ? updated : p)));
+                await refresh();
                 notify.success("Project updated");
             } else {
                 const created = await adminPortfolioApi.createProject(payload);
                 setProjects((prev) => [...prev, created]);
+                await refresh();
                 notify.success("Project added");
             }
             closeForm();
@@ -174,6 +178,7 @@ export default function ProjectsAdminApp() {
         try {
             await adminPortfolioApi.deleteProject(id);
             setProjects((prev) => prev.filter((p) => String(p.id) !== String(id)));
+            await refresh();
             notify.success("Project deleted");
         } catch (err: unknown) {
             notify.error(getApiErrorMessage(err, "Failed to delete project"));

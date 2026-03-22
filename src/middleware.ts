@@ -55,6 +55,16 @@ export function middleware(req: NextRequest) {
   let tenant: string | null = null;
   let tenantFromPath = false;
 
+  if (pathname.startsWith("/sites/")) {
+    const [, , legacyTenant, ...rest] = pathname.split("/");
+    if (legacyTenant && TENANT_PATTERN.test(legacyTenant) && !RESERVED_ROUTES.has(legacyTenant.toLowerCase())) {
+      const redirectUrl = req.nextUrl.clone();
+      const suffix = rest.length ? `/${rest.join("/")}` : "";
+      redirectUrl.pathname = `/${legacyTenant}${suffix}`;
+      return NextResponse.redirect(redirectUrl);
+    }
+  }
+
   for (const rootDomain of ROOT_DOMAINS) {
     if (!rootDomain) {
       continue;
@@ -93,14 +103,6 @@ export function middleware(req: NextRequest) {
   }
 
   if (!tenant) {
-    return NextResponse.next();
-  }
-
-  if (pathname.startsWith(`/sites/${tenant}`)) {
-    return NextResponse.next();
-  }
-
-  if (pathname.startsWith("/sites/")) {
     return NextResponse.next();
   }
 

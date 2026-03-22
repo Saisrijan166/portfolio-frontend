@@ -6,6 +6,7 @@ import { useEffect, use } from "react";
 import DesktopShell from "@/components/desktop/DesktopShell";
 import { adminAppRegistry } from "@/lib/appRegistry";
 import GlobalLoader from "@/components/system/GlobalLoader";
+import { PortfolioProvider, usePortfolio } from "@/context/PortfolioContext";
 
 export default function DashboardUserPage({
   params,
@@ -41,6 +42,24 @@ export default function DashboardUserPage({
     return (
       <div className="h-screen w-screen bg-black flex items-center justify-center">
         <GlobalLoader label="Securing Workspace . . ." />
+      </div>
+    );
+  }
+
+  return (
+    <PortfolioProvider username={user.username} mode="admin">
+      <DashboardShell />
+    </PortfolioProvider>
+  );
+}
+
+function DashboardShell() {
+  const { loading, loaded } = usePortfolio();
+
+  if (loading && !loaded) {
+    return (
+      <div className="h-screen w-screen bg-black flex items-center justify-center">
+        <GlobalLoader label="Hydrating Dashboard . . ." />
       </div>
     );
   }

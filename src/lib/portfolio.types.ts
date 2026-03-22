@@ -3,12 +3,15 @@
 export interface PortfolioResponse {
     username: string;
     profile: PortfolioIdentityDto | null;
+    about: PortfolioAboutSummaryDto | null;
+    widgets: DesktopWidgetsDto | null;
     projects?: ProjectDto[];
     experiences?: ExperienceDto[];
     skills?: SkillDto[];
     educations?: EducationDto[];
     resume: ResumeDto | null;
     contact: ContactDto | null;
+    lastUpdated?: string | null;
     projectCount?: number;
     experienceCount?: number;
 }
@@ -16,6 +19,17 @@ export interface PortfolioResponse {
 export interface PortfolioIdentityDto {
     name: string | null;
     image: string | null;
+}
+
+export interface PortfolioAboutSummaryDto {
+    name: string | null;
+    roleTitle: string | null;
+}
+
+export interface DesktopWidgetsDto {
+    bottomLeftPrimary: string[];
+    bottomLeftSecondary: string[];
+    topRight: string[];
 }
 
 export interface ProfileDto {

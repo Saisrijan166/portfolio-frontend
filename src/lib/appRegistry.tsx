@@ -296,6 +296,18 @@ export const adminAppRegistry: Record<string, AppDefinition> = {
     showInAppSwitcher: true,
   },
 
+  widgets: {
+    id: "widgets",
+    title: "Widgets ( dashboard )",
+    icon: "/icons/show_apps.png",
+    component: dynamic(() => import("@/components/apps/admin/WidgetsAdminApp"), {
+      loading: () => loaderWrapper("Opening widgets manager . . ."),
+      ssr: false,
+    }),
+    showInDock: false,
+    showInAppSwitcher: true,
+  },
+
   profile: {
     id: "profile",
     title: "Profile",

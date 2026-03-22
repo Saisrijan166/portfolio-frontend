@@ -18,6 +18,11 @@ export const windowSizeMap: Record<string, WindowSizeConfig> = {
     minSize: { width: 720, height: 560 }
   },
 
+  widgets: {
+    defaultSize: { width: 0.58, height: 0.72 },
+    minSize: { width: 760, height: 560 }
+  },
+
   experience: {
     defaultSize: { width: 0.55, height: 0.7 },
     minSize: { width: 700, height: 500 }

@@ -32,6 +32,7 @@ import { ContactDto, ContactLinkDto } from "@/lib/portfolio.types";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
 import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
+import { usePortfolio } from "@/context/PortfolioContext";
 
 // ─── Icon map ──────────────────────────────────────────────────────────────────
 const ICON_MAP: Record<string, LucideIcon> = {
@@ -54,6 +55,7 @@ const inputCls =
 
 // ─── Main ──────────────────────────────────────────────────────────────────────
 export default function ContactAdminApp() {
+    const { refresh } = usePortfolio();
     const [primaryEmail, setPrimaryEmail] = useState("");
     const [professional, setProfessional] = useState<ContactLinkDto[]>([]);
     const [social, setSocial] = useState<ContactLinkDto[]>([]);
@@ -124,6 +126,7 @@ export default function ContactAdminApp() {
                 socialLinks,
             };
             await adminPortfolioApi.updateContact(payload);
+            await refresh();
             notify.success("Contact information saved!");
         } catch (err: unknown) {
             notify.error(getApiErrorMessage(err, "Failed to save contact"));

@@ -31,6 +31,10 @@ export const ADMIN_HEADERS = {
         title: "Skill Matrix",
         subtitle: "Define your technical capabilities and cognitive strengths.",
     },
+    WIDGETS: {
+        title: "Desktop Widgets",
+        subtitle: "Manage the public desktop widgets shown on the portfolio home screen.",
+    },
 } as const;
 
 export type AdminAppKey = keyof typeof ADMIN_HEADERS;

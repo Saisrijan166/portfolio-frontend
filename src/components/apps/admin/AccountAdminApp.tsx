@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
   AtSign,
@@ -8,12 +8,13 @@ import {
   ExternalLink,
   KeyRound,
   LoaderCircle,
+  LogOut,
   Save,
   ShieldCheck,
   UserRound,
   XCircle,
 } from "lucide-react";
-import { accountApi, getApiErrorMessage } from "@/lib/api";
+import { accountApi, authApi, getApiErrorMessage } from "@/lib/api";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -21,6 +22,7 @@ import { useConfirmationDialogStore } from "@/store/useConfirmationDialogStore";
 import { getUsernameValidationMessage, normalizeUsernameInput } from "@/lib/username";
 import { logoutAndRedirect } from "@/lib/session";
 import type { AccountDto, UsernameAvailabilityDto } from "@/lib/portfolio.types";
+import { buildLandingPageUrl, buildPortfolioPageUrl } from "@/lib/publicUrls";
 
 const inputCls =
   "w-full rounded-xl border border-[var(--os-border)] bg-[var(--os-hover)]/30 px-4 py-2.5 text-sm outline-none transition focus:border-orange-500";
@@ -34,22 +36,24 @@ type AvailabilityState =
 
 const initialAvailability: AvailabilityState = {
   state: "idle",
-  message: "Your public portfolio path updates with your username.",
+  message: "Your username becomes part of your public portfolio URL and the sign-in user name you use for your dashboard.",
 };
 
 export default function AccountAdminApp() {
   const authUser = useAuthStore((state) => state.user);
   const confirm = useConfirmationDialogStore((state) => state.confirm);
+  const fetchedRef = useRef(false);
 
   const [account, setAccount] = useState<AccountDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [savingUsername, setSavingUsername] = useState(false);
   const [savingPassword, setSavingPassword] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [editingUsername, setEditingUsername] = useState(false);
 
   const [usernameInput, setUsernameInput] = useState("");
   const [availability, setAvailability] = useState<AvailabilityState>(initialAvailability);
 
-  const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
@@ -93,7 +97,7 @@ export default function AccountAdminApp() {
   const usernameChanged = !!account && normalizedUsername !== account.username;
 
   useEffect(() => {
-    if (!account) {
+    if (!account || !editingUsername) {
       return;
     }
 
@@ -127,16 +131,55 @@ export default function AccountAdminApp() {
           message: getApiErrorMessage(error, "Failed to validate username"),
         });
       }
-    }, 400);
+    }, 1000);
 
     return () => {
       active = false;
       window.clearTimeout(timer);
     };
-  }, [account, normalizedUsername, usernameChanged, usernameInput]);
+  }, [account, editingUsername, normalizedUsername, usernameChanged, usernameInput]);
+
+  async function handleLogout() {
+    const refreshToken = useAuthStore.getState().refreshToken;
+
+    const confirmed = await confirm({
+      title: "Sign out",
+      message: "You will be logged out from this device.",
+      confirmText: "Logout",
+      cancelText: "Stay Signed In",
+      variant: "danger",
+    });
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      setLoggingOut(true);
+      if (refreshToken) {
+        await authApi.logout(refreshToken);
+      }
+    } catch (error: unknown) {
+      notify.error(getApiErrorMessage(error, "Failed to revoke the current session cleanly"));
+    } finally {
+      logoutAndRedirect();
+    }
+  }
+
+  function startUsernameEdit() {
+    setEditingUsername(true);
+    setUsernameInput(account?.username ?? "");
+    setAvailability(initialAvailability);
+  }
+
+  function cancelUsernameEdit() {
+    setEditingUsername(false);
+    setUsernameInput(account?.username ?? "");
+    setAvailability(initialAvailability);
+  }
 
   async function handleUsernameSave() {
-    if (!account || !usernameChanged) {
+    if (!account || !editingUsername || !usernameChanged) {
       return;
     }
 
@@ -164,7 +207,7 @@ export default function AccountAdminApp() {
     const confirmed = await confirm({
       title: "Confirm username change",
       message:
-        "Changing your username will log you out. You must log in again using the new username. Continue?",
+        "You’ll be signed out and need to log in again with the new username. Do you want to continue?",
       confirmText: "Change Username",
       cancelText: "Keep Current",
       variant: "danger",
@@ -178,6 +221,7 @@ export default function AccountAdminApp() {
       setSavingUsername(true);
       const updated = await accountApi.updateUsername({ username: normalizedUsername });
       setAccount(updated);
+      setEditingUsername(false);
       notify.success("Username updated. Sign in again with the new username.");
       logoutAndRedirect();
     } catch (error: unknown) {
@@ -188,17 +232,19 @@ export default function AccountAdminApp() {
   }
 
   async function handlePasswordSave() {
-    if (!currentPassword || !newPassword || !confirmPassword) {
-      notify.error("Complete all password fields before saving.");
+    const trimmedPassword = newPassword.trim();
+
+    if (!trimmedPassword || !confirmPassword) {
+      notify.error("Complete the new password fields before saving.");
       return;
     }
 
-    if (newPassword.length < 8) {
+    if (trimmedPassword.length < 8) {
       notify.error("New password must be at least 8 characters.");
       return;
     }
 
-    if (newPassword !== confirmPassword) {
+    if (trimmedPassword !== confirmPassword) {
       notify.error("New password and confirmation do not match.");
       return;
     }
@@ -206,10 +252,8 @@ export default function AccountAdminApp() {
     try {
       setSavingPassword(true);
       await accountApi.changePassword({
-        currentPassword,
-        newPassword,
+        newPassword: trimmedPassword,
       });
-      setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
       notify.success("Password updated successfully.");
@@ -236,10 +280,11 @@ export default function AccountAdminApp() {
     );
   }
 
-  const portfolioUrl = `/portfolio/${account.username}`;
+  const landingPageUrl = buildLandingPageUrl(account.username);
+  const portfolioUrl = buildPortfolioPageUrl(account.username);
 
   return (
-    <div className="h-full overflow-y-auto px-4 py-8 text-[var(--os-text)] sm:px-6 lg:px-10">
+    <div className="h-full overflow-y-auto no-scrollbar px-4 py-8 text-[var(--os-text)] sm:px-6 lg:px-10">
       <div className="mx-auto max-w-3xl space-y-10">
         <header>
           <h1 className="text-xl font-semibold text-[var(--os-text)]/80">
@@ -261,101 +306,152 @@ export default function AccountAdminApp() {
             </Field>
 
             <Field label="Username" className="md:col-span-2">
-              <div className="space-y-3">
-                <input
-                  value={usernameInput}
-                  onChange={(event) => setUsernameInput(event.target.value)}
-                  className={`${inputCls} ${
-                    availability.state === "taken" || availability.state === "invalid"
+              {!editingUsername ? (
+                <div className="space-y-3">
+                  <ReadOnlyRow icon={<AtSign size={16} />} value={account.username} />
+                  <button
+                    type="button"
+                    onClick={startUsernameEdit}
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[var(--os-border)] px-4 py-2.5 text-sm font-medium bg-[var(--os-text)] text-[var(--os-bg)] transition hover:opacity-85"
+                  >
+                    <UserRound size={15} />
+                    Change Username
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <input
+                    value={usernameInput}
+                    onChange={(event) => setUsernameInput(event.target.value)}
+                    className={`${inputCls} ${availability.state === "taken" || availability.state === "invalid"
                       ? "border-red-500/70 ring-1 ring-red-500/40"
                       : ""
-                  }`}
-                  placeholder="your-username"
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  spellCheck={false}
-                />
+                      }`}
+                    placeholder="your-username"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                  />
 
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--os-border)]/70 bg-[var(--os-hover)]/12 px-4 py-3 text-sm">
-                  <div className="flex items-center gap-2">
-                    {availability.state === "checking" && (
-                      <LoaderCircle size={16} className="animate-spin text-orange-400" />
-                    )}
-                    {availability.state === "available" && (
-                      <CheckCircle2 size={16} className="text-emerald-400" />
-                    )}
-                    {(availability.state === "taken" || availability.state === "invalid") && (
-                      <XCircle size={16} className="text-red-400" />
-                    )}
-                    {(availability.state === "idle") && (
-                      <AtSign size={16} className="text-[var(--os-text)]/45" />
-                    )}
-                    <span
-                      className={`${
-                        availability.state === "taken" || availability.state === "invalid"
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--os-border)]/70 bg-[var(--os-hover)]/12 px-4 py-3 text-sm">
+                    <div className="flex items-center gap-2">
+                      {availability.state === "checking" && (
+                        <LoaderCircle size={16} className="animate-spin text-orange-400" />
+                      )}
+                      {availability.state === "available" && (
+                        <CheckCircle2 size={16} className="text-emerald-400" />
+                      )}
+                      {(availability.state === "taken" || availability.state === "invalid") && (
+                        <XCircle size={16} className="text-red-400" />
+                      )}
+                      {availability.state === "idle" && (
+                        <AtSign size={16} className="text-[var(--os-text)]/45" />
+                      )}
+                      <span
+                        className={`${availability.state === "taken" || availability.state === "invalid"
                           ? "text-red-400"
                           : availability.state === "available"
                             ? "text-emerald-400"
                             : "text-[var(--os-text)]/65"
-                      }`}
-                    >
-                      {availability.message}
+                          }`}
+                      >
+                        {availability.message}
+                      </span>
+                    </div>
+
+                    <span className="rounded-full bg-[var(--os-bg)]/70 px-3 py-1 font-mono text-xs text-[var(--os-text)]/55">
+                      {buildLandingPageUrl(normalizedUsername || account.username)}
                     </span>
                   </div>
 
-                  <span className="rounded-full bg-[var(--os-bg)]/70 px-3 py-1 font-mono text-xs text-[var(--os-text)]/55">
-                    {`/portfolio/${normalizedUsername || account.username}`}
-                  </span>
-                </div>
+                  <div className="flex flex-wrap gap-3">
+                    <motion.button
+                      whileTap={{ scale: 0.98 }}
+                      onClick={handleUsernameSave}
+                      disabled={!usernameChanged || savingUsername || availability.state === "checking"}
+                      className="flex cursor-pointer items-center gap-2 rounded-xl bg-[var(--os-text)] px-5 py-2.5 font-medium text-[var(--os-bg)] transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <Save size={16} />
+                      {savingUsername ? "Saving..." : "Save Username"}
+                    </motion.button>
 
-                <motion.button
-                  whileTap={{ scale: 0.98 }}
-                  onClick={handleUsernameSave}
-                  disabled={!usernameChanged || savingUsername || availability.state === "checking"}
-                  className="flex cursor-pointer items-center gap-2 rounded-xl bg-orange-500 px-5 py-2.5 font-medium text-black transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <Save size={16} />
-                  {savingUsername ? "Saving..." : "Save Username"}
-                </motion.button>
-              </div>
+                    <button
+                      type="button"
+                      onClick={cancelUsernameEdit}
+                      className="cursor-pointer rounded-xl border border-[var(--os-border)] bg-[var(--os-hover)]/20 px-5 py-2.5 text-sm font-medium transition hover:bg-[var(--os-hover)]/40"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
             </Field>
+          </div>
+        </Section>
+
+        <Section title="Username Change Notes" icon={<ShieldCheck size={15} />}>
+          <div className="rounded-3xl border border-amber-500/25 bg-amber-500/8 p-5 text-sm text-[var(--os-text)]/72">
+            <div className="font-semibold uppercase tracking-[0.22em] text-amber-300">Important</div>
+            <div className="mt-3 space-y-2">
+              <p>
+                <span className="font-mono">What changes:</span> Your public portfolio link <span className="italic">( https://{process.env.NEXT_PUBLIC_ROOT_DOMAIN}/new-username )</span> and your dashboard sign-in username will both update to the new username.
+              </p>
+              <p>
+                <span className="font-mono">Why checking availability:</span> Each username creates a unique portfolio URL, so we make sure it’s not already taken by another user.
+              </p>
+              <p>
+                <span className="font-mono">What happens after saving new username:</span> 
+              </p>
+              <p>
+                You’ll need to sign in using the new username.
+              </p>
+              <p>
+                Your old portfolio link will stop working after changing username. Make sure to update any shared links with your new portfolio URL.
+              </p>
+              <p>
+                <span className="font-mono">Important:</span> Don’t worry, your portfolio content, data, and settings will remain safe and unchanged. You can access your portfolio, dashboard, and all features same as before using your new username.
+              </p>
+              <p>
+                <span className="font-mono">Tip:</span> Choose a username that represents your identity or brand, as it becomes your permanent portfolio address.
+              </p>
+            </div>
+
           </div>
         </Section>
 
         <Section title="Live Portfolio" icon={<ExternalLink size={15} />}>
           <div className="rounded-3xl border border-orange-500/25 bg-orange-500/8 p-5">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-5">
               <div>
                 <div className="text-sm font-semibold uppercase tracking-[0.24em] text-orange-400/90">
-                  Public URL
+                  Portfolio URL
                 </div>
-                <div className="mt-2 font-mono text-sm text-[var(--os-text)]/80">{portfolioUrl}</div>
+                <div className="mt-2 break-all font-mono text-sm text-[var(--os-text)]/80">{landingPageUrl}</div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => window.open(portfolioUrl, "_blank", "noopener,noreferrer")}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-orange-500/40 bg-orange-500 px-4 py-2 text-sm font-semibold text-black transition hover:bg-orange-400"
-              >
-                <ExternalLink size={15} />
-                Open Live Portfolio
-              </button>
+              <div>
+                <div className="text-sm font-semibold uppercase tracking-[0.24em] text-[var(--os-text)]/60">
+                  Direct Portfolio URL
+                </div>
+                <div className="mt-2 break-all font-mono text-sm text-[var(--os-text)]/80">{portfolioUrl}</div>
+              </div>
+
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => window.open(landingPageUrl, "_blank", "noopener,noreferrer")}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-orange-500/40 bg-orange-500 px-4 py-2 text-sm font-semibold text-black transition hover:bg-orange-400"
+                >
+                  <ExternalLink size={15} />
+                  Open Landing Page
+                </button>
+              </div>
             </div>
           </div>
         </Section>
 
         <Section title="Password Reset" icon={<KeyRound size={15} />}>
           <div className="grid gap-5 md:grid-cols-2">
-            <Field label="Current Password">
-              <input
-                type="password"
-                value={currentPassword}
-                onChange={(event) => setCurrentPassword(event.target.value)}
-                className={inputCls}
-                placeholder="Current password"
-              />
-            </Field>
-
             <Field label="New Password">
               <input
                 type="password"
@@ -366,7 +462,7 @@ export default function AccountAdminApp() {
               />
             </Field>
 
-            <Field label="Confirm New Password" className="md:col-span-2">
+            <Field label="Confirm New Password">
               <input
                 type="password"
                 value={confirmPassword}
@@ -378,7 +474,7 @@ export default function AccountAdminApp() {
           </div>
 
           <div className="rounded-2xl border border-[var(--os-border)]/70 bg-[var(--os-hover)]/12 px-4 py-3 text-sm text-[var(--os-text)]/65">
-            Password updates keep your account data intact. After a username change, you will sign in again with the new username.
+            Choose a strong password you can remember. After saving, your new password is used the next time you sign in.
           </div>
 
           <motion.button
@@ -392,8 +488,19 @@ export default function AccountAdminApp() {
           </motion.button>
         </Section>
 
-        <div className="rounded-2xl border border-[var(--os-border)]/60 bg-[var(--os-hover)]/10 px-4 py-3 text-sm text-[var(--os-text)]/60">
-          Signed in as <span className="font-medium text-[var(--os-text)]">{authUser?.username ?? account.username}</span>.
+        <div className="rounded-2xl border border-[var(--os-border)]/60 bg-[var(--os-hover)]/10 px-4 py-4 text-base text-[var(--os-text)]/60">
+          <div>
+            Signed in as <span className="font-medium text-[var(--os-text)]">{authUser?.username ?? account.username}</span>
+          </div>
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={loggingOut}
+            className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-full border border-red-500 bg-red-500 px-8 py-2 text-lg font-semibold text-[var(--os-bg)] transition hover:bg-red-500/80 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <LogOut size={20} />
+            {loggingOut ? "Logging Out..." : "Logout"}
+          </button>
         </div>
       </div>
     </div>

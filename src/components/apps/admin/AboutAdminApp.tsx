@@ -31,6 +31,7 @@ import {
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
 import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
+import { usePortfolio } from "@/context/PortfolioContext";
 
 interface Principle {
     title: string;
@@ -50,6 +51,7 @@ interface AboutState {
 }
 
 export default function AboutAdminApp() {
+    const { patchAbout, refresh } = usePortfolio();
     const [aboutData, setAboutData] = useState<AboutState>({
         name: "",
         roleTitle: "",
@@ -202,8 +204,9 @@ export default function AboutAdminApp() {
                 principles,
             };
 
-            await adminAboutApi.updateAbout(payload);
-
+            const saved = await adminAboutApi.updateAbout(payload);
+            patchAbout(saved);
+            await refresh();
             notify.success("About content updated successfully");
         } catch (err: unknown) {
             notify.error(getApiErrorMessage(err, "Failed to update about content"));

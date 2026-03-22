@@ -44,6 +44,7 @@ import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
 import { useConfirmationDialogStore } from "@/store/useConfirmationDialogStore";
 import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
+import { usePortfolio } from "@/context/PortfolioContext";
 
 // ─── Extended types ────────────────────────────────────────────────────────────
 // Academic entries carry extra fields the professional form doesn't need.
@@ -117,6 +118,7 @@ type Tab = "professional" | "academic";
 
 // ─── Main ──────────────────────────────────────────────────────────────────────
 export default function ExperienceAdminApp() {
+    const { refresh } = usePortfolio();
     const confirm = useConfirmationDialogStore((state) => state.confirm);
     const [activeTab, setActiveTab] = useState<Tab>("professional");
     const [entries, setEntries] = useState<FormState[]>([]);
@@ -259,10 +261,12 @@ export default function ExperienceAdminApp() {
                 setEntries((prev) =>
                     prev.map((e) => (e.id === requestPayload.id ? hydrateEntry(updated) : e))
                 );
+                await refresh();
                 notify.success(form.academic ? "Education updated" : "Experience updated");
             } else {
                 const created = await adminPortfolioApi.createExperience(requestPayload);
                 setEntries((prev) => [...prev, hydrateEntry(created)]);
+                await refresh();
                 notify.success(form.academic ? "Education added" : "Experience added");
             }
             closeForm();
@@ -286,6 +290,7 @@ export default function ExperienceAdminApp() {
         try {
             await adminPortfolioApi.deleteExperience(id);
             setEntries((prev) => prev.filter((e) => String(e.id) !== String(id)));
+            await refresh();
             notify.success("Entry deleted");
         } catch (err: unknown) {
             notify.error(getApiErrorMessage(err, "Failed to delete entry"));

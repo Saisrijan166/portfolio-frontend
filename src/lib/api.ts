@@ -4,6 +4,7 @@ import type {
   AboutDto,
   ContactDto,
   AccountDto,
+  DesktopWidgetsDto,
   ExperienceDto,
   PortfolioResponse,
   ProfileDto,
@@ -49,7 +50,6 @@ export interface RefreshPayload {
 }
 
 export interface ChangePasswordPayload {
-  currentPassword: string;
   newPassword: string;
 }
 
@@ -134,6 +134,8 @@ export const authApi = {
     apiPost<AuthPayload, RegisterPayload>("/api/auth/register", payload),
   refresh: (refreshToken: string) =>
     apiPost<RefreshPayload, { refreshToken: string }>("/api/auth/refresh", { refreshToken }),
+  logout: (refreshToken: string) =>
+    apiPost<null, { refreshToken: string }>("/api/auth/logout", { refreshToken }),
 };
 
 export const publicPortfolioApi = {
@@ -171,6 +173,12 @@ export const adminProfileApi = {
   getProfile: () => apiGetWithFallback<ProfileDto | null>("/api/admin/profile", "/api/me/profile"),
   updateProfile: (payload: ProfileDto) =>
     apiPutWithFallback<ProfileDto, ProfileDto>("/api/admin/profile", "/api/me/profile", payload),
+};
+
+export const adminWidgetApi = {
+  getWidgets: () => apiGet<DesktopWidgetsDto | null>("/api/me/widgets"),
+  updateWidgets: (payload: DesktopWidgetsDto) =>
+    apiPut<DesktopWidgetsDto, DesktopWidgetsDto>("/api/me/widgets", payload),
 };
 
 export const adminPortfolioApi = {

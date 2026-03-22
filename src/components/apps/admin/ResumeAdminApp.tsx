@@ -28,6 +28,7 @@ import { notify } from "@/store/useGlobalNotifyStore";
 import { useWindowManager } from "@/lib/windowManager";
 import { useDocumentViewerStore } from "@/store/useDocumentViewerStore";
 import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
+import { usePortfolio } from "@/context/PortfolioContext";
 
 // ─── Shared input style ────────────────────────────────────────────────────────
 const inputCls =
@@ -51,6 +52,7 @@ function formatSavedDate(iso: string): string {
 
 // ─── Main ──────────────────────────────────────────────────────────────────────
 export default function ResumeAdminApp() {
+    const { refresh } = usePortfolio();
     const [resumeUrl, setResumeUrl] = useState("");
     const [lastSaved, setLastSaved] = useState(""); // ISO string set by backend or on save
     const [loading, setLoading] = useState(true);
@@ -107,6 +109,7 @@ export default function ResumeAdminApp() {
             };
             const saved = await adminPortfolioApi.updateResume(payload);
             setLastSaved(saved.lastUpdated || "");
+            await refresh();
             notify.success("Resume updated!");
         } catch (err: unknown) {
             notify.error(getApiErrorMessage(err, "Failed to save resume."));
@@ -256,7 +259,7 @@ export default function ResumeAdminApp() {
                         />
                         <AdminCharacterCount value={resumeUrl} max={ADMIN_LIMITS.shared.url} />
 
-                        <p className="text-[12px] opacity-40">
+                        <p className="text-[12px] opacity-40 -mt-2">
                             Paste a direct URL to your PDF. This will be shown in the Resume viewer app.
                         </p>
                     </div>
@@ -269,7 +272,7 @@ export default function ResumeAdminApp() {
                         >
                             <Upload size={12} /> Upload PDF
                         </button> */}
-                        <p className="text-[11px] opacity-35 italic">
+                        <p className="text-[11px] opacity-35 italic -mt-2">
                             Max 5 MB · PDF only
                         </p>
                     </div>

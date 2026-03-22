@@ -18,7 +18,8 @@ export default function ExperienceTimelineGraph({ experiences }: { experiences: 
     return null;
   }
 
-  const minYear = Math.min(...timelineExperiences.map((e) => e.startYear));
+  const timelineYears = timelineExperiences.map((e) => e.startYear ?? currentYear);
+  const minYear = Math.min(...timelineYears);
   const maxYear = Math.max(...timelineExperiences.map((e) => e.endYear ?? currentYear));
   const totalSpan = maxYear - minYear || 1;
 
@@ -41,8 +42,9 @@ export default function ExperienceTimelineGraph({ experiences }: { experiences: 
 
         {/* Experience bars */}
         {timelineExperiences.map((exp, i) => {
+          const startYear = exp.startYear ?? currentYear;
           const startPct =
-            ((exp.startYear - minYear) / totalSpan) * 100;
+            ((startYear - minYear) / totalSpan) * 100;
           const endPct =
             (((exp.endYear ?? currentYear) - minYear) / totalSpan) * 100;
 
@@ -53,7 +55,7 @@ export default function ExperienceTimelineGraph({ experiences }: { experiences: 
               animate={{ scaleX: 1, opacity: 1 }}
               transition={{ duration: 0.7, delay: i * 0.08 }}
               data-tooltip="EXPERIENCE_TIMELINE"
-              data-tooltip-title={`${exp.company} : ${exp.roleTitle || exp.role} ( ${exp.duration} )`}
+              data-tooltip-title={`${exp.company} : ${exp.roleTitle} ( ${exp.duration} )`}
               className="absolute top-[35%] h-4 rounded-full origin-left cursor-pointer hover:border"
               style={{
                 left: `${startPct}%`,

@@ -64,7 +64,7 @@ export default function AboutApp() {
       </div>
     );
 
-  if (error || !aboutData)
+  if (error)
     return (
       <div className="p-10 text-center text-red-400">
         Error loading about content
@@ -72,6 +72,13 @@ export default function AboutApp() {
     );
 
   const p = aboutData;
+  if (!p) {
+    return (
+      <div className="flex h-full items-center justify-center bg-[var(--os-bg)] px-10 text-center text-sm text-[var(--os-text)]/55">
+        About details are not available yet.
+      </div>
+    );
+  }
 
   const infoData = [
     ...(p.location

@@ -6,7 +6,6 @@ import { memo } from "react";
 import { useWindowManager } from "@/lib/windowManager";
 import { useActivitiesStore } from "@/store/useActivitiesStore";
 import { useDeviceType } from "@/hooks";
-import { APP_NAME } from "@/lib/constants";
 import { usePortfolio } from "@/context/PortfolioContext";
 
 const TopBarLeft = () => {
@@ -17,9 +16,9 @@ const TopBarLeft = () => {
     const toggleActivities = useActivitiesStore(s => s.toggleActivities);
     const openApp = useActivitiesStore(s => s.openApp);
     const closeActivities = useActivitiesStore(s => s.closeActivities);
-    const { data } = usePortfolio();
-
-    const displayName = data?.profile?.name || APP_NAME;
+    const { data, mode } = usePortfolio();
+    const displayName = (data?.profile?.name || data?.username || "Portfolio").toUpperCase();
+    const suffix = mode === "admin" ? "DASHBOARD OS" : "OS";
 
     return (
         <div
@@ -60,9 +59,14 @@ const TopBarLeft = () => {
                     openApp("profile");
                     closeActivities();
                 }}
-                className="flex items-center gap-2 px-2 py-0 hover:opacity-200 opacity-85 tracking-wide capitalize cursor-pointer"
+                className="flex items-center gap-2 px-2 py-0 hover:opacity-200 opacity-85 tracking-wide cursor-pointer"
             >
-                <span className="font-semibold">{displayName} OS</span>
+                <span className="font-semibold  text-[var(--os-text)]">
+                    {displayName}
+                </span>
+                <span className="font-semibold  text-orange-500/90">
+                    {suffix}
+                </span>
             </button>
         </div>
     );

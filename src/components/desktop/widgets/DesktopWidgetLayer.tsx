@@ -9,9 +9,11 @@ import RotatingValuesWidget from "./RotatingValuesWidget";
 import ActivitiesWidget from "./ActivitiesWidget";
 import { useDeviceType } from "@/hooks";
 import { useSettingsStore } from "@/store/useSettingsStore";
+import { usePortfolio } from "@/context/PortfolioContext";
 
 export default function DesktopWidgetLayer() {
     const { isMobile } = useDeviceType();
+    const { data, mode } = usePortfolio();
     const rotatingValuesWidget = useSettingsStore(
         (s) => s.rotatingValuesWidget
     );
@@ -24,6 +26,11 @@ export default function DesktopWidgetLayer() {
     const activitieseWidget = useSettingsStore(
         (s) => s.activitieseWidget
     );
+    const hasBottomWidgetContent =
+        mode === "admin" ||
+        !!data?.widgets?.bottomLeftPrimary?.length ||
+        !!data?.widgets?.bottomLeftSecondary?.length;
+    const shouldAnchorActivitiesHigher = rotatingValuesWidget && hasBottomWidgetContent;
 
     return (
         <div
@@ -45,7 +52,7 @@ export default function DesktopWidgetLayer() {
                 {/* Why This OS */}
             </div>
 
-            {activitieseWidget && <div className="absolute left-2 bottom-15 mb-4 lg:mb-16 lg:left-5 lg:bottom-26">
+            {activitieseWidget && <div className={`absolute left-2 bottom-15 ${shouldAnchorActivitiesHigher ? "mb-4 lg:mb-16 lg:left-5 lg:bottom-26" : "mb-4 lg:mb-6 lg:left-5 lg:-bottom-2"}`}>
                 <ActivitiesWidget />
             </div>}
 

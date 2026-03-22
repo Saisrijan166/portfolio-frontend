@@ -60,7 +60,7 @@ export default function PersonalStatusWidget() {
                 : "border-emerald-400/28 bg-black/25 text-emerald-200 hover:bg-black/40"
               }`}
           >
-            <PencilLine size={11} />
+            <PencilLine size={12} />
             Edit
           </button>
         )}

@@ -11,6 +11,9 @@ import { resolveWindowLayout } from "@/lib/WindowLayoutMetrics";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { useAppRegistry } from "@/context/AppRegistryContext";
 import React from "react";
+import { usePathname } from "next/navigation";
+import { useAuthStore } from "@/store/useAuthStore";
+import LivePortfolioFloatingButton from "@/components/mobile/LivePortfolioFloatingButton";
 
 interface Props {
     win: WindowInstance;
@@ -21,7 +24,10 @@ export default function WindowFrame({ win }: Props) {
     const { close, focus, minimize, maximize, restoreDown } = useWindowManager.getState();
     const { isMobile } = useDeviceType();
     const draggable = useSettingsStore((s) => s.draggableWindows);
+    const pathname = usePathname();
+    const authUser = useAuthStore((state) => state.user);
     const isForcedMax = isMobile;
+    const isAdminMobile = isMobile && pathname.startsWith("/dashboard/") && !!authUser;
 
     const appMeta = registry[win.appId];
     if (!appMeta) return null;
@@ -72,6 +78,10 @@ export default function WindowFrame({ win }: Props) {
                 borderRadius: maximized ? 0 : 10,
             }}
         >
+            {isAdminMobile && authUser && (
+                <LivePortfolioFloatingButton username={authUser.username} />
+            )}
+
             <div
                 className="
                 h-10

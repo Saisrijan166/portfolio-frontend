@@ -10,6 +10,10 @@ import SystemVisualEffects from '../system/SystemVisualEffects';
 import { useKeyboardShortcuts } from "@/lib/useKeyboardShortcuts";
 import TipEngine from "../system/TipEngine";
 import TipActivityListener from '../system/TipActivityListener';
+import { usePathname } from 'next/navigation';
+import { useAuthStore } from '@/store/useAuthStore';
+import { useWindowManager } from '@/lib/windowManager';
+import LivePortfolioFloatingButton from '../mobile/LivePortfolioFloatingButton';
 
 const DesktopTopbar = dynamic(() => import('./topbar/TopBar'), { ssr: false });
 const Dock = dynamic(() => import('./dock/Dock'), { ssr: false });
@@ -23,6 +27,12 @@ const DesktopWidgetLayer = dynamic(() => import("./widgets/DesktopWidgetLayer"),
 
 export default function DesktopShellClient() {
   const { isMobile } = useDeviceType();
+  const pathname = usePathname();
+  const authUser = useAuthStore((state) => state.user);
+  const activeWindowCount = useWindowManager((state) =>
+    Object.values(state.windows).filter((win) => !win.minimized).length
+  );
+  const showHomeLiveButton = isMobile && pathname.startsWith("/dashboard/") && !!authUser && activeWindowCount === 0;
   useKeyboardShortcuts();
 
   return (
@@ -73,6 +83,16 @@ export default function DesktopShellClient() {
       </main>
 
       <DesktopQuickActions />
+
+      {showHomeLiveButton && authUser && (
+        <div className="absolute left-0 right-0 z-30 pointer-events-none" style={{ top: M_TOPBAR_HEIGHT + 8 }}>
+          <div className="relative px-3">
+            <div className="pointer-events-auto relative">
+              <LivePortfolioFloatingButton username={authUser.username} align="left" className="top-0" />
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Window layer */}
       <div className="absolute inset-0 z-30 pointer-events-none">

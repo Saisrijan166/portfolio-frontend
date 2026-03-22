@@ -10,16 +10,23 @@ import { useActivitiesStore } from "@/store/useActivitiesStore";
 import { useState } from "react";
 import MobileMenuPopup from "./popups/MobileMenuPopup";
 import { useSystemFocus } from "@/hooks/useSystemFocus";
+import { CircleUserRound } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { useAuthStore } from "@/store/useAuthStore";
 
 export default function MobileDock() {
   const { isMobile } = useDeviceType();
+  const pathname = usePathname();
+  const authUser = useAuthStore((state) => state.user);
   const minimizeAll = useWindowManager((s) => s.minimizeAll);
+  const openWindow = useWindowManager((s) => s.open);
   const toggleActivities = useActivitiesStore(s => s.toggleActivities);
   const closeActivities = useActivitiesStore((s) => s.closeActivities);
 
   const [menuOpen, setMenuOpen] = useState(false);
   
   const systemFocus = useSystemFocus(menuOpen);
+  const isAdminMobile = pathname.startsWith("/dashboard/") && !!authUser;
 
   if (!isMobile) return null;
 
@@ -88,19 +95,19 @@ export default function MobileDock() {
         onClose={() => setMenuOpen(false)}
       />
 
-      {/* RIGHT SETTINGS */}
-      {/* <DockBtn
-        title="Settings"
-        width={64}
-        height={52}
-        iconSize={48}
-        icon="/dock_icons/settings_icon.png"
-        focused={focusedAppId === "settings"}
-        onClick={() => {
-          open("settings");
-          closeActivities();
-        }}
-      /> */}
+      {isAdminMobile && (
+        <DockBtn
+          title="Account"
+          width={64}
+          height={52}
+          focused={systemFocus === "account"}
+          onClick={() => {
+            openWindow("account");
+            closeActivities();
+          }}
+          iconNode={<CircleUserRound size={34} className="text-[var(--os-text)]" strokeWidth={1.8} />}
+        />
+      )}
     </div>
   );
 }
@@ -108,6 +115,7 @@ export default function MobileDock() {
 function DockBtn({
   title,
   icon,
+  iconNode,
   onClick,
   width = 56,
   height = 48,
@@ -115,7 +123,8 @@ function DockBtn({
   focused,
 }: {
   title: string;
-  icon: string;
+  icon?: string;
+  iconNode?: React.ReactNode;
   onClick?: () => void;
   width?: number;
   height?: number;
@@ -150,13 +159,17 @@ function DockBtn({
         />
       )}
 
-      <Image
-        src={icon}
-        alt={title}
-        width={iconSize}
-        height={iconSize}
-        className="object-contain"
-      />
+      {icon ? (
+        <Image
+          src={icon}
+          alt={title}
+          width={iconSize}
+          height={iconSize}
+          className="object-contain"
+        />
+      ) : (
+        iconNode
+      )}
     </motion.button>
   );
 }

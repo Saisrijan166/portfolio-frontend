@@ -42,9 +42,11 @@ import {
 import { ExperienceDto } from "@/lib/portfolio.types";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
-import { useConfirmationDialogStore } from "@/store/useConfirmationDialogStore";
 import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
 import { usePortfolio } from "@/context/PortfolioContext";
+import { useConfirmationDialogStore } from "@/store/useConfirmationDialogStore";
+import SkeletonWrapper from "@/components/system/SkeletonWrapper";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 // ─── Extended types ────────────────────────────────────────────────────────────
 // Academic entries carry extra fields the professional form doesn't need.
@@ -501,132 +503,382 @@ export default function ExperienceAdminApp() {
     const academic = entries.filter((e) => e.academic);
     const visibleEntries = activeTab === "professional" ? professional : academic;
 
-    if (loading) {
-        return (
-            <div className="flex h-full items-center justify-center text-[var(--os-text)]/50 text-sm italic">
-                Scanning professional history . . .
-            </div>
-        );
-    }
-
     return (
-        <div className="h-full overflow-y-auto no-scrollbar px-4 sm:px-6 lg:px-10 py-8 text-[var(--os-text)]">
-            <div className="max-w-4xl mx-auto space-y-8">
+        <SkeletonWrapper isLoading={loading} skeleton={<ExperienceAdminSkeleton />}>
+            <div className="h-full overflow-y-auto no-scrollbar px-4 sm:px-6 lg:px-10 py-8 text-[var(--os-text)]">
+                <div className="max-w-4xl mx-auto space-y-8">
 
-                {/* ── Header ──────────────────────────────────────────────── */}
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <header>
-                        <h1 className="text-xl font-semibold text-[var(--os-text)]/80">
-                            {ADMIN_HEADERS.EXPERIENCE.title}
-                        </h1>
-                        <p className="text-sm text-[var(--os-text)]/65">
-                            {ADMIN_HEADERS.EXPERIENCE.subtitle}
-                        </p>
-                    </header>
+                    {/* ── Header ──────────────────────────────────────────────── */}
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <header>
+                            <h1 className="text-xl font-semibold text-[var(--os-text)]/80">
+                                {ADMIN_HEADERS.EXPERIENCE.title}
+                            </h1>
+                            <p className="text-sm text-[var(--os-text)]/65">
+                                {ADMIN_HEADERS.EXPERIENCE.subtitle}
+                            </p>
+                        </header>
 
-                    {!showForm && (
-                        <motion.button
-                            data-tooltip="ADMIN_EXP_ADD"
-                            whileTap={{ scale: 0.95 }}
-                            onClick={openCreate}
-                            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] text-sm font-semibold cursor-pointer shrink-0 self-start sm:self-auto"
-                        >
-                            <Plus size={16} />
-                            {activeTab === "professional" ? "Add Experience" : "Add Education"}
-                        </motion.button>
-                    )}
-                </div>
-
-                {/* ── Tabs ────────────────────────────────────────────────── */}
-                {!showForm && (
-                    <div className="flex items-center gap-1 p-1 rounded-xl bg-[var(--os-hover)]/20 border border-[var(--os-border)] w-fit">
-                        <TabBtn
-                            data-tooltip="ADMIN_EXP_TAB_PROFESSIONAL"
-                            active={activeTab === "professional"}
-                            onClick={() => setActiveTab("professional")}
-                            icon={<Briefcase size={14} />}
-                            label="Professional"
-                            count={professional.length}
-                        />
-                        <TabBtn
-                            data-tooltip="ADMIN_EXP_TAB_ACADEMIC"
-                            active={activeTab === "academic"}
-                            onClick={() => setActiveTab("academic")}
-                            icon={<GraduationCap size={14} />}
-                            label="Academic"
-                            count={academic.length}
-                        />
+                        {!showForm && (
+                            <motion.button
+                                data-tooltip="ADMIN_EXP_ADD"
+                                whileTap={{ scale: 0.95 }}
+                                onClick={openCreate}
+                                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] text-sm font-semibold cursor-pointer shrink-0 self-start sm:self-auto"
+                            >
+                                <Plus size={16} />
+                                {activeTab === "professional" ? "Add Experience" : "Add Education"}
+                            </motion.button>
+                        )}
                     </div>
-                )}
 
-                {/* ── Form / List ──────────────────────────────────────────── */}
-                <AnimatePresence mode="wait">
+                    {/* ── Tabs ────────────────────────────────────────────────── */}
+                    {!showForm && (
+                        <div className="flex items-center gap-1 p-1 rounded-xl bg-[var(--os-hover)]/20 border border-[var(--os-border)] w-fit">
+                            <TabBtn
+                                data-tooltip="ADMIN_EXP_TAB_PROFESSIONAL"
+                                active={activeTab === "professional"}
+                                onClick={() => setActiveTab("professional")}
+                                icon={<Briefcase size={14} />}
+                                label="Professional"
+                                count={professional.length}
+                            />
+                            <TabBtn
+                                data-tooltip="ADMIN_EXP_TAB_ACADEMIC"
+                                active={activeTab === "academic"}
+                                onClick={() => setActiveTab("academic")}
+                                icon={<GraduationCap size={14} />}
+                                label="Academic"
+                                count={academic.length}
+                            />
+                        </div>
+                    )}
 
-                    {showForm ? (
-                        <motion.div
-                            key="form"
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.97 }}
-                            className="rounded-2xl border border-[var(--os-border)] bg-[var(--os-hover)]/10 p-5 sm:p-6 space-y-6"
-                        >
-                            {/* Form header */}
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                    {form.academic
-                                        ? <GraduationCap size={18} className="text-orange-400" />
-                                        : <Briefcase size={18} className="text-orange-400" />
-                                    }
-                                    <h2 className="text-base font-semibold opacity-80">
-                                        {form.id ? "Edit" : "New"}{" "}
-                                        {form.academic ? "Academic Entry" : "Experience Entry"}
-                                    </h2>
-                                </div>
-                                <button
-                                    data-tooltip="ADMIN_EXP_CLOSE_FORM"
-                                    onClick={closeForm}
-                                    className="p-1.5 rounded-lg hover:bg-[var(--os-hover)] opacity-50 hover:opacity-100 transition cursor-pointer"
-                                >
-                                    <X size={20} />
-                                </button>
-                            </div>
+                    {/* ── Form / List ──────────────────────────────────────────── */}
+                    <AnimatePresence mode="wait">
 
-                            {/* ══════════ PROFESSIONAL FORM ══════════ */}
-                            {!form.academic && (
-                                <>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                                        <Field label="Company Name" required error={errorFields.has("company")}>
-                                            <input
-                                                data-tooltip="ADMIN_EXP_COMPANY"
-                                                value={form.company}
-                                                onChange={(e) => {
-                                                    setForm((f) => ({ ...f, company: e.target.value }));
-                                                    clearError("company");
-                                                }}
-                                                maxLength={ADMIN_LIMITS.shared.shortText}
-                                                className={`${inputCls} ${errorFields.has("company") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
-                                                placeholder="Google, Startup..."
-                                            />
-                                            <AdminCharacterCount value={form.company} max={ADMIN_LIMITS.shared.shortText} />
-                                        </Field>
-
-                                        <Field label="Role Title" required error={errorFields.has("roleTitle")}>
-                                            <input
-                                                data-tooltip="ADMIN_EXP_ROLE"
-                                                value={form.roleTitle}
-                                                onChange={(e) => {
-                                                    setForm((f) => ({ ...f, roleTitle: e.target.value }));
-                                                    clearError("roleTitle");
-                                                }}
-                                                maxLength={ADMIN_LIMITS.shared.shortText}
-                                                className={`${inputCls} ${errorFields.has("roleTitle") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
-                                                placeholder="Senior Engineer, Intern..."
-                                            />
-                                            <AdminCharacterCount value={form.roleTitle} max={ADMIN_LIMITS.shared.shortText} />
-                                        </Field>
+                        {showForm ? (
+                            <motion.div
+                                key="form"
+                                initial={{ opacity: 0, y: 10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, scale: 0.97 }}
+                                className="rounded-2xl border border-[var(--os-border)] bg-[var(--os-hover)]/10 p-5 sm:p-6 space-y-6"
+                            >
+                                {/* Form header */}
+                                <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-2">
+                                        {form.academic
+                                            ? <GraduationCap size={18} className="text-orange-400" />
+                                            : <Briefcase size={18} className="text-orange-400" />
+                                        }
+                                        <h2 className="text-base font-semibold opacity-80">
+                                            {form.id ? "Edit" : "New"}{" "}
+                                            {form.academic ? "Academic Entry" : "Experience Entry"}
+                                        </h2>
                                     </div>
+                                    <button
+                                        data-tooltip="ADMIN_EXP_CLOSE_FORM"
+                                        onClick={closeForm}
+                                        className="p-1.5 rounded-lg hover:bg-[var(--os-hover)] opacity-50 hover:opacity-100 transition cursor-pointer"
+                                    >
+                                        <X size={20} />
+                                    </button>
+                                </div>
 
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                {/* ══════════ PROFESSIONAL FORM ══════════ */}
+                                {!form.academic && (
+                                    <>
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                            <Field label="Company Name" required error={errorFields.has("company")}>
+                                                <input
+                                                    data-tooltip="ADMIN_EXP_COMPANY"
+                                                    value={form.company}
+                                                    onChange={(e) => {
+                                                        setForm((f) => ({ ...f, company: e.target.value }));
+                                                        clearError("company");
+                                                    }}
+                                                    maxLength={ADMIN_LIMITS.shared.shortText}
+                                                    className={`${inputCls} ${errorFields.has("company") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
+                                                    placeholder="Google, Startup..."
+                                                />
+                                                <AdminCharacterCount value={form.company} max={ADMIN_LIMITS.shared.shortText} />
+                                            </Field>
+
+                                            <Field label="Role Title" required error={errorFields.has("roleTitle")}>
+                                                <input
+                                                    data-tooltip="ADMIN_EXP_ROLE"
+                                                    value={form.roleTitle}
+                                                    onChange={(e) => {
+                                                        setForm((f) => ({ ...f, roleTitle: e.target.value }));
+                                                        clearError("roleTitle");
+                                                    }}
+                                                    maxLength={ADMIN_LIMITS.shared.shortText}
+                                                    className={`${inputCls} ${errorFields.has("roleTitle") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
+                                                    placeholder="Senior Engineer, Intern..."
+                                                />
+                                                <AdminCharacterCount value={form.roleTitle} max={ADMIN_LIMITS.shared.shortText} />
+                                            </Field>
+                                        </div>
+
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                            <Field
+                                                label="Duration"
+                                                required
+                                                error={
+                                                    errorFields.has("startMonth") ||
+                                                    errorFields.has("startYear") ||
+                                                    errorFields.has("endMonth") ||
+                                                    errorFields.has("endYear")
+                                                }
+                                            >
+                                                <DurationEditor
+                                                    form={form}
+                                                    setPeriodField={setPeriodField}
+                                                    errorFields={errorFields}
+                                                />
+                                                <AdminCharacterCount value={form.duration} max={ADMIN_LIMITS.shared.shortText} />
+                                            </Field>
+
+                                            <div className="flex items-end pb-5">
+                                                <div
+                                                    data-tooltip="ADMIN_EXP_CURRENT"
+                                                    className={`flex items-center gap-3 p-3 w-[50%] rounded-xl border cursor-pointer select-none transition-colors
+                                                    ${form.current ? "bg-orange-500/10 border-orange-500/40" : "bg-[var(--os-bg)]/30 border-[var(--os-border)]"}`}
+                                                    onClick={toggleCurrent}
+                                                >
+                                                    <div className={`w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-colors
+                                                    ${form.current ? "bg-orange-500 border-orange-500" : "border-[var(--os-border)]"}`}>
+                                                        {form.current && <Check size={12} className="text-white" />}
+                                                    </div>
+                                                    <span className="text-sm">Current Position</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <Field label="Responsibilities" hint="Press Enter or click Add after each item.">
+                                            <div className="space-y-2">
+                                                {form.responsibilities.length > 0 && (
+                                                    <div className="space-y-1.5">
+                                                        {form.responsibilities.map((item, i) => (
+                                                            <div key={i} className="flex items-start gap-2 p-2.5 rounded-lg bg-[var(--os-bg)]/30 border border-[var(--os-border)]/50 group">
+                                                                <span className="text-xs mt-1 opacity-35 shrink-0">{i + 1}.</span>
+                                                                <span className="flex-1 text-sm opacity-80 leading-relaxed">{item}</span>
+                                                                <button
+                                                                    data-tooltip="ADMIN_COMMON_REMOVE"
+                                                                    onClick={() => removeResponsibility(i)}
+                                                                    className="opacity-0 group-hover:opacity-100 text-red-400 hover:text-red-500 transition shrink-0 mt-0.5 cursor-pointer"
+                                                                >
+                                                                    <X size={18} />
+                                                                </button>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                                <div className="flex gap-2">
+                                                    <div className="flex-1">
+                                                        <input
+                                                            data-tooltip="ADMIN_EXP_RESPONSIBILITY"
+                                                            value={responsibilityInput}
+                                                            onChange={(e) => setResponsibilityInput(e.target.value)}
+                                                            onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addResponsibility())}
+                                                            maxLength={ADMIN_LIMITS.shared.listItem}
+                                                            className={inputCls}
+                                                            placeholder="e.g. Built REST APIs using Spring Boot"
+                                                        />
+                                                        <AdminCharacterCount value={responsibilityInput} max={ADMIN_LIMITS.shared.listItem} className="mt-1" />
+                                                    </div>
+                                                    <button
+                                                        data-tooltip="ADMIN_COMMON_ADD"
+                                                        onClick={addResponsibility}
+                                                        className="shrink-0 px-4 py-2 h-[45px] border border-[var(--os-border)] rounded-xl text-sm hover:bg-orange-500/10 transition cursor-pointer"
+                                                    >
+                                                        Add
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </Field>
+
+                                        <Field label="Achievements" hint="Press Enter or click Add after each item.">
+                                            <div className="space-y-2">
+                                                {(form.achievements || []).length > 0 && (
+                                                    <div className="space-y-1.5">
+                                                        {(form.achievements || []).map((item, i) => (
+                                                            <div key={i} className="flex items-start gap-2 p-2.5 rounded-lg bg-[var(--os-bg)]/30 border border-[var(--os-border)]/50 group">
+                                                                <span className="text-xs mt-1 opacity-35 shrink-0">★</span>
+                                                                <span className="flex-1 text-sm opacity-80 leading-relaxed">{item}</span>
+                                                                <button
+                                                                    data-tooltip="ADMIN_COMMON_REMOVE"
+                                                                    onClick={() => removeAchievement(i)}
+                                                                    className="opacity-0 group-hover:opacity-100 text-red-400 hover:text-red-500 transition shrink-0 mt-0.5 cursor-pointer"
+                                                                >
+                                                                    <X size={18} />
+                                                                </button>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                                <div className="flex gap-2">
+                                                    <div className="flex-1">
+                                                        <input
+                                                            data-tooltip="ADMIN_EXP_ACHIEVEMENT"
+                                                            value={achievementInput}
+                                                            onChange={(e) => setAchievementInput(e.target.value)}
+                                                            onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addAchievement())}
+                                                            maxLength={ADMIN_LIMITS.shared.listItem}
+                                                            className={inputCls}
+                                                            placeholder="e.g. Reduced build time by 40%"
+                                                        />
+                                                        <AdminCharacterCount value={achievementInput} max={ADMIN_LIMITS.shared.listItem} className="mt-1" />
+                                                    </div>
+                                                    <button
+                                                        data-tooltip="ADMIN_COMMON_ADD"
+                                                        onClick={addAchievement}
+                                                        className="shrink-0 px-4 py-2 h-[45px] border border-[var(--os-border)] rounded-xl text-sm hover:bg-orange-500/10 transition cursor-pointer"
+                                                    >
+                                                        Add
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </Field>
+
+                                        <Field label="Skills / Tech Used" hint="Press Enter or click Add after each item.">
+                                            <div className="space-y-2">
+                                                {form.skills.length > 0 && (
+                                                    <div className="flex flex-wrap gap-2">
+                                                        {form.skills.map((tag) => (
+                                                            <span key={tag} className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-500/15 border border-orange-500/25 text-base text-[var(--os-text)] opacity-80">
+                                                                {tag}
+                                                                <button
+                                                                    data-tooltip="ADMIN_COMMON_REMOVE"
+                                                                    onClick={() => removeSkill(tag)}
+                                                                    className="text-red-500 transition cursor-pointer opacity-90"
+                                                                >
+                                                                    <X size={16} />
+                                                                </button>
+                                                            </span>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                                <div className="flex gap-2">
+                                                    <div className="flex-1">
+                                                        <input
+                                                            data-tooltip="ADMIN_EXP_SKILL"
+                                                            value={skillInput}
+                                                            onChange={(e) => setSkillInput(e.target.value)}
+                                                            onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addSkill())}
+                                                            maxLength={ADMIN_LIMITS.shared.listItem}
+                                                            className={inputCls}
+                                                            placeholder="e.g. React, Spring Boot, PostgreSQL"
+                                                        />
+                                                        <AdminCharacterCount value={skillInput} max={ADMIN_LIMITS.shared.listItem} className="mt-1" />
+                                                    </div>
+                                                    <button
+                                                        data-tooltip="ADMIN_COMMON_ADD"
+                                                        onClick={addSkill}
+                                                        className="shrink-0 px-4 py-2 h-[45px] border border-[var(--os-border)] rounded-xl text-sm hover:bg-orange-500/10 transition cursor-pointer"
+                                                    >
+                                                        Add
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </Field>
+                                    </>
+                                )}
+
+                                {/* ══════════ ACADEMIC FORM ══════════ */}
+                                {form.academic && (
+                                    <>
+                                        {/* Level */}
+                                        <Field label="Level" required error={errorFields.has("level")}>
+                                            <div className="space-y-2">
+                                                {/* preset options as pill buttons */}
+                                                <div className="flex flex-wrap gap-2">
+                                                    {LEVEL_OPTIONS.map((opt) => {
+                                                        const isOther = opt === "Other";
+                                                        const isActive = isOther
+                                                            ? levelIsCustom
+                                                            : !levelIsCustom && form.level === opt;
+                                                        return (
+                                                            <button
+                                                                key={opt}
+                                                                type="button"
+                                                                data-tooltip="ADMIN_EXP_LEVEL"
+                                                                onClick={() => handleLevelSelect(isOther ? "__custom__" : opt)}
+                                                                className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all cursor-pointer
+                                                                ${isActive
+                                                                        ? "bg-orange-500/20 border-orange-500/50 text-orange-400"
+                                                                        : "bg-[var(--os-bg)]/30 border-[var(--os-border)] opacity-60 hover:opacity-100 hover:border-orange-500/30"
+                                                                    }`}
+                                                            >
+                                                                {opt}
+                                                            </button>
+                                                        );
+                                                    })}
+                                                </div>
+
+                                                {/* custom input shown when "Other" is selected */}
+                                                {levelIsCustom && (
+                                                    <input
+                                                        data-tooltip="ADMIN_EXP_LEVEL_CUSTOM"
+                                                        value={form.level || ""}
+                                                        onChange={(e) => {
+                                                            setForm((f) => ({ ...f, level: e.target.value }));
+                                                            clearError("level");
+                                                        }}
+                                                        maxLength={ADMIN_LIMITS.shared.shortText}
+                                                        className={`${inputCls} ${errorFields.has("level") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
+                                                        placeholder="Enter your academic level . . ."
+                                                        autoFocus
+                                                    />
+                                                )}
+                                            </div>
+                                        </Field>
+
+                                        {/* Institution + Location */}
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                            <Field label="Institution Name" required error={errorFields.has("institute")}>
+                                                <input
+                                                    data-tooltip="ADMIN_EXP_INSTITUTION"
+                                                    value={form.institute || ""}
+                                                    onChange={(e) => setAcadField("institute", e.target.value)}
+                                                    maxLength={ADMIN_LIMITS.shared.shortText}
+                                                    className={`${inputCls} ${errorFields.has("institute") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
+                                                    placeholder="IIT Delhi, Stanford, MIT..."
+                                                />
+                                                <AdminCharacterCount value={form.institute} max={ADMIN_LIMITS.shared.shortText} />
+                                            </Field>
+
+                                            <Field label="Location">
+                                                <div className="relative">
+                                                    <MapPin size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 opacity-40" />
+                                                    <input
+                                                        data-tooltip="ADMIN_EXP_LOCATION"
+                                                        value={form.location || ""}
+                                                        onChange={(e) => setAcadField("location", e.target.value)}
+                                                        maxLength={ADMIN_LIMITS.shared.shortText}
+                                                        className={`${inputCls} pl-9`}
+                                                        placeholder="Hyderabad, Telangana, India"
+                                                    />
+                                                </div>
+                                                <AdminCharacterCount value={form.location} max={ADMIN_LIMITS.shared.shortText} />
+                                            </Field>
+                                        </div>
+
+                                        {/* Degree */}
+                                        <Field label="Degree / Program" required error={errorFields.has("degree")}>
+                                            <input
+                                                data-tooltip="ADMIN_EXP_DEGREE"
+                                                value={form.degree || ""}
+                                                onChange={(e) => setAcadField("degree", e.target.value)}
+                                                maxLength={ADMIN_LIMITS.shared.shortText}
+                                                className={`${inputCls} ${errorFields.has("degree") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
+                                                placeholder="Bachelor of Computer Science Engineering"
+                                            />
+                                            <AdminCharacterCount value={form.degree} max={ADMIN_LIMITS.shared.shortText} />
+                                        </Field>
+
+                                        {/* Duration */}
                                         <Field
                                             label="Duration"
                                             required
@@ -645,365 +897,109 @@ export default function ExperienceAdminApp() {
                                             <AdminCharacterCount value={form.duration} max={ADMIN_LIMITS.shared.shortText} />
                                         </Field>
 
-                                        <div className="flex items-end pb-5">
-                                            <div
-                                                data-tooltip="ADMIN_EXP_CURRENT"
-                                                className={`flex items-center gap-3 p-3 w-[50%] rounded-xl border cursor-pointer select-none transition-colors
-                                                    ${form.current ? "bg-orange-500/10 border-orange-500/40" : "bg-[var(--os-bg)]/30 border-[var(--os-border)]"}`}
-                                                onClick={toggleCurrent}
-                                            >
-                                                <div className={`w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-colors
-                                                    ${form.current ? "bg-orange-500 border-orange-500" : "border-[var(--os-border)]"}`}>
-                                                    {form.current && <Check size={12} className="text-white" />}
-                                                </div>
-                                                <span className="text-sm">Current Position</span>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <Field label="Responsibilities" hint="Press Enter or click Add after each item.">
-                                        <div className="space-y-2">
-                                            {form.responsibilities.length > 0 && (
-                                                <div className="space-y-1.5">
-                                                    {form.responsibilities.map((item, i) => (
-                                                        <div key={i} className="flex items-start gap-2 p-2.5 rounded-lg bg-[var(--os-bg)]/30 border border-[var(--os-border)]/50 group">
-                                                            <span className="text-xs mt-1 opacity-35 shrink-0">{i + 1}.</span>
-                                                            <span className="flex-1 text-sm opacity-80 leading-relaxed">{item}</span>
+                                        {/* Score label + value */}
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                            <Field label="Score Label">
+                                                <div className="space-y-2">
+                                                    {/* preset score label pills */}
+                                                    <div className="flex flex-wrap gap-2">
+                                                        {SCORE_LABEL_OPTIONS.map((opt) => (
                                                             <button
-                                                                data-tooltip="ADMIN_COMMON_REMOVE"
-                                                                onClick={() => removeResponsibility(i)}
-                                                                className="opacity-0 group-hover:opacity-100 text-red-400 hover:text-red-500 transition shrink-0 mt-0.5 cursor-pointer"
-                                                            >
-                                                                <X size={18} />
-                                                            </button>
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            )}
-                                            <div className="flex gap-2">
-                                                <div className="flex-1">
-                                                    <input
-                                                        data-tooltip="ADMIN_EXP_RESPONSIBILITY"
-                                                        value={responsibilityInput}
-                                                        onChange={(e) => setResponsibilityInput(e.target.value)}
-                                                        onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addResponsibility())}
-                                                        maxLength={ADMIN_LIMITS.shared.listItem}
-                                                        className={inputCls}
-                                                        placeholder="e.g. Built REST APIs using Spring Boot"
-                                                    />
-                                                    <AdminCharacterCount value={responsibilityInput} max={ADMIN_LIMITS.shared.listItem} className="mt-1" />
-                                                </div>
-                                                <button
-                                                    data-tooltip="ADMIN_COMMON_ADD"
-                                                    onClick={addResponsibility}
-                                                    className="shrink-0 px-4 py-2 h-[45px] border border-[var(--os-border)] rounded-xl text-sm hover:bg-orange-500/10 transition cursor-pointer"
-                                                >
-                                                    Add
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </Field>
-
-                                    <Field label="Achievements" hint="Press Enter or click Add after each item.">
-                                        <div className="space-y-2">
-                                            {(form.achievements || []).length > 0 && (
-                                                <div className="space-y-1.5">
-                                                    {(form.achievements || []).map((item, i) => (
-                                                        <div key={i} className="flex items-start gap-2 p-2.5 rounded-lg bg-[var(--os-bg)]/30 border border-[var(--os-border)]/50 group">
-                                                            <span className="text-xs mt-1 opacity-35 shrink-0">★</span>
-                                                            <span className="flex-1 text-sm opacity-80 leading-relaxed">{item}</span>
-                                                            <button
-                                                                data-tooltip="ADMIN_COMMON_REMOVE"
-                                                                onClick={() => removeAchievement(i)}
-                                                                className="opacity-0 group-hover:opacity-100 text-red-400 hover:text-red-500 transition shrink-0 mt-0.5 cursor-pointer"
-                                                            >
-                                                                <X size={18} />
-                                                            </button>
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            )}
-                                            <div className="flex gap-2">
-                                                <div className="flex-1">
-                                                    <input
-                                                        data-tooltip="ADMIN_EXP_ACHIEVEMENT"
-                                                        value={achievementInput}
-                                                        onChange={(e) => setAchievementInput(e.target.value)}
-                                                        onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addAchievement())}
-                                                        maxLength={ADMIN_LIMITS.shared.listItem}
-                                                        className={inputCls}
-                                                        placeholder="e.g. Reduced build time by 40%"
-                                                    />
-                                                    <AdminCharacterCount value={achievementInput} max={ADMIN_LIMITS.shared.listItem} className="mt-1" />
-                                                </div>
-                                                <button
-                                                    data-tooltip="ADMIN_COMMON_ADD"
-                                                    onClick={addAchievement}
-                                                    className="shrink-0 px-4 py-2 h-[45px] border border-[var(--os-border)] rounded-xl text-sm hover:bg-orange-500/10 transition cursor-pointer"
-                                                >
-                                                    Add
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </Field>
-
-                                    <Field label="Skills / Tech Used" hint="Press Enter or click Add after each item.">
-                                        <div className="space-y-2">
-                                            {form.skills.length > 0 && (
-                                                <div className="flex flex-wrap gap-2">
-                                                    {form.skills.map((tag) => (
-                                                        <span key={tag} className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-500/15 border border-orange-500/25 text-base text-[var(--os-text)] opacity-80">
-                                                            {tag}
-                                                            <button
-                                                                data-tooltip="ADMIN_COMMON_REMOVE"
-                                                                onClick={() => removeSkill(tag)}
-                                                                className="text-red-500 transition cursor-pointer opacity-90"
-                                                            >
-                                                                <X size={16} />
-                                                            </button>
-                                                        </span>
-                                                    ))}
-                                                </div>
-                                            )}
-                                            <div className="flex gap-2">
-                                                <div className="flex-1">
-                                                    <input
-                                                        data-tooltip="ADMIN_EXP_SKILL"
-                                                        value={skillInput}
-                                                        onChange={(e) => setSkillInput(e.target.value)}
-                                                        onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addSkill())}
-                                                        maxLength={ADMIN_LIMITS.shared.listItem}
-                                                        className={inputCls}
-                                                        placeholder="e.g. React, Spring Boot, PostgreSQL"
-                                                    />
-                                                    <AdminCharacterCount value={skillInput} max={ADMIN_LIMITS.shared.listItem} className="mt-1" />
-                                                </div>
-                                                <button
-                                                    data-tooltip="ADMIN_COMMON_ADD"
-                                                    onClick={addSkill}
-                                                    className="shrink-0 px-4 py-2 h-[45px] border border-[var(--os-border)] rounded-xl text-sm hover:bg-orange-500/10 transition cursor-pointer"
-                                                >
-                                                    Add
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </Field>
-                                </>
-                            )}
-
-                            {/* ══════════ ACADEMIC FORM ══════════ */}
-                            {form.academic && (
-                                <>
-                                    {/* Level */}
-                                    <Field label="Level" required error={errorFields.has("level")}>
-                                        <div className="space-y-2">
-                                            {/* preset options as pill buttons */}
-                                            <div className="flex flex-wrap gap-2">
-                                                {LEVEL_OPTIONS.map((opt) => {
-                                                    const isOther = opt === "Other";
-                                                    const isActive = isOther
-                                                        ? levelIsCustom
-                                                        : !levelIsCustom && form.level === opt;
-                                                    return (
-                                                        <button
-                                                            key={opt}
-                                                            type="button"
-                                                            data-tooltip="ADMIN_EXP_LEVEL"
-                                                            onClick={() => handleLevelSelect(isOther ? "__custom__" : opt)}
-                                                            className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all cursor-pointer
-                                                                ${isActive
-                                                                    ? "bg-orange-500/20 border-orange-500/50 text-orange-400"
-                                                                    : "bg-[var(--os-bg)]/30 border-[var(--os-border)] opacity-60 hover:opacity-100 hover:border-orange-500/30"
-                                                                }`}
-                                                        >
-                                                            {opt}
-                                                        </button>
-                                                    );
-                                                })}
-                                            </div>
-
-                                            {/* custom input shown when "Other" is selected */}
-                                            {levelIsCustom && (
-                                                <input
-                                                    data-tooltip="ADMIN_EXP_LEVEL_CUSTOM"
-                                                    value={form.level || ""}
-                                                    onChange={(e) => {
-                                                        setForm((f) => ({ ...f, level: e.target.value }));
-                                                        clearError("level");
-                                                    }}
-                                                    maxLength={ADMIN_LIMITS.shared.shortText}
-                                                    className={`${inputCls} ${errorFields.has("level") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
-                                                    placeholder="Enter your academic level . . ."
-                                                    autoFocus
-                                                />
-                                            )}
-                                        </div>
-                                    </Field>
-
-                                    {/* Institution + Location */}
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                                        <Field label="Institution Name" required error={errorFields.has("institute")}>
-                                            <input
-                                                data-tooltip="ADMIN_EXP_INSTITUTION"
-                                                value={form.institute || ""}
-                                                onChange={(e) => setAcadField("institute", e.target.value)}
-                                                maxLength={ADMIN_LIMITS.shared.shortText}
-                                                className={`${inputCls} ${errorFields.has("institute") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
-                                                placeholder="IIT Delhi, Stanford, MIT..."
-                                            />
-                                            <AdminCharacterCount value={form.institute} max={ADMIN_LIMITS.shared.shortText} />
-                                        </Field>
-
-                                        <Field label="Location">
-                                            <div className="relative">
-                                                <MapPin size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 opacity-40" />
-                                                <input
-                                                    data-tooltip="ADMIN_EXP_LOCATION"
-                                                    value={form.location || ""}
-                                                    onChange={(e) => setAcadField("location", e.target.value)}
-                                                    maxLength={ADMIN_LIMITS.shared.shortText}
-                                                    className={`${inputCls} pl-9`}
-                                                    placeholder="Hyderabad, Telangana, India"
-                                                />
-                                            </div>
-                                            <AdminCharacterCount value={form.location} max={ADMIN_LIMITS.shared.shortText} />
-                                        </Field>
-                                    </div>
-
-                                    {/* Degree */}
-                                    <Field label="Degree / Program" required error={errorFields.has("degree")}>
-                                        <input
-                                            data-tooltip="ADMIN_EXP_DEGREE"
-                                            value={form.degree || ""}
-                                            onChange={(e) => setAcadField("degree", e.target.value)}
-                                            maxLength={ADMIN_LIMITS.shared.shortText}
-                                            className={`${inputCls} ${errorFields.has("degree") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
-                                            placeholder="Bachelor of Computer Science Engineering"
-                                        />
-                                        <AdminCharacterCount value={form.degree} max={ADMIN_LIMITS.shared.shortText} />
-                                    </Field>
-
-                                    {/* Duration */}
-                                    <Field
-                                        label="Duration"
-                                        required
-                                        error={
-                                            errorFields.has("startMonth") ||
-                                            errorFields.has("startYear") ||
-                                            errorFields.has("endMonth") ||
-                                            errorFields.has("endYear")
-                                        }
-                                    >
-                                        <DurationEditor
-                                            form={form}
-                                            setPeriodField={setPeriodField}
-                                            errorFields={errorFields}
-                                        />
-                                        <AdminCharacterCount value={form.duration} max={ADMIN_LIMITS.shared.shortText} />
-                                    </Field>
-
-                                    {/* Score label + value */}
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                                        <Field label="Score Label">
-                                            <div className="space-y-2">
-                                                {/* preset score label pills */}
-                                                <div className="flex flex-wrap gap-2">
-                                                    {SCORE_LABEL_OPTIONS.map((opt) => (
-                                                        <button
-                                                            key={opt}
-                                                            type="button"
-                                                            data-tooltip="ADMIN_EXP_SCORE_LABEL"
-                                                            onClick={() => setForm((f) => ({ ...f, scoreLabel: f.scoreLabel === opt ? "" : opt }))}
-                                                            className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all cursor-pointer
+                                                                key={opt}
+                                                                type="button"
+                                                                data-tooltip="ADMIN_EXP_SCORE_LABEL"
+                                                                onClick={() => setForm((f) => ({ ...f, scoreLabel: f.scoreLabel === opt ? "" : opt }))}
+                                                                className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all cursor-pointer
                                                                 ${form.scoreLabel === opt
-                                                                    ? "bg-orange-500/20 border-orange-500/50 text-orange-400"
-                                                                    : "bg-[var(--os-bg)]/30 border-[var(--os-border)] opacity-60 hover:opacity-100 hover:border-orange-500/30"
-                                                                }`}
-                                                        >
-                                                            {opt}
-                                                        </button>
-                                                    ))}
+                                                                        ? "bg-orange-500/20 border-orange-500/50 text-orange-400"
+                                                                        : "bg-[var(--os-bg)]/30 border-[var(--os-border)] opacity-60 hover:opacity-100 hover:border-orange-500/30"
+                                                                    }`}
+                                                            >
+                                                                {opt}
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                    {/* or type a custom one */}
+                                                    <input
+                                                        data-tooltip="ADMIN_EXP_SCORE_LABEL_CUSTOM"
+                                                        value={form.scoreLabel || ""}
+                                                        onChange={(e) => setForm((f) => ({ ...f, scoreLabel: e.target.value }))}
+                                                        maxLength={ADMIN_LIMITS.shared.shortText}
+                                                        className={inputCls}
+                                                        placeholder="Or type custom label..."
+                                                    />
+                                                    <AdminCharacterCount value={form.scoreLabel} max={ADMIN_LIMITS.shared.shortText} />
                                                 </div>
-                                                {/* or type a custom one */}
+                                            </Field>
+
+                                            <Field label="Score Value">
                                                 <input
-                                                    data-tooltip="ADMIN_EXP_SCORE_LABEL_CUSTOM"
-                                                    value={form.scoreLabel || ""}
-                                                    onChange={(e) => setForm((f) => ({ ...f, scoreLabel: e.target.value }))}
+                                                    data-tooltip="ADMIN_EXP_SCORE_VALUE"
+                                                    value={form.scoreValue || ""}
+                                                    onChange={(e) => setForm((f) => ({ ...f, scoreValue: e.target.value }))}
                                                     maxLength={ADMIN_LIMITS.shared.shortText}
                                                     className={inputCls}
-                                                    placeholder="Or type custom label..."
+                                                    placeholder="8.3 / 10, 94%, A+"
                                                 />
-                                                <AdminCharacterCount value={form.scoreLabel} max={ADMIN_LIMITS.shared.shortText} />
-                                            </div>
-                                        </Field>
+                                                <AdminCharacterCount value={form.scoreValue} max={ADMIN_LIMITS.shared.shortText} />
+                                            </Field>
+                                        </div>
+                                    </>
+                                )}
 
-                                        <Field label="Score Value">
-                                            <input
-                                                data-tooltip="ADMIN_EXP_SCORE_VALUE"
-                                                value={form.scoreValue || ""}
-                                                onChange={(e) => setForm((f) => ({ ...f, scoreValue: e.target.value }))}
-                                                maxLength={ADMIN_LIMITS.shared.shortText}
-                                                className={inputCls}
-                                                placeholder="8.3 / 10, 94%, A+"
-                                            />
-                                            <AdminCharacterCount value={form.scoreValue} max={ADMIN_LIMITS.shared.shortText} />
-                                        </Field>
-                                    </div>
-                                </>
-                            )}
-
-                            {/* ── Save / Cancel — shared ────────────────────── */}
-                            <div className="flex flex-wrap gap-3 pt-2">
-                                <motion.button
-                                    data-tooltip="ADMIN_EXP_SAVE"
-                                    whileTap={{ scale: 0.95 }}
-                                    onClick={handleSave}
-                                    disabled={saving}
-                                    className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] font-medium hover:opacity-85 cursor-pointer disabled:opacity-50"
-                                >
-                                    <Save size={16} />
-                                    {saving ? "Saving..." : "Save Entry"}
-                                </motion.button>
-                                <button
-                                    data-tooltip="ADMIN_COMMON_CANCEL"
-                                    onClick={closeForm}
-                                    className="px-6 py-2.5 rounded-xl border border-[var(--os-border)] text-sm hover:bg-[var(--os-hover)]/30 transition cursor-pointer"
-                                >
-                                    Cancel
-                                </button>
-                            </div>
-                        </motion.div>
-
-                    ) : (
-                        /* ─────────── LIST ─────────── */
-                        <motion.div
-                            key="list"
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            className="space-y-4"
-                        >
-                            {visibleEntries.length === 0 ? (
-                                <div className="flex flex-col items-center justify-center py-20 border border-dashed border-[var(--os-border)] rounded-2xl opacity-40 italic text-sm gap-2">
-                                    {activeTab === "professional"
-                                        ? "No professional experience yet."
-                                        : "No academic entries yet."
-                                    }
+                                {/* ── Save / Cancel — shared ────────────────────── */}
+                                <div className="flex flex-wrap gap-3 pt-2">
+                                    <motion.button
+                                        data-tooltip="ADMIN_EXP_SAVE"
+                                        whileTap={{ scale: 0.95 }}
+                                        onClick={handleSave}
+                                        disabled={saving}
+                                        className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] font-medium hover:opacity-85 cursor-pointer disabled:opacity-50"
+                                    >
+                                        <Save size={16} />
+                                        {saving ? "Saving..." : "Save Entry"}
+                                    </motion.button>
+                                    <button
+                                        data-tooltip="ADMIN_COMMON_CANCEL"
+                                        onClick={closeForm}
+                                        className="px-6 py-2.5 rounded-xl border border-[var(--os-border)] text-sm hover:bg-[var(--os-hover)]/30 transition cursor-pointer"
+                                    >
+                                        Cancel
+                                    </button>
                                 </div>
-                            ) : (
-                                visibleEntries.map((entry) => (
-                                    <EntryCard
-                                        key={entry.id}
-                                        entry={entry}
-                                        onEdit={() => openEdit(entry)}
-                                        onDelete={() => handleDelete(entry.id)}
-                                    />
-                                ))
-                            )}
-                        </motion.div>
-                    )}
-                </AnimatePresence>
+                            </motion.div>
+
+                        ) : (
+                            /* ─────────── LIST ─────────── */
+                            <motion.div
+                                key="list"
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                className="space-y-4"
+                            >
+                                {visibleEntries.length === 0 ? (
+                                    <div className="flex flex-col items-center justify-center py-20 border border-dashed border-[var(--os-border)] rounded-2xl opacity-40 italic text-sm gap-2">
+                                        {activeTab === "professional"
+                                            ? "No professional experience yet."
+                                            : "No academic entries yet."
+                                        }
+                                    </div>
+                                ) : (
+                                    visibleEntries.map((entry) => (
+                                        <EntryCard
+                                            key={entry.id}
+                                            entry={entry}
+                                            onEdit={() => openEdit(entry)}
+                                            onDelete={() => handleDelete(entry.id)}
+                                        />
+                                    ))
+                                )}
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+                </div>
             </div>
-        </div>
+        </SkeletonWrapper>
     );
 }
 
@@ -1314,6 +1310,45 @@ function Field({
             </label>
             {children}
             {hint && <p className="text-[12px] opacity-40 -mt-5 mb-8">{hint}</p>}
+        </div>
+    );
+}
+
+// ─── Experience Skeleton ───────────────────────────────────────────────────────
+function ExperienceAdminSkeleton() {
+    return (
+        <div className="h-full overflow-y-auto no-scrollbar px-4 sm:px-6 lg:px-10 py-8 text-[var(--os-text)] pointer-events-none select-none">
+            <div className="max-w-4xl mx-auto space-y-8">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <header className="space-y-2">
+                        <Skeleton className="h-7 w-48" />
+                        <Skeleton className="h-5 w-72" />
+                    </header>
+                    <Skeleton className="h-[44px] w-40 rounded-xl" />
+                </div>
+
+                <div className="flex items-center gap-1 p-1 rounded-xl w-fit border border-[var(--os-border)]">
+                    <Skeleton className="h-8 w-28 rounded-lg" />
+                    <Skeleton className="h-8 w-28 rounded-lg" />
+                </div>
+
+                <div className="space-y-10">
+                    <div className="space-y-6">
+                        {[1, 2, 3].map((i) => (
+                            <div key={`exp-${i}`} className="p-5 rounded-2xl border border-[var(--os-border)] bg-[var(--os-hover)]/5">
+                                <div className="flex justify-between items-start gap-3">
+                                    <div className="space-y-2 flex-1">
+                                        <Skeleton className="h-5 w-1/3" />
+                                        <Skeleton className="h-4 w-1/4" />
+                                        <Skeleton className="h-3 w-1/5 mt-2" />
+                                    </div>
+                                    <Skeleton className="h-8 w-8 rounded-lg shrink-0" />
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </div>
         </div>
     );
 }

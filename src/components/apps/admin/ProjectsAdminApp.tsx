@@ -39,6 +39,8 @@ import { notify } from "@/store/useGlobalNotifyStore";
 import { useConfirmationDialogStore } from "@/store/useConfirmationDialogStore";
 import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
 import { usePortfolio } from "@/context/PortfolioContext";
+import SkeletonWrapper from "@/components/system/SkeletonWrapper";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
 const emptyProject = (): ProjectDto => ({
@@ -268,454 +270,484 @@ export default function ProjectsAdminApp() {
     const regular = projects.filter((p) => !p.research);
     const research = projects.filter((p) => p.research);
 
-    if (loading) {
-        return (
-            <div className="flex h-full items-center justify-center text-[var(--os-text)]/50 text-sm italic">
-                Compiling project registry . . .
-            </div>
-        );
-    }
-
     return (
-        <div className="h-full overflow-y-auto no-scrollbar px-4 sm:px-6 lg:px-10 py-8 text-[var(--os-text)]">
-            <div className="max-w-5xl mx-auto space-y-8">
+        <SkeletonWrapper isLoading={loading} skeleton={<ProjectsAdminSkeleton />}>
+            <div className="h-full overflow-y-auto no-scrollbar px-4 sm:px-6 lg:px-10 py-8 text-[var(--os-text)]">
+                <div className="max-w-5xl mx-auto space-y-8">
 
-                {/* ── Header ──────────────────────────────────────────────── */}
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <header>
-                        <h1 className="text-xl font-semibold text-[var(--os-text)]/80">
-                            {ADMIN_HEADERS.PROJECTS.title}
-                        </h1>
-                        <p className="text-sm text-[var(--os-text)]/65">
-                            {ADMIN_HEADERS.PROJECTS.subtitle}
-                        </p>
-                    </header>
+                    {/* ── Header ──────────────────────────────────────────────── */}
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <header>
+                            <h1 className="text-xl font-semibold text-[var(--os-text)]/80">
+                                {ADMIN_HEADERS.PROJECTS.title}
+                            </h1>
+                            <p className="text-sm text-[var(--os-text)]/65">
+                                {ADMIN_HEADERS.PROJECTS.subtitle}
+                            </p>
+                        </header>
 
-                    {!showForm && (
-                        <motion.button
-                            data-tooltip="ADMIN_PROJ_ADD"
-                            whileTap={{ scale: 0.95 }}
-                            onClick={openCreate}
-                            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] text-sm font-semibold cursor-pointer shrink-0 self-start sm:self-auto"
-                        >
-                            <Plus size={16} /> New Project
-                        </motion.button>
-                    )}
-                </div>
+                        {!showForm && (
+                            <motion.button
+                                data-tooltip="ADMIN_PROJ_ADD"
+                                whileTap={{ scale: 0.95 }}
+                                onClick={openCreate}
+                                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] text-sm font-semibold cursor-pointer shrink-0 self-start sm:self-auto"
+                            >
+                                <Plus size={16} /> New Project
+                            </motion.button>
+                        )}
+                    </div>
 
-                {/* ── Form / List ──────────────────────────────────────────── */}
-                <AnimatePresence mode="wait">
+                    {/* ── Form / List ──────────────────────────────────────────── */}
+                    <AnimatePresence mode="wait">
 
-                    {showForm ? (
-                        /* ─────────── FORM ─────────── */
-                        <motion.div
-                            key="form"
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.97 }}
-                            className="rounded-2xl border border-[var(--os-border)] bg-[var(--os-hover)]/10 p-5 sm:p-6 space-y-6"
-                        >
-                            {/* Form header */}
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                    <Folder size={18} className="text-orange-400" />
-                                    <h2 className="text-base font-semibold opacity-80">
-                                        {form.research
-                                            ? (form.id ? "Edit Research" : "New Research")
-                                            : (form.id ? "Edit Project" : "New Project")
-                                        }
-                                    </h2>
+                        {showForm ? (
+                            /* ─────────── FORM ─────────── */
+                            <motion.div
+                                key="form"
+                                initial={{ opacity: 0, y: 10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, scale: 0.97 }}
+                                className="rounded-2xl border border-[var(--os-border)] bg-[var(--os-hover)]/10 p-5 sm:p-6 space-y-6"
+                            >
+                                {/* Form header */}
+                                <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-2">
+                                        <Folder size={18} className="text-orange-400" />
+                                        <h2 className="text-base font-semibold opacity-80">
+                                            {form.research
+                                                ? (form.id ? "Edit Research" : "New Research")
+                                                : (form.id ? "Edit Project" : "New Project")
+                                            }
+                                        </h2>
+                                    </div>
+                                    <button
+                                        data-tooltip="ADMIN_PROJ_CLOSE_FORM"
+                                        onClick={closeForm}
+                                        className="p-1.5 rounded-lg hover:bg-[var(--os-hover)] opacity-50 hover:opacity-100 transition cursor-pointer"
+                                    >
+                                        <X size={20} />
+                                    </button>
                                 </div>
-                                <button
-                                    data-tooltip="ADMIN_PROJ_CLOSE_FORM"
-                                    onClick={closeForm}
-                                    className="p-1.5 rounded-lg hover:bg-[var(--os-hover)] opacity-50 hover:opacity-100 transition cursor-pointer"
-                                >
-                                    <X size={20} />
-                                </button>
-                            </div>
 
-                            {/* Research toggle */}
-                            <div
-                                data-tooltip="ADMIN_PROJ_RESEARCH_TOGGLE"
-                                className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors select-none
+                                {/* Research toggle */}
+                                <div
+                                    data-tooltip="ADMIN_PROJ_RESEARCH_TOGGLE"
+                                    className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors select-none
                                     ${form.research
-                                        ? "bg-orange-500/10 border-orange-500/40"
-                                        : "bg-[var(--os-bg)]/30 border-[var(--os-border)]"
-                                    }`}
-                                onClick={() => setForm((f) => ({ ...f, research: !f.research }))}
-                            >
-                                <div className={`w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-colors
+                                            ? "bg-orange-500/10 border-orange-500/40"
+                                            : "bg-[var(--os-bg)]/30 border-[var(--os-border)]"
+                                        }`}
+                                    onClick={() => setForm((f) => ({ ...f, research: !f.research }))}
+                                >
+                                    <div className={`w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-colors
                                     ${form.research ? "bg-orange-500 border-orange-500" : "border-[var(--os-border)]"}`}
-                                >
-                                    {form.research && <Check size={12} className="text-white" />}
+                                    >
+                                        {form.research && <Check size={12} className="text-white" />}
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <FileText size={15} className="text-orange-400" />
+                                        <span className="text-sm">This is a Research</span>
+                                    </div>
                                 </div>
-                                <div className="flex items-center gap-2">
-                                    <FileText size={15} className="text-orange-400" />
-                                    <span className="text-sm">This is a Research</span>
-                                </div>
-                            </div>
 
-                            {/* Project Name */}
-                            <Field label="Project Name" required error={errorFields.has("name")}>
-                                <input
-                                    data-tooltip="ADMIN_PROJ_NAME"
-                                    value={form.name}
-                                    onChange={(e) => {
-                                        setForm((f) => ({ ...f, name: e.target.value }));
-                                        clearError("name");
-                                    }}
-                                    maxLength={ADMIN_LIMITS.shared.shortText}
-                                    className={`${inputCls} ${errorFields.has("name") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
-                                    placeholder="My Awesome Project"
-                                />
-                                <AdminCharacterCount value={form.name} max={ADMIN_LIMITS.shared.shortText} />
-                            </Field>
+                                {/* Project Name */}
+                                <Field label="Project Name" required error={errorFields.has("name")}>
+                                    <input
+                                        data-tooltip="ADMIN_PROJ_NAME"
+                                        value={form.name}
+                                        onChange={(e) => {
+                                            setForm((f) => ({ ...f, name: e.target.value }));
+                                            clearError("name");
+                                        }}
+                                        maxLength={ADMIN_LIMITS.shared.shortText}
+                                        className={`${inputCls} ${errorFields.has("name") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
+                                        placeholder="My Awesome Project"
+                                    />
+                                    <AdminCharacterCount value={form.name} max={ADMIN_LIMITS.shared.shortText} />
+                                </Field>
 
-                            {/* Type + Year + Status */}
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                                {/* Type — pill select + free text */}
-                                <Field label="Type">
-                                    <div className="space-y-2">
-                                        <div className="flex flex-wrap gap-1.5">
-                                            {TYPE_OPTIONS.map((opt) => (
-                                                <button
-                                                    key={opt}
-                                                    type="button"
-                                                    data-tooltip="ADMIN_PROJ_TYPE"
-                                                    onClick={() =>
-                                                        setForm((f) => ({
-                                                            ...f,
-                                                            type: f.type === opt ? "" : opt,
-                                                        }))
-                                                    }
-                                                    className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-all cursor-pointer
+                                {/* Type + Year + Status */}
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                                    {/* Type — pill select + free text */}
+                                    <Field label="Type">
+                                        <div className="space-y-2">
+                                            <div className="flex flex-wrap gap-1.5">
+                                                {TYPE_OPTIONS.map((opt) => (
+                                                    <button
+                                                        key={opt}
+                                                        type="button"
+                                                        data-tooltip="ADMIN_PROJ_TYPE"
+                                                        onClick={() =>
+                                                            setForm((f) => ({
+                                                                ...f,
+                                                                type: f.type === opt ? "" : opt,
+                                                            }))
+                                                        }
+                                                        className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-all cursor-pointer
                                                         ${form.type === opt
-                                                            ? "bg-orange-500/20 border-orange-500/40 text-orange-400"
-                                                            : "bg-[var(--os-bg)]/30 border-[var(--os-border)] opacity-60 hover:opacity-100"
-                                                        }`}
-                                                >
-                                                    {opt}
-                                                </button>
-                                            ))}
+                                                                ? "bg-orange-500/20 border-orange-500/40 text-orange-400"
+                                                                : "bg-[var(--os-bg)]/30 border-[var(--os-border)] opacity-60 hover:opacity-100"
+                                                            }`}
+                                                    >
+                                                        {opt}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                            <input
+                                                data-tooltip="ADMIN_PROJ_TYPE"
+                                                value={form.type}
+                                                onChange={(e) => setForm((f) => ({ ...f, type: e.target.value }))}
+                                                maxLength={ADMIN_LIMITS.shared.shortText}
+                                                className={inputCls}
+                                                placeholder="Or type custom..."
+                                            />
+                                            <AdminCharacterCount value={form.type} max={ADMIN_LIMITS.shared.shortText} />
                                         </div>
-                                        <input
-                                            data-tooltip="ADMIN_PROJ_TYPE"
-                                            value={form.type}
-                                            onChange={(e) => setForm((f) => ({ ...f, type: e.target.value }))}
-                                            maxLength={ADMIN_LIMITS.shared.shortText}
-                                            className={inputCls}
-                                            placeholder="Or type custom..."
-                                        />
-                                        <AdminCharacterCount value={form.type} max={ADMIN_LIMITS.shared.shortText} />
-                                    </div>
-                                </Field>
+                                    </Field>
 
-                                {/* Status — pill select */}
-                                <Field label="Status">
-                                    <div className="space-y-2">
-                                        <div className="flex flex-wrap gap-1.5">
-                                            {STATUS_OPTIONS.map((opt) => (
-                                                <button
-                                                    key={opt}
-                                                    type="button"
-                                                    data-tooltip="ADMIN_PROJ_STATUS"
-                                                    onClick={() =>
-                                                        setForm((f) => ({
-                                                            ...f,
-                                                            status: f.status === opt ? "" : opt,
-                                                        }))
-                                                    }
-                                                    className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-all cursor-pointer
+                                    {/* Status — pill select */}
+                                    <Field label="Status">
+                                        <div className="space-y-2">
+                                            <div className="flex flex-wrap gap-1.5">
+                                                {STATUS_OPTIONS.map((opt) => (
+                                                    <button
+                                                        key={opt}
+                                                        type="button"
+                                                        data-tooltip="ADMIN_PROJ_STATUS"
+                                                        onClick={() =>
+                                                            setForm((f) => ({
+                                                                ...f,
+                                                                status: f.status === opt ? "" : opt,
+                                                            }))
+                                                        }
+                                                        className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-all cursor-pointer
                                                         ${form.status === opt
-                                                            ? "bg-orange-500/20 border-orange-500/40 text-orange-400"
-                                                            : "bg-[var(--os-bg)]/30 border-[var(--os-border)] opacity-60 hover:opacity-100"
-                                                        }`}
-                                                >
-                                                    {opt}
-                                                </button>
-                                            ))}
+                                                                ? "bg-orange-500/20 border-orange-500/40 text-orange-400"
+                                                                : "bg-[var(--os-bg)]/30 border-[var(--os-border)] opacity-60 hover:opacity-100"
+                                                            }`}
+                                                    >
+                                                        {opt}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                            <input
+                                                data-tooltip="ADMIN_PROJ_STATUS"
+                                                value={form.status}
+                                                onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
+                                                maxLength={ADMIN_LIMITS.shared.shortText}
+                                                className={inputCls}
+                                                placeholder="Or type custom..."
+                                            />
+                                            <AdminCharacterCount value={form.status} max={ADMIN_LIMITS.shared.shortText} />
                                         </div>
+                                    </Field>
+
+                                    {/* Year */}
+                                    <Field label="Year">
                                         <input
-                                            data-tooltip="ADMIN_PROJ_STATUS"
-                                            value={form.status}
-                                            onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
-                                            maxLength={ADMIN_LIMITS.shared.shortText}
+                                            data-tooltip="ADMIN_PROJ_YEAR"
+                                            value={form.year}
+                                            onChange={(e) => {
+                                                const nextValue = e.target.value.replace(/\D+/g, "");
+                                                setForm((f) => ({ ...f, year: nextValue }));
+                                            }}
+                                            inputMode="numeric"
+                                            pattern="[0-9]*"
+                                            maxLength={4}
                                             className={inputCls}
-                                            placeholder="Or type custom..."
+                                            placeholder="2024"
                                         />
-                                        <AdminCharacterCount value={form.status} max={ADMIN_LIMITS.shared.shortText} />
-                                    </div>
-                                </Field>
-
-                                {/* Year */}
-                                <Field label="Year">
-                                    <input
-                                        data-tooltip="ADMIN_PROJ_YEAR"
-                                        value={form.year}
-                                        onChange={(e) => {
-                                            const nextValue = e.target.value.replace(/\D+/g, "");
-                                            setForm((f) => ({ ...f, year: nextValue }));
-                                        }}
-                                        inputMode="numeric"
-                                        pattern="[0-9]*"
-                                        maxLength={4}
-                                        className={inputCls}
-                                        placeholder="2024"
-                                    />
-                                    <AdminCharacterCount value={form.year} max={4} />
-                                </Field>
-                            </div>
-
-                            {/* Overview */}
-                            <Field label="Overview / Description" required error={errorFields.has("overview")}>
-                                <textarea
-                                    data-tooltip="ADMIN_PROJ_OVERVIEW"
-                                    rows={4}
-                                    value={form.overview}
-                                    onChange={(e) => {
-                                        setForm((f) => ({ ...f, overview: e.target.value }));
-                                        clearError("overview");
-                                    }}
-                                    maxLength={ADMIN_LIMITS.shared.longText}
-                                    className={`${inputCls} ${errorFields.has("overview") ? "ring-1 ring-red-500/50 border-red-500/70" : ""} no-scrollbar`}
-                                    placeholder="What does this project do?"
-                                />
-                                <AdminCharacterCount value={form.overview} max={ADMIN_LIMITS.shared.longText} />
-                            </Field>
-
-                            {/* Tech Stack */}
-                            <Field label="Tech Stack" hint="Press Enter or click Add after each item.">
-                                <div className="space-y-2">
-                                    {form.techStack.length > 0 && (
-                                        <div className="flex flex-wrap gap-2">
-                                            {form.techStack.map((tag) => (
-                                                <span
-                                                    key={tag}
-                                                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-500/15 border border-orange-500/25 text-base text-[var(--os-text)] opacity-80"
-                                                >
-                                                    {tag}
-                                                    <button
-                                                        onClick={() => removeTag(tag)}
-                                                        className="text-red-500 transition cursor-pointer"
-                                                    >
-                                                        <X size={16} />
-                                                    </button>
-                                                </span>
-                                            ))}
-                                        </div>
-                                    )}
-                                    <div className="flex gap-2">
-                                        <div className="flex-1">
-                                            <input
-                                                data-tooltip="ADMIN_PROJ_TECH"
-                                                value={tagInput}
-                                                onChange={(e) => setTagInput(e.target.value)}
-                                                onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTag())}
-                                                maxLength={ADMIN_LIMITS.shared.listItem}
-                                                className={inputCls}
-                                                placeholder="e.g. Next.js, Spring Boot, PostgreSQL"
-                                            />
-                                            <AdminCharacterCount value={tagInput} max={ADMIN_LIMITS.shared.listItem} className="mt-1" />
-                                        </div>
-                                        <button
-                                            data-tooltip="ADMIN_COMMON_ADD"
-                                            onClick={addTag}
-                                            className="shrink-0 px-4 py-2 h-[44px] border border-[var(--os-border)] rounded-xl text-sm hover:bg-orange-500/10 transition cursor-pointer"
-                                        >
-                                            Add
-                                        </button>
-                                    </div>
+                                        <AdminCharacterCount value={form.year} max={4} />
+                                    </Field>
                                 </div>
-                            </Field>
 
-                            {/* Links */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                                <Field label="Repository URL" icon={<Github size={14} />}>
-                                    <input
-                                        data-tooltip="ADMIN_PROJ_SOURCE"
-                                        value={form.sourceLink || ""}
+                                {/* Overview */}
+                                <Field label="Overview / Description" required error={errorFields.has("overview")}>
+                                    <textarea
+                                        data-tooltip="ADMIN_PROJ_OVERVIEW"
+                                        rows={4}
+                                        value={form.overview}
                                         onChange={(e) => {
-                                            setForm((f) => ({ ...f, sourceLink: e.target.value }));
-                                            clearError("sourceLink");
+                                            setForm((f) => ({ ...f, overview: e.target.value }));
+                                            clearError("overview");
                                         }}
-                                        maxLength={ADMIN_LIMITS.shared.url}
-                                        className={`${inputCls} ${errorFields.has("sourceLink") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
-                                        placeholder="https://github.com/..."
+                                        maxLength={ADMIN_LIMITS.shared.longText}
+                                        className={`${inputCls} ${errorFields.has("overview") ? "ring-1 ring-red-500/50 border-red-500/70" : ""} no-scrollbar`}
+                                        placeholder="What does this project do?"
                                     />
-                                    <AdminCharacterCount value={form.sourceLink} max={ADMIN_LIMITS.shared.url} />
+                                    <AdminCharacterCount value={form.overview} max={ADMIN_LIMITS.shared.longText} />
                                 </Field>
 
-                                <Field label="Live Demo URL" icon={<LinkIcon size={14} />}>
-                                    <input
-                                        data-tooltip="ADMIN_PROJ_LIVE"
-                                        value={form.liveLink || ""}
-                                        onChange={(e) => {
-                                            setForm((f) => ({ ...f, liveLink: e.target.value }));
-                                            clearError("liveLink");
-                                        }}
-                                        maxLength={ADMIN_LIMITS.shared.url}
-                                        className={`${inputCls} ${errorFields.has("liveLink") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
-                                        placeholder="https://demo.com"
-                                    />
-                                    <AdminCharacterCount value={form.liveLink} max={ADMIN_LIMITS.shared.url} />
+                                {/* Tech Stack */}
+                                <Field label="Tech Stack" hint="Press Enter or click Add after each item.">
+                                    <div className="space-y-2">
+                                        {form.techStack.length > 0 && (
+                                            <div className="flex flex-wrap gap-2">
+                                                {form.techStack.map((tag) => (
+                                                    <span
+                                                        key={tag}
+                                                        className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-500/15 border border-orange-500/25 text-base text-[var(--os-text)] opacity-80"
+                                                    >
+                                                        {tag}
+                                                        <button
+                                                            onClick={() => removeTag(tag)}
+                                                            className="text-red-500 transition cursor-pointer"
+                                                        >
+                                                            <X size={16} />
+                                                        </button>
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        )}
+                                        <div className="flex gap-2">
+                                            <div className="flex-1">
+                                                <input
+                                                    data-tooltip="ADMIN_PROJ_TECH"
+                                                    value={tagInput}
+                                                    onChange={(e) => setTagInput(e.target.value)}
+                                                    onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTag())}
+                                                    maxLength={ADMIN_LIMITS.shared.listItem}
+                                                    className={inputCls}
+                                                    placeholder="e.g. Next.js, Spring Boot, PostgreSQL"
+                                                />
+                                                <AdminCharacterCount value={tagInput} max={ADMIN_LIMITS.shared.listItem} className="mt-1" />
+                                            </div>
+                                            <button
+                                                data-tooltip="ADMIN_COMMON_ADD"
+                                                onClick={addTag}
+                                                className="shrink-0 px-4 py-2 h-[44px] border border-[var(--os-border)] rounded-xl text-sm hover:bg-orange-500/10 transition cursor-pointer"
+                                            >
+                                                Add
+                                            </button>
+                                        </div>
+                                    </div>
                                 </Field>
 
-                                <Field label="PDF / Document URL" icon={<FileText size={14} />}>
-                                    <input
-                                        data-tooltip="ADMIN_PROJ_PDF"
-                                        value={form.pdfLink || ""}
-                                        onChange={(e) => {
-                                            setForm((f) => ({ ...f, pdfLink: e.target.value }));
-                                            clearError("pdfLink");
-                                        }}
-                                        maxLength={ADMIN_LIMITS.shared.url}
-                                        className={`${inputCls} ${errorFields.has("pdfLink") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
-                                        placeholder="https://example.com/research.pdf"
-                                    />
-                                    <AdminCharacterCount value={form.pdfLink} max={ADMIN_LIMITS.shared.url} />
+                                {/* Links */}
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                    <Field label="Repository URL" icon={<Github size={14} />}>
+                                        <input
+                                            data-tooltip="ADMIN_PROJ_SOURCE"
+                                            value={form.sourceLink || ""}
+                                            onChange={(e) => {
+                                                setForm((f) => ({ ...f, sourceLink: e.target.value }));
+                                                clearError("sourceLink");
+                                            }}
+                                            maxLength={ADMIN_LIMITS.shared.url}
+                                            className={`${inputCls} ${errorFields.has("sourceLink") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
+                                            placeholder="https://github.com/..."
+                                        />
+                                        <AdminCharacterCount value={form.sourceLink} max={ADMIN_LIMITS.shared.url} />
+                                    </Field>
+
+                                    <Field label="Live Demo URL" icon={<LinkIcon size={14} />}>
+                                        <input
+                                            data-tooltip="ADMIN_PROJ_LIVE"
+                                            value={form.liveLink || ""}
+                                            onChange={(e) => {
+                                                setForm((f) => ({ ...f, liveLink: e.target.value }));
+                                                clearError("liveLink");
+                                            }}
+                                            maxLength={ADMIN_LIMITS.shared.url}
+                                            className={`${inputCls} ${errorFields.has("liveLink") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
+                                            placeholder="https://demo.com"
+                                        />
+                                        <AdminCharacterCount value={form.liveLink} max={ADMIN_LIMITS.shared.url} />
+                                    </Field>
+
+                                    <Field label="PDF / Document URL" icon={<FileText size={14} />}>
+                                        <input
+                                            data-tooltip="ADMIN_PROJ_PDF"
+                                            value={form.pdfLink || ""}
+                                            onChange={(e) => {
+                                                setForm((f) => ({ ...f, pdfLink: e.target.value }));
+                                                clearError("pdfLink");
+                                            }}
+                                            maxLength={ADMIN_LIMITS.shared.url}
+                                            className={`${inputCls} ${errorFields.has("pdfLink") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
+                                            placeholder="https://example.com/research.pdf"
+                                        />
+                                        <AdminCharacterCount value={form.pdfLink} max={ADMIN_LIMITS.shared.url} />
+                                    </Field>
+
+                                    <Field label="Demo Video URL" icon={<Video size={14} />}>
+                                        <input
+                                            data-tooltip="ADMIN_PROJ_VIDEO"
+                                            value={form.mediaVideo || ""}
+                                            onChange={(e) => {
+                                                setForm((f) => ({ ...f, mediaVideo: e.target.value }));
+                                                clearError("mediaVideo");
+                                            }}
+                                            maxLength={ADMIN_LIMITS.shared.url}
+                                            className={`${inputCls} ${errorFields.has("mediaVideo") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
+                                            placeholder="https://example.com/demo.mp4"
+                                        />
+                                        <AdminCharacterCount value={form.mediaVideo} max={ADMIN_LIMITS.shared.url} />
+                                    </Field>
+                                </div>
+
+                                {/* Screenshots */}
+                                <Field
+                                    label="Screenshot URLs"
+                                    hint="One URL per entry. Press Enter or click Add."
+                                >
+                                    <div className="space-y-2">
+                                        {(form.screenshots || []).length > 0 && (
+                                            <div className="space-y-1.5">
+                                                {(form.screenshots || []).map((url, i) => (
+                                                    <div
+                                                        key={i}
+                                                        className="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--os-bg)]/30 border border-[var(--os-border)]/50 group"
+                                                    >
+                                                        <span className="text-xs opacity-35 shrink-0">{i + 1}.</span>
+                                                        <span className="flex-1 text-xs opacity-70 truncate">{url}</span>
+                                                        <button
+                                                            onClick={() => removeScreenshot(url)}
+                                                            className="opacity-0 group-hover:opacity-100 text-red-400 hover:text-red-500 transition shrink-0 cursor-pointer"
+                                                        >
+                                                            <X size={18} />
+                                                        </button>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                        <div className="flex gap-2">
+                                            <div className="flex-1">
+                                                <input
+                                                    data-tooltip="ADMIN_PROJ_SCREENSHOT"
+                                                    value={screenshotInput}
+                                                    onChange={(e) => setScreenshotInput(e.target.value)}
+                                                    onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addScreenshot())}
+                                                    maxLength={ADMIN_LIMITS.shared.url}
+                                                    className={inputCls}
+                                                    placeholder="https://... or /media/screenshot.png"
+                                                />
+                                                <AdminCharacterCount value={screenshotInput} max={ADMIN_LIMITS.shared.url} className="mt-1" />
+                                            </div>
+                                            <button
+                                                data-tooltip="ADMIN_COMMON_ADD"
+                                                onClick={addScreenshot}
+                                                className="shrink-0 px-4 py-2 h-[44px] border border-[var(--os-border)] rounded-xl text-sm hover:bg-orange-500/10 transition cursor-pointer"
+                                            >
+                                                Add
+                                            </button>
+                                        </div>
+                                    </div>
                                 </Field>
 
-                                <Field label="Demo Video URL" icon={<Video size={14} />}>
-                                    <input
-                                        data-tooltip="ADMIN_PROJ_VIDEO"
-                                        value={form.mediaVideo || ""}
-                                        onChange={(e) => {
-                                            setForm((f) => ({ ...f, mediaVideo: e.target.value }));
-                                            clearError("mediaVideo");
-                                        }}
-                                        maxLength={ADMIN_LIMITS.shared.url}
-                                        className={`${inputCls} ${errorFields.has("mediaVideo") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
-                                        placeholder="https://example.com/demo.mp4"
-                                    />
-                                    <AdminCharacterCount value={form.mediaVideo} max={ADMIN_LIMITS.shared.url} />
-                                </Field>
-                            </div>
+                                {/* Save / Cancel */}
+                                <div className="flex flex-wrap gap-3 pt-2">
+                                    <motion.button
+                                        data-tooltip="ADMIN_PROJ_SAVE"
+                                        whileTap={{ scale: 0.95 }}
+                                        onClick={handleSave}
+                                        disabled={saving}
+                                        className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] font-medium hover:opacity-85 cursor-pointer disabled:opacity-50"
+                                    >
+                                        <Save size={16} />
+                                        {saving ? "Saving..." : "Commit Project"}
+                                    </motion.button>
+                                    <button
+                                        data-tooltip="ADMIN_COMMON_CANCEL"
+                                        onClick={closeForm}
+                                        className="px-6 py-2.5 rounded-xl border border-[var(--os-border)] text-sm hover:bg-[var(--os-hover)]/30 transition cursor-pointer"
+                                    >
+                                        Cancel
+                                    </button>
+                                </div>
+                            </motion.div>
 
-                            {/* Screenshots */}
-                            <Field
-                                label="Screenshot URLs"
-                                hint="One URL per entry. Press Enter or click Add."
+                        ) : (
+                            /* ─────────── LIST ─────────── */
+                            <motion.div
+                                key="list"
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                className="space-y-10"
                             >
-                                <div className="space-y-2">
-                                    {(form.screenshots || []).length > 0 && (
-                                        <div className="space-y-1.5">
-                                            {(form.screenshots || []).map((url, i) => (
-                                                <div
-                                                    key={i}
-                                                    className="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--os-bg)]/30 border border-[var(--os-border)]/50 group"
-                                                >
-                                                    <span className="text-xs opacity-35 shrink-0">{i + 1}.</span>
-                                                    <span className="flex-1 text-xs opacity-70 truncate">{url}</span>
-                                                    <button
-                                                        onClick={() => removeScreenshot(url)}
-                                                        className="opacity-0 group-hover:opacity-100 text-red-400 hover:text-red-500 transition shrink-0 cursor-pointer"
-                                                    >
-                                                        <X size={18} />
-                                                    </button>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    )}
-                                    <div className="flex gap-2">
-                                        <div className="flex-1">
-                                            <input
-                                                data-tooltip="ADMIN_PROJ_SCREENSHOT"
-                                                value={screenshotInput}
-                                                onChange={(e) => setScreenshotInput(e.target.value)}
-                                                onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addScreenshot())}
-                                                maxLength={ADMIN_LIMITS.shared.url}
-                                                className={inputCls}
-                                                placeholder="https://... or /media/screenshot.png"
-                                            />
-                                            <AdminCharacterCount value={screenshotInput} max={ADMIN_LIMITS.shared.url} className="mt-1" />
-                                        </div>
-                                        <button
-                                            data-tooltip="ADMIN_COMMON_ADD"
-                                            onClick={addScreenshot}
-                                            className="shrink-0 px-4 py-2 h-[44px] border border-[var(--os-border)] rounded-xl text-sm hover:bg-orange-500/10 transition cursor-pointer"
-                                        >
-                                            Add
-                                        </button>
+                                {projects.length === 0 ? (
+                                    <div className="flex flex-col items-center justify-center py-24 border border-dashed border-[var(--os-border)] rounded-2xl opacity-40 gap-3">
+                                        <Folder size={40} />
+                                        <p className="italic text-sm">No projects in the archive.</p>
                                     </div>
-                                </div>
-                            </Field>
-
-                            {/* Save / Cancel */}
-                            <div className="flex flex-wrap gap-3 pt-2">
-                                <motion.button
-                                    data-tooltip="ADMIN_PROJ_SAVE"
-                                    whileTap={{ scale: 0.95 }}
-                                    onClick={handleSave}
-                                    disabled={saving}
-                                    className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] font-medium hover:opacity-85 cursor-pointer disabled:opacity-50"
-                                >
-                                    <Save size={16} />
-                                    {saving ? "Saving..." : "Commit Project"}
-                                </motion.button>
-                                <button
-                                    data-tooltip="ADMIN_COMMON_CANCEL"
-                                    onClick={closeForm}
-                                    className="px-6 py-2.5 rounded-xl border border-[var(--os-border)] text-sm hover:bg-[var(--os-hover)]/30 transition cursor-pointer"
-                                >
-                                    Cancel
-                                </button>
-                            </div>
-                        </motion.div>
-
-                    ) : (
-                        /* ─────────── LIST ─────────── */
-                        <motion.div
-                            key="list"
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            className="space-y-10"
-                        >
-                            {projects.length === 0 ? (
-                                <div className="flex flex-col items-center justify-center py-24 border border-dashed border-[var(--os-border)] rounded-2xl opacity-40 gap-3">
-                                    <Folder size={40} />
-                                    <p className="italic text-sm">No projects in the archive.</p>
-                                </div>
-                            ) : (
-                                <>
-                                    {/* Regular projects */}
-                                    {regular.length > 0 && (
-                                        <div className="space-y-4">
-                                            <SectionLabel icon={<Folder size={14} />} label="Projects" count={regular.length} />
-                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                                                {regular.map((project) => (
-                                                    <ProjectCard
-                                                        key={project.id}
-                                                        project={project}
-                                                        onEdit={() => openEdit(project)}
-                                                        onDelete={() => handleDelete(project.id)}
-                                                    />
-                                                ))}
+                                ) : (
+                                    <>
+                                        {/* Regular projects */}
+                                        {regular.length > 0 && (
+                                            <div className="space-y-4">
+                                                <SectionLabel icon={<Folder size={14} />} label="Projects" count={regular.length} />
+                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                                    {regular.map((project) => (
+                                                        <ProjectCard
+                                                            key={project.id}
+                                                            project={project}
+                                                            onEdit={() => openEdit(project)}
+                                                            onDelete={() => handleDelete(project.id)}
+                                                        />
+                                                    ))}
+                                                </div>
                                             </div>
-                                        </div>
-                                    )}
+                                        )}
 
-                                    {/* Research projects */}
-                                    {research.length > 0 && (
-                                        <div className="space-y-4">
-                                            <SectionLabel icon={<FileText size={14} />} label="Research Papers" count={research.length} />
-                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                                                {research.map((project) => (
-                                                    <ProjectCard
-                                                        key={project.id}
-                                                        project={project}
-                                                        onEdit={() => openEdit(project)}
-                                                        onDelete={() => handleDelete(project.id)}
-                                                    />
-                                                ))}
+                                        {/* Research projects */}
+                                        {research.length > 0 && (
+                                            <div className="space-y-4">
+                                                <SectionLabel icon={<FileText size={14} />} label="Research Papers" count={research.length} />
+                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                                    {research.map((project) => (
+                                                        <ProjectCard
+                                                            key={project.id}
+                                                            project={project}
+                                                            onEdit={() => openEdit(project)}
+                                                            onDelete={() => handleDelete(project.id)}
+                                                        />
+                                                    ))}
+                                                </div>
                                             </div>
-                                        </div>
-                                    )}
-                                </>
-                            )}
-                        </motion.div>
-                    )}
-                </AnimatePresence>
+                                        )}
+                                    </>
+                                )}
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+                </div>
+            </div>
+        </SkeletonWrapper>
+    );
+}
+
+// ─── Projects Skeleton ─────────────────────────────────────────────────────────
+function ProjectsAdminSkeleton() {
+    return (
+        <div className="h-full overflow-y-auto no-scrollbar px-4 sm:px-6 lg:px-10 py-8 text-[var(--os-text)] pointer-events-none select-none">
+            <div className="max-w-5xl mx-auto space-y-8">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <header className="space-y-2">
+                        <Skeleton className="h-7 w-48" />
+                        <Skeleton className="h-5 w-64" />
+                    </header>
+                    <Skeleton className="h-[44px] w-32 rounded-xl" />
+                </div>
+                <div className="space-y-10">
+                    <div className="space-y-4">
+                        <div className="flex items-center gap-2">
+                            <Skeleton className="h-4 w-4" />
+                            <Skeleton className="h-4 w-24" />
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            {[1, 2, 3, 4].map((i) => (
+                                <div key={i} className="rounded-2xl border border-[var(--os-border)] bg-[var(--os-hover)]/5 p-5 space-y-4 flex-1">
+                                    <div className="space-y-2">
+                                        <Skeleton className="h-5 w-3/4" />
+                                        <Skeleton className="h-4 w-1/2" />
+                                    </div>
+                                    <Skeleton className="h-10 w-full rounded-lg" />
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     );

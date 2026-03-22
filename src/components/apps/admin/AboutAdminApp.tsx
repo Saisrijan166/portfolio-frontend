@@ -32,6 +32,8 @@ import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
 import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
 import { usePortfolio } from "@/context/PortfolioContext";
+import SkeletonWrapper from "@/components/system/SkeletonWrapper";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 interface Principle {
     title: string;
@@ -215,226 +217,220 @@ export default function AboutAdminApp() {
         }
     }
 
-    if (loading) {
-        return (
-            <div className="h-full flex items-center justify-center text-sm text-[var(--os-text)]/60">
-                Loading about settings...
-            </div>
-        );
-    }
-
     return (
-        <div className="h-full overflow-y-auto no-scrollbar px-6 lg:px-10 py-8 text-[var(--os-text)]">
+        <SkeletonWrapper isLoading={loading} skeleton={<AboutAdminSkeleton />}>
+            <div className="h-full overflow-y-auto no-scrollbar px-6 lg:px-10 py-8 text-[var(--os-text)]">
 
-            <div className="max-w-4xl mx-auto space-y-10">
+                <div className="max-w-4xl mx-auto space-y-10">
 
-                <header>
-                    <h1 className="text-xl font-semibold text-[var(--os-text)]/80">{ADMIN_HEADERS.ABOUT.title}</h1>
-                    <p className="text-sm text-[var(--os-text)]/65">
-                        {ADMIN_HEADERS.ABOUT.subtitle}
-                    </p>
-                </header>
+                    <header>
+                        <h1 className="text-xl font-semibold text-[var(--os-text)]/80">{ADMIN_HEADERS.ABOUT.title}</h1>
+                        <p className="text-sm text-[var(--os-text)]/65">
+                            {ADMIN_HEADERS.ABOUT.subtitle}
+                        </p>
+                    </header>
 
-                <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <Field label="Name" required icon={<User size={16} />} error={errorFields.has("name")}>
-                        <input
-                            data-tooltip="ADMIN_ABOUT_NAME"
-                            value={aboutData.name}
-                            onChange={setField("name")}
-                            maxLength={ADMIN_LIMITS.shared.shortText}
-                            className={`${inputCls} ${errorFields.has("name")
-                                ? "ring-1 ring-red-500/50 border-red-500/70"
-                                : ""}`}
-                            placeholder="Name"
-                        />
-                        <AdminCharacterCount value={aboutData.name} max={ADMIN_LIMITS.shared.shortText} />
-                    </Field>
+                    <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <Field label="Name" required icon={<User size={16} />} error={errorFields.has("name")}>
+                            <input
+                                data-tooltip="ADMIN_ABOUT_NAME"
+                                value={aboutData.name}
+                                onChange={setField("name")}
+                                maxLength={ADMIN_LIMITS.shared.shortText}
+                                className={`${inputCls} ${errorFields.has("name")
+                                    ? "ring-1 ring-red-500/50 border-red-500/70"
+                                    : ""}`}
+                                placeholder="Name"
+                            />
+                            <AdminCharacterCount value={aboutData.name} max={ADMIN_LIMITS.shared.shortText} />
+                        </Field>
+
+                        <Field
+                            label="Your Role"
+                            icon={<Briefcase size={16} />}
+                            required
+                            error={errorFields.has("roleTitle")}
+                        >
+                            <input
+                                data-tooltip="ADMIN_ABOUT_ROLE"
+                                value={aboutData.roleTitle}
+                                onChange={(event) => {
+                                    setField("roleTitle")(event);
+                                }}
+                                maxLength={ADMIN_LIMITS.shared.shortText}
+                                className={`${inputCls} ${errorFields.has("roleTitle")
+                                    ? "ring-1 ring-red-500/50 border-red-500/70"
+                                    : ""}`}
+                                placeholder="Full-Stack Developer • Creative Technologist"
+                            />
+                            <AdminCharacterCount value={aboutData.roleTitle} max={ADMIN_LIMITS.shared.shortText} />
+                        </Field>
+
+                        <Field label="Short Bio" icon={<AlignLeft size={16} />} className="md:col-span-2">
+                            <textarea
+                                data-tooltip="ADMIN_ABOUT_BIO"
+                                rows={3}
+                                value={aboutData.bio}
+                                onChange={setField("bio")}
+                                maxLength={ADMIN_LIMITS.about.shortBio}
+                                className={`${inputCls} no-scrollbar`}
+                                placeholder="A concise portfolio introduction..."
+                            />
+                            <AdminCharacterCount value={aboutData.bio} max={ADMIN_LIMITS.about.shortBio} />
+                        </Field>
+
+                        <Field label="Profile Image URL" icon={<ImageIcon size={16} />} className="md:col-span-2">
+                            <input
+                                data-tooltip="ADMIN_ABOUT_IMAGE"
+                                value={aboutData.image}
+                                onChange={setField("image")}
+                                maxLength={ADMIN_LIMITS.shared.url}
+                                className={inputCls}
+                                placeholder="https://example.com/avatar.jpg"
+                            />
+                            <AdminCharacterCount value={aboutData.image} max={ADMIN_LIMITS.shared.url} />
+                        </Field>
+
+                        <Field label="Location" icon={<MapPin size={16} />}>
+                            <input
+                                data-tooltip="ADMIN_ABOUT_LOCATION"
+                                value={aboutData.location}
+                                onChange={setField("location")}
+                                maxLength={ADMIN_LIMITS.about.shortTags}
+                                className={inputCls}
+                                placeholder="India"
+                            />
+                            <AdminCharacterCount value={aboutData.location} max={ADMIN_LIMITS.about.shortTags} />
+                        </Field>
+
+                        <Field label="Experience" icon={<Briefcase size={16} />}>
+                            <input
+                                data-tooltip="ADMIN_ABOUT_EXPERIENCE"
+                                value={aboutData.experienceYears}
+                                onChange={setField("experienceYears")}
+                                maxLength={ADMIN_LIMITS.about.shortTags}
+                                className={inputCls}
+                                placeholder="3+ Years"
+                            />
+                            <AdminCharacterCount value={aboutData.experienceYears} max={ADMIN_LIMITS.about.shortTags} />
+                        </Field>
+
+                        <Field label="Availability" icon={<Calendar size={16} />}>
+                            <input
+                                data-tooltip="ADMIN_ABOUT_AVAILABILITY"
+                                value={aboutData.availability}
+                                onChange={setField("availability")}
+                                maxLength={ADMIN_LIMITS.about.shortTags}
+                                className={inputCls}
+                                placeholder="Open to opportunities"
+                            />
+                            <AdminCharacterCount value={aboutData.availability} max={ADMIN_LIMITS.about.shortTags} />
+                        </Field>
+                    </section>
 
                     <Field
-                        label="Your Role"
-                        icon={<Briefcase size={16} />}
+                        label="About Me Text"
+                        icon={<AlignLeft size={16} />}
+                        hint="Separate paragraphs with a blank line."
                         required
-                        error={errorFields.has("roleTitle")}
+                        error={errorFields.has("aboutText")}
                     >
-                        <input
-                            data-tooltip="ADMIN_ABOUT_ROLE"
-                            value={aboutData.roleTitle}
+                        <textarea
+                            data-tooltip="ADMIN_ABOUT_ABOUT_ME"
+                            rows={10}
+                            value={aboutData.aboutText}
                             onChange={(event) => {
-                                setField("roleTitle")(event);
+                                setField("aboutText")(event);
                             }}
-                            maxLength={ADMIN_LIMITS.shared.shortText}
-                            className={`${inputCls} ${errorFields.has("roleTitle")
+                            maxLength={ADMIN_LIMITS.shared.longText}
+                            className={`${inputCls} no-scrollbar ${errorFields.has("aboutText")
                                 ? "ring-1 ring-red-500/50 border-red-500/70"
                                 : ""}`}
-                            placeholder="Full-Stack Developer • Creative Technologist"
+                            placeholder={"Paragraph 1 . . .\n\nParagraph 2 . . ."}
                         />
-                        <AdminCharacterCount value={aboutData.roleTitle} max={ADMIN_LIMITS.shared.shortText} />
+                        <AdminCharacterCount value={aboutData.aboutText} max={ADMIN_LIMITS.shared.longText} />
                     </Field>
 
-                    <Field label="Short Bio" icon={<AlignLeft size={16} />} className="md:col-span-2">
-                        <textarea
-                            data-tooltip="ADMIN_ABOUT_BIO"
-                            rows={3}
-                            value={aboutData.bio}
-                            onChange={setField("bio")}
-                            maxLength={ADMIN_LIMITS.about.shortBio}
-                            className={`${inputCls} no-scrollbar`}
-                            placeholder="A concise portfolio introduction..."
-                        />
-                        <AdminCharacterCount value={aboutData.bio} max={ADMIN_LIMITS.about.shortBio} />
-                    </Field>
+                    <section className="space-y-4 border-t border-[var(--os-border)] pt-6">
+                        <div className="flex items-center justify-between">
+                            <h3 className="text-sm uppercase tracking-wider opacity-80 font-medium">
+                                Principles
+                            </h3>
 
-                    <Field label="Profile Image URL" icon={<ImageIcon size={16} />} className="md:col-span-2">
-                        <input
-                            data-tooltip="ADMIN_ABOUT_IMAGE"
-                            value={aboutData.image}
-                            onChange={setField("image")}
-                            maxLength={ADMIN_LIMITS.shared.url}
-                            className={inputCls}
-                            placeholder="https://example.com/avatar.jpg"
-                        />
-                        <AdminCharacterCount value={aboutData.image} max={ADMIN_LIMITS.shared.url} />
-                    </Field>
-
-                    <Field label="Location" icon={<MapPin size={16} />}>
-                        <input
-                            data-tooltip="ADMIN_ABOUT_LOCATION"
-                            value={aboutData.location}
-                            onChange={setField("location")}
-                            maxLength={ADMIN_LIMITS.about.shortTags}
-                            className={inputCls}
-                            placeholder="India"
-                        />
-                        <AdminCharacterCount value={aboutData.location} max={ADMIN_LIMITS.about.shortTags} />
-                    </Field>
-
-                    <Field label="Experience" icon={<Briefcase size={16} />}>
-                        <input
-                            data-tooltip="ADMIN_ABOUT_EXPERIENCE"
-                            value={aboutData.experienceYears}
-                            onChange={setField("experienceYears")}
-                            maxLength={ADMIN_LIMITS.about.shortTags}
-                            className={inputCls}
-                            placeholder="3+ Years"
-                        />
-                        <AdminCharacterCount value={aboutData.experienceYears} max={ADMIN_LIMITS.about.shortTags} />
-                    </Field>
-
-                    <Field label="Availability" icon={<Calendar size={16} />}>
-                        <input
-                            data-tooltip="ADMIN_ABOUT_AVAILABILITY"
-                            value={aboutData.availability}
-                            onChange={setField("availability")}
-                            maxLength={ADMIN_LIMITS.about.shortTags}
-                            className={inputCls}
-                            placeholder="Open to opportunities"
-                        />
-                        <AdminCharacterCount value={aboutData.availability} max={ADMIN_LIMITS.about.shortTags} />
-                    </Field>
-                </section>
-
-                <Field
-                    label="About Me Text"
-                    icon={<AlignLeft size={16} />}
-                    hint="Separate paragraphs with a blank line."
-                    required
-                    error={errorFields.has("aboutText")}
-                >
-                    <textarea
-                        data-tooltip="ADMIN_ABOUT_ABOUT_ME"
-                        rows={10}
-                        value={aboutData.aboutText}
-                        onChange={(event) => {
-                            setField("aboutText")(event);
-                        }}
-                        maxLength={ADMIN_LIMITS.shared.longText}
-                        className={`${inputCls} no-scrollbar ${errorFields.has("aboutText")
-                            ? "ring-1 ring-red-500/50 border-red-500/70"
-                            : ""}`}
-                        placeholder={"Paragraph 1 . . .\n\nParagraph 2 . . ."}
-                    />
-                    <AdminCharacterCount value={aboutData.aboutText} max={ADMIN_LIMITS.shared.longText} />
-                </Field>
-
-                <section className="space-y-4 border-t border-[var(--os-border)] pt-6">
-                    <div className="flex items-center justify-between">
-                        <h3 className="text-sm uppercase tracking-wider opacity-80 font-medium">
-                            Principles
-                        </h3>
-
-                        <button
-                            data-tooltip="ADMIN_ABOUT_ADD_PRINCIPLE"
-                            onClick={addPrinciple}
-                            className="active:translate-y-1 flex items-center gap-1 text-sm px-4 py-1.5 cursor-pointer rounded-md bg-[var(--os-hover)] hover:bg-[var(--os-hover)] hover:text-[var(--os-text)] transition"
-                        >
-                            <Plus size={16} /> Add
-                        </button>
-                    </div>
-
-                    {aboutData.principles.length === 0 && (
-                        <div className="text-center text-lg opacity-40 py-6 border border-dashed border-[var(--os-border)] rounded-xl">
-                            No principles yet
-                        </div>
-                    )}
-
-                    <div className="space-y-3">
-                        {aboutData.principles.map((p: Principle, i: number) => (
-                            <div
-                                key={i}
-                                className="relative border border-[var(--os-border)] rounded-xl p-4 bg-[var(--os-bg)]/30 space-y-3"
+                            <button
+                                data-tooltip="ADMIN_ABOUT_ADD_PRINCIPLE"
+                                onClick={addPrinciple}
+                                className="active:translate-y-1 flex items-center gap-1 text-sm px-4 py-1.5 cursor-pointer rounded-md bg-[var(--os-hover)] hover:bg-[var(--os-hover)] hover:text-[var(--os-text)] transition"
                             >
-                                <button
-                                    data-tooltip="ADMIN_ABOUT_REMOVE_PRINCIPLE"
-                                    onClick={() => removePrinciple(i)}
-                                    className="absolute right-4 top-4 text-red-400 hover:text-red-500 cursor-pointer"
-                                >
-                                    <Trash2 size={18} />
-                                </button>
+                                <Plus size={16} /> Add
+                            </button>
+                        </div>
 
-                                <input
-                                    data-tooltip="ADMIN_ABOUT_PRINCIPLE_TITLE"
-                                    value={p.title}
-                                    onChange={(e) =>
-                                        updatePrinciple(i, "title", e.target.value)
-                                    }
-                                    maxLength={ADMIN_LIMITS.about.principleTitle}
-                                    className={`${inputCls} !w-[50%]`}
-                                    placeholder="Clarity First, Continuous Improvement . . ."
-                                />
-                                <AdminCharacterCount value={p.title} max={ADMIN_LIMITS.about.principleTitle} className="!w-[50%] -mt-2" />
-
-                                <textarea
-                                    data-tooltip="ADMIN_ABOUT_PRINCIPLE_DESC"
-                                    rows={2}
-                                    value={p.description}
-                                    onChange={(e) =>
-                                        updatePrinciple(i, "description", e.target.value)
-                                    }
-                                    maxLength={ADMIN_LIMITS.about.principleDescription}
-                                    className={`${inputCls} resize-none no-scrollbar !w-[90%]`}
-                                    placeholder="A short description of the principle . . ."
-                                />
-                                <AdminCharacterCount value={p.description} max={ADMIN_LIMITS.about.principleDescription} className="!w-[90%] -mt-2" />
+                        {aboutData.principles.length === 0 && (
+                            <div className="text-center text-lg opacity-40 py-6 border border-dashed border-[var(--os-border)] rounded-xl">
+                                No principles yet
                             </div>
-                        ))}
+                        )}
+
+                        <div className="space-y-3">
+                            {aboutData.principles.map((p: Principle, i: number) => (
+                                <div
+                                    key={i}
+                                    className="relative border border-[var(--os-border)] rounded-xl p-4 bg-[var(--os-bg)]/30 space-y-3"
+                                >
+                                    <button
+                                        data-tooltip="ADMIN_ABOUT_REMOVE_PRINCIPLE"
+                                        onClick={() => removePrinciple(i)}
+                                        className="absolute right-4 top-4 text-red-400 hover:text-red-500 cursor-pointer"
+                                    >
+                                        <Trash2 size={18} />
+                                    </button>
+
+                                    <input
+                                        data-tooltip="ADMIN_ABOUT_PRINCIPLE_TITLE"
+                                        value={p.title}
+                                        onChange={(e) =>
+                                            updatePrinciple(i, "title", e.target.value)
+                                        }
+                                        maxLength={ADMIN_LIMITS.about.principleTitle}
+                                        className={`${inputCls} !w-[50%]`}
+                                        placeholder="Clarity First, Continuous Improvement . . ."
+                                    />
+                                    <AdminCharacterCount value={p.title} max={ADMIN_LIMITS.about.principleTitle} className="!w-[50%] -mt-2" />
+
+                                    <textarea
+                                        data-tooltip="ADMIN_ABOUT_PRINCIPLE_DESC"
+                                        rows={2}
+                                        value={p.description}
+                                        onChange={(e) =>
+                                            updatePrinciple(i, "description", e.target.value)
+                                        }
+                                        maxLength={ADMIN_LIMITS.about.principleDescription}
+                                        className={`${inputCls} resize-none no-scrollbar !w-[90%]`}
+                                        placeholder="A short description of the principle . . ."
+                                    />
+                                    <AdminCharacterCount value={p.description} max={ADMIN_LIMITS.about.principleDescription} className="!w-[90%] -mt-2" />
+                                </div>
+                            ))}
+                        </div>
+                    </section>
+
+                    <div className="pt-2">
+                        <motion.button
+                            data-tooltip="ADMIN_ABOUT_SAVE"
+                            whileTap={{ scale: 0.8 }}
+                            onClick={saveAboutData}
+                            disabled={saving}
+                            className="flex items-center gap-2 px-6 py-3 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] font-medium hover:opacity-85 cursor-pointer disabled:opacity-50"
+                        >
+                            <Save size={16} />
+                            {saving ? "Saving..." : "Save Changes"}
+                        </motion.button>
                     </div>
-                </section>
 
-                <div className="pt-2">
-                    <motion.button
-                        data-tooltip="ADMIN_ABOUT_SAVE"
-                        whileTap={{ scale: 0.8 }}
-                        onClick={saveAboutData}
-                        disabled={saving}
-                        className="flex items-center gap-2 px-6 py-3 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] font-medium hover:opacity-85 cursor-pointer disabled:opacity-50"
-                    >
-                        <Save size={16} />
-                        {saving ? "Saving..." : "Save Changes"}
-                    </motion.button>
                 </div>
-
             </div>
-        </div>
+        </SkeletonWrapper>
     );
 }
 
@@ -469,6 +465,60 @@ function Field({
             {children}
 
             {hint && <p className="text-[14px] opacity-50 -mt-4">{hint}</p>}
+        </div>
+    );
+}
+
+// ─── About Skeleton ────────────────────────────────────────────────────────────
+function AboutAdminSkeleton() {
+    return (
+        <div className="h-full overflow-y-auto no-scrollbar px-6 lg:px-10 py-8 text-[var(--os-text)] pointer-events-none select-none">
+            <div className="max-w-4xl mx-auto space-y-10">
+                <header className="space-y-2">
+                    <Skeleton className="h-7 w-48" />
+                    <Skeleton className="h-5 w-72" />
+                </header>
+
+                <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    {[1, 2, 3, 4, 5, 6].map((i) => (
+                        <div key={i} className={`space-y-2 ${(i === 3 || i === 4) ? 'md:col-span-2' : ''}`}>
+                            <div className="flex items-center gap-2">
+                                <Skeleton className="h-4 w-4" />
+                                <Skeleton className="h-4 w-24" />
+                            </div>
+                            <Skeleton className={`h-[44px] w-full rounded-xl ${(i === 3 || i === 4) ? 'md:h-[88px]' : ''}`} />
+                        </div>
+                    ))}
+                </section>
+
+                <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                        <Skeleton className="h-4 w-4" />
+                        <Skeleton className="h-4 w-32" />
+                    </div>
+                    <Skeleton className="h-[240px] w-full rounded-xl" />
+                </div>
+
+                <section className="space-y-4 border-t border-[var(--os-border)] pt-6">
+                    <div className="flex items-center justify-between">
+                        <Skeleton className="h-5 w-32" />
+                        <Skeleton className="h-[34px] w-20 rounded-md" />
+                    </div>
+
+                    <div className="space-y-3">
+                        {[1, 2].map((i) => (
+                            <div key={i} className="border border-[var(--os-border)] rounded-xl p-4 bg-[var(--os-bg)]/30 space-y-3">
+                                <Skeleton className="h-[44px] w-[50%] rounded-xl" />
+                                <Skeleton className="h-[66px] w-[90%] rounded-xl" />
+                            </div>
+                        ))}
+                    </div>
+                </section>
+
+                <div className="pt-2">
+                    <Skeleton className="h-[48px] w-40 rounded-xl" />
+                </div>
+            </div>
         </div>
     );
 }

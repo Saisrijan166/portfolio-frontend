@@ -10,6 +10,8 @@ import { EmailComposer } from "@/components/system/EmailComposer";
 import { useWindowManager } from "@/lib/windowManager";
 import { getApiErrorMessage, publicPortfolioApi } from "@/lib/api";
 import { getUsername } from "@/lib/username";
+import SkeletonWrapper from "@/components/system/SkeletonWrapper";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 import { ContactDto } from "@/lib/portfolio.types";
 import {
@@ -121,122 +123,135 @@ function ContactApp() {
     }
   }
 
-  if (loading) {
-    return (
-      <div className="flex bg-[var(--os-bg)] text-[var(--os-text)] h-full w-full items-center justify-center p-10 text-[var(--os-text)]/50">
-        Loading contact info...
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="flex bg-[var(--os-bg)] text-[var(--os-text)] h-full w-full items-center justify-center p-10 text-red-400">
-        Error loading contact info
-      </div>
-    );
-  }
-
   return (
-    <div className={`${isMaximized ? " lg:p-4 lg:mt-5" : "lg:p-7 lg:mt-1"} p-6 max-w-3xl space-y-8 mx-auto mt-3 bg-[var(--os-bg)] text-[var(--os-text)]`}>
+    <SkeletonWrapper isLoading={loading} skeleton={<ContactAppSkeleton isMaximized={isMaximized} />}>
+      <div className={`${isMaximized ? " lg:p-4 lg:mt-5" : "lg:p-7 lg:mt-1"} p-6 max-w-3xl space-y-8 mx-auto mt-3 bg-[var(--os-bg)] text-[var(--os-text)]`}>
 
-      {/* Header */}
-      <header className="space-y-1">
-        <h2 className="text-base lg:text-[18px] font-semibold font-semibold tracking-wide opacity-80">
-          {contactContent.header.title}
-        </h2>
+        {/* Header */}
+        <header className="space-y-1">
+          <h2 className="text-base lg:text-[18px] font-semibold font-semibold tracking-wide opacity-80">
+            {contactContent.header.title}
+          </h2>
 
-        <div className="text-xs lg:text-sm text-[var(--os-text)]/60">
-          {contactContent.header.subtitle}
-        </div>
-      </header>
+          <div className="text-xs lg:text-sm text-[var(--os-text)]/60">
+            {contactContent.header.subtitle}
+          </div>
+        </header>
 
-      {/* Tabs */}
-      <div className="relative">
-        <div className="flex gap-4 p-1 border border-[var(--os-border)]/80 rounded-full w-fit text-sm">
+        {/* Tabs */}
+        <div className="relative">
+          <div className="flex gap-4 p-1 border border-[var(--os-border)]/80 rounded-full w-fit text-sm">
 
-          {[
-            { id: "e-mail", label: "E-Mail" },
-            { id: "professional", label: "Professional" },
-            { id: "social", label: "Social" },
-          ].map((tab) => {
-            const isActive = activeTab === tab.id;
+            {[
+              { id: "e-mail", label: "E-Mail" },
+              { id: "professional", label: "Professional" },
+              { id: "social", label: "Social" },
+            ].map((tab) => {
+              const isActive = activeTab === tab.id;
 
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id as TabId)}
-                className="relative px-4 py-2 rounded-lg transition cursor-pointer"
-              >
-                {isActive && (
-                  <motion.div
-                    layoutId="contactTabBackground"
-                    transition={{
-                      type: "spring",
-                      stiffness: 300,
-                      damping: 35,
-                    }}
-                    className="
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id as TabId)}
+                  className="relative px-4 py-2 rounded-lg transition cursor-pointer"
+                >
+                  {isActive && (
+                    <motion.div
+                      layoutId="contactTabBackground"
+                      transition={{
+                        type: "spring",
+                        stiffness: 300,
+                        damping: 35,
+                      }}
+                      className="
                       absolute
                       inset-0
                       bg-[var(--os-hover)]/70
                       border border-[var(--os-border)]/60
                       rounded-full
                     "
-                  />
-                )}
+                    />
+                  )}
 
-                {/* Label */}
-                <span
-                  className={`
+                  {/* Label */}
+                  <span
+                    className={`
                     relative 
                     ${isActive ? "opacity-100" : "opacity-60 hover:opacity-100"}
                   `}
-                >
-                  {tab.label}
-                </span>
-              </button>
-            );
-          })}
+                  >
+                    {tab.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="min-h-[320px]">
+          {activeTab === "e-mail" && contactData?.primaryEmail && (
+            <EmailComposer to={contactData.primaryEmail} />
+          )}
+
+          {activeTab === "professional" && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {contactData?.professionalLinks?.map((item) => (
+                <ConnectionCard
+                  key={item.label}
+                  label={item.label}
+                  url={item.url}
+                />
+              ))}
+            </div>
+          )}
+
+          {activeTab === "social" && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {contactData?.socialLinks?.map((item) => (
+                <ConnectionCard
+                  key={item.label}
+                  label={item.label}
+                  url={item.url}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Actions */}
+        <div className="pt-8">
+          <AppActions
+            actions={contactContent.actions}
+            parentAppId={APP_ID}
+          />
         </div>
       </div>
+    </SkeletonWrapper>
+  );
+}
 
-      <div className="min-h-[320px]">
-        {activeTab === "e-mail" && contactData?.primaryEmail && (
-          <EmailComposer to={contactData.primaryEmail} />
-        )}
+// ─── Contact Public Skeleton ──────────────────────────────────────────────────
+function ContactAppSkeleton({ isMaximized }: { isMaximized: boolean | undefined }) {
+  return (
+    <div className={`${isMaximized ? " lg:p-4 lg:mt-5" : "lg:p-7 lg:mt-1"} p-6 max-w-3xl space-y-8 mx-auto mt-3 bg-[var(--os-bg)] text-[var(--os-text)] pointer-events-none select-none`}>
+      <header className="space-y-2">
+        <Skeleton className="h-6 w-48" />
+        <Skeleton className="h-4 w-72" />
+      </header>
 
-        {activeTab === "professional" && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {contactData?.professionalLinks?.map((item) => (
-              <ConnectionCard
-                key={item.label}
-                label={item.label}
-                url={item.url}
-              />
-            ))}
-          </div>
-        )}
-
-        {activeTab === "social" && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {contactData?.socialLinks?.map((item) => (
-              <ConnectionCard
-                key={item.label}
-                label={item.label}
-                url={item.url}
-              />
-            ))}
-          </div>
-        )}
+      <div className="flex gap-4 p-1 border border-[var(--os-border)]/80 rounded-full w-fit">
+        {[1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-9 w-24 rounded-lg" />
+        ))}
       </div>
 
-      {/* Actions */}
-      <div className="pt-8">
-        <AppActions
-          actions={contactContent.actions}
-          parentAppId={APP_ID}
-        />
+      <div className="min-h-[320px] space-y-4 pt-4">
+        <div className="grid grid-cols-2 gap-4">
+          <Skeleton className="h-10 w-full rounded-xl" />
+          <Skeleton className="h-10 w-full rounded-xl" />
+        </div>
+        <Skeleton className="h-32 w-full rounded-xl" />
+        <Skeleton className="h-12 w-32 rounded-xl" />
       </div>
     </div>
   );

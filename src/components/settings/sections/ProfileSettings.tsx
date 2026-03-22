@@ -9,6 +9,8 @@ import { useProfileStore } from "@/store/useProfileStore";
 import { buildOsProfile } from "@/lib/osProfileAdapter";
 import { getApiErrorMessage, publicProfileApi } from "@/lib/api";
 import { getUsername } from "@/lib/username";
+import SkeletonWrapper from "@/components/system/SkeletonWrapper";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 export default function ProfileSettings() {
   const profile = useProfileStore((state) => state.profile);
@@ -86,83 +88,106 @@ export default function ProfileSettings() {
 
   const { capitalized, initials } = formatNameInfo(identity.name);
 
-  if (loading) {
-    return (
-      <div className="p-6 text-sm text-[var(--os-text)]/60">
-        Loading profile...
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="p-6 text-sm text-red-400">
-        {error}
-      </div>
-    );
-  }
-
   return (
-    <div className="space-y-5 lg:space-y-7 max-w-2xl p-2 mx-1 lg:mx-8">
-      {/* ACCOUNT HEADER */}
-      <div className="flex items-center gap-4">
-        <div className="relative w-18 h-18 rounded-full overflow-hidden border border-[var(--os-border)] bg-orange-500/10 flex items-center justify-center text-2xl font-bold text-orange-500">
-          {initials || "?"}
-        </div>
+    <SkeletonWrapper isLoading={loading} skeleton={<ProfileSettingsSkeleton />}>
+      <div className="space-y-5 lg:space-y-7 max-w-2xl p-2 mx-1 lg:mx-8">
+        {/* ACCOUNT HEADER */}
+        <div className="flex items-center gap-4">
+          <div className="relative w-18 h-18 rounded-full overflow-hidden border border-[var(--os-border)] bg-orange-500/10 flex items-center justify-center text-2xl font-bold text-orange-500">
+            {initials || "?"}
+          </div>
 
-        <div>
-          <div className="text-xl lg:text-2xl font-semibold">{capitalized || identity.name}</div>
-          <div className="text-[12px] lg:text-[13px] opacity-70">
-            {identity.osName} · {identity.accountType}
+          <div>
+            <div className="text-xl lg:text-2xl font-semibold">{capitalized || identity.name}</div>
+            <div className="text-[12px] lg:text-[13px] opacity-70">
+              {identity.osName} · {identity.accountType}
+            </div>
           </div>
         </div>
+
+        {/* OS IDENTITY */}
+        <div className="border border-[var(--os-border)] rounded-xl overflow-hidden">
+          <SettingRow
+            title="Account Type"
+            description={role.title}
+          />
+          <SettingRow
+            title="Role"
+            description={role.description}
+          />
+          <SettingRow
+            title="Control Level"
+            description={role.access}
+          />
+        </div>
+
+        {/* PRESENCE */}
+        <div className="border border-[var(--os-border)] rounded-xl overflow-hidden">
+          <SettingRow
+            title="Based In"
+            description={presence.location}
+          />
+
+          <SettingRow
+            title="Availability"
+            description={presence.availability}
+          />
+        </div>
+
+        {/* LINKS */}
+        <div className="border border-[var(--os-border)] rounded-xl overflow-hidden">
+          {contacts.map((link: any) => {
+            const Icon = link.icon;
+
+            return (
+              <SettingRow
+                key={link.id}
+                title={link.label}
+                description={link.value}
+                control={<Icon size={18} />}
+                clickable
+                onClick={() => window.open(link.href, "_blank")}
+              />
+            );
+          })}
+        </div>
+      </div>
+    </SkeletonWrapper>
+  );
+}
+
+// ─── Profile Settings Skeleton ────────────────────────────────────────────────
+function ProfileSettingsSkeleton() {
+  return (
+    <div className="space-y-5 lg:space-y-7 max-w-2xl p-2 mx-1 lg:mx-8 pointer-events-none select-none">
+      <div className="flex items-center gap-4">
+        <Skeleton className="w-18 h-18 rounded-full" />
+        <div className="space-y-2">
+          <Skeleton className="h-6 w-48" />
+          <Skeleton className="h-4 w-32" />
+        </div>
       </div>
 
-      {/* OS IDENTITY */}
-      <div className="border border-[var(--os-border)] rounded-xl overflow-hidden">
-        <SettingRow
-          title="Account Type"
-          description={role.title}
-        />
-        <SettingRow
-          title="Role"
-          description={role.description}
-        />
-        <SettingRow
-          title="Control Level"
-          description={role.access}
-        />
+      <div className="border border-[var(--os-border)] rounded-xl overflow-hidden divide-y divide-[var(--os-border)]">
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="p-4 flex items-center justify-between">
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-4 w-40" />
+            </div>
+          </div>
+        ))}
       </div>
 
-      {/* PRESENCE */}
-      <div className="border border-[var(--os-border)] rounded-xl overflow-hidden">
-        <SettingRow
-          title="Based In"
-          description={presence.location}
-        />
-
-        <SettingRow
-          title="Availability"
-          description={presence.availability}
-        />
-      </div>
-
-      {/* LINKS */}
-      <div className="border border-[var(--os-border)] rounded-xl overflow-hidden">
-        {contacts.map((link) => {
-          const Icon = link.icon;
-
-          return (
-            <SettingRow
-              key={link.id}
-              title={link.label}
-              description={link.value}
-              control={<Icon size={18} />}
-              clickable
-              onClick={() => window.open(link.href, "_blank")}
-            />
-          );
-        })}
+      <div className="border border-[var(--os-border)] rounded-xl overflow-hidden divide-y divide-[var(--os-border)]">
+        {[1, 2].map((i) => (
+          <div key={i} className="p-4 flex items-center justify-between">
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-4 w-40" />
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );

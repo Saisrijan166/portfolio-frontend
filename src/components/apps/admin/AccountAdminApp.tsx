@@ -23,6 +23,8 @@ import { getUsernameValidationMessage, normalizeUsernameInput } from "@/lib/user
 import { logoutAndRedirect } from "@/lib/session";
 import type { AccountDto, UsernameAvailabilityDto } from "@/lib/portfolio.types";
 import { buildLandingPageUrl, buildPortfolioPageUrl } from "@/lib/publicUrls";
+import SkeletonWrapper from "@/components/system/SkeletonWrapper";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 const inputCls =
   "w-full rounded-xl border border-[var(--os-border)] bg-[var(--os-hover)]/30 px-4 py-2.5 text-sm outline-none transition focus:border-orange-500";
@@ -264,244 +266,273 @@ export default function AccountAdminApp() {
     }
   }
 
-  if (loading) {
-    return (
-      <div className="flex h-full items-center justify-center text-sm italic text-[var(--os-text)]/50">
-        Loading account center . . .
-      </div>
-    );
-  }
-
-  if (!account) {
-    return (
-      <div className="flex h-full items-center justify-center text-sm text-red-400">
-        Account details could not be loaded.
-      </div>
-    );
-  }
-
-  const landingPageUrl = buildLandingPageUrl(account.username);
-  const portfolioUrl = buildPortfolioPageUrl(account.username);
+  const landingPageUrl = account ? buildLandingPageUrl(account.username) : "";
+  const portfolioUrl = account ? buildPortfolioPageUrl(account.username) : "";
 
   return (
-    <div className="h-full overflow-y-auto no-scrollbar px-4 py-8 text-[var(--os-text)] sm:px-6 lg:px-10">
-      <div className="mx-auto max-w-3xl space-y-10">
-        <header>
-          <h1 className="text-xl font-semibold text-[var(--os-text)]/80">
-            {ADMIN_HEADERS.ACCOUNT.title}
-          </h1>
-          <p className="text-sm text-[var(--os-text)]/65">
-            {ADMIN_HEADERS.ACCOUNT.subtitle}
-          </p>
-        </header>
+    <SkeletonWrapper isLoading={loading} skeleton={<AccountAdminSkeleton />}>
+      {account && (
+        <div className="h-full overflow-y-auto no-scrollbar px-4 py-8 text-[var(--os-text)] sm:px-6 lg:px-10">
+          <div className="mx-auto max-w-3xl space-y-10">
+            <header>
+              <h1 className="text-xl font-semibold text-[var(--os-text)]/80">
+                {ADMIN_HEADERS.ACCOUNT.title}
+              </h1>
+              <p className="text-sm text-[var(--os-text)]/65">
+                {ADMIN_HEADERS.ACCOUNT.subtitle}
+              </p>
+            </header>
 
-        <Section title="Identity" icon={<UserRound size={15} />}>
-          <div className="grid gap-5 md:grid-cols-2">
-            <Field label="Email">
-              <ReadOnlyRow icon={<AtSign size={16} />} value={account.email} />
-            </Field>
+            <Section title="Identity" icon={<UserRound size={15} />}>
+              <div className="grid gap-5 md:grid-cols-2">
+                <Field label="Email">
+                  <ReadOnlyRow icon={<AtSign size={16} />} value={account?.email || ""} />
+                </Field>
 
-            <Field label="Role">
-              <ReadOnlyRow icon={<ShieldCheck size={16} />} value={account.role.replace(/^ROLE_/, "")} />
-            </Field>
+                <Field label="Role">
+                  <ReadOnlyRow icon={<ShieldCheck size={16} />} value={account?.role ? account.role.replace(/^ROLE_/, "") : ""} />
+                </Field>
 
-            <Field label="Username" className="md:col-span-2">
-              {!editingUsername ? (
-                <div className="space-y-3">
-                  <ReadOnlyRow icon={<AtSign size={16} />} value={account.username} />
-                  <button
-                    type="button"
-                    onClick={startUsernameEdit}
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[var(--os-border)] px-4 py-2.5 text-sm font-medium bg-[var(--os-text)] text-[var(--os-bg)] transition hover:opacity-85"
-                  >
-                    <UserRound size={15} />
-                    Change Username
-                  </button>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  <input
-                    value={usernameInput}
-                    onChange={(event) => setUsernameInput(event.target.value)}
-                    className={`${inputCls} ${availability.state === "taken" || availability.state === "invalid"
-                      ? "border-red-500/70 ring-1 ring-red-500/40"
-                      : ""
-                      }`}
-                    placeholder="your-username"
-                    autoCapitalize="none"
-                    autoCorrect="off"
-                    spellCheck={false}
-                  />
-
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--os-border)]/70 bg-[var(--os-hover)]/12 px-4 py-3 text-sm">
-                    <div className="flex items-center gap-2">
-                      {availability.state === "checking" && (
-                        <LoaderCircle size={16} className="animate-spin text-orange-400" />
-                      )}
-                      {availability.state === "available" && (
-                        <CheckCircle2 size={16} className="text-emerald-400" />
-                      )}
-                      {(availability.state === "taken" || availability.state === "invalid") && (
-                        <XCircle size={16} className="text-red-400" />
-                      )}
-                      {availability.state === "idle" && (
-                        <AtSign size={16} className="text-[var(--os-text)]/45" />
-                      )}
-                      <span
-                        className={`${availability.state === "taken" || availability.state === "invalid"
-                          ? "text-red-400"
-                          : availability.state === "available"
-                            ? "text-emerald-400"
-                            : "text-[var(--os-text)]/65"
-                          }`}
+                <Field label="Username" className="md:col-span-2">
+                  {!editingUsername ? (
+                    <div className="space-y-3">
+                      <ReadOnlyRow icon={<AtSign size={16} />} value={account?.username || ""} />
+                      <button
+                        type="button"
+                        onClick={startUsernameEdit}
+                        className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[var(--os-border)] px-4 py-2.5 text-sm font-medium bg-[var(--os-text)] text-[var(--os-bg)] transition hover:opacity-85"
                       >
-                        {availability.message}
-                      </span>
+                        <UserRound size={15} />
+                        Change Username
+                      </button>
                     </div>
+                  ) : (
+                    <div className="space-y-3">
+                      <input
+                        value={usernameInput}
+                        onChange={(event) => setUsernameInput(event.target.value)}
+                        className={`${inputCls} ${availability.state === "taken" || availability.state === "invalid"
+                          ? "border-red-500/70 ring-1 ring-red-500/40"
+                          : ""
+                          }`}
+                        placeholder="your-username"
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                        spellCheck={false}
+                      />
 
-                    <span className="rounded-full bg-[var(--os-bg)]/70 px-3 py-1 font-mono text-xs text-[var(--os-text)]/55">
-                      {buildLandingPageUrl(normalizedUsername || account.username)}
-                    </span>
+                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--os-border)]/70 bg-[var(--os-hover)]/12 px-4 py-3 text-sm">
+                        <div className="flex items-center gap-2">
+                          {availability.state === "checking" && (
+                            <LoaderCircle size={16} className="animate-spin text-orange-400" />
+                          )}
+                          {availability.state === "available" && (
+                            <CheckCircle2 size={16} className="text-emerald-400" />
+                          )}
+                          {(availability.state === "taken" || availability.state === "invalid") && (
+                            <XCircle size={16} className="text-red-400" />
+                          )}
+                          {availability.state === "idle" && (
+                            <AtSign size={16} className="text-[var(--os-text)]/45" />
+                          )}
+                          <span
+                            className={`${availability.state === "taken" || availability.state === "invalid"
+                              ? "text-red-400"
+                              : availability.state === "available"
+                                ? "text-emerald-400"
+                                : "text-[var(--os-text)]/65"
+                              }`}
+                          >
+                            {availability.message}
+                          </span>
+                        </div>
+
+                        <span className="rounded-full bg-[var(--os-bg)]/70 px-3 py-1 font-mono text-xs text-[var(--os-text)]/55">
+                          {buildLandingPageUrl(normalizedUsername || account.username)}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap gap-3">
+                        <motion.button
+                          whileTap={{ scale: 0.98 }}
+                          onClick={handleUsernameSave}
+                          disabled={!usernameChanged || savingUsername || availability.state === "checking"}
+                          className="flex cursor-pointer items-center gap-2 rounded-xl bg-[var(--os-text)] px-5 py-2.5 font-medium text-[var(--os-bg)] transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          <Save size={16} />
+                          {savingUsername ? "Saving..." : "Save Username"}
+                        </motion.button>
+
+                        <button
+                          type="button"
+                          onClick={cancelUsernameEdit}
+                          className="cursor-pointer rounded-xl border border-[var(--os-border)] bg-[var(--os-hover)]/20 px-5 py-2.5 text-sm font-medium transition hover:bg-[var(--os-hover)]/40"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </Field>
+              </div>
+            </Section>
+
+            <Section title="Username Change Notes" icon={<ShieldCheck size={15} />}>
+              <div className="rounded-3xl border border-amber-500/25 bg-amber-500/8 p-5 text-sm text-[var(--os-text)]/72">
+                <div className="font-semibold uppercase tracking-[0.22em] text-amber-300">Important</div>
+                <div className="mt-3 space-y-2">
+                  <p>
+                    <span className="font-mono">What changes:</span> Your public portfolio link <span className="italic">( https://{process.env.NEXT_PUBLIC_ROOT_DOMAIN}/new-username )</span> and your dashboard sign-in username will both update to the new username.
+                  </p>
+                  <p>
+                    <span className="font-mono">Why checking availability:</span> Each username creates a unique portfolio URL, so we make sure it’s not already taken by another user.
+                  </p>
+                  <p>
+                    <span className="font-mono">What happens after saving new username:</span>
+                  </p>
+                  <p>
+                    You’ll need to sign in using the new username.
+                  </p>
+                  <p>
+                    Your old portfolio link will stop working after changing username. Make sure to update any shared links with your new portfolio URL.
+                  </p>
+                  <p>
+                    <span className="font-mono">Important:</span> Don’t worry, your portfolio content, data, and settings will remain safe and unchanged. You can access your portfolio, dashboard, and all features same as before using your new username.
+                  </p>
+                  <p>
+                    <span className="font-mono">Tip:</span> Choose a username that represents your identity or brand, as it becomes your permanent portfolio address.
+                  </p>
+                </div>
+
+              </div>
+            </Section>
+
+            <Section title="Live Portfolio" icon={<ExternalLink size={15} />}>
+              <div className="rounded-3xl border border-orange-500/25 bg-orange-500/8 p-5">
+                <div className="flex flex-col gap-5">
+                  <div>
+                    <div className="text-sm font-semibold uppercase tracking-[0.24em] text-orange-400/90">
+                      Portfolio URL
+                    </div>
+                    <div className="mt-2 break-all font-mono text-sm text-[var(--os-text)]/80">{landingPageUrl}</div>
+                  </div>
+
+                  <div>
+                    <div className="text-sm font-semibold uppercase tracking-[0.24em] text-[var(--os-text)]/60">
+                      Direct Portfolio URL
+                    </div>
+                    <div className="mt-2 break-all font-mono text-sm text-[var(--os-text)]/80">{portfolioUrl}</div>
                   </div>
 
                   <div className="flex flex-wrap gap-3">
-                    <motion.button
-                      whileTap={{ scale: 0.98 }}
-                      onClick={handleUsernameSave}
-                      disabled={!usernameChanged || savingUsername || availability.state === "checking"}
-                      className="flex cursor-pointer items-center gap-2 rounded-xl bg-[var(--os-text)] px-5 py-2.5 font-medium text-[var(--os-bg)] transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      <Save size={16} />
-                      {savingUsername ? "Saving..." : "Save Username"}
-                    </motion.button>
-
                     <button
                       type="button"
-                      onClick={cancelUsernameEdit}
-                      className="cursor-pointer rounded-xl border border-[var(--os-border)] bg-[var(--os-hover)]/20 px-5 py-2.5 text-sm font-medium transition hover:bg-[var(--os-hover)]/40"
+                      onClick={() => window.open(landingPageUrl, "_blank", "noopener,noreferrer")}
+                      className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-orange-500/40 bg-orange-500 px-4 py-2 text-sm font-semibold text-black transition hover:bg-orange-400"
                     >
-                      Cancel
+                      <ExternalLink size={15} />
+                      Open Landing Page
                     </button>
                   </div>
                 </div>
-              )}
-            </Field>
-          </div>
-        </Section>
+              </div>
+            </Section>
 
-        <Section title="Username Change Notes" icon={<ShieldCheck size={15} />}>
-          <div className="rounded-3xl border border-amber-500/25 bg-amber-500/8 p-5 text-sm text-[var(--os-text)]/72">
-            <div className="font-semibold uppercase tracking-[0.22em] text-amber-300">Important</div>
-            <div className="mt-3 space-y-2">
-              <p>
-                <span className="font-mono">What changes:</span> Your public portfolio link <span className="italic">( https://{process.env.NEXT_PUBLIC_ROOT_DOMAIN}/new-username )</span> and your dashboard sign-in username will both update to the new username.
-              </p>
-              <p>
-                <span className="font-mono">Why checking availability:</span> Each username creates a unique portfolio URL, so we make sure it’s not already taken by another user.
-              </p>
-              <p>
-                <span className="font-mono">What happens after saving new username:</span> 
-              </p>
-              <p>
-                You’ll need to sign in using the new username.
-              </p>
-              <p>
-                Your old portfolio link will stop working after changing username. Make sure to update any shared links with your new portfolio URL.
-              </p>
-              <p>
-                <span className="font-mono">Important:</span> Don’t worry, your portfolio content, data, and settings will remain safe and unchanged. You can access your portfolio, dashboard, and all features same as before using your new username.
-              </p>
-              <p>
-                <span className="font-mono">Tip:</span> Choose a username that represents your identity or brand, as it becomes your permanent portfolio address.
-              </p>
-            </div>
+            <Section title="Password Reset" icon={<KeyRound size={15} />}>
+              <div className="grid gap-5 md:grid-cols-2">
+                <Field label="New Password">
+                  <input
+                    type="password"
+                    value={newPassword}
+                    onChange={(event) => setNewPassword(event.target.value)}
+                    className={inputCls}
+                    placeholder="New password"
+                  />
+                </Field>
 
-          </div>
-        </Section>
+                <Field label="Confirm New Password">
+                  <input
+                    type="password"
+                    value={confirmPassword}
+                    onChange={(event) => setConfirmPassword(event.target.value)}
+                    className={inputCls}
+                    placeholder="Confirm new password"
+                  />
+                </Field>
+              </div>
 
-        <Section title="Live Portfolio" icon={<ExternalLink size={15} />}>
-          <div className="rounded-3xl border border-orange-500/25 bg-orange-500/8 p-5">
-            <div className="flex flex-col gap-5">
+              <div className="rounded-2xl border border-[var(--os-border)]/70 bg-[var(--os-hover)]/12 px-4 py-3 text-sm text-[var(--os-text)]/65">
+                Choose a strong password you can remember. After saving, your new password is used the next time you sign in.
+              </div>
+
+              <motion.button
+                whileTap={{ scale: 0.98 }}
+                onClick={handlePasswordSave}
+                disabled={savingPassword}
+                className="flex cursor-pointer items-center gap-2 rounded-xl bg-[var(--os-text)] px-5 py-2.5 font-medium text-[var(--os-bg)] transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <KeyRound size={16} />
+                {savingPassword ? "Updating..." : "Update Password"}
+              </motion.button>
+            </Section>
+
+            <div className="rounded-2xl border border-[var(--os-border)]/60 bg-[var(--os-hover)]/10 px-4 py-4 text-base text-[var(--os-text)]/60">
               <div>
-                <div className="text-sm font-semibold uppercase tracking-[0.24em] text-orange-400/90">
-                  Portfolio URL
-                </div>
-                <div className="mt-2 break-all font-mono text-sm text-[var(--os-text)]/80">{landingPageUrl}</div>
+                Signed in as <span className="font-medium text-[var(--os-text)]">{authUser?.username ?? account?.username}</span>
               </div>
-
-              <div>
-                <div className="text-sm font-semibold uppercase tracking-[0.24em] text-[var(--os-text)]/60">
-                  Direct Portfolio URL
-                </div>
-                <div className="mt-2 break-all font-mono text-sm text-[var(--os-text)]/80">{portfolioUrl}</div>
-              </div>
-
-              <div className="flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  onClick={() => window.open(landingPageUrl, "_blank", "noopener,noreferrer")}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-orange-500/40 bg-orange-500 px-4 py-2 text-sm font-semibold text-black transition hover:bg-orange-400"
-                >
-                  <ExternalLink size={15} />
-                  Open Landing Page
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={loggingOut}
+                className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-full border border-red-500 bg-red-500 px-8 py-2 text-lg font-semibold text-[var(--os-bg)] transition hover:bg-red-500/80 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <LogOut size={20} />
+                {loggingOut ? "Logging Out..." : "Logout"}
+              </button>
             </div>
           </div>
-        </Section>
-
-        <Section title="Password Reset" icon={<KeyRound size={15} />}>
-          <div className="grid gap-5 md:grid-cols-2">
-            <Field label="New Password">
-              <input
-                type="password"
-                value={newPassword}
-                onChange={(event) => setNewPassword(event.target.value)}
-                className={inputCls}
-                placeholder="New password"
-              />
-            </Field>
-
-            <Field label="Confirm New Password">
-              <input
-                type="password"
-                value={confirmPassword}
-                onChange={(event) => setConfirmPassword(event.target.value)}
-                className={inputCls}
-                placeholder="Confirm new password"
-              />
-            </Field>
-          </div>
-
-          <div className="rounded-2xl border border-[var(--os-border)]/70 bg-[var(--os-hover)]/12 px-4 py-3 text-sm text-[var(--os-text)]/65">
-            Choose a strong password you can remember. After saving, your new password is used the next time you sign in.
-          </div>
-
-          <motion.button
-            whileTap={{ scale: 0.98 }}
-            onClick={handlePasswordSave}
-            disabled={savingPassword}
-            className="flex cursor-pointer items-center gap-2 rounded-xl bg-[var(--os-text)] px-5 py-2.5 font-medium text-[var(--os-bg)] transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <KeyRound size={16} />
-            {savingPassword ? "Updating..." : "Update Password"}
-          </motion.button>
-        </Section>
-
-        <div className="rounded-2xl border border-[var(--os-border)]/60 bg-[var(--os-hover)]/10 px-4 py-4 text-base text-[var(--os-text)]/60">
-          <div>
-            Signed in as <span className="font-medium text-[var(--os-text)]">{authUser?.username ?? account.username}</span>
-          </div>
-          <button
-            type="button"
-            onClick={handleLogout}
-            disabled={loggingOut}
-            className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-full border border-red-500 bg-red-500 px-8 py-2 text-lg font-semibold text-[var(--os-bg)] transition hover:bg-red-500/80 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <LogOut size={20} />
-            {loggingOut ? "Logging Out..." : "Logout"}
-          </button>
         </div>
+      )}
+    </SkeletonWrapper>
+  );
+}
+
+// ─── Account Skeleton ──────────────────────────────────────────────────────────
+function AccountAdminSkeleton() {
+  return (
+    <div className="h-full overflow-y-auto no-scrollbar px-4 py-8 text-[var(--os-text)] sm:px-6 lg:px-10 pointer-events-none select-none">
+      <div className="mx-auto max-w-3xl space-y-10">
+        <header className="space-y-2">
+          <Skeleton className="h-7 w-48" />
+          <Skeleton className="h-5 w-72" />
+        </header>
+
+        <section className="space-y-4">
+          <Skeleton className="h-4 w-24" />
+          <div className="grid gap-5 md:grid-cols-2">
+            {[1, 2].map((i) => (
+              <div key={i} className="space-y-2">
+                <Skeleton className="h-4 w-20" />
+                <Skeleton className="h-[58px] w-full rounded-xl" />
+              </div>
+            ))}
+            <div className="md:col-span-2 space-y-2">
+              <Skeleton className="h-4 w-20" />
+              <Skeleton className="h-[58px] w-full rounded-xl" />
+              <Skeleton className="h-[44px] w-40 rounded-xl" />
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-4">
+          <Skeleton className="h-4 w-48" />
+          <Skeleton className="h-[180px] w-full rounded-3xl" />
+        </section>
+
+        <section className="space-y-4">
+          <Skeleton className="h-4 w-32" />
+          <Skeleton className="h-[140px] w-full rounded-3xl" />
+        </section>
       </div>
     </div>
   );

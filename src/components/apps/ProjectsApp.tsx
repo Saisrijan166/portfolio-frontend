@@ -14,6 +14,8 @@ import { showFirstTimeTip } from "@/lib/notifyHelpers";
 import { getApiErrorMessage, publicPortfolioApi } from "@/lib/api";
 import { getUsername } from "@/lib/username";
 import { ProjectDto } from "@/lib/portfolio.types";
+import SkeletonWrapper from "@/components/system/SkeletonWrapper";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 
 export default function ProjectsApp() {
@@ -84,99 +86,148 @@ export default function ProjectsApp() {
     }
   }
 
-  if (loading) {
-    return (
-      <div className="flex bg-[var(--os-bg)] text-[var(--os-text)] h-full items-center justify-center p-10 text-[var(--os-text)]/50">
-        Loading projects...
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="flex bg-[var(--os-bg)] text-[var(--os-text)] h-full items-center justify-center p-10 text-red-400">
-        Error loading projects
-      </div>
-    );
-  }
-
   const projects = data.filter((p) => !p.research);
   const research = data.filter((p) => p.research);
 
   return (
-    <div className="flex flex-col h-full w-full bg-[var(--os-bg)] text-[var(--os-text)]">
-      {/* Menu */}
+    <SkeletonWrapper isLoading={loading} skeleton={<ProjectsAppSkeleton isMobile={isMobile} />}>
+      <div className="flex flex-col h-full w-full bg-[var(--os-bg)] text-[var(--os-text)]">
+        {/* Menu */}
+        {isMobile && (
+          <button
+            onClick={() => setSidebarOpen(true)}
+            className="flex items-center gap-2 px-3 py-2 hover:bg-[var(--os-hover)]/60 transition rounded"
+          >
+            <Menu size={20} />
+            <span className="text-[14px]">Projects</span>
+          </button>
+        )}
+
+        <BreadcrumbNav
+          selected={selected}
+          onHome={() => setSelected(null)}
+        />
+
+        <div className="flex flex-1 overflow-hidden relative">
+
+          {/* Desktop Sidebar */}
+          {!isMobile && (
+            <div className="w-64">
+              <ProjectSidebar
+                projects={projects}
+                research={research}
+                selectedId={selected?.item.id ?? null}
+                onSelect={(item, section) =>
+                  setSelected({ section, item })
+                }
+              />
+            </div>
+          )}
+
+          {/* Mobile Drawer */}
+          <AnimatePresence>
+            {isMobile && sidebarOpen && (
+              <>
+                {/* Overlay */}
+                <motion.div
+                  className="absolute inset-0 bg-black/30 z-1"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  onClick={() => setSidebarOpen(false)}
+                />
+
+                <motion.div
+                  className="absolute left-0 top-0 bottom-0 w-64 bg-[var(--os-bg)] z-1"
+                  initial={{ x: -280 }}
+                  animate={{ x: 0 }}
+                  exit={{ x: -280 }}
+                  transition={{ type: "tween", duration: 0.2 }}
+                >
+                  <ProjectSidebar
+                    projects={projects}
+                    research={research}
+                    selectedId={selected?.item.id ?? null}
+                    onSelect={(item, section) => {
+                      setSelected({ section, item });
+                      setSidebarOpen(false);
+                    }}
+                  />
+                </motion.div>
+              </>
+            )}
+          </AnimatePresence>
+
+
+          {/* Detail Panel */}
+          <div className="flex-1 overflow-hidden">
+            <ProjectDetailPanel item={selected?.item ?? null} />
+          </div>
+
+        </div>
+      </div>
+    </SkeletonWrapper>
+  );
+}
+
+// ─── Projects Public Skeleton ────────────────────────────────────────────────
+function ProjectsAppSkeleton({ isMobile }: { isMobile: boolean }) {
+  return (
+    <div className="flex flex-col h-full w-full bg-[var(--os-bg)] text-[var(--os-text)] pointer-events-none select-none">
       {isMobile && (
-        <button
-          onClick={() => setSidebarOpen(true)}
-          className="flex items-center gap-2 px-3 py-2 hover:bg-[var(--os-hover)]/60 transition rounded"
-        >
-          <Menu size={20} />
-          <span className="text-[14px]">Projects</span>
-        </button>
+        <div className="flex items-center gap-2 px-3 py-2 border-b border-[var(--os-border)]">
+          <Skeleton className="h-5 w-5 rounded-full" />
+          <Skeleton className="h-4 w-20" />
+        </div>
       )}
 
-      <BreadcrumbNav
-        selected={selected}
-        onHome={() => setSelected(null)}
-      />
+      <div className="px-4 py-3 border-b border-[var(--os-border)]">
+        <Skeleton className="h-4 w-32" />
+      </div>
 
       <div className="flex flex-1 overflow-hidden relative">
-
-        {/* Desktop Sidebar */}
         {!isMobile && (
-          <div className="w-64">
-            <ProjectSidebar
-              projects={projects}
-              research={research}
-              selectedId={selected?.item.id ?? null}
-              onSelect={(item, section) =>
-                setSelected({ section, item })
-              }
-            />
+          <div className="w-64 border-r border-[var(--os-border)] p-4 space-y-6">
+            <div className="space-y-3">
+              <Skeleton className="h-4 w-20" />
+              <div className="space-y-2">
+                {[1, 2, 3].map((i) => (
+                  <Skeleton key={i} className="h-8 w-full rounded-md" />
+                ))}
+              </div>
+            </div>
+            <div className="space-y-3">
+              <Skeleton className="h-4 w-20" />
+              <div className="space-y-2">
+                {[1, 2].map((i) => (
+                  <Skeleton key={i} className="h-8 w-full rounded-md" />
+                ))}
+              </div>
+            </div>
           </div>
         )}
 
-        {/* Mobile Drawer */}
-        <AnimatePresence>
-          {isMobile && sidebarOpen && (
-            <>
-              {/* Overlay */}
-              <motion.div
-                className="absolute inset-0 bg-black/30 z-1"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                onClick={() => setSidebarOpen(false)}
-              />
+        <div className="flex-1 p-6 lg:p-10 space-y-8 overflow-hidden">
+          <div className="space-y-4">
+            <Skeleton className="h-10 w-3/4 max-w-md rounded-xl" />
+            <div className="flex gap-2">
+              {[1, 2, 3].map((i) => (
+                <Skeleton key={i} className="h-6 w-16 rounded-full" />
+              ))}
+            </div>
+          </div>
 
-              <motion.div
-                className="absolute left-0 top-0 bottom-0 w-64 bg-[var(--os-bg)] z-1"
-                initial={{ x: -280 }}
-                animate={{ x: 0 }}
-                exit={{ x: -280 }}
-                transition={{ type: "tween", duration: 0.2 }}
-              >
-                <ProjectSidebar
-                  projects={projects}
-                  research={research}
-                  selectedId={selected?.item.id ?? null}
-                  onSelect={(item, section) => {
-                    setSelected({ section, item });
-                    setSidebarOpen(false);
-                  }}
-                />
-              </motion.div>
-            </>
-          )}
-        </AnimatePresence>
+          <div className="space-y-3">
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-3/4" />
+          </div>
 
-
-        {/* Detail Panel */}
-        <div className="flex-1 overflow-hidden">
-          <ProjectDetailPanel item={selected?.item ?? null} />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Skeleton className="h-[200px] w-full rounded-2xl" />
+            <Skeleton className="h-[200px] w-full rounded-2xl" />
+          </div>
         </div>
-
       </div>
     </div>
   );

@@ -29,6 +29,8 @@ import { useWindowManager } from "@/lib/windowManager";
 import { useDocumentViewerStore } from "@/store/useDocumentViewerStore";
 import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
 import { usePortfolio } from "@/context/PortfolioContext";
+import SkeletonWrapper from "@/components/system/SkeletonWrapper";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 // ─── Shared input style ────────────────────────────────────────────────────────
 const inputCls =
@@ -128,179 +130,173 @@ export default function ResumeAdminApp() {
         open("documentViewer");
     }
 
-    if (loading) {
-        return (
-            <div className="flex h-full items-center justify-center text-[var(--os-text)]/50 text-sm italic">
-                Loading resume info . . .
-            </div>
-        );
-    }
-
     const hasUrl = !!resumeUrl.trim();
     const filename = hasUrl
         ? (resumeUrl.split("/").pop()?.split("?")[0] || "resume.pdf")
         : "";
 
     return (
-        <div className="h-full overflow-y-auto no-scrollbar px-4 sm:px-6 lg:px-10 py-8 text-[var(--os-text)]">
-            <div className="max-w-2xl mx-auto space-y-10">
+        <SkeletonWrapper isLoading={loading} skeleton={<ResumeAdminSkeleton />}>
+            <div className="h-full overflow-y-auto no-scrollbar px-4 sm:px-6 lg:px-10 py-8 text-[var(--os-text)]">
+                <div className="max-w-2xl mx-auto space-y-10">
 
-                {/* ── Header ──────────────────────────────────────────────── */}
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <header>
-                        <h1 className="text-xl font-semibold text-[var(--os-text)]/80">
-                            {ADMIN_HEADERS.RESUME.title}
-                        </h1>
-                        <p className="text-sm text-[var(--os-text)]/65">
-                            {ADMIN_HEADERS.RESUME.subtitle}
-                        </p>
-                    </header>
+                    {/* ── Header ──────────────────────────────────────────────── */}
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <header>
+                            <h1 className="text-xl font-semibold text-[var(--os-text)]/80">
+                                {ADMIN_HEADERS.RESUME.title}
+                            </h1>
+                            <p className="text-sm text-[var(--os-text)]/65">
+                                {ADMIN_HEADERS.RESUME.subtitle}
+                            </p>
+                        </header>
 
-                    <motion.button
-                        data-tooltip="ADMIN_RESUME_SAVE"
-                        whileTap={{ scale: 0.95 }}
-                        onClick={handleSave}
-                        disabled={saving}
-                        className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] font-medium hover:opacity-85 cursor-pointer disabled:opacity-50 shrink-0 self-start sm:self-auto"
-                    >
-                        <Save size={16} />
-                        {saving ? "Saving..." : "Save Changes"}
-                    </motion.button>
-                </div>
-
-                {/* ── Current file preview card ────────────────────────────── */}
-                <section className="space-y-3">
-                    <SectionLabel label="Resume Document" />
-
-                    <div className={`rounded-2xl border-2 border-dashed p-6 transition-colors
-                        ${hasUrl
-                            ? "border-[var(--os-border)] bg-[var(--os-hover)]/10"
-                            : "border-[var(--os-border)]/40 bg-[var(--os-hover)]/5"
-                        }`}
-                    >
-                        {hasUrl ? (
-                            /* ── File loaded state ────────────────────────── */
-                            <div className="flex items-center gap-4">
-                                <div className="w-12 h-12 rounded-xl bg-orange-500/15 text-orange-400 flex items-center justify-center shrink-0">
-                                    <FileText size={24} />
-                                </div>
-
-                                <div className="flex-1 min-w-0 space-y-0.5">
-                                    <p className="text-sm font-medium truncate">{filename}</p>
-                                    <p className="text-xs opacity-40 truncate">{resumeUrl}</p>
-                                    {lastSaved && (
-                                        <p className="text-[11px] opacity-40">
-                                            Last saved: {formatSavedDate(lastSaved)}
-                                        </p>
-                                    )}
-                                </div>
-
-                                <div className="flex items-center gap-1 shrink-0">
-                                    {/* Preview in document viewer */}
-                                    <button
-                                        data-tooltip="ADMIN_RESUME_PREVIEW"
-                                        onClick={handlePreview}
-                                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--os-border)] text-xs hover:bg-[var(--os-hover)]/40 transition cursor-pointer"
-                                    >
-                                        <Eye size={13} /> Preview
-                                    </button>
-
-                                    {/* Clear URL */}
-                                    <button
-                                        data-tooltip="ADMIN_RESUME_DELETE"
-                                        onClick={() => setResumeUrl("")}
-                                        className="p-2 rounded-lg hover:bg-red-500/15 text-red-400 cursor-pointer transition"
-                                    >
-                                        <Trash2 size={15} />
-                                    </button>
-                                </div>
-                            </div>
-                        ) : (
-                            /* ── Empty state ──────────────────────────────── */
-                            <div className="flex flex-col items-center justify-center py-6 gap-3">
-                                <Upload size={36} className="opacity-20" />
-                                <p className="text-sm opacity-50">No resume URL specified yet.</p>
-                            </div>
-                        )}
-                    </div>
-                </section>
-
-                {/* ── URL input ────────────────────────────────────────────── */}
-                <section className="space-y-3">
-                    <SectionLabel label="Resume URL" />
-
-                    <div className="space-y-2">
-                        <label className={`text-sm font-medium uppercase tracking-wider flex items-center gap-1.5 transition-colors
-                            ${errorFields.has("resumeUrl") ? "text-red-400 opacity-100" : "opacity-70"}`}
+                        <motion.button
+                            data-tooltip="ADMIN_RESUME_SAVE"
+                            whileTap={{ scale: 0.95 }}
+                            onClick={handleSave}
+                            disabled={saving}
+                            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] font-medium hover:opacity-85 cursor-pointer disabled:opacity-50 shrink-0 self-start sm:self-auto"
                         >
-                            URL / Path
-                            <span className={`opacity-100 ${errorFields.has("resumeUrl") ? "text-red-500" : "text-red-600"}`}>*</span>
-                        </label>
-
-                        <input
-                            data-tooltip="ADMIN_RESUME_URL"
-                            type="url"
-                            value={resumeUrl}
-                            onChange={(e) => {
-                                setResumeUrl(e.target.value);
-                                if (errorFields.has("resumeUrl")) {
-                                    setErrorFields((prev) => {
-                                        const next = new Set(prev);
-                                        next.delete("resumeUrl");
-                                        return next;
-                                    });
-                                }
-                            }}
-                            maxLength={ADMIN_LIMITS.shared.url}
-                            placeholder="https://... or /documents/resume.pdf"
-                            className={`${inputCls} ${errorFields.has("resumeUrl")
-                                ? "ring-1 ring-red-500/50 border-red-500/70"
-                                : ""}`}
-                        />
-                        <AdminCharacterCount value={resumeUrl} max={ADMIN_LIMITS.shared.url} />
-
-                        <p className="text-[12px] opacity-40 -mt-2">
-                            Paste a direct URL to your PDF. This will be shown in the Resume viewer app.
-                        </p>
+                            <Save size={16} />
+                            {saving ? "Saving..." : "Save Changes"}
+                        </motion.button>
                     </div>
 
-                    {/* Upload hint row */}
-                    <div className="flex items-center gap-3">
-                        {/* <button
+                    {/* ── Current file preview card ────────────────────────────── */}
+                    <section className="space-y-3">
+                        <SectionLabel label="Resume Document" />
+
+                        <div className={`rounded-2xl border-2 border-dashed p-6 transition-colors
+                        ${hasUrl
+                                ? "border-[var(--os-border)] bg-[var(--os-hover)]/10"
+                                : "border-[var(--os-border)]/40 bg-[var(--os-hover)]/5"
+                            }`}
+                        >
+                            {hasUrl ? (
+                                /* ── File loaded state ────────────────────────── */
+                                <div className="flex items-center gap-4">
+                                    <div className="w-12 h-12 rounded-xl bg-orange-500/15 text-orange-400 flex items-center justify-center shrink-0">
+                                        <FileText size={24} />
+                                    </div>
+
+                                    <div className="flex-1 min-w-0 space-y-0.5">
+                                        <p className="text-sm font-medium truncate">{filename}</p>
+                                        <p className="text-xs opacity-40 truncate">{resumeUrl}</p>
+                                        {lastSaved && (
+                                            <p className="text-[11px] opacity-40">
+                                                Last saved: {formatSavedDate(lastSaved)}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    <div className="flex items-center gap-1 shrink-0">
+                                        {/* Preview in document viewer */}
+                                        <button
+                                            data-tooltip="ADMIN_RESUME_PREVIEW"
+                                            onClick={handlePreview}
+                                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--os-border)] text-xs hover:bg-[var(--os-hover)]/40 transition cursor-pointer"
+                                        >
+                                            <Eye size={13} /> Preview
+                                        </button>
+
+                                        {/* Clear URL */}
+                                        <button
+                                            data-tooltip="ADMIN_RESUME_DELETE"
+                                            onClick={() => setResumeUrl("")}
+                                            className="p-2 rounded-lg hover:bg-red-500/15 text-red-400 cursor-pointer transition"
+                                        >
+                                            <Trash2 size={15} />
+                                        </button>
+                                    </div>
+                                </div>
+                            ) : (
+                                /* ── Empty state ──────────────────────────────── */
+                                <div className="flex flex-col items-center justify-center py-6 gap-3">
+                                    <Upload size={36} className="opacity-20" />
+                                    <p className="text-sm opacity-50">No resume URL specified yet.</p>
+                                </div>
+                            )}
+                        </div>
+                    </section>
+
+                    {/* ── URL input ────────────────────────────────────────────── */}
+                    <section className="space-y-3">
+                        <SectionLabel label="Resume URL" />
+
+                        <div className="space-y-2">
+                            <label className={`text-sm font-medium uppercase tracking-wider flex items-center gap-1.5 transition-colors
+                            ${errorFields.has("resumeUrl") ? "text-red-400 opacity-100" : "opacity-70"}`}
+                            >
+                                URL / Path
+                                <span className={`opacity-100 ${errorFields.has("resumeUrl") ? "text-red-500" : "text-red-600"}`}>*</span>
+                            </label>
+
+                            <input
+                                data-tooltip="ADMIN_RESUME_URL"
+                                type="url"
+                                value={resumeUrl}
+                                onChange={(e) => {
+                                    setResumeUrl(e.target.value);
+                                    if (errorFields.has("resumeUrl")) {
+                                        setErrorFields((prev) => {
+                                            const next = new Set(prev);
+                                            next.delete("resumeUrl");
+                                            return next;
+                                        });
+                                    }
+                                }}
+                                maxLength={ADMIN_LIMITS.shared.url}
+                                placeholder="https://... or /documents/resume.pdf"
+                                className={`${inputCls} ${errorFields.has("resumeUrl")
+                                    ? "ring-1 ring-red-500/50 border-red-500/70"
+                                    : ""}`}
+                            />
+                            <AdminCharacterCount value={resumeUrl} max={ADMIN_LIMITS.shared.url} />
+
+                            <p className="text-[12px] opacity-40 -mt-2">
+                                Paste a direct URL to your PDF. This will be shown in the Resume viewer app.
+                            </p>
+                        </div>
+
+                        {/* Upload hint row */}
+                        <div className="flex items-center gap-3">
+                            {/* <button
                             data-tooltip="ADMIN_RESUME_UPLOAD"
                             className="flex items-center gap-1.5 px-4 py-2 border border-[var(--os-border)] rounded-full text-xs font-medium hover:bg-[var(--os-hover)]/40 transition cursor-pointer opacity-70 hover:opacity-100"
                         >
                             <Upload size={12} /> Upload PDF
                         </button> */}
-                        <p className="text-[11px] opacity-35 italic -mt-2">
-                            Max 5 MB · PDF only
-                        </p>
-                    </div>
-                </section>
+                            <p className="text-[11px] opacity-35 italic -mt-2">
+                                Max 5 MB · PDF only
+                            </p>
+                        </div>
+                    </section>
 
-                {/* ── Last saved info row ───────────────────────────────────── */}
-                {lastSaved && (
-                    <div className="flex items-center gap-2 text-xs opacity-40">
-                        <Info size={12} />
-                        Last saved on {formatSavedDate(lastSaved)}
-                    </div>
-                )}
+                    {/* ── Last saved info row ───────────────────────────────────── */}
+                    {lastSaved && (
+                        <div className="flex items-center gap-2 text-xs opacity-40">
+                            <Info size={12} />
+                            Last saved on {formatSavedDate(lastSaved)}
+                        </div>
+                    )}
 
-                {/* ── Public visibility note ────────────────────────────────── */}
-                <div className="flex items-start gap-3 rounded-xl border border-blue-500/20 bg-blue-500/10 p-4 text-xs text-blue-400">
-                    <Info size={14} className="mt-0.5 shrink-0" />
-                    <div className="space-y-0.5">
-                        <p className="font-semibold uppercase tracking-tight mb-1">Public Visibility</p>
-                        <p className="leading-relaxed opacity-80">
-                            Your resume is accessible to any visitor. Ensure it does not contain
-                            sensitive personal information like your private home address or personal
-                            phone number unless you intend to share it.
-                        </p>
+                    {/* ── Public visibility note ────────────────────────────────── */}
+                    <div className="flex items-start gap-3 rounded-xl border border-blue-500/20 bg-blue-500/10 p-4 text-xs text-blue-400">
+                        <Info size={14} className="mt-0.5 shrink-0" />
+                        <div className="space-y-0.5">
+                            <p className="font-semibold uppercase tracking-tight mb-1">Public Visibility</p>
+                            <p className="leading-relaxed opacity-80">
+                                Your resume is accessible to any visitor. Ensure it does not contain
+                                sensitive personal information like your private home address or personal
+                                phone number unless you intend to share it.
+                            </p>
+                        </div>
                     </div>
+
                 </div>
-
             </div>
-        </div>
+        </SkeletonWrapper>
     );
 }
 
@@ -310,5 +306,44 @@ function SectionLabel({ label }: { label: string }) {
         <h3 className="text-sm font-medium uppercase tracking-wider opacity-60">
             {label}
         </h3>
+    );
+}
+
+// ─── Resume Skeleton ───────────────────────────────────────────────────────────
+function ResumeAdminSkeleton() {
+    return (
+        <div className="h-full overflow-y-auto no-scrollbar px-4 sm:px-6 lg:px-10 py-8 text-[var(--os-text)] pointer-events-none select-none">
+            <div className="max-w-2xl mx-auto space-y-10">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <header className="space-y-2">
+                        <Skeleton className="h-7 w-48" />
+                        <Skeleton className="h-5 w-72" />
+                    </header>
+                    <Skeleton className="h-[44px] w-36 rounded-xl" />
+                </div>
+
+                <section className="space-y-3">
+                    <Skeleton className="h-4 w-32" />
+                    <div className="rounded-2xl border-2 border-dashed border-[var(--os-border)]/40 bg-[var(--os-hover)]/5 p-6 space-y-4">
+                        <div className="flex items-center gap-4">
+                            <Skeleton className="w-12 h-12 rounded-xl shrink-0" />
+                            <div className="space-y-2 flex-1">
+                                <Skeleton className="h-4 w-2/3" />
+                                <Skeleton className="h-3 w-1/3" />
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section className="space-y-3">
+                    <Skeleton className="h-4 w-32" />
+                    <div className="space-y-2">
+                        <Skeleton className="h-4 w-24" />
+                        <Skeleton className="h-[46px] w-full" />
+                        <Skeleton className="h-3 w-1/2 mt-2" />
+                    </div>
+                </section>
+            </div>
+        </div>
     );
 }

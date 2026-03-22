@@ -74,6 +74,7 @@ function OptionSection({
         />
         <button
           type="button"
+          data-tooltip="ADMIN_WIDGETS_ADD_CUSTOM"
           onClick={() => {
             const next = draft.trim();
             if (!next) return;
@@ -181,6 +182,7 @@ export default function WidgetsAdminApp() {
 
             <motion.button
               whileTap={{ scale: 0.98 }}
+              data-tooltip="ADMIN_WIDGETS_SAVE"
               onClick={handleSave}
               disabled={saving}
               className="inline-flex items-center gap-2 rounded-xl bg-[var(--os-text)] px-5 py-2.5 font-medium text-[var(--os-bg)] transition hover:opacity-85 disabled:opacity-50"
@@ -197,6 +199,7 @@ export default function WidgetsAdminApp() {
                 <button
                   key={tab.id}
                   type="button"
+                  data-tooltip={tab.id === "top-right" ? "ADMIN_WIDGETS_TAB_STATUS" : "ADMIN_WIDGETS_TAB_ROTATING"}
                   onClick={() => setActiveTab(tab.id)}
                   className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition ${isActive
                     ? "bg-[var(--os-text)] text-[var(--os-bg)]"

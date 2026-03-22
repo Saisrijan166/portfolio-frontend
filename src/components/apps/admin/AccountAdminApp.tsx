@@ -6,6 +6,7 @@ import {
   AtSign,
   CheckCircle2,
   ExternalLink,
+  Info,
   KeyRound,
   LoaderCircle,
   LogOut,
@@ -58,6 +59,9 @@ export default function AccountAdminApp() {
 
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+
+  const [showConsent, setShowConsent] = useState(false);
+  const [consentChecked, setConsentChecked] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -200,9 +204,13 @@ export default function AccountAdminApp() {
       return;
     }
 
-    if (!latestAvailability.available) {
-      setAvailability(toAvailabilityState(latestAvailability));
-      notify.error("Username already taken. Please choose another.");
+    if (!showConsent) {
+      setShowConsent(true);
+      return;
+    }
+
+    if (!consentChecked) {
+      notify.warning("You must acknowledge the username change consequences first.");
       return;
     }
 
@@ -299,6 +307,7 @@ export default function AccountAdminApp() {
                       <ReadOnlyRow icon={<AtSign size={16} />} value={account?.username || ""} />
                       <button
                         type="button"
+                        data-tooltip="ADMIN_ACCOUNT_CHANGE_USERNAME_BTN"
                         onClick={startUsernameEdit}
                         className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[var(--os-border)] px-4 py-2.5 text-sm font-medium bg-[var(--os-text)] text-[var(--os-bg)] transition hover:opacity-85"
                       >
@@ -355,6 +364,7 @@ export default function AccountAdminApp() {
                       <div className="flex flex-wrap gap-3">
                         <motion.button
                           whileTap={{ scale: 0.98 }}
+                          data-tooltip="ADMIN_ACCOUNT_SAVE_USERNAME"
                           onClick={handleUsernameSave}
                           disabled={!usernameChanged || savingUsername || availability.state === "checking"}
                           className="flex cursor-pointer items-center gap-2 rounded-xl bg-[var(--os-text)] px-5 py-2.5 font-medium text-[var(--os-bg)] transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50"
@@ -365,7 +375,12 @@ export default function AccountAdminApp() {
 
                         <button
                           type="button"
-                          onClick={cancelUsernameEdit}
+                          data-tooltip="ADMIN_ACCOUNT_CANCEL_USERNAME"
+                          onClick={() => {
+                            cancelUsernameEdit();
+                            setShowConsent(false);
+                            setConsentChecked(false);
+                          }}
                           className="cursor-pointer rounded-xl border border-[var(--os-border)] bg-[var(--os-hover)]/20 px-5 py-2.5 text-sm font-medium transition hover:bg-[var(--os-hover)]/40"
                         >
                           Cancel
@@ -378,9 +393,11 @@ export default function AccountAdminApp() {
             </Section>
 
             <Section title="Username Change Notes" icon={<ShieldCheck size={15} />}>
-              <div className="rounded-3xl border border-amber-500/25 bg-amber-500/8 p-5 text-sm text-[var(--os-text)]/72">
-                <div className="font-semibold uppercase tracking-[0.22em] text-amber-300">Important</div>
-                <div className="mt-3 space-y-2">
+              <div className={`rounded-3xl border p-5 text-sm transition-all duration-300 ${showConsent ? "border-orange-500 bg-orange-500/10 ring-2 ring-orange-500/20" : "border-amber-500/25 bg-amber-500/8"}`}>
+                <div className={`font-semibold uppercase tracking-[0.22em] ${showConsent ? "text-orange-400" : "text-amber-300"}`}>
+                  {showConsent ? "Final Consent Required" : "Important"}
+                </div>
+                <div className="mt-3 space-y-2 text-[var(--os-text)]/72">
                   <p>
                     <span className="font-mono">What changes:</span> Your public portfolio link <span className="italic">( https://{process.env.NEXT_PUBLIC_ROOT_DOMAIN}/new-username )</span> and your dashboard sign-in username will both update to the new username.
                   </p>
@@ -399,11 +416,52 @@ export default function AccountAdminApp() {
                   <p>
                     <span className="font-mono">Important:</span> Don’t worry, your portfolio content, data, and settings will remain safe and unchanged. You can access your portfolio, dashboard, and all features same as before using your new username.
                   </p>
-                  <p>
-                    <span className="font-mono">Tip:</span> Choose a username that represents your identity or brand, as it becomes your permanent portfolio address.
-                  </p>
                 </div>
 
+                {showConsent && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    className="mt-6 space-y-4 border-t border-orange-500/20 pt-5"
+                  >
+                    <label className="flex cursor-pointer items-start gap-3">
+                      <div className="relative mt-1">
+                        <input
+                          type="checkbox"
+                          checked={consentChecked}
+                          onChange={(e) => setConsentChecked(e.target.checked)}
+                          className="peer h-4 w-4 cursor-pointer appearance-none rounded border border-orange-500/50 bg-orange-500/10 checked:bg-orange-500"
+                        />
+                        <CheckCircle2
+                          size={12}
+                          className="pointer-events-none absolute left-0.5 top-0.5 text-black opacity-0 peer-checked:opacity-100"
+                        />
+                      </div>
+                      <span className="text-sm font-medium text-[var(--os-text)]/85">
+                        I understood all the points and want to proceed with changing my username.
+                      </span>
+                    </label>
+
+                    <div className="flex gap-3">
+                      <button
+                        onClick={handleUsernameSave}
+                        disabled={!consentChecked || savingUsername}
+                        className="rounded-xl bg-orange-500 px-6 py-2.5 text-sm font-bold text-black transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {savingUsername ? "Processing..." : "Confirm & Proceed"}
+                      </button>
+                      <button
+                        onClick={() => {
+                          setShowConsent(false);
+                          setConsentChecked(false);
+                        }}
+                        className="rounded-xl border border-[var(--os-border)] px-6 py-2.5 text-sm font-medium transition hover:bg-[var(--os-hover)]/40"
+                      >
+                        Go Back
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
               </div>
             </Section>
 
@@ -467,6 +525,7 @@ export default function AccountAdminApp() {
 
               <motion.button
                 whileTap={{ scale: 0.98 }}
+                data-tooltip="ADMIN_ACCOUNT_UPDATE_PASSWORD"
                 onClick={handlePasswordSave}
                 disabled={savingPassword}
                 className="flex cursor-pointer items-center gap-2 rounded-xl bg-[var(--os-text)] px-5 py-2.5 font-medium text-[var(--os-bg)] transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50"
@@ -482,6 +541,7 @@ export default function AccountAdminApp() {
               </div>
               <button
                 type="button"
+                data-tooltip="ADMIN_ACCOUNT_LOGOUT"
                 onClick={handleLogout}
                 disabled={loggingOut}
                 className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-full border border-red-500 bg-red-500 px-8 py-2 text-lg font-semibold text-[var(--os-bg)] transition hover:bg-red-500/80 disabled:cursor-not-allowed disabled:opacity-50"

@@ -275,7 +275,7 @@ export default function ResumeAdminApp() {
 
                     {/* ── Last saved info row ───────────────────────────────────── */}
                     {lastSaved && (
-                        <div className="flex items-center gap-2 text-xs opacity-40">
+                        <div className="flex items-center gap-2 text-xs opacity-40" data-tooltip="WIDGET_LAST_UPDATED">
                             <Info size={12} />
                             Last saved on {formatSavedDate(lastSaved)}
                         </div>

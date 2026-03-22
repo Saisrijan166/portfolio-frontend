@@ -98,6 +98,7 @@ export default function RotatingValuesWidget({
         {mode === "admin" && (
           <button
             type="button"
+            data-tooltip="WIDGET_EDIT"
             onClick={() => {
               setActiveTab("bottom-left");
               openWindow("widgets");

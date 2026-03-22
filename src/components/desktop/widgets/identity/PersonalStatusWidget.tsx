@@ -51,13 +51,14 @@ export default function PersonalStatusWidget() {
         {mode === "admin" && (
           <button
             type="button"
+            data-tooltip="WIDGET_EDIT"
             onClick={() => {
               setActiveTab("top-right");
               openWindow("widgets");
             }}
             className={`absolute top-9 right-0 z-20 flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[12px] font-semibold uppercase tracking-[0.14em] transition ${isLightWP
-                ? "border-emerald-500/25 bg-white/35 text-emerald-700 hover:bg-white/55"
-                : "border-emerald-400/28 bg-black/25 text-emerald-200 hover:bg-black/40"
+              ? "border-emerald-500/25 bg-white/35 text-emerald-700 hover:bg-white/55"
+              : "border-emerald-400/28 bg-black/25 text-emerald-200 hover:bg-black/40"
               }`}
           >
             <PencilLine size={12} />

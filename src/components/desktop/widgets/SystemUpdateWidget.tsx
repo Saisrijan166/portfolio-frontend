@@ -34,7 +34,7 @@ export default function SystemUpdateWidget() {
         ${isLightWP ? ((theme === "light" ? "text-[var(--os-text)]" : "text-[var(--os-text)]")) : (theme === "light" ? "text-[var(--os-bg)]" : "text-[var(--os-text)]")}
       `}
     >
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1" data-tooltip="WIDGET_LAST_UPDATED">
         <Clock3 size={12} className="mt-0.5" />
         <span className="text-xs font-medium">
           Last Updated: {formatted ?? "No updates yet"}

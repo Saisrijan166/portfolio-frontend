@@ -2,7 +2,7 @@
 
 import { HelpItem } from "@/lib/types";
 
-export const HELP_ITEMS: HelpItem[] = [
+export const VIEWER_HELP_ITEMS: HelpItem[] = [
   {
     id: "quick-start",
     title: "Quick Start",
@@ -72,6 +72,45 @@ export const HELP_ITEMS: HelpItem[] = [
         <li>• Enable widgets from Desktop Settings</li>
         <li>• Try different themes for different moods</li>
         <li>• Explore the 3D desktop for hidden details</li>
+      </ul>
+    ),
+  },
+];
+
+export const ADMIN_HELP_ITEMS: HelpItem[] = [
+  {
+    id: "managing-content",
+    title: "Managing Content",
+    content: (
+      <ul className="space-y-2">
+        <li>• Use Admin Apps to create and edit your portfolio data</li>
+        <li>• Changes are saved immediately to the database on commit</li>
+        <li>• Use the "Live Portfolio" button to preview your public view</li>
+        <li>• Drag-and-drop or use the Plus icon to add new entries</li>
+      </ul>
+    ),
+  },
+  {
+    id: "account-security",
+    title: "Account & Security",
+    content: (
+      <ul className="space-y-2">
+        <li>• Update your password regularly from Account Settings</li>
+        <li>• Ensure your "Primary Email" is always up to date</li>
+        <li>• Your connection is secured via encryption</li>
+        <li>• Log out or Shut Down to clear your active session</li>
+      </ul>
+    ),
+  },
+  {
+    id: "shortcuts-tips",
+    title: "Admin Shortcuts",
+    content: (
+      <ul className="space-y-2">
+        <li>• Press **Enter** in tag inputs to quickly add items</li>
+        <li>• Use **Shift + S** to quickly open Settings</li>
+        <li>• Check character counts to stay within system limits</li>
+        <li>• Use the "Copy Link" shortcut to share your portfolio</li>
       </ul>
     ),
   },

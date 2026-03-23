@@ -234,9 +234,15 @@ export default function ProjectsAdminApp() {
             notify.warning(`Tech stack cannot contain more than ${ADMIN_LIMITS.projects.maxTechStack} items.`);
             return;
         }
-        if (!form.techStack.includes(t)) {
+        // Case-insensitive duplicate check
+        const isDuplicate = form.techStack.some(
+            (existing) => existing.toLowerCase() === t.toLowerCase()
+        );
+        if (!isDuplicate) {
             setForm((f) => ({ ...f, techStack: [...f.techStack, t] }));
             setTagInput("");
+        } else {
+            notify.warning(`"${t}" is already in the tech stack.`);
         }
     }
     function removeTag(tag: string) {
@@ -254,9 +260,15 @@ export default function ProjectsAdminApp() {
             notify.warning(`Screenshots cannot contain more than ${ADMIN_LIMITS.projects.maxScreenshots} items.`);
             return;
         }
-        if (!(form.screenshots || []).includes(t)) {
-            setForm((f) => ({ ...f, screenshots: [...(f.screenshots || []), t] }));
+        const currentScreenshots = form.screenshots || [];
+        const isDuplicate = currentScreenshots.some(
+            (existing) => existing.toLowerCase() === t.toLowerCase()
+        );
+        if (!isDuplicate) {
+            setForm((f) => ({ ...f, screenshots: [...currentScreenshots, t] }));
             setScreenshotInput("");
+        } else {
+            notify.warning(`This screenshot is already added.`);
         }
     }
     function removeScreenshot(url: string) {

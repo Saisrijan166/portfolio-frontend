@@ -18,8 +18,6 @@ import {
     collectErrorFields,
     notifyValidationIssue,
     trimValue,
-    validateHttpUrlOrAbsolutePath,
-    validateRequired,
     type ValidationIssue,
 } from "@/lib/adminValidation";
 import { ResumeDto } from "@/lib/portfolio.types";
@@ -31,6 +29,7 @@ import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
 import { usePortfolio } from "@/context/PortfolioContext";
 import SkeletonWrapper from "@/components/system/SkeletonWrapper";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { getResumePreviewDisplayTitle, parseResumeSource, validateResumeSource } from "@/lib/resumeDocument";
 
 // ─── Shared input style ────────────────────────────────────────────────────────
 const inputCls =
@@ -92,9 +91,11 @@ export default function ResumeAdminApp() {
     async function handleSave() {
         const nextResumeUrl = trimValue(resumeUrl);
         const issues: ValidationIssue[] = [];
+        const validation = validateResumeSource(nextResumeUrl, { allowBlob: false });
 
-        validateRequired(issues, "resumeUrl", nextResumeUrl, "Resume URL");
-        validateHttpUrlOrAbsolutePath(issues, "resumeUrl", nextResumeUrl, "Resume URL", true);
+        if (!validation.valid && validation.message) {
+            issues.push({ field: "resumeUrl", message: validation.message });
+        }
 
         if (issues.length > 0) {
             setErrorFields(collectErrorFields(issues));
@@ -107,9 +108,10 @@ export default function ResumeAdminApp() {
         try {
             setSaving(true);
             const payload: ResumeDto = {
-                resumeUrl: nextResumeUrl,
+                resumeUrl: validation.normalized,
             };
             const saved = await adminPortfolioApi.updateResume(payload);
+            setResumeUrl(saved.resumeUrl || validation.normalized);
             setLastSaved(saved.lastUpdated || "");
             await refresh();
             notify.success("Resume updated!");
@@ -122,23 +124,31 @@ export default function ResumeAdminApp() {
 
     // ── Preview in document viewer ─────────────────────────────────────────────
     function handlePreview() {
-        if (!resumeUrl.trim()) {
+        const url = resumeUrl.trim();
+        if (!url) {
             notify.warning("Add a resume URL first.");
             return;
         }
-        openDocument(resumeUrl.trim(), "Resume Preview");
+
+        const validation = validateResumeSource(url);
+        if (!validation.valid) {
+            notify.warning(validation.message || "Resume URL is invalid.");
+            return;
+        }
+
+        openDocument(validation.normalized, getResumePreviewDisplayTitle(validation.normalized));
         open("documentViewer");
     }
 
-    const hasUrl = !!resumeUrl.trim();
-    const filename = hasUrl
-        ? (resumeUrl.split("/").pop()?.split("?")[0] || "resume.pdf")
-        : "";
+    const parsedResume = parseResumeSource(resumeUrl);
+    const hasUrl = !!parsedResume;
+    const filename = parsedResume?.filename || "";
+    const resumeValidation = validateResumeSource(resumeUrl);
 
     return (
         <SkeletonWrapper isLoading={loading} skeleton={<ResumeAdminSkeleton />}>
             <div className="h-full overflow-y-auto no-scrollbar px-4 sm:px-6 lg:px-10 py-8 text-[var(--os-text)]">
-                <div className="max-w-2xl mx-auto space-y-10">
+                <div className="max-w-2xl mx-auto space-y-8">
 
                     {/* ── Header ──────────────────────────────────────────────── */}
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -163,6 +173,14 @@ export default function ResumeAdminApp() {
                         </motion.button>
                     </div>
 
+                    {/* ── Last saved info row ───────────────────────────────────── */}
+                    {lastSaved && (
+                        <div className="flex items-center gap-2 text-sm opacity-70" data-tooltip="RESUME_LAST_UPDATED">
+                            <Info size={15} />
+                            Last saved on {formatSavedDate(lastSaved)}
+                        </div>
+                    )}
+
                     {/* ── Current file preview card ────────────────────────────── */}
                     <section className="space-y-3">
                         <SectionLabel label="Resume Document" />
@@ -183,6 +201,11 @@ export default function ResumeAdminApp() {
                                     <div className="flex-1 min-w-0 space-y-0.5">
                                         <p className="text-sm font-medium truncate">{filename}</p>
                                         <p className="text-xs opacity-40 truncate">{resumeUrl}</p>
+                                        {!resumeValidation.valid && (
+                                            <p className="text-[11px] text-red-400 truncate">
+                                                {resumeValidation.message}
+                                            </p>
+                                        )}
                                         {lastSaved && (
                                             <p className="text-[11px] opacity-40">
                                                 Last saved: {formatSavedDate(lastSaved)}
@@ -254,8 +277,8 @@ export default function ResumeAdminApp() {
                             />
                             <AdminCharacterCount value={resumeUrl} max={ADMIN_LIMITS.shared.url} />
 
-                            <p className="text-[12px] opacity-40 -mt-2">
-                                Paste a direct URL to your PDF. This will be shown in the Resume viewer app.
+                            <p className="text-[12px] opacity-40 -mt-5">
+                                Use a direct <span className="italic">`https://...`</span> PDF link or an absolute site path like <span className="italic">`/documents/resume.pdf`</span>.
                             </p>
                         </div>
 
@@ -267,19 +290,15 @@ export default function ResumeAdminApp() {
                         >
                             <Upload size={12} /> Upload PDF
                         </button> */}
-                            <p className="text-[11px] opacity-35 italic -mt-2">
+                            {/* <p className="text-[11px] opacity-35 italic -mt-2">
                                 Max 5 MB · PDF only
-                            </p>
+                            </p> */}
+                        </div>
+
+                        <div className="rounded-xl border border-amber-500/25 bg-amber-500/10 p-3 text-[12px] text-amber-500">
+                            Check the Preview first. Save the resume only if the preview opens and shows the PDF correctly; if preview fails, fix the link before saving.
                         </div>
                     </section>
-
-                    {/* ── Last saved info row ───────────────────────────────────── */}
-                    {lastSaved && (
-                        <div className="flex items-center gap-2 text-xs opacity-40" data-tooltip="WIDGET_LAST_UPDATED">
-                            <Info size={12} />
-                            Last saved on {formatSavedDate(lastSaved)}
-                        </div>
-                    )}
 
                     {/* ── Public visibility note ────────────────────────────────── */}
                     <div className="flex items-start gap-3 rounded-xl border border-blue-500/20 bg-blue-500/10 p-4 text-xs text-blue-400">

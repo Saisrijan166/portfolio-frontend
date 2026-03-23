@@ -4,23 +4,32 @@
 
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { HELP_ITEMS } from "../../../data/helpContent"
+import { ADMIN_HELP_ITEMS, VIEWER_HELP_ITEMS } from "../../../data/helpContent";
+import { usePortfolio } from "@/context/PortfolioContext";
 
-export default function HelpSettings() {
+export default function HelpSettings({ mode = "viewer" }: { mode?: "admin" | "viewer" }) {
     const [openId, setOpenId] = useState<string | null>(null);
+    const { mode: portfolioMode } = usePortfolio();
+    const resolvedMode = mode === "viewer" && portfolioMode === "admin" ? "admin" : mode;
+    const items = resolvedMode === "admin" ? ADMIN_HELP_ITEMS : VIEWER_HELP_ITEMS;
 
     return (
         <div className="max-w-3xl mx-auto space-y-8 mt-4 mb-4">
             <header className="space-y-1">
-                <h2 className="text-base lg:text-[18px] font-semibold font-semibold tracking-wide opacity-80">Help & Tips</h2>
+                <h2 className="text-base lg:text-[18px] font-semibold tracking-wide opacity-80">
+                    {resolvedMode === "admin" ? "Admin Help & Tips" : "Help & Tips"}
+                </h2>
 
                 <p className="text-xs lg:text-sm text-[var(--os-text)]/60">
-                    Find helpful tips and guidance on using different features of the system
+                    {resolvedMode === "admin"
+                        ? "Guidance on managing your portfolio content and account security"
+                        : "Find helpful tips and guidance on using different features of the system"
+                    }
                 </p>
             </header>
 
             <div className="space-y-3">
-                {HELP_ITEMS.map((item) => {
+                {items.map((item) => {
                     const isOpen = openId === item.id;
 
                     return (

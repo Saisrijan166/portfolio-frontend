@@ -443,9 +443,15 @@ export default function ExperienceAdminApp() {
             notify.warning(`Skills cannot contain more than ${ADMIN_LIMITS.experience.maxSkills} items.`);
             return;
         }
-        if (!form.skills.includes(t)) {
+        // Case-insensitive duplicate check
+        const isDuplicate = form.skills.some(
+            (existing) => existing.toLowerCase() === t.toLowerCase()
+        );
+        if (!isDuplicate) {
             setForm((f) => ({ ...f, skills: [...f.skills, t] }));
             setSkillInput("");
+        } else {
+            notify.warning(`"${t}" is already in the skills list.`);
         }
     }
     function removeSkill(tag: string) {
@@ -463,9 +469,14 @@ export default function ExperienceAdminApp() {
             notify.warning(`Responsibilities cannot contain more than ${ADMIN_LIMITS.experience.maxResponsibilities} items.`);
             return;
         }
-        if (t) {
+        const isDuplicate = form.responsibilities.some(
+            (existing) => existing.toLowerCase() === t.toLowerCase()
+        );
+        if (!isDuplicate) {
             setForm((f) => ({ ...f, responsibilities: [...f.responsibilities, t] }));
             setResponsibilityInput("");
+        } else {
+            notify.warning(`This responsibility is already added.`);
         }
     }
     function removeResponsibility(i: number) {
@@ -486,9 +497,15 @@ export default function ExperienceAdminApp() {
             notify.warning(`Achievements cannot contain more than ${ADMIN_LIMITS.experience.maxAchievements} items.`);
             return;
         }
-        if (t) {
-            setForm((f) => ({ ...f, achievements: [...(f.achievements || []), t] }));
+        const currentAchievements = form.achievements || [];
+        const isDuplicate = currentAchievements.some(
+            (existing) => existing.toLowerCase() === t.toLowerCase()
+        );
+        if (!isDuplicate) {
+            setForm((f) => ({ ...f, achievements: [...currentAchievements, t] }));
             setAchievementInput("");
+        } else {
+            notify.warning(`This achievement is already added.`);
         }
     }
     function removeAchievement(i: number) {

@@ -34,6 +34,7 @@ import { useConfirmationDialogStore } from "@/store/useConfirmationDialogStore";
 import { useAuthStore } from "@/store/useAuthStore";
 import { buildLandingPageUrl } from "@/lib/publicUrls";
 import { useGlobalNotifyStore } from "@/store/useGlobalNotifyStore";
+import { getUsername } from "@/lib/username";
 
 export default function SystemControlPopup({
     onClose,
@@ -75,6 +76,7 @@ export default function SystemControlPopup({
     const router = useRouter();
     const openSettings = useWindowManager(s => s.open);
     const closeAll = useWindowManager((s) => s.closeAll);
+    const runningCount = useWindowManager(s => s.runningCount);
     const [isShuttingDown, setIsShuttingDown] = useState(false);
     const [copied, setCopied] = useState(false);
     const closeActivities = useActivitiesStore(s => s.closeActivities);
@@ -83,6 +85,9 @@ export default function SystemControlPopup({
 
     const confirm = useConfirmationDialogStore(s => s.confirm);
     const authUser = useAuthStore(s => s.user);
+
+    const isAdminView = isMobile && !!authUser;
+    const showCopyButton = isAdminView && runningCount === 0;
 
     return (
         <motion.div
@@ -141,7 +146,7 @@ export default function SystemControlPopup({
 
                 <div className="flex items-center gap-3">
 
-                    {isMobile && (
+                    {showCopyButton && (
                         <button
                             className="cursor-pointer px-2 py-2 rounded-full bg-[var(--os-border)] hover:bg-[var(--os-text)]/30"
                             data-tooltip="COPY_PORTFOLIO_LINK"
@@ -197,7 +202,12 @@ export default function SystemControlPopup({
 
                                 setTimeout(() => {
                                     closeAll();
-                                    const username = authUser?.username ?? "";
+                                    if (authUser?.username) {
+                                        router.push("/login");
+                                        return;
+                                    }
+
+                                    const username = getUsername();
                                     router.push(`/${username}`);
                                 }, 1300);
                             }}

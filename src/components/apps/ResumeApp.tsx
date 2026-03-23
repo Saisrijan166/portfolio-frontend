@@ -11,6 +11,23 @@ import { getApiErrorMessage, publicPortfolioApi } from "@/lib/api";
 import { getUsername } from "@/lib/username";
 import SkeletonWrapper from "@/components/system/SkeletonWrapper";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { validateResumeSource } from "@/lib/resumeDocument";
+
+function formatResumeDate(value: string): string {
+  if (!value) {
+    return "";
+  }
+
+  try {
+    return new Date(value).toLocaleDateString(undefined, {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+  } catch {
+    return value;
+  }
+}
 
 export default function ResumeApp() {
   const { open } = useWindowManager.getState();
@@ -18,7 +35,6 @@ export default function ResumeApp() {
   const [resumeUrl, setResumeUrl] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<string>("");
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
   const fetchedRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -41,43 +57,35 @@ export default function ResumeApp() {
       }
     } catch (err: unknown) {
       console.error(getApiErrorMessage(err, "Failed to load resume"));
-      setError(true);
     } finally {
       setLoading(false);
     }
   }
 
   const hasFile = !!resumeUrl;
-
-  function isValidPdfUrl(url: string | null): boolean {
-    if (!url) return false;
-    try {
-      const parsed = new URL(url);
-      return parsed.protocol === "http:" || parsed.protocol === "https:";
-    } catch {
-      return false;
-    }
-  }
-
-  const validUrl = isValidPdfUrl(resumeUrl);
+  const validation = validateResumeSource(resumeUrl);
+  const formattedLastUpdated = formatResumeDate(lastUpdated);
 
   return (
     <SkeletonWrapper isLoading={loading} skeleton={<ResumeAppSkeleton />}>
       <div className="flex flex-col h-full w-full bg-[var(--os-bg)] text-[var(--os-text)]">
 
         {/* Header */}
-        {lastUpdated && (
-          <div className="absolute top-1.5 left-20 lg:left-24 text-[12px] lg:text-[12px] opacity-80 p-1">
-            Last updated - {lastUpdated}
+        {formattedLastUpdated && (
+          <div
+            data-tooltip="RESUME_LAST_UPDATED"
+            className="absolute top-1.5 left-20 lg:left-24 text-[12px] lg:text-[12px] opacity-80 p-1"
+          >
+            Last updated - {formattedLastUpdated}
           </div>
         )}
 
         <div className="flex-1">
           <div className="h-full overflow-hidden border border-[var(--os-border)]">
 
-            {hasFile && validUrl ? (
-              <PDFViewer src={resumeUrl} title="" />
-            ) : hasFile && !validUrl ? (
+            {hasFile && validation.valid ? (
+              <PDFViewer src={validation.normalized} title="" />
+            ) : hasFile && !validation.valid ? (
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -92,7 +100,7 @@ export default function ResumeApp() {
                   Invalid resume URL
                 </p>
                 <p className="text-[13px] opacity-60">
-                  Unable to load resume. The URL provided is not valid.
+                  {validation.message || "Unable to load resume. The URL provided is not valid."}
                 </p>
               </motion.div>
             ) : (

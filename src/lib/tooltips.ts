@@ -86,6 +86,8 @@ export const TOOLTIP = {
     WIDGET_EDIT: "Edit widget content",
     WIDGET_LAST_UPDATED: "The last update made to the portfolio by the admin",
 
+    RESUME_LAST_UPDATED: "The last saved date of the resume",
+    
 } as const;
 
 export const THEME_TOOLTIP: Record<SystemTheme, string> = {

@@ -59,5 +59,11 @@ export const DEFAULT_SHORTCUTS: KeyboardShortcut[] = [
     title: "Close Image Viewer",
     description: "Close the image viewer",
   },
+  {
+    action: "ADD_TAG",
+    combo: { key: "enter" },
+    title: "Add Other Custom Input",
+    description: "Add your other custom input to the existing list",
+  },
 
 ];

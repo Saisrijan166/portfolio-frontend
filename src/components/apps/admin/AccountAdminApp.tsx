@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
   AtSign,
@@ -10,7 +10,6 @@ import {
   ExternalLink,
   Eye,
   EyeOff,
-  Info,
   KeyRound,
   LoaderCircle,
   LogOut,
@@ -46,10 +45,37 @@ const initialAvailability: AvailabilityState = {
   message: "Your username becomes part of your public portfolio URL and the sign-in user name you use for your dashboard.",
 };
 
+const ACCOUNT_BOOTSTRAP_CACHE_TTL_MS = 5000;
+let accountBootstrapCache: { data: AccountDto; fetchedAt: number } | null = null;
+let accountBootstrapPromise: Promise<AccountDto> | null = null;
+
+async function getInitialAccountData(): Promise<AccountDto> {
+  const now = Date.now();
+
+  if (accountBootstrapCache && now - accountBootstrapCache.fetchedAt < ACCOUNT_BOOTSTRAP_CACHE_TTL_MS) {
+    return accountBootstrapCache.data;
+  }
+
+  if (accountBootstrapPromise) {
+    return accountBootstrapPromise;
+  }
+
+  accountBootstrapPromise = accountApi
+    .getAccount()
+    .then((data) => {
+      accountBootstrapCache = { data, fetchedAt: Date.now() };
+      return data;
+    })
+    .finally(() => {
+      accountBootstrapPromise = null;
+    });
+
+  return accountBootstrapPromise;
+}
+
 export default function AccountAdminApp() {
   const authUser = useAuthStore((state) => state.user);
   const confirm = useConfirmationDialogStore((state) => state.confirm);
-  const fetchedRef = useRef(false);
 
   const [account, setAccount] = useState<AccountDto | null>(null);
   const [loading, setLoading] = useState(true);
@@ -78,7 +104,7 @@ export default function AccountAdminApp() {
     async function loadAccount() {
       try {
         setLoading(true);
-        const data = await accountApi.getAccount();
+        const data = await getInitialAccountData();
         if (!active) {
           return;
         }
@@ -205,9 +231,8 @@ export default function AccountAdminApp() {
       return;
     }
 
-    let latestAvailability: UsernameAvailabilityDto;
     try {
-      latestAvailability = await accountApi.checkUsernameAvailability(normalizedUsername);
+      await accountApi.checkUsernameAvailability(normalizedUsername);
     } catch (error: unknown) {
       notify.error(getApiErrorMessage(error, "Failed to validate username"));
       return;
@@ -239,6 +264,7 @@ export default function AccountAdminApp() {
     try {
       setSavingUsername(true);
       const updated = await accountApi.updateUsername({ username: normalizedUsername });
+      accountBootstrapCache = { data: updated, fetchedAt: Date.now() };
       setAccount(updated);
       setEditingUsername(false);
       notify.success("Username updated. Sign in again with the new username.");

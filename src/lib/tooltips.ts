@@ -232,12 +232,13 @@ export const ADMIN_TOOLTIP = {
     ADMIN_ACCOUNT_CHANGE_USERNAME_BTN: "Start the process to change your username",
     ADMIN_ACCOUNT_LOGOUT: "Sign out of your account",
     ADMIN_ACCOUNT_UPDATE_PASSWORD: "Update your account password",
+    COPY_PORTFOLIO_LINK: "Copy portfolio link",
 
     ADMIN_WIDGETS_SAVE: "Save desktop widget configurations",
     ADMIN_WIDGETS_TAB_STATUS: "Configure the top-right status widget",
     ADMIN_WIDGETS_TAB_ROTATING: "Configure the bottom-left rotating widget",
     ADMIN_WIDGETS_ADD_CUSTOM: "Add a custom entry to the widget",
-    
+
 } as const;
 
 

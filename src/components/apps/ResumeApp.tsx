@@ -49,6 +49,18 @@ export default function ResumeApp() {
 
   const hasFile = !!resumeUrl;
 
+  function isValidPdfUrl(url: string | null): boolean {
+    if (!url) return false;
+    try {
+      const parsed = new URL(url);
+      return parsed.protocol === "http:" || parsed.protocol === "https:";
+    } catch {
+      return false;
+    }
+  }
+
+  const validUrl = isValidPdfUrl(resumeUrl);
+
   return (
     <SkeletonWrapper isLoading={loading} skeleton={<ResumeAppSkeleton />}>
       <div className="flex flex-col h-full w-full bg-[var(--os-bg)] text-[var(--os-text)]">
@@ -63,8 +75,26 @@ export default function ResumeApp() {
         <div className="flex-1">
           <div className="h-full overflow-hidden border border-[var(--os-border)]">
 
-            {hasFile ? (
+            {hasFile && validUrl ? (
               <PDFViewer src={resumeUrl} title="" />
+            ) : hasFile && !validUrl ? (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="
+                flex flex-col items-center justify-center
+                h-full w-full text-[16px]
+                opacity-60
+                space-y-3
+              "
+              >
+                <p className="font-medium">
+                  Invalid resume URL
+                </p>
+                <p className="text-[13px] opacity-60">
+                  Unable to load resume. The URL provided is not valid.
+                </p>
+              </motion.div>
             ) : (
 
               <motion.div

@@ -19,6 +19,8 @@ import {
     BatteryMedium,
     BatteryLow,
     BatteryCharging,
+    Copy,
+    Check
 } from "lucide-react";
 import { useRef, useState } from "react";
 import { useOutsideClick } from "@/hooks";
@@ -29,6 +31,9 @@ import { useWindowManager } from '@/lib/windowManager';
 import { useActivitiesStore } from "@/store/useActivitiesStore";
 import { useSystemControlsStore } from "@/store/useSystemControlsStore";
 import { useConfirmationDialogStore } from "@/store/useConfirmationDialogStore";
+import { useAuthStore } from "@/store/useAuthStore";
+import { buildLandingPageUrl } from "@/lib/publicUrls";
+import { useGlobalNotifyStore } from "@/store/useGlobalNotifyStore";
 
 export default function SystemControlPopup({
     onClose,
@@ -71,11 +76,13 @@ export default function SystemControlPopup({
     const openSettings = useWindowManager(s => s.open);
     const closeAll = useWindowManager((s) => s.closeAll);
     const [isShuttingDown, setIsShuttingDown] = useState(false);
+    const [copied, setCopied] = useState(false);
     const closeActivities = useActivitiesStore(s => s.closeActivities);
 
     const isDark = theme === "dark";
 
     const confirm = useConfirmationDialogStore(s => s.confirm);
+    const authUser = useAuthStore(s => s.user);
 
     return (
         <motion.div
@@ -133,6 +140,27 @@ export default function SystemControlPopup({
                 </div>
 
                 <div className="flex items-center gap-3">
+
+                    {isMobile && (
+                        <button
+                            className="cursor-pointer px-2 py-2 rounded-full bg-[var(--os-border)] hover:bg-[var(--os-text)]/30"
+                            data-tooltip="COPY_PORTFOLIO_LINK"
+                            onClick={() => {
+                                const url = authUser ? buildLandingPageUrl(authUser.username) : "/";
+                                navigator.clipboard.writeText(url).then(() => {
+                                    setCopied(true);
+                                    useGlobalNotifyStore.getState().show({
+                                        message: "Portfolio link copied",
+                                        type: "system"
+                                    });
+                                    setTimeout(() => setCopied(false), 1000);
+                                });
+                            }}
+                        >
+                            {copied ? <Check size={16} /> : <Copy size={16} />}
+                        </button>
+                    )}
+
                     {/* <Lock size={16} /> */}
                     <button
                         className="cursor-pointer px-2 py-2 rounded-full bg-[var(--os-border)] hover:bg-[var(--os-text)]/30"
@@ -169,7 +197,8 @@ export default function SystemControlPopup({
 
                                 setTimeout(() => {
                                     closeAll();
-                                    router.push("/");
+                                    const username = authUser?.username ?? "";
+                                    router.push(`/${username}`);
                                 }, 1300);
                             }}
                         />

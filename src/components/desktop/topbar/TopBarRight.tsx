@@ -14,7 +14,9 @@ import {
     Settings2,
     Zap,
     ExternalLink,
-    Plane
+    Plane,
+    Copy,
+    Check
 } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 import { useDeviceType } from "@/hooks";
@@ -23,6 +25,7 @@ import { useAuthStore } from "@/store/useAuthStore";
 import { useWindowManager } from "@/lib/windowManager";
 import { usePathname } from "next/navigation";
 import { buildLandingPageUrl } from "@/lib/publicUrls";
+import { notify, useGlobalNotifyStore } from "@/store/useGlobalNotifyStore";
 
 const SystemControlPopup = lazy(
     () => import("../popups/SystemControlPopup")
@@ -60,6 +63,18 @@ const TopBarRight = () => {
     const isAdminView = !isMobile && pathname.startsWith("/dashboard/") && !!authUser;
 
     const landingPageUrl = authUser ? buildLandingPageUrl(authUser.username) : "/";
+    const [copied, setCopied] = useState(false);
+
+    const handleCopy = () => {
+        navigator.clipboard.writeText(landingPageUrl).then(() => {
+            setCopied(true);
+            useGlobalNotifyStore.getState().show({
+                message: "Portfolio link copied",
+                type: "system"
+            });
+            setTimeout(() => setCopied(false), 1000);
+        });
+    };
 
     return (
         <>
@@ -70,9 +85,8 @@ const TopBarRight = () => {
                         <div className="flex items-center gap-3">
                             <button
                                 type="button"
-                                
                                 onClick={() => window.open(landingPageUrl, "_blank", "noopener,noreferrer")}
-                                className="group relative inline-flex cursor-pointer items-center gap-1 overflow-hidden rounded-full px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.15em] text-black transition-all duration-300"
+                                className="group relative inline-flex cursor-pointer items-center gap-1 overflow-hidden rounded-full px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.15em] text-black transition-all duration-300 -ml-12"
                                 data-tooltip="OPEN_LIVE_PORTFOLIO"
                             >
                                 {/* Animated Background Glow */}
@@ -99,6 +113,15 @@ const TopBarRight = () => {
 
                                     <span>Your Live Portfolio</span>
                                 </span>
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={handleCopy}
+                                className="inline-flex cursor-pointer items-center justify-center rounded-full border border-[var(--os-border)] bg-[var(--os-hover)]/30 p-1 transition hover:bg-[var(--os-hover)]/55"
+                                data-tooltip="COPY_PORTFOLIO_LINK"
+                            >
+                                {copied ? <Check size={12} /> : <Copy size={12} />}
                             </button>
 
                             <button

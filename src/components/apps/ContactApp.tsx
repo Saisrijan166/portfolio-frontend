@@ -195,25 +195,37 @@ function ContactApp() {
 
           {activeTab === "professional" && (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {contactData?.professionalLinks?.map((item) => (
-                <ConnectionCard
-                  key={item.label}
-                  label={item.label}
-                  url={item.url}
-                />
-              ))}
+              {contactData?.professionalLinks && contactData.professionalLinks.length > 0 ? (
+                contactData.professionalLinks.map((item) => (
+                  <ConnectionCard
+                    key={item.label}
+                    label={item.label}
+                    url={item.url}
+                  />
+                ))
+              ) : (
+                <div className="col-span-full flex items-center justify-center py-12 text-sm opacity-50 italic">
+                  No links available
+                </div>
+              )}
             </div>
           )}
 
           {activeTab === "social" && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {contactData?.socialLinks?.map((item) => (
-                <ConnectionCard
-                  key={item.label}
-                  label={item.label}
-                  url={item.url}
-                />
-              ))}
+              {contactData?.socialLinks && contactData.socialLinks.length > 0 ? (
+                contactData.socialLinks.map((item) => (
+                  <ConnectionCard
+                    key={item.label}
+                    label={item.label}
+                    url={item.url}
+                  />
+                ))
+              ) : (
+                <div className="col-span-full flex items-center justify-center py-12 text-sm opacity-50 italic">
+                  No links available
+                </div>
+              )}
             </div>
           )}
         </div>

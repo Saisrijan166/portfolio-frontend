@@ -5,7 +5,11 @@ import { motion } from "framer-motion";
 import {
   AtSign,
   CheckCircle2,
+  Check,
+  Copy,
   ExternalLink,
+  Eye,
+  EyeOff,
   Info,
   KeyRound,
   LoaderCircle,
@@ -17,7 +21,7 @@ import {
 } from "lucide-react";
 import { accountApi, authApi, getApiErrorMessage } from "@/lib/api";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
-import { notify } from "@/store/useGlobalNotifyStore";
+import { notify, useGlobalNotifyStore } from "@/store/useGlobalNotifyStore";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useConfirmationDialogStore } from "@/store/useConfirmationDialogStore";
 import { getUsernameValidationMessage, normalizeUsernameInput } from "@/lib/username";
@@ -59,6 +63,11 @@ export default function AccountAdminApp() {
 
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const [copiedLanding, setCopiedLanding] = useState(false);
+  const [copiedPortfolio, setCopiedPortfolio] = useState(false);
 
   const [showConsent, setShowConsent] = useState(false);
   const [consentChecked, setConsentChecked] = useState(false);
@@ -241,6 +250,16 @@ export default function AccountAdminApp() {
     }
   }
 
+  function getPasswordRules(pw: string) {
+    return [
+      { label: "Minimum 8 characters", met: pw.length >= 8 },
+      { label: "Has uppercase letter", met: /[A-Z]/.test(pw) },
+      { label: "Has lowercase letter", met: /[a-z]/.test(pw) },
+      { label: "Has number", met: /[0-9]/.test(pw) },
+      { label: "Has special character", met: /[^A-Za-z0-9]/.test(pw) },
+    ];
+  }
+
   async function handlePasswordSave() {
     const trimmedPassword = newPassword.trim();
 
@@ -249,8 +268,10 @@ export default function AccountAdminApp() {
       return;
     }
 
-    if (trimmedPassword.length < 8) {
-      notify.error("New password must be at least 8 characters.");
+    const rules = getPasswordRules(trimmedPassword);
+    const failedRules = rules.filter((r) => !r.met);
+    if (failedRules.length > 0) {
+      notify.error(`Password must satisfy: ${failedRules.map((r) => r.label.toLowerCase()).join(", ")}`);
       return;
     }
 
@@ -472,14 +493,52 @@ export default function AccountAdminApp() {
                     <div className="text-sm font-semibold uppercase tracking-[0.24em] text-orange-400/90">
                       Portfolio URL
                     </div>
-                    <div className="mt-2 break-all font-mono text-sm text-[var(--os-text)]/80">{landingPageUrl}</div>
+                    <div className="mt-2 flex items-center gap-2 break-all font-mono text-sm text-[var(--os-text)]/80">
+                      <span>{landingPageUrl}</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard.writeText(landingPageUrl).then(() => {
+                            setCopiedLanding(true);
+                            useGlobalNotifyStore.getState().show({
+                              message: "Landing page link copied",
+                              type: "system"
+                            });
+                            setTimeout(() => setCopiedLanding(false), 1000);
+                          });
+                        }}
+                        className="shrink-0 inline-flex cursor-pointer items-center justify-center rounded-lg border border-[var(--os-border)] bg-[var(--os-hover)]/20 p-1.5 transition hover:bg-[var(--os-hover)]/50"
+                        data-tooltip="COPY_PORTFOLIO_LINK"
+                      >
+                        {copiedLanding ? <Check size={14} /> : <Copy size={14} />}
+                      </button>
+                    </div>
                   </div>
 
                   <div>
                     <div className="text-sm font-semibold uppercase tracking-[0.24em] text-[var(--os-text)]/60">
                       Direct Portfolio URL
                     </div>
-                    <div className="mt-2 break-all font-mono text-sm text-[var(--os-text)]/80">{portfolioUrl}</div>
+                    <div className="mt-2 flex items-center gap-2 break-all font-mono text-sm text-[var(--os-text)]/80">
+                      <span>{portfolioUrl}</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard.writeText(portfolioUrl).then(() => {
+                            setCopiedPortfolio(true);
+                            useGlobalNotifyStore.getState().show({
+                              message: "Portfolio link copied",
+                              type: "system"
+                            });
+                            setTimeout(() => setCopiedPortfolio(false), 1000);
+                          });
+                        }}
+                        className="shrink-0 inline-flex cursor-pointer items-center justify-center rounded-lg border border-[var(--os-border)] bg-[var(--os-hover)]/20 p-1.5 transition hover:bg-[var(--os-hover)]/50"
+                        data-tooltip="COPY_PORTFOLIO_LINK"
+                      >
+                        {copiedPortfolio ? <Check size={14} /> : <Copy size={14} />}
+                      </button>
+                    </div>
                   </div>
 
                   <div className="flex flex-wrap gap-3">
@@ -499,23 +558,73 @@ export default function AccountAdminApp() {
             <Section title="Password Reset" icon={<KeyRound size={15} />}>
               <div className="grid gap-5 md:grid-cols-2">
                 <Field label="New Password">
-                  <input
-                    type="password"
-                    value={newPassword}
-                    onChange={(event) => setNewPassword(event.target.value)}
-                    className={inputCls}
-                    placeholder="New password"
-                  />
+                  <div className="relative">
+                    <input
+                      type={showNewPassword ? "text" : "password"}
+                      value={newPassword}
+                      onChange={(event) => setNewPassword(event.target.value)}
+                      className={inputCls}
+                      placeholder="New password"
+                      autoComplete="new-password"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowNewPassword((v) => !v)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 opacity-40 hover:opacity-80 transition cursor-pointer"
+                      tabIndex={-1}
+                    >
+                      {showNewPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
+
+                  {/* Password Strength Rules */}
+                  {newPassword.length > 0 && (
+                    <div className="mt-2 space-y-1">
+                      {getPasswordRules(newPassword).map((rule) => (
+                        <div
+                          key={rule.label}
+                          className={`flex items-center gap-2 text-sm transition ${rule.met ? "text-emerald-500" : "text-red-500"
+                            }`}
+                        >
+                          {rule.met ? <CheckCircle2 size={14} /> : <XCircle size={14} />}
+                          {rule.label}
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </Field>
 
                 <Field label="Confirm New Password">
-                  <input
-                    type="password"
-                    value={confirmPassword}
-                    onChange={(event) => setConfirmPassword(event.target.value)}
-                    className={inputCls}
-                    placeholder="Confirm new password"
-                  />
+                  <div className="relative">
+                    <input
+                      type={showConfirmPassword ? "text" : "password"}
+                      value={confirmPassword}
+                      onChange={(event) => setConfirmPassword(event.target.value)}
+                      className={inputCls}
+                      placeholder="Confirm new password"
+                      autoComplete="new-password"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPassword((v) => !v)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 opacity-40 hover:opacity-80 transition cursor-pointer"
+                      tabIndex={-1}
+                    >
+                      {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
+
+                  {/* Password match indicator */}
+                  {confirmPassword.length > 0 && (
+                    <div className={`mt-2 flex items-center gap-2 text-sm transition ${newPassword === confirmPassword ? "text-emerald-500" : "text-red-500"
+                      }`}>
+                      {newPassword === confirmPassword ? (
+                        <><CheckCircle2 size={14} /> Passwords match</>
+                      ) : (
+                        <><XCircle size={14} /> Passwords do not match</>
+                      )}
+                    </div>
+                  )}
                 </Field>
               </div>
 

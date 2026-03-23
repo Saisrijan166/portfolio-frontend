@@ -1,5 +1,6 @@
 "use client";
 
+import type React from "react";
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
@@ -15,6 +16,7 @@ import {
   LogOut,
   Save,
   ShieldCheck,
+  ChevronDown,
   UserRound,
   XCircle,
 } from "lucide-react";
@@ -29,6 +31,8 @@ import type { AccountDto, UsernameAvailabilityDto } from "@/lib/portfolio.types"
 import { buildLandingPageUrl, buildPortfolioPageUrl } from "@/lib/publicUrls";
 import SkeletonWrapper from "@/components/system/SkeletonWrapper";
 import { Skeleton } from "@/components/ui/Skeleton";
+import UsernameConsentModal from "@/components/apps/admin/UsernameConsentModal";
+import { getUsernameConsentContent } from "@/lib/usernameConsentContent";
 
 const inputCls =
   "w-full rounded-xl border border-[var(--os-border)] bg-[var(--os-hover)]/30 px-4 py-2.5 text-sm outline-none transition focus:border-orange-500";
@@ -97,6 +101,7 @@ export default function AccountAdminApp() {
 
   const [showConsent, setShowConsent] = useState(false);
   const [consentChecked, setConsentChecked] = useState(false);
+  const [inlineConsentExpanded, setInlineConsentExpanded] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -133,6 +138,10 @@ export default function AccountAdminApp() {
   const normalizedUsername = useMemo(
     () => normalizeUsernameInput(usernameInput),
     [usernameInput]
+  );
+  const consentContent = useMemo(
+    () => getUsernameConsentContent(process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "your-domain.com"),
+    []
   );
 
   const usernameChanged = !!account && normalizedUsername !== account.username;
@@ -217,29 +226,44 @@ export default function AccountAdminApp() {
     setEditingUsername(false);
     setUsernameInput(account?.username ?? "");
     setAvailability(initialAvailability);
+    setShowConsent(false);
+    setConsentChecked(false);
   }
 
-  async function handleUsernameSave() {
+  async function validateUsernameChangeAttempt() {
     if (!account || !editingUsername || !usernameChanged) {
-      return;
+      return false;
     }
 
     const validationMessage = getUsernameValidationMessage(usernameInput);
     if (validationMessage) {
       setAvailability({ state: "invalid", message: validationMessage });
       notify.error(validationMessage);
-      return;
+      return false;
     }
 
     try {
       await accountApi.checkUsernameAvailability(normalizedUsername);
     } catch (error: unknown) {
       notify.error(getApiErrorMessage(error, "Failed to validate username"));
+      return false;
+    }
+
+    return true;
+  }
+
+  async function handleUsernameSave() {
+    const isValid = await validateUsernameChangeAttempt();
+    if (!isValid) {
       return;
     }
 
-    if (!showConsent) {
-      setShowConsent(true);
+    setShowConsent(true);
+  }
+
+  async function handleConsentConfirm() {
+    const isValid = await validateUsernameChangeAttempt();
+    if (!isValid) {
       return;
     }
 
@@ -247,6 +271,8 @@ export default function AccountAdminApp() {
       notify.warning("You must acknowledge the username change consequences first.");
       return;
     }
+
+    setShowConsent(false);
 
     const confirmed = await confirm({
       title: "Confirm username change",
@@ -423,11 +449,7 @@ export default function AccountAdminApp() {
                         <button
                           type="button"
                           data-tooltip="ADMIN_ACCOUNT_CANCEL_USERNAME"
-                          onClick={() => {
-                            cancelUsernameEdit();
-                            setShowConsent(false);
-                            setConsentChecked(false);
-                          }}
+                          onClick={cancelUsernameEdit}
                           className="cursor-pointer rounded-xl border border-[var(--os-border)] bg-[var(--os-hover)]/20 px-5 py-2.5 text-sm font-medium transition hover:bg-[var(--os-hover)]/40"
                         >
                           Cancel
@@ -442,78 +464,41 @@ export default function AccountAdminApp() {
             <Section title="Username Change Notes" icon={<ShieldCheck size={15} />}>
               <div className={`rounded-3xl border p-5 text-sm transition-all duration-300 ${showConsent ? "border-orange-500 bg-orange-500/10 ring-2 ring-orange-500/20" : "border-amber-500/25 bg-amber-500/8"}`}>
                 <div className={`font-semibold uppercase tracking-[0.22em] ${showConsent ? "text-orange-400" : "text-amber-300"}`}>
-                  {showConsent ? "Final Consent Required" : "Important"}
+                  {consentContent.inlineLabel}
                 </div>
-                <div className="mt-3 space-y-2 text-[var(--os-text)]/72">
-                  <p>
-                    <span className="font-mono">What changes:</span> Your public portfolio link <span className="italic">( https://{process.env.NEXT_PUBLIC_ROOT_DOMAIN}/new-username )</span> and your dashboard sign-in username will both update to the new username.
-                  </p>
-                  <p>
-                    <span className="font-mono">Why checking availability:</span> Each username creates a unique portfolio URL, so we make sure it’s not already taken by another user.
-                  </p>
-                  <p>
-                    <span className="font-mono">What happens after saving new username:</span>
-                  </p>
-                  <p>
-                    You’ll need to sign in using the new username.
-                  </p>
-                  <p>
-                    Your old portfolio link will stop working after changing username. Make sure to update any shared links with your new portfolio URL.
-                  </p>
-                  <p>
-                    <span className="font-mono">Important:</span> Don’t worry, your portfolio content, data, and settings will remain safe and unchanged. You can access your portfolio, dashboard, and all features same as before using your new username.
-                  </p>
-                </div>
-
-                {showConsent && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    className="mt-6 space-y-4 border-t border-orange-500/20 pt-5"
-                  >
-                    <label className="flex cursor-pointer items-start gap-3">
-                      <div className="relative mt-1">
-                        <input
-                          type="checkbox"
-                          checked={consentChecked}
-                          onChange={(e) => setConsentChecked(e.target.checked)}
-                          className="peer h-4 w-4 cursor-pointer appearance-none rounded border border-orange-500/50 bg-orange-500/10 checked:bg-orange-500"
-                        />
-                        <CheckCircle2
-                          size={12}
-                          className="pointer-events-none absolute left-0.5 top-0.5 text-black opacity-0 peer-checked:opacity-100"
-                        />
+                <div className="mt-3 space-y-3 text-[var(--os-text)]/72">
+                  {consentContent.items
+                    .slice(0, inlineConsentExpanded ? consentContent.items.length : consentContent.previewCount)
+                    .map((item) => (
+                      <div key={item.title} className="rounded-2xl border border-white/8 bg-black/5 px-4 py-2">
+                        <p className="text-sm font-semibold text-[var(--os-text)]/86">{item.title}</p>
+                        <p className="mt-1 text-sm leading-6">{item.detail}</p>
                       </div>
-                      <span className="text-sm font-medium text-[var(--os-text)]/85">
-                        I understood all the points and want to proceed with changing my username.
-                      </span>
-                    </label>
+                    ))}
+                </div>
 
-                    <div className="flex gap-3">
-                      <button
-                        onClick={handleUsernameSave}
-                        disabled={!consentChecked || savingUsername}
-                        className="rounded-xl bg-orange-500 px-6 py-2.5 text-sm font-bold text-black transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        {savingUsername ? "Processing..." : "Confirm & Proceed"}
-                      </button>
-                      <button
-                        onClick={() => {
-                          setShowConsent(false);
-                          setConsentChecked(false);
-                        }}
-                        className="rounded-xl border border-[var(--os-border)] px-6 py-2.5 text-sm font-medium transition hover:bg-[var(--os-hover)]/40"
-                      >
-                        Go Back
-                      </button>
-                    </div>
-                  </motion.div>
-                )}
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setInlineConsentExpanded((value) => !value)}
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--os-border)] bg-[var(--os-hover)]/15 px-4 py-2 text-sm font-medium transition hover:bg-[var(--os-hover)]/35"
+                  >
+                    <ChevronDown
+                      size={16}
+                      className={`transition-transform ${inlineConsentExpanded ? "rotate-180" : ""}`}
+                    />
+                    {inlineConsentExpanded ? "Show Less" : "Read More"}
+                  </button>
+
+                  <p className="text-xs text-[var(--os-text)]/55">
+                    The full consent form appears in a popup when you save a new username.
+                  </p>
+                </div>
               </div>
             </Section>
 
             <Section title="Live Portfolio" icon={<ExternalLink size={15} />}>
-              <div className="rounded-3xl border border-orange-500/25 bg-orange-500/8 p-5">
+              <div className="rounded-3xl border border-amber-500/25 bg-amber-500/8 p-5">
                 <div className="flex flex-col gap-5">
                   <div>
                     <div className="text-sm font-semibold uppercase tracking-[0.24em] text-orange-400/90">
@@ -527,7 +512,7 @@ export default function AccountAdminApp() {
                           navigator.clipboard.writeText(landingPageUrl).then(() => {
                             setCopiedLanding(true);
                             useGlobalNotifyStore.getState().show({
-                              message: "Landing page link copied",
+                              message: "Portfolio link copied",
                               type: "system"
                             });
                             setTimeout(() => setCopiedLanding(false), 1000);
@@ -553,7 +538,7 @@ export default function AccountAdminApp() {
                           navigator.clipboard.writeText(portfolioUrl).then(() => {
                             setCopiedPortfolio(true);
                             useGlobalNotifyStore.getState().show({
-                              message: "Portfolio link copied",
+                              message: "Direct portfolio link copied",
                               type: "system"
                             });
                             setTimeout(() => setCopiedPortfolio(false), 1000);
@@ -688,6 +673,18 @@ export default function AccountAdminApp() {
           </div>
         </div>
       )}
+      <UsernameConsentModal
+        open={showConsent}
+        checked={consentChecked}
+        saving={savingUsername}
+        content={consentContent}
+        onCheckedChange={setConsentChecked}
+        onClose={() => {
+          setShowConsent(false);
+          setConsentChecked(false);
+        }}
+        onConfirm={handleConsentConfirm}
+      />
     </SkeletonWrapper>
   );
 }

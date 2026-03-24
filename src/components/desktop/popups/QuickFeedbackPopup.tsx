@@ -6,7 +6,6 @@ import { X } from "lucide-react";
 import { publicFeedbackApi, getApiErrorMessage } from "@/lib/api";
 import StarRating from "@/components/system/StarRating";
 import {
-  FeedbackTarget,
   getVisitorFeedbackToken,
   hasAnySubmittedFeedback,
   hasSeenQuickFeedbackPopup,
@@ -22,7 +21,6 @@ type QuickFeedbackPopupProps = {
 
 export default function QuickFeedbackPopup({ username }: QuickFeedbackPopupProps) {
   const [open, setOpen] = useState(false);
-  const [target, setTarget] = useState<FeedbackTarget>("portfolio");
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -43,14 +41,10 @@ export default function QuickFeedbackPopup({ username }: QuickFeedbackPopupProps
 
     try {
       const visitorToken = getVisitorFeedbackToken();
-      if (target === "portfolio") {
-        await publicFeedbackApi.submitPortfolioFeedback(username, { rating }, visitorToken);
-      } else {
-        await publicFeedbackApi.submitPlatformFeedback(username, { rating }, visitorToken);
-      }
+      await publicFeedbackApi.submitPortfolioFeedback(username, { rating }, visitorToken);
 
-      markFeedbackRated(username, target, rating);
-      notify.success(target === "portfolio" ? "Thanks for rating this portfolio" : "Thanks for rating the platform");
+      markFeedbackRated(username, "portfolio", rating);
+      notify.success("Thanks for rating this portfolio");
       setOpen(false);
     } catch (error: unknown) {
       notify.error(getApiErrorMessage(error, "Failed to save feedback"));
@@ -90,32 +84,6 @@ export default function QuickFeedbackPopup({ username }: QuickFeedbackPopupProps
               <X size={14} />
             </button>
           </div>
-
-          <div className="mt-4 grid grid-cols-2 gap-2 rounded-2xl bg-[var(--os-hover)]/16 p-1">
-            <button
-              type="button"
-              onClick={() => setTarget("portfolio")}
-              className={`rounded-2xl px-3 py-2 text-sm transition ${
-                target === "portfolio"
-                  ? "bg-[var(--os-text)] text-[var(--os-bg)]"
-                  : "text-[var(--os-text)]/68"
-              }`}
-            >
-              {feedbackContent.publicView.targets.portfolio.label}
-            </button>
-            <button
-              type="button"
-              onClick={() => setTarget("platform")}
-              className={`rounded-2xl px-3 py-2 text-sm transition ${
-                target === "platform"
-                  ? "bg-[var(--os-text)] text-[var(--os-bg)]"
-                  : "text-[var(--os-text)]/68"
-              }`}
-            >
-              {feedbackContent.publicView.targets.platform.label}
-            </button>
-          </div>
-
           <div className="mt-4 rounded-2xl border border-[var(--os-border)] bg-[var(--os-hover)]/10 p-3">
             <StarRating
               disabled={submitting}

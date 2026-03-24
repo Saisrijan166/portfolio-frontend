@@ -1,4 +1,7 @@
 export const feedbackContent = {
+  shared: {
+    namePlaceholder: "Your name (optional)",
+  },
   publicView: {
     header: {
       title: "Feedback",

@@ -1,5 +1,7 @@
 // src/components/system/tipRegistry.ts
 
+import { getOsName } from "@/lib/osName";
+
 import { useWindowManager } from "@/lib/windowManager";
 
 export interface TipDefinition {
@@ -19,10 +21,10 @@ export const IDLE_TIPS = [
   "This OS is fully custom-built, explore freely 😊",
 ];
 
-export const tipRegistry: TipDefinition[] = [
+export const getTipRegistry = (): TipDefinition[] => [
   {
     id: "welcome-os",
-    message: "WELCOME TO SRIJAN OS",
+    message: `WELCOME TO ${getOsName().toUpperCase()}`,
     trigger: "onLoad",
     delay: 10000,
     priority: "high"
@@ -154,7 +156,7 @@ export const tipRegistry: TipDefinition[] = [
     trigger: "custom",
     priority: "normal",
     delay: 5000,
-    duration:10000,
+    duration: 10000,
     condition: () =>
       Object.values(useWindowManager.getState().windows)
         .some(w => w.appId === "settings")

@@ -34,6 +34,7 @@ import {
 } from "@/lib/adminValidation";
 import { buildOsProfile } from "@/lib/osProfileAdapter";
 import { useProfileStore } from "@/store/useProfileStore";
+import { getOsName } from "@/lib/osName";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
 import type { ContactLinkDto, ProfileDto } from "@/lib/portfolio.types";
@@ -268,7 +269,7 @@ export default function ProfileAdminApp() {
                                     }
                                     maxLength={ADMIN_LIMITS.shared.shortText}
                                     className={inputCls}
-                                    placeholder="SrijanOS"
+                                    placeholder={getOsName()}
                                 />
                                 <AdminCharacterCount value={identity.osName} max={ADMIN_LIMITS.shared.shortText} />
                             </Field>

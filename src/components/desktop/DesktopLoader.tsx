@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import { BOOT_LOG_LINES } from "@/data/bootLogs";
 import { useDeviceType } from "@/hooks";
+import { getOsName } from "@/lib/osName";
 
 export default function DesktopLoader() {
     const [index, setIndex] = useState(0);
@@ -45,7 +46,7 @@ export default function DesktopLoader() {
             setShowTyping(true);
             typeWriter(
                 "Loading the universe\n" +
-                "Launching S-OS v1.0\n" +
+                `Launching ${getOsName()} v1.0\n` +
                 "Compiling creativity engines\n" +
                 "Synchronizing projects, skills, and experience\n" +
                 "Preparing the desktop environment\n" +
@@ -65,8 +66,7 @@ export default function DesktopLoader() {
         >
             {/* TITLE */}
             <div className="flex items-center gap-5 font-semibold tracking-widest animate-[slideIn_1s_ease-out_forwards]">
-                <span className="text-4xl animate-pulse [animation-delay:0ms]">SRIJAN</span>
-                <span className="text-4xl animate-pulse [animation-delay:300ms]">OS</span>
+                <span className="text-4xl animate-pulse [animation-delay:0ms]">{getOsName()}</span>
 
                 <div className="flex gap-1 text-xl translate-y-[5px]">
                     <span className="animate-pulse [animation-delay:600ms]">●</span>
@@ -80,6 +80,7 @@ export default function DesktopLoader() {
             {!isMobile && (
                 <div className="absolute left-3 bottom-6 flex flex-col-reverse h-full w-auto overflow-hidden">
                     {BOOT_LOG_LINES.slice(0, index).map((line, i) => {
+                        const parsedLine = line.replace("SrijanOS", getOsName()).replace("S-OS", getOsName());
                         const opacity = 0.1 + (i + 1.8) * 0.02;
                         return (
                             <div
@@ -87,7 +88,7 @@ export default function DesktopLoader() {
                                 className="text-xs transition-all duration-500"
                                 style={{ opacity }}
                             >
-                                {line}
+                                {parsedLine}
                             </div>
                         );
                     })}

@@ -2,10 +2,11 @@
 
 import { Html } from "@react-three/drei";
 import { useEffect, useState } from "react";
+import { getOsName } from "@/lib/osName";
 
 export default function TerminalUI({ zoomed }: { zoomed: boolean }) {
   const lines = [
-    "Welcome to SrijanOS Portfolio",
+    `Welcome to ${getOsName()} Portfolio`,
     "Loading projects...",
     "Initializing skills database...",
     "Ready!"

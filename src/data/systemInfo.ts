@@ -1,23 +1,24 @@
 // src/data/systemInfo.ts
 
 import { SystemInfoSection } from "@/lib/types";
+import { getOsName } from "@/lib/osName";
 
-export const SYSTEM_META = {
-  name: "SrijanOS",
+export const getSystemMeta = () => ({
+  name: getOsName(),
   subtitle: "Portfolio System Environment",
   logo: {
     src: "/gif/themes_popup.gif",
     width: 120,
     height: 100,
   },
-};
+});
 
-export const SYSTEM_INFO_SECTIONS: SystemInfoSection[] = [
+export const getSystemInfoSections = (): SystemInfoSection[] => [
   {
     id: "software",
     title: "Software",
     rows: [
-      { label: "OS Name", value: "SrijanOS 0.1.0" },
+      { label: "OS Name", value: `${getOsName()} 0.1.0` },
       { label: "OS Type", value: "64-bit Creative System" },
       { label: "Execution Layer", value: "React 19" },
       { label: "Interface Shell", value: "Next.js 16" },

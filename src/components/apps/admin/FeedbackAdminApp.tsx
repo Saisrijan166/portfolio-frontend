@@ -25,6 +25,7 @@ export default function FeedbackAdminApp() {
 
   const [rating, setRating] = useState<number | null>(null);
   const [message, setMessage] = useState("");
+  const [name, setName] = useState("");
   const [submittingRating, setSubmittingRating] = useState(false);
   const [submittingMessage, setSubmittingMessage] = useState(false);
 
@@ -107,7 +108,7 @@ export default function FeedbackAdminApp() {
     }
 
     setSubmittingMessage(true);
-    const response = await submitPlatformFeedback({ rating: rating ?? undefined, message: message.trim() });
+    const response = await submitPlatformFeedback({ message: message.trim(), name: name.trim() || undefined });
     setSubmittingMessage(false);
 
     if (!response) {
@@ -115,6 +116,7 @@ export default function FeedbackAdminApp() {
     }
 
     setMessage("");
+    setName("");
     notify.success("Feedback sent to the platform developer");
   }
 
@@ -209,6 +211,9 @@ export default function FeedbackAdminApp() {
                   <article key={item.id} className="rounded-2xl border border-[var(--os-border)] bg-[var(--os-bg)]/70 p-4">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
+                        <div className="text-sm font-medium text-[var(--os-text)]/84">
+                          {item.submitterName}
+                        </div>
                         <StarRating value={item.rating} readonly size={22} label={item.rating == null ? "No star rating" : undefined} />
                         <div className="mt-2 text-xs text-[var(--os-text)]/48">
                           {formatFeedbackDate(item.updatedAt)}
@@ -275,9 +280,16 @@ export default function FeedbackAdminApp() {
               placeholder={feedbackContent.adminView.send.messagePlaceholder}
               className="mt-4 h-36 w-full resize-none rounded-2xl border border-[var(--os-border)] bg-[var(--os-bg)]/70 p-3 text-sm outline-none transition focus:border-orange-500"
             />
+            <input
+              type="text"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder={feedbackContent.shared.namePlaceholder}
+              className="mt-3 h-11 w-full rounded-2xl border border-[var(--os-border)] bg-[var(--os-bg)]/70 px-3 text-sm outline-none transition focus:border-orange-500"
+            />
             <div className="mt-4 flex items-center justify-between gap-3">
               <div className="text-xs text-[var(--os-text)]/52">
-                Every submit sends a fresh message. Developer will get back to you soon.
+                Every submit sends a fresh message.<br />Optional: Developer will get back to you soon. Kindly leave your contact address (e.g. email).
               </div>
               <button
                 type="button"

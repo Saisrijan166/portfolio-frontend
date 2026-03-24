@@ -3,9 +3,11 @@
 "use client";
 
 import Image from "next/image";
-import { SYSTEM_META, SYSTEM_INFO_SECTIONS } from "@/data/systemInfo";
+import { getSystemMeta, getSystemInfoSections } from "@/data/systemInfo";
 
 export default function SystemSettings() {
+    const SYSTEM_META = getSystemMeta();
+    const SYSTEM_INFO_SECTIONS = getSystemInfoSections();
     return (
         <div className="w-full max-w-xl mx-auto space-y-6 mb-4">
 

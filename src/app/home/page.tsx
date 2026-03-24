@@ -3,7 +3,7 @@
 import HomeClient from './HomeClient';
 
 export const metadata = {
-  title: 'SrijanOS — Home',
+  title: `${process.env.NEXT_PUBLIC_APP_ADMIN_OS_NAME || 'SrijanOS'} — Home`,
 };
 
 export default function HomeDesktopPage() {

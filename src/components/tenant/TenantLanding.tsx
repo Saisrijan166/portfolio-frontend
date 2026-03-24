@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import LockScreen from "@/components/system/LockScreen";
 import PortfolioNotFoundScreen from "@/components/system/PortfolioNotFoundScreen";
 import GlobalLoader from "@/components/system/GlobalLoader";
-import { getApiErrorMessage, publicPortfolioApi } from "@/lib/api";
+import { usePortfolioBootstrapStore } from "@/store/usePortfolioBootstrapStore";
 
 interface Props {
   tenant: string;
@@ -13,41 +13,11 @@ interface Props {
 
 export default function TenantLanding({ tenant }: Props) {
   const router = useRouter();
-  const [loading, setLoading] = useState(true);
-  const [exists, setExists] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { initialize, exists, loading, error } = usePortfolioBootstrapStore();
 
   useEffect(() => {
-    let active = true;
-
-    async function validateTenant() {
-      try {
-        setLoading(true);
-        const portfolio = await publicPortfolioApi.getBootstrap(tenant);
-        if (!active) {
-          return;
-        }
-        setExists(!!portfolio);
-        setError(portfolio ? null : "User not found");
-      } catch (err: unknown) {
-        if (!active) {
-          return;
-        }
-        setExists(false);
-        setError(getApiErrorMessage(err, "Failed to load portfolio"));
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
-      }
-    }
-
-    void validateTenant();
-
-    return () => {
-      active = false;
-    };
-  }, [tenant]);
+    void initialize(tenant, "public");
+  }, [tenant, initialize]);
 
   const handleUnlock = useCallback(() => {
     if (!tenant) return;

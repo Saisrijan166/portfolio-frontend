@@ -3,7 +3,7 @@
 
 import Image from "next/image";
 import { useSettingsStore } from "@/store/useSettingsStore";
-import { D_IMAGE_WALLPAPERS, M_IMAGE_WALLPAPERS, THREE_D_WALLPAPERS } from "@/lib/wallpapers";
+import { D_IMAGE_WALLPAPERS, M_IMAGE_WALLPAPERS, getThreeDWallpapers } from "@/lib/wallpapers";
 import { useDeviceType } from "@/hooks";
 
 export default function WallpaperSection() {
@@ -21,13 +21,13 @@ export default function WallpaperSection() {
                 <h3 className="text-xs opacity-70">Live Wallpapers</h3>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    {THREE_D_WALLPAPERS.map((wp) => {
+                    {getThreeDWallpapers().map((wp) => {
                         const active = wallpaper.kind === "3d" && wallpaper.id === wp.id;
 
                         return (
                             <button
                                 key={wp.id}
-                                data-tooltip = {active ? "CUR_BG" : "NOT_CUR_BG"}
+                                data-tooltip={active ? "CUR_BG" : "NOT_CUR_BG"}
                                 onClick={() =>
                                     setWallpaper({ kind: "3d", id: wp.id as any })
                                 }
@@ -66,7 +66,7 @@ export default function WallpaperSection() {
                         return (
                             <button
                                 key={src}
-                                data-tooltip = {active ? "CUR_BG" : "NOT_CUR_BG"}
+                                data-tooltip={active ? "CUR_BG" : "NOT_CUR_BG"}
                                 onClick={() =>
                                     setWallpaper({ kind: "image", src })
                                 }

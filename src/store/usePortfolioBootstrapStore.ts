@@ -79,7 +79,12 @@ export const usePortfolioBootstrapStore = create<PortfolioBootstrapState>((set, 
       return;
     }
 
-    const requestKey = get().requestKey + 1;
+    const state = get();
+    if (username === state.username && state.mode === mode && (state.loading || state.loaded)) {
+      return;
+    }
+
+    const requestKey = state.requestKey + 1;
     set(() => ({
       username,
       mode,
@@ -118,9 +123,9 @@ export const usePortfolioBootstrapStore = create<PortfolioBootstrapState>((set, 
           ...state.data,
           about: about
             ? {
-                name: about.name,
-                roleTitle: about.roleTitle,
-              }
+              name: about.name,
+              roleTitle: about.roleTitle,
+            }
             : null,
         },
       };
@@ -137,9 +142,9 @@ export const usePortfolioBootstrapStore = create<PortfolioBootstrapState>((set, 
           ...state.data,
           profile: state.data.profile || profile
             ? {
-                name: profile?.name ?? null,
-                image: state.data.profile?.image ?? null,
-              }
+              name: profile?.name ?? null,
+              image: state.data.profile?.image ?? null,
+            }
             : null,
         },
       };

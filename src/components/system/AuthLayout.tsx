@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { useDeviceType } from "@/hooks";
-import { lockScreenContent } from "@/data/lockScreenContent";
+import { getLockScreenContent } from "@/data/lockScreenContent";
 import React from "react";
 
 interface AuthLayoutProps {
@@ -19,8 +19,8 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
                 className="absolute inset-0 bg-cover bg-center"
                 style={{
                     backgroundImage: `url(${isMobile
-                        ? lockScreenContent.wallpaper.mobile
-                        : lockScreenContent.wallpaper.desktop
+                        ? lc.wallpaper.mobile
+                        : lc.wallpaper.desktop
                         })`,
                 }}
             />
@@ -39,7 +39,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
                 </motion.div>
 
                 <div className="absolute bottom-8 text-[15px] opacity-60">
-                    {lockScreenContent.system.footer}
+                    {lc.system.footer}
                 </div>
             </div>
         </div>

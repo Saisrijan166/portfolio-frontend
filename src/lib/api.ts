@@ -62,6 +62,8 @@ export interface ChangeUsernamePayload {
 
 export type ApiEnvelope<T> = ApiSuccessResponse<T> | ApiErrorResponse;
 
+const inflightGetRequests = new Map<string, Promise<unknown>>();
+
 function unwrap<T>(payload: ApiEnvelope<T> | T): T {
   if (payload && typeof payload === "object" && "success" in (payload as object)) {
     const envelope = payload as ApiEnvelope<T>;
@@ -90,8 +92,20 @@ function shouldFallback(error: unknown): boolean {
 }
 
 export async function apiGet<T>(url: string): Promise<T> {
-  const response = await apiClient.get<ApiEnvelope<T>>(url);
-  return unwrap(response.data);
+  const inflight = inflightGetRequests.get(url) as Promise<T> | undefined;
+  if (inflight) {
+    return inflight;
+  }
+
+  const request = apiClient
+    .get<ApiEnvelope<T>>(url)
+    .then((response) => unwrap(response.data))
+    .finally(() => {
+      inflightGetRequests.delete(url);
+    });
+
+  inflightGetRequests.set(url, request);
+  return request;
 }
 
 export async function apiGetWithHeaders<T>(

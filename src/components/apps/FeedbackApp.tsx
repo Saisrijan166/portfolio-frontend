@@ -45,6 +45,10 @@ function PublicFeedbackWorkspace({ username }: { username: string }) {
     portfolio: "",
     platform: "",
   });
+  const [names, setNames] = useState<Record<FeedbackTarget, string>>({
+    portfolio: "",
+    platform: "",
+  });
   const [ratingPending, setRatingPending] = useState<Record<FeedbackTarget, boolean>>({
     portfolio: false,
     platform: false,
@@ -76,6 +80,7 @@ function PublicFeedbackWorkspace({ username }: { username: string }) {
 
   const currentRating = draftRatings[target];
   const currentMessage = messages[target];
+  const currentName = names[target];
   const currentContent = feedbackContent.publicView.targets[target];
 
   function scheduleRatingSave(nextTarget: FeedbackTarget, nextRating: number) {
@@ -123,8 +128,8 @@ function PublicFeedbackWorkspace({ username }: { username: string }) {
 
     try {
       const payload = {
-        rating: draftRatings[target] ?? undefined,
         message: currentMessage.trim(),
+        name: currentName.trim() || undefined,
       };
 
       if (target === "portfolio") {
@@ -134,6 +139,7 @@ function PublicFeedbackWorkspace({ username }: { username: string }) {
       }
 
       setMessages((current) => ({ ...current, [target]: "" }));
+      setNames((current) => ({ ...current, [target]: "" }));
       notify.success(currentContent.messageSent);
     } catch (error: unknown) {
       const message = getApiErrorMessage(error, "Failed to send feedback");
@@ -222,9 +228,17 @@ function PublicFeedbackWorkspace({ username }: { username: string }) {
             className="mt-4 h-40 w-full resize-none rounded-2xl border border-[var(--os-border)] bg-[var(--os-bg)]/70 p-3 text-sm outline-none transition focus:border-orange-500"
           />
 
+          <input
+            type="text"
+            value={currentName}
+            onChange={(event) => setNames((current) => ({ ...current, [target]: event.target.value }))}
+            placeholder={feedbackContent.shared.namePlaceholder}
+            className="mt-3 h-11 w-full rounded-2xl border border-[var(--os-border)] bg-[var(--os-bg)]/70 px-3 text-sm outline-none transition focus:border-orange-500"
+          />
+
           <div className="mt-4 flex items-center justify-between gap-3">
             <div className="text-xs text-[var(--os-text)]/52">
-              Every submit sends a fresh message.
+              Every submit sends a fresh message.<br />Optional: Developer will get back to you soon. Kindly leave your contact address (e.g. email).
             </div>
 
             <button

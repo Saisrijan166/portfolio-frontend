@@ -47,6 +47,7 @@ export default function WindowFrame({ win }: Props) {
             drag={draggable && !maximized && !isMobile}
             dragMomentum={false}
             dragElastic={0.05}
+            whileDrag={{ cursor: "grabbing" }}
             animate={!maximized ? undefined : { x: 0, y: 0 }}
             transition={{ duration: maximized ? 0 : 0.9, ease: [0.5, 0, 0, 1] }}
             onDragEnd={(_, info) => {

@@ -6,7 +6,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useSystemTime, useDeviceType } from "@/hooks";
-import { lockScreenContent } from "@/data/lockScreenContent";
+import { getLockScreenContent } from "@/data/lockScreenContent";
 import SignIn from "./SignIn";
 import GlobalLoader from "./GlobalLoader";
 import MobileDesktopNotice from "./../mobile/popups/MobileDesktopNotice";
@@ -20,7 +20,8 @@ export default function LockScreen({ onUnlock }: { onUnlock?: () => void }) {
     const [unlocking, setUnlocking] = useState(false);
     const [typedDots, setTypedDots] = useState("");
 
-    const fakeLength = lockScreenContent.system.fakePasswordLength;
+    const lc = getLockScreenContent();
+    const fakeLength = lc.system.fakePasswordLength;
 
     useEffect(() => {
         if (!revealed) return;
@@ -81,8 +82,8 @@ export default function LockScreen({ onUnlock }: { onUnlock?: () => void }) {
                 className="absolute inset-0 bg-cover bg-center"
                 style={{
                     backgroundImage: `url(${isMobile
-                        ? lockScreenContent.wallpaper.mobile
-                        : lockScreenContent.wallpaper.desktop
+                        ? lc.wallpaper.mobile
+                        : lc.wallpaper.desktop
                         })`,
                 }}
             />
@@ -139,7 +140,7 @@ export default function LockScreen({ onUnlock }: { onUnlock?: () => void }) {
                         />
 
                         <div className="absolute bottom-8 text-[15px] opacity-60">
-                            {lockScreenContent.system.footer}
+                            {lc.system.footer}
                         </div>
                     </motion.div>
                 )}

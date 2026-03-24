@@ -1,6 +1,8 @@
 // src/data/lockScreenContent.ts
 
-export const lockScreenContent = {
+import { getOsName } from "@/lib/osName";
+
+export const getLockScreenContent = () => ({
   user: {
     name: "Srijan",
     avatarLetter: "S",
@@ -12,7 +14,7 @@ export const lockScreenContent = {
   },
 
   system: {
-    footer: "SrijanOS • Linux Simulation",
+    footer: `${getOsName()} • Linux Simulation`,
     fakePasswordLength: 7,
   },
-};
+});

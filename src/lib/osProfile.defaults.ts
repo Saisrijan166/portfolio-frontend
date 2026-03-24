@@ -1,13 +1,16 @@
 // src/lib/osProfile.defaults.ts
 
 import { Linkedin, Github, Mail } from "lucide-react";
+import { getOsName } from "@/lib/osName";
 
 export const OS_PROFILE_DEFAULTS = {
-  identity: {
-    name: "",
-    osName: "SrijanOS",
-    accountType: "Primary Account",
-    avatar: "/icons/profile_icon.png",
+  get identity() {
+    return {
+      name: "",
+      osName: getOsName(),
+      accountType: "Primary Account",
+      avatar: "/icons/profile_icon.png",
+    };
   },
 
   role: {

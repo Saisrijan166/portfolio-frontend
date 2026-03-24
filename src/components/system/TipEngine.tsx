@@ -5,13 +5,13 @@
 import { useEffect, useRef } from "react";
 import { useWindowManager } from "@/lib/windowManager";
 import { showFirstTimeTip } from "@/lib/notifyHelpers";
-import { tipRegistry, IDLE_TIPS } from "./tipRegistry";
+import { getTipRegistry, IDLE_TIPS } from "./tipRegistry";
 import { useGlobalNotifyStore } from "@/store/useGlobalNotifyStore";
 
 const IDLE_TIME = 15000;
 
 export function runConditionalTips(trigger: string) {
-  tipRegistry
+  getTipRegistry()
     .filter(t => t.trigger === trigger)
     .forEach(tip => {
       if (!tip.condition || tip.condition()) {

@@ -159,6 +159,7 @@ export interface UsernameAvailabilityDto {
 export interface FeedbackSubmitPayload {
     rating?: number;
     message?: string;
+    name?: string;
 }
 
 export interface FeedbackSubmissionResponse {
@@ -173,6 +174,7 @@ export interface FeedbackSubmissionResponse {
 
 export interface ReceivedFeedbackDto {
     id: number;
+    submitterName: string;
     rating: number | null;
     message: string | null;
     submittedAt: string;

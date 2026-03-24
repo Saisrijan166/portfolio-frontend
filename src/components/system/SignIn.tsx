@@ -5,7 +5,7 @@
 import { motion } from "framer-motion";
 import { EyeOff } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
-import { lockScreenContent } from "@/data/lockScreenContent";
+import { getLockScreenContent } from "@/data/lockScreenContent";
 
 type Props = {
     typedDots: string;
@@ -21,8 +21,9 @@ export default function SignIn({
     const { data } = usePortfolio();
     const profile = data?.profile;
 
-    const name = profile?.name || lockScreenContent.user.name;
-    const avatarLetter = name ? name.charAt(0).toUpperCase() : lockScreenContent.user.avatarLetter;
+    const lc = getLockScreenContent();
+    const name = profile?.name || lc.user.name;
+    const avatarLetter = name ? name.charAt(0).toUpperCase() : lc.user.avatarLetter;
 
     return (
         <div

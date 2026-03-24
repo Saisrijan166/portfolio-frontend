@@ -14,6 +14,7 @@ import { usePathname } from 'next/navigation';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useWindowManager } from '@/lib/windowManager';
 import LivePortfolioFloatingButton from '../mobile/LivePortfolioFloatingButton';
+import { usePortfolio } from '@/context/PortfolioContext';
 
 const DesktopTopbar = dynamic(() => import('./topbar/TopBar'), { ssr: false });
 const Dock = dynamic(() => import('./dock/Dock'), { ssr: false });
@@ -24,11 +25,13 @@ const DesktopQuickActions = dynamic(() => import('./DesktopQuickActions'), { ssr
 const GlobalActivityNotifier = dynamic(() => import("../system/GlobalActivityNotifier"), { ssr: false });
 const ActivitiesOverlay = dynamic(() => import("./activities/ActivitiesOverlay"), { ssr: false });
 const DesktopWidgetLayer = dynamic(() => import("./widgets/DesktopWidgetLayer"), { ssr: false });
+const QuickFeedbackPopup = dynamic(() => import("./popups/QuickFeedbackPopup"), { ssr: false });
 
 export default function DesktopShellClient() {
   const { isMobile } = useDeviceType();
   const pathname = usePathname();
   const authUser = useAuthStore((state) => state.user);
+  const { mode, username } = usePortfolio();
   const activeWindowCount = useWindowManager((state) =>
     Object.values(state.windows).filter((win) => !win.minimized).length
   );
@@ -101,6 +104,8 @@ export default function DesktopShellClient() {
 
       {/* Activities Overlay */}
       <ActivitiesOverlay />
+
+      {mode === "public" && username ? <QuickFeedbackPopup username={username} /> : null}
 
       {isMobile &&
         <div>

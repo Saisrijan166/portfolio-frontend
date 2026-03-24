@@ -155,3 +155,53 @@ export interface UsernameAvailabilityDto {
     username: string;
     available: boolean;
 }
+
+export interface FeedbackSubmitPayload {
+    rating?: number;
+    message?: string;
+}
+
+export interface FeedbackSubmissionResponse {
+    id: number;
+    rating: number | null;
+    message: string | null;
+    updatedExisting: boolean;
+    messageStored: boolean;
+    createdAt: string;
+    updatedAt: string;
+}
+
+export interface ReceivedFeedbackDto {
+    id: number;
+    rating: number | null;
+    message: string | null;
+    submittedAt: string;
+    updatedAt: string;
+}
+
+export interface ReceivedFeedbackPageDto {
+    items: ReceivedFeedbackDto[];
+    page: number;
+    size: number;
+    totalPages: number;
+    totalItems: number;
+    feedbackCount: number;
+    averageRating: number;
+}
+
+export interface FeedbackStateDto {
+    rating: number | null;
+    message: string | null;
+    createdAt: string | null;
+    updatedAt: string | null;
+}
+
+export interface PublicFeedbackStatusDto {
+    portfolio: FeedbackStateDto | null;
+    platform: FeedbackStateDto | null;
+}
+
+export interface AdminFeedbackDashboardDto {
+    received: ReceivedFeedbackPageDto;
+    platform: FeedbackStateDto | null;
+}

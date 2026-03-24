@@ -12,6 +12,9 @@ import type {
   ResumeDto,
   SkillDto,
   UsernameAvailabilityDto,
+  FeedbackSubmitPayload,
+  FeedbackSubmissionResponse,
+  AdminFeedbackDashboardDto,
 } from "@/lib/portfolio.types";
 
 export interface ApiSuccessResponse<T> {
@@ -91,8 +94,25 @@ export async function apiGet<T>(url: string): Promise<T> {
   return unwrap(response.data);
 }
 
+export async function apiGetWithHeaders<T>(
+  url: string,
+  headers: Record<string, string>
+): Promise<T> {
+  const response = await apiClient.get<ApiEnvelope<T>>(url, { headers });
+  return unwrap(response.data);
+}
+
 export async function apiPost<T, B>(url: string, body: B): Promise<T> {
   const response = await apiClient.post<ApiEnvelope<T>>(url, body);
+  return unwrap(response.data);
+}
+
+export async function apiPostWithHeaders<T, B>(
+  url: string,
+  body: B,
+  headers: Record<string, string>
+): Promise<T> {
+  const response = await apiClient.post<ApiEnvelope<T>>(url, body, { headers });
   return unwrap(response.data);
 }
 
@@ -145,6 +165,29 @@ export const publicPortfolioApi = {
   getSkills: (username: string) => apiGet<SkillDto[] | null>(`/api/public/portfolio/${username}/skills`),
   getResume: (username: string) => apiGet<ResumeDto | null>(`/api/public/portfolio/${username}/resume`),
   getContact: (username: string) => apiGet<ContactDto | null>(`/api/public/portfolio/${username}/contact`),
+};
+
+export const publicFeedbackApi = {
+  submitPortfolioFeedback: (
+    username: string,
+    payload: FeedbackSubmitPayload,
+    visitorToken: string
+  ) =>
+    apiPostWithHeaders<FeedbackSubmissionResponse, FeedbackSubmitPayload>(
+      `/api/public/portfolio/${username}/feedback`,
+      payload,
+      { "X-Visitor-Token": visitorToken }
+    ),
+  submitPlatformFeedback: (
+    username: string,
+    payload: FeedbackSubmitPayload,
+    visitorToken: string
+  ) =>
+    apiPostWithHeaders<FeedbackSubmissionResponse, FeedbackSubmitPayload>(
+      `/api/public/portfolio/${username}/feedback/platform`,
+      payload,
+      { "X-Visitor-Token": visitorToken }
+    ),
 };
 
 export const publicAboutApi = {
@@ -212,4 +255,11 @@ export const accountApi = {
     apiPut<AccountDto, ChangeUsernamePayload>("/api/me/account/username", payload),
   changePassword: (payload: ChangePasswordPayload) =>
     apiPut<null, ChangePasswordPayload>("/api/me/account/password", payload),
+};
+
+export const adminFeedbackApi = {
+  getDashboard: (page = 1, size = 10) =>
+    apiGet<AdminFeedbackDashboardDto>(`/api/me/feedback?page=${page}&size=${size}`),
+  submitPlatformFeedback: (payload: FeedbackSubmitPayload) =>
+    apiPost<FeedbackSubmissionResponse, FeedbackSubmitPayload>("/api/me/feedback/platform", payload),
 };

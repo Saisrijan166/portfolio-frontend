@@ -6,6 +6,7 @@ import { useState, useEffect, lazy, memo } from "react";
 import { useDeviceType } from "@/hooks";
 import Image from "next/image";
 import { useWindowManager } from "@/lib/windowManager";
+import { resolveAssetUrl } from "@/lib/publicUrls";
 
 const ThemeSidebar = lazy(() => import("./popups/ThemeSidebar"));
 const ChatSidebar = lazy(() => import("./popups/ChatSidebar"));
@@ -69,7 +70,7 @@ export default function DesktopQuickActions() {
             cursor-pointer"
         >
           <Image
-            src="/icons/wallpaper_icon.png"
+            src={resolveAssetUrl("/icons/wallpaper_icon.png")}
             alt="Theme"
             width={isMobile ? 32 : 35}
             height={40}
@@ -111,7 +112,7 @@ export default function DesktopQuickActions() {
         "
         >
           <Image
-            src="/icons/themess_icon.png"
+            src={resolveAssetUrl("/icons/themess_icon.png")}
             alt="Theme"
             width={isMobile ? 32 : 35}
             height={40}
@@ -153,7 +154,7 @@ export default function DesktopQuickActions() {
         "
         >
           <Image
-            src="/icons/chat_icon.png"
+            src={resolveAssetUrl("/icons/chat_icon.png")}
             alt="Chat"
             width={isMobile ? 32 : 35}
             height={40}

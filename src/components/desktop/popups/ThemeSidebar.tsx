@@ -5,6 +5,7 @@ import ThemePopup from "./ThemePopup";
 import { useDeviceType } from "@/hooks";
 import { TOPBAR_HEIGHT, M_DOCK_HEIGHT } from "@/lib/constants";
 import Image from "next/image";
+import { resolveAssetUrl } from "@/lib/publicUrls";
 
 function ThemeSidebar({
     open,
@@ -79,7 +80,7 @@ function ThemeSidebar({
                     "
                     >
                         <Image
-                            src="/gif/themes_popup.gif"
+                            src={resolveAssetUrl("/gif/themes_popup.gif")}
                             alt=""
                             fill
                             className="object-cover"
@@ -95,4 +96,3 @@ function ThemeSidebar({
 }
 
 export default memo(ThemeSidebar);
-

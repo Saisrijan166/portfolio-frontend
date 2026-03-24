@@ -3,14 +3,12 @@ import type { NextConfig } from "next";
 const assetBaseUrl = process.env.NEXT_PUBLIC_ASSET_BASE_URL ?? "";
 
 const remotePatterns: NonNullable<NextConfig["images"]>["remotePatterns"] = [];
-const imageHostnames = new Set<string>();
 
 if (assetBaseUrl) {
   try {
     const url = new URL(assetBaseUrl);
-    imageHostnames.add(url.hostname);
     remotePatterns.push({
-      protocol: url.protocol.replace(":", ""),
+      protocol: url.protocol.replace(":", "") as "http" | "https",
       hostname: url.hostname,
       pathname: `${url.pathname.replace(/\/+$/, "")}/**`,
     });
@@ -28,13 +26,7 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: process.env.VERCEL === "1",
   },
 
-  eslint: {
-    // Lint locally, not during CI build
-    ignoreDuringBuilds: process.env.VERCEL === "1",
-  },
-
   images: {
-    domains: [...imageHostnames],
     remotePatterns,
   },
 };

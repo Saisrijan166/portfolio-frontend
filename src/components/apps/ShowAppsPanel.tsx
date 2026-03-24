@@ -9,6 +9,7 @@ import { useActivitiesStore } from "@/store/useActivitiesStore";
 import { useWindowManager } from "@/lib/windowManager";
 import { Search } from "lucide-react";
 import { useAppRegistry } from "@/context/AppRegistryContext";
+import { resolveAssetUrl } from "@/lib/publicUrls";
 
 export default function ShowAppsPanel({
     onAppOpen,
@@ -177,7 +178,7 @@ export default function ShowAppsPanel({
                             "
                     >
                         <Image
-                            src="/icons/empty_icon.png"
+                            src={resolveAssetUrl("/icons/empty_icon.png")}
                             alt="No results"
                             width={56}
                             height={56}

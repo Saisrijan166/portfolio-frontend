@@ -1,3 +1,5 @@
+import { resolveAssetUrl } from "@/lib/publicUrls";
+
 export type FileLinks = {
   live?: string;
   source?: string;
@@ -42,8 +44,11 @@ export const projectsContent = {
         source: "https://github.com/example",
       },
       media: {
-        video: "/media/demo.mp4",
-        screenshots: ["/wallpapers/desktop/wallpaper1.jpg", "/media/2.png"],
+        video: resolveAssetUrl("/media/demo.mp4"),
+        screenshots: [
+          resolveAssetUrl("/wallpapers/desktop/wallpaper1.jpg"),
+          resolveAssetUrl("/media/2.png"),
+        ],
       },
     },
   ] as ProjectItem[],
@@ -58,7 +63,7 @@ export const projectsContent = {
       overview: "Research on performance optimization techniques.",
       techStack: ["Python", "TensorFlow"],
       links: {
-        pdf: "/documents/research.pdf",
+        pdf: resolveAssetUrl("/documents/research.pdf"),
       },
     },
   ] as ProjectItem[],

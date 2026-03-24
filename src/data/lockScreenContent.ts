@@ -1,6 +1,7 @@
 // src/data/lockScreenContent.ts
 
 import { getOsName } from "@/lib/osName";
+import { resolveAssetUrl } from "@/lib/publicUrls";
 
 export const getLockScreenContent = () => ({
   user: {
@@ -9,8 +10,8 @@ export const getLockScreenContent = () => ({
   },
 
   wallpaper: {
-    desktop: "/wallpapers/desktop/wallpaper1.jpg",
-    mobile: "/wallpapers/desktop/wallpaper1.jpg",
+    desktop: resolveAssetUrl("/wallpapers/desktop/wallpaper1.jpg"),
+    mobile: resolveAssetUrl("/wallpapers/desktop/wallpaper1.jpg"),
   },
 
   system: {

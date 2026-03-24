@@ -1,5 +1,3 @@
-"use client";
-
 function resolveOrigin(): string {
   if (typeof window !== "undefined") {
     return window.location.origin;
@@ -16,6 +14,34 @@ function buildAbsolutePath(pathname: string): string {
   }
 
   return new URL(pathname, origin).toString();
+}
+
+function normalizeBaseUrl(baseUrl: string): string {
+  return baseUrl.trim().replace(/\/+$/, "");
+}
+
+export function resolveAssetUrl(pathname: string): string {
+  if (!pathname) {
+    return pathname;
+  }
+
+  if (/^(?:https?:)?\/\//.test(pathname) || pathname.startsWith("data:")) {
+    return pathname;
+  }
+
+  if (!pathname.startsWith("/")) {
+    return pathname;
+  }
+
+  const assetBaseUrl = normalizeBaseUrl(
+    process.env.NEXT_PUBLIC_ASSET_BASE_URL ?? ""
+  );
+
+  if (!assetBaseUrl) {
+    return pathname;
+  }
+
+  return `${assetBaseUrl}${pathname}`;
 }
 
 export function buildLandingPageUrl(username: string): string {

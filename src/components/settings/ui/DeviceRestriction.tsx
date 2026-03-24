@@ -3,6 +3,7 @@
 import { ReactNode } from "react";
 import { useDeviceType } from "@/hooks/useDeviceType";
 import Image from "next/image";
+import { resolveAssetUrl } from "@/lib/publicUrls";
 
 type Props = {
     children: ReactNode;
@@ -31,7 +32,7 @@ export default function DeviceRestriction({
 
     const Indicator = icon ?? (
         <Image
-            src="/icons/not_mobile.png"
+            src={resolveAssetUrl("/icons/not_mobile.png")}
             alt=""
             title="Not available on mobile"
             width={16}

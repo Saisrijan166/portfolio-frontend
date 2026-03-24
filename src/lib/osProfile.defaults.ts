@@ -2,6 +2,7 @@
 
 import { Linkedin, Github, Mail } from "lucide-react";
 import { getOsName } from "@/lib/osName";
+import { resolveAssetUrl } from "@/lib/publicUrls";
 
 export const OS_PROFILE_DEFAULTS = {
   get identity() {
@@ -9,7 +10,7 @@ export const OS_PROFILE_DEFAULTS = {
       name: "",
       osName: getOsName(),
       accountType: "Primary Account",
-      avatar: "/icons/profile_icon.png",
+      avatar: resolveAssetUrl("/icons/profile_icon.png"),
     };
   },
 

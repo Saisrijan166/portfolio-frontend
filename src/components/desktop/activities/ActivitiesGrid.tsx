@@ -9,6 +9,7 @@ import { useWindowManager } from "@/lib/windowManager";
 import { useActivitiesStore } from "@/store/useActivitiesStore";
 import ActivityWindowPreview from "@/components/desktop/window/ActivityWindowPreview";
 import { useAppRegistry } from "@/context/AppRegistryContext";
+import { resolveAssetUrl } from "@/lib/publicUrls";
 
 export default function ActivitiesGrid({
     onAppOpen,
@@ -141,7 +142,7 @@ export default function ActivitiesGrid({
         >
             <div className="w-14 h-14 opacity-60">
                 <Image
-                    src="/icons/empty_icon.png"
+                    src={resolveAssetUrl("/icons/empty_icon.png")}
                     alt="No apps"
                     width={56}
                     height={56}

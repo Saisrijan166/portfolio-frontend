@@ -1,11 +1,13 @@
 // src/data/aboutContent.ts
 
+import { resolveAssetUrl } from "@/lib/publicUrls";
+
 export const aboutContent = {
     profile: {
         name: "Name",
         role: "Full-Stack Developer • Creative Technologist",
         bio: "I design and build thoughtful digital experiences with a strong focus on performance, clarity, and real-world usability.",
-        image: "/dock_icons/about_iconn.png",
+        image: resolveAssetUrl("/dock_icons/about_iconn.png"),
     },
 
     info: [

@@ -66,7 +66,7 @@ export default function DesktopLoader() {
         >
             {/* TITLE */}
             <div className="flex items-center gap-5 font-semibold tracking-widest animate-[slideIn_1s_ease-out_forwards]">
-                <span className="text-4xl animate-pulse [animation-delay:0ms]">{getOsName()}</span>
+                <span className="text-4xl animate-pulse [animation-delay:0ms] uppercase">{getOsName()}</span>
 
                 <div className="flex gap-1 text-xl translate-y-[5px]">
                     <span className="animate-pulse [animation-delay:600ms]">●</span>

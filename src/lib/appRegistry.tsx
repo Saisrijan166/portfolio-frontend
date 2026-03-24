@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { ComponentType } from "react";
 import { AppBaseProps } from "@/lib/types";
 import GlobalLoader from "@/components/system/GlobalLoader";
+import { resolveAssetUrl } from "@/lib/publicUrls";
 
 export type AppDefinition = {
   id: string;
@@ -31,7 +32,7 @@ export const coreAppRegistry: Record<string, AppDefinition> = {
   show_apps: {
     id: "show_apps",
     title: "Show Apps",
-    icon: "/icons/show_apps.png",
+    icon: resolveAssetUrl("/icons/show_apps.png"),
     component: dynamic(() => import("@/components/apps/ShowAppsApp"), {
       loading: () => loaderWrapper("Opening apps . . ."),
       ssr: false,
@@ -43,7 +44,7 @@ export const coreAppRegistry: Record<string, AppDefinition> = {
   appearance: {
     id: "appearance",
     title: "Appearance",
-    icon: "/icons/themes_icon.png",
+    icon: resolveAssetUrl("/icons/themes_icon.png"),
     component: dynamic(() => import("@/components/apps/AppearanceApp"), {
       loading: () => loaderWrapper("Opening appearance . . ."),
       ssr: false,
@@ -54,7 +55,7 @@ export const coreAppRegistry: Record<string, AppDefinition> = {
   feedback: {
     id: "feedback",
     title: "Feedback",
-    icon: "/icons/thems_icon.png",
+    icon: resolveAssetUrl("/icons/thems_icon.png"),
     component: dynamic(() => import("@/components/apps/FeedbackApp"), {
       loading: () => loaderWrapper("Opening feedback . . ."),
       ssr: false,
@@ -65,7 +66,7 @@ export const coreAppRegistry: Record<string, AppDefinition> = {
   help: {
     id: "help",
     title: "Help",
-    icon: "/icons/thems_icon.png",
+    icon: resolveAssetUrl("/icons/thems_icon.png"),
     component: dynamic(() => import("@/components/apps/HelpApp"), {
       loading: () => loaderWrapper("Opening help . . ."),
       ssr: false,
@@ -76,14 +77,14 @@ export const coreAppRegistry: Record<string, AppDefinition> = {
   activities: {
     id: "activities",
     title: "Activities",
-    icon: "/icons/activities_icon.png",
+    icon: resolveAssetUrl("/icons/activities_icon.png"),
     showInAppSwitcher: true,
   },
 
   documentViewer: {
     id: "documentViewer",
     title: "Document Viewer",
-    icon: "/icons/document_viewer_icon.png",
+    icon: resolveAssetUrl("/icons/document_viewer_icon.png"),
     component: dynamic(() => import("@/components/apps/PdfViewerApp"), {
       loading: () => loaderWrapper("Opening document viewer . . ."),
       ssr: false,
@@ -104,7 +105,7 @@ export const publicAppRegistry: Record<string, AppDefinition> = {
   home: {
     id: "home",
     title: "Home",
-    icon: "/dock_icons/home_icon.png",
+    icon: resolveAssetUrl("/dock_icons/home_icon.png"),
     defaultSize: { width: 900, height: 600 },
     showInDock: true,
     showInAppSwitcher: true,
@@ -113,7 +114,7 @@ export const publicAppRegistry: Record<string, AppDefinition> = {
   about: {
     id: "about",
     title: "About",
-    icon: "/dock_icons/about_iconn.png",
+    icon: resolveAssetUrl("/dock_icons/about_iconn.png"),
     component: dynamic(() => import("@/components/apps/AboutApp"), {
       loading: () => loaderWrapper("Opening about . . ."),
       ssr: false,
@@ -125,7 +126,7 @@ export const publicAppRegistry: Record<string, AppDefinition> = {
   experience: {
     id: "experience",
     title: "Experience",
-    icon: "/dock_icons/experience_iconn.png",
+    icon: resolveAssetUrl("/dock_icons/experience_iconn.png"),
     component: dynamic(() => import("@/components/apps/ExperienceApp"), {
       loading: () => loaderWrapper("Opening experience . . ."),
       ssr: false,
@@ -137,7 +138,7 @@ export const publicAppRegistry: Record<string, AppDefinition> = {
   projects: {
     id: "projects",
     title: "Projects",
-    icon: "/dock_icons/projects_icon.png",
+    icon: resolveAssetUrl("/dock_icons/projects_icon.png"),
     component: dynamic(() => import("@/components/apps/ProjectsApp"), {
       loading: () => loaderWrapper("Opening projects . . ."),
       ssr: false,
@@ -149,7 +150,7 @@ export const publicAppRegistry: Record<string, AppDefinition> = {
   skills: {
     id: "skills",
     title: "Skills",
-    icon: "/dock_icons/skills_icon.png",
+    icon: resolveAssetUrl("/dock_icons/skills_icon.png"),
     component: dynamic(() => import("@/components/apps/SkillsApp"), {
       loading: () => loaderWrapper("Opening skills . . ."),
       ssr: false,
@@ -161,7 +162,7 @@ export const publicAppRegistry: Record<string, AppDefinition> = {
   resume: {
     id: "resume",
     title: "Resume",
-    icon: "/dock_icons/resume_icon.png",
+    icon: resolveAssetUrl("/dock_icons/resume_icon.png"),
     component: dynamic(() => import("@/components/apps/ResumeApp"), {
       loading: () => loaderWrapper("Opening resume . . ."),
       ssr: false,
@@ -173,7 +174,7 @@ export const publicAppRegistry: Record<string, AppDefinition> = {
   contact: {
     id: "contact",
     title: "Contact",
-    icon: "/dock_icons/contact_icon.png",
+    icon: resolveAssetUrl("/dock_icons/contact_icon.png"),
     component: dynamic(() => import("@/components/apps/ContactApp"), {
       loading: () => loaderWrapper("Opening contact . . ."),
       ssr: false,
@@ -185,7 +186,7 @@ export const publicAppRegistry: Record<string, AppDefinition> = {
   settings: {
     id: "settings",
     title: "Settings",
-    icon: "/dock_icons/settings_icon.png",
+    icon: resolveAssetUrl("/dock_icons/settings_icon.png"),
     component: dynamic(() => import("@/components/settings/SettingsShell"), {
       loading: () => loaderWrapper("Opening settings . . ."),
       ssr: false,
@@ -198,7 +199,7 @@ export const publicAppRegistry: Record<string, AppDefinition> = {
   profile: {
     id: "profile",
     title: "Profile",
-    icon: "/icons/profile_icon.png",
+    icon: resolveAssetUrl("/icons/profile_icon.png"),
     component: dynamic(() => import("@/components/apps/ProfileApp"), {
       loading: () => loaderWrapper("Opening profile . . ."),
       ssr: false,
@@ -218,7 +219,7 @@ export const adminAppRegistry: Record<string, AppDefinition> = {
   home: {
     id: "home",
     title: "Home",
-    icon: "/dock_icons/home_icon.png",
+    icon: resolveAssetUrl("/dock_icons/home_icon.png"),
     defaultSize: { width: 900, height: 600 },
     showInDock: true,
     showInAppSwitcher: true,
@@ -227,7 +228,7 @@ export const adminAppRegistry: Record<string, AppDefinition> = {
   about: {
     id: "about",
     title: "About ( dashboard )",
-    icon: "/dock_icons/about_iconn.png",
+    icon: resolveAssetUrl("/dock_icons/about_iconn.png"),
     component: dynamic(() => import("@/components/apps/admin/AboutAdminApp"), {
       loading: () => loaderWrapper("Opening about editor . . ."),
       ssr: false,
@@ -239,7 +240,7 @@ export const adminAppRegistry: Record<string, AppDefinition> = {
   experience: {
     id: "experience",
     title: "Experience ( dashboard )",
-    icon: "/dock_icons/experience_iconn.png",
+    icon: resolveAssetUrl("/dock_icons/experience_iconn.png"),
     component: dynamic(() => import("@/components/apps/admin/ExperienceAdminApp"), {
       loading: () => loaderWrapper("Opening experience manager . . ."),
       ssr: false,
@@ -251,7 +252,7 @@ export const adminAppRegistry: Record<string, AppDefinition> = {
   projects: {
     id: "projects",
     title: "Projects ( dashboard )",
-    icon: "/dock_icons/projects_icon.png",
+    icon: resolveAssetUrl("/dock_icons/projects_icon.png"),
     component: dynamic(() => import("@/components/apps/admin/ProjectsAdminApp"), {
       loading: () => loaderWrapper("Opening projects manager . . ."),
       ssr: false,
@@ -263,7 +264,7 @@ export const adminAppRegistry: Record<string, AppDefinition> = {
   skills: {
     id: "skills",
     title: "Skills ( dashboard )",
-    icon: "/dock_icons/skills_icon.png",
+    icon: resolveAssetUrl("/dock_icons/skills_icon.png"),
     component: dynamic(() => import("@/components/apps/admin/SkillsAdminApp"), {
       loading: () => loaderWrapper("Opening skills manager . . ."),
       ssr: false,
@@ -275,7 +276,7 @@ export const adminAppRegistry: Record<string, AppDefinition> = {
   resume: {
     id: "resume",
     title: "Resume ( dashboard )",
-    icon: "/dock_icons/resume_icon.png",
+    icon: resolveAssetUrl("/dock_icons/resume_icon.png"),
     component: dynamic(() => import("@/components/apps/admin/ResumeAdminApp"), {
       loading: () => loaderWrapper("Opening resume editor . . ."),
       ssr: false,
@@ -287,7 +288,7 @@ export const adminAppRegistry: Record<string, AppDefinition> = {
   contact: {
     id: "contact",
     title: "Contact ( dashboard )",
-    icon: "/dock_icons/contact_icon.png",
+    icon: resolveAssetUrl("/dock_icons/contact_icon.png"),
     component: dynamic(() => import("@/components/apps/admin/ContactAdminApp"), {
       loading: () => loaderWrapper("Opening contact editor . . ."),
       ssr: false,
@@ -299,7 +300,7 @@ export const adminAppRegistry: Record<string, AppDefinition> = {
   widgets: {
     id: "widgets",
     title: "Widgets ( dashboard )",
-    icon: "/icons/show_apps.png",
+    icon: resolveAssetUrl("/icons/show_apps.png"),
     component: dynamic(() => import("@/components/apps/admin/WidgetsAdminApp"), {
       loading: () => loaderWrapper("Opening widgets manager . . ."),
       ssr: false,
@@ -311,7 +312,7 @@ export const adminAppRegistry: Record<string, AppDefinition> = {
   profile: {
     id: "profile",
     title: "Profile",
-    icon: "/icons/profile_icon.png",
+    icon: resolveAssetUrl("/icons/profile_icon.png"),
     component: dynamic(() => import("@/components/apps/admin/ProfileAdminApp"), {
       loading: () => loaderWrapper("Opening profile editor . . ."),
       ssr: false,
@@ -323,7 +324,7 @@ export const adminAppRegistry: Record<string, AppDefinition> = {
   account: {
     id: "account",
     title: "Account",
-    icon: "/icons/profile_icon.png",
+    icon: resolveAssetUrl("/icons/profile_icon.png"),
     component: dynamic(() => import("@/components/apps/admin/AccountAdminApp"), {
       loading: () => loaderWrapper("Opening account center . . ."),
       ssr: false,
@@ -335,7 +336,7 @@ export const adminAppRegistry: Record<string, AppDefinition> = {
   settings: {
     id: "settings",
     title: "Settings",
-    icon: "/dock_icons/settings_icon.png",
+    icon: resolveAssetUrl("/dock_icons/settings_icon.png"),
     component: dynamic(() => import("@/components/settings/SettingsShell"), {
       loading: () => loaderWrapper("Opening settings . . ."),
       ssr: false,

@@ -8,6 +8,7 @@ import Image from "next/image";
 
 import { useOutsideClick, useDeviceType } from "@/hooks";
 import { useCalendarStore } from "@/store/useCalendarStore";
+import { resolveAssetUrl } from "@/lib/publicUrls";
 
 const DateTimePopup = () => {
   const { isMobile } = useDeviceType();
@@ -161,7 +162,7 @@ const DateTimePopup = () => {
           `}
         >
           <Image
-            src="/gif/weather.gif"
+            src={resolveAssetUrl("/gif/weather.gif")}
             alt="Sun"
             fill
             className="object-contain"

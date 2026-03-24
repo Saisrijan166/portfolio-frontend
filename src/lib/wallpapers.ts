@@ -1,16 +1,17 @@
 // src/lib/wallpapers.ts
 
 import { getOsName } from "./osName";
+import { resolveAssetUrl } from "./publicUrls";
 
 export const D_IMAGE_WALLPAPERS = [
-    "/wallpapers/desktop/wallpaper1.jpg",
-    "/wallpapers/desktop/wallpaper2.jpg",
-    "/wallpapers/desktop/wallpaper3.jpg",
+    resolveAssetUrl("/wallpapers/desktop/wallpaper1.jpg"),
+    resolveAssetUrl("/wallpapers/desktop/wallpaper2.jpg"),
+    resolveAssetUrl("/wallpapers/desktop/wallpaper3.jpg"),
 ];
 
 export const M_IMAGE_WALLPAPERS = [
-    "/wallpapers/desktop/wallpaper1.jpg",
-    "/wallpapers/mobile/wallpaper2.jpg",
+    resolveAssetUrl("/wallpapers/desktop/wallpaper1.jpg"),
+    resolveAssetUrl("/wallpapers/mobile/wallpaper2.jpg"),
 ];
 
 export const getThreeDWallpapers = () => [

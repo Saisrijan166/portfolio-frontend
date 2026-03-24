@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useGlobalNotifyStore } from "@/store/useGlobalNotifyStore";
 import { useDeviceType } from "@/hooks";
 import { TOPBAR_HEIGHT, M_TOPBAR_HEIGHT } from "@/lib/constants";
+import { resolveAssetUrl } from "@/lib/publicUrls";
 
 const variantStyles = {
     success: "border-green-500/40 bg-green-500/25 text-green-700",
@@ -124,7 +125,7 @@ export default function GlobalActivityNotifier() {
                         {current.type === "tip" && (
                             <span className="absolute -left-1 lg:-left-3 top-[3px] lg:top-[3.5px]">
                                 <Image
-                                    src="/icons/tips_icon.png"
+                                    src={resolveAssetUrl("/icons/tips_icon.png")}
                                     alt=""
                                     width={11}
                                     height={10.5}

@@ -2,12 +2,13 @@
 
 import { SystemInfoSection } from "@/lib/types";
 import { getOsName } from "@/lib/osName";
+import { resolveAssetUrl } from "@/lib/publicUrls";
 
 export const getSystemMeta = () => ({
   name: getOsName(),
   subtitle: "Portfolio System Environment",
   logo: {
-    src: "/gif/themes_popup.gif",
+    src: resolveAssetUrl("/gif/themes_popup.gif"),
     width: 120,
     height: 100,
   },

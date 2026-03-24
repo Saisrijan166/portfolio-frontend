@@ -13,6 +13,7 @@ import { useSystemFocus } from "@/hooks/useSystemFocus";
 import { CircleUserRound } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useAuthStore } from "@/store/useAuthStore";
+import { resolveAssetUrl } from "@/lib/publicUrls";
 
 export default function MobileDock() {
   const { isMobile } = useDeviceType();
@@ -47,7 +48,7 @@ export default function MobileDock() {
       {/* LEFT RECENTS */}
       <DockBtn
         title="Activities"
-        icon="/icons/show_apps.png"
+        icon={resolveAssetUrl("/icons/show_apps.png")}
         width={64}
         height={52}
         iconSize={38}
@@ -68,7 +69,7 @@ export default function MobileDock() {
         width={64}
         height={52}
         iconSize={52}
-        icon="/dock_icons/home_icon.png"
+        icon={resolveAssetUrl("/dock_icons/home_icon.png")}
         focused={systemFocus === "home"}
         onClick={() => {
           minimizeAll();
@@ -80,7 +81,7 @@ export default function MobileDock() {
       {/* RIGHT Menu */}
       <DockBtn
         title="Menu"
-        icon="/icons/show_apps.png"
+        icon={resolveAssetUrl("/icons/show_apps.png")}
         width={64}
         height={52}
         iconSize={38}

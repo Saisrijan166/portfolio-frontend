@@ -11,6 +11,7 @@ interface AuthLayoutProps {
 
 export default function AuthLayout({ children }: AuthLayoutProps) {
     const { isMobile } = useDeviceType();
+    const lc = getLockScreenContent();
 
     return (
         <div className="w-screen h-dvh relative overflow-hidden text-white select-none">

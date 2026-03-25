@@ -10,7 +10,6 @@ import { useActivitiesStore } from "@/store/useActivitiesStore";
 import { useState } from "react";
 import MobileMenuPopup from "./popups/MobileMenuPopup";
 import { useSystemFocus } from "@/hooks/useSystemFocus";
-import { CircleUserRound } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useAuthStore } from "@/store/useAuthStore";
 import { resolveAssetUrl } from "@/lib/publicUrls";
@@ -48,10 +47,10 @@ export default function MobileDock() {
       {/* LEFT RECENTS */}
       <DockBtn
         title="Activities"
-        icon={resolveAssetUrl("/icons/show_apps.png")}
+        icon={resolveAssetUrl("/icons/mobile_activities_icon.png")}
         width={64}
         height={52}
-        iconSize={38}
+        iconSize={45}
         focused={systemFocus === "activities"}
         onClick={() => {
           toggleActivities();
@@ -81,7 +80,7 @@ export default function MobileDock() {
       {/* RIGHT Menu */}
       <DockBtn
         title="Menu"
-        icon={resolveAssetUrl("/icons/show_apps.png")}
+        icon={resolveAssetUrl("/icons/show_apps_icon.png")}
         width={64}
         height={52}
         iconSize={38}
@@ -99,14 +98,15 @@ export default function MobileDock() {
       {isAdminMobile && (
         <DockBtn
           title="Account"
+          icon={resolveAssetUrl("/icons/account_icon.png")}
           width={64}
           height={52}
+          iconSize={40}
           focused={systemFocus === "account"}
           onClick={() => {
             openWindow("account");
             closeActivities();
           }}
-          iconNode={<CircleUserRound size={34} className="text-[var(--os-text)]" strokeWidth={1.8} />}
         />
       )}
     </div>

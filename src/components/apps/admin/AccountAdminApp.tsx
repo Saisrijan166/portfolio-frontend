@@ -353,7 +353,7 @@ export default function AccountAdminApp() {
   return (
     <SkeletonWrapper isLoading={loading} skeleton={<AccountAdminSkeleton />}>
       {account && (
-        <div className="h-full overflow-y-auto no-scrollbar px-4 py-8 text-[var(--os-text)] sm:px-6 lg:px-10">
+        <div className="h-full overflow-y-auto no-scrollbar px-6 py-8 text-[var(--os-text)] sm:px-6 lg:px-10">
           <div className="mx-auto max-w-3xl space-y-10">
             <header>
               <h1 className="text-xl font-semibold text-[var(--os-text)]/80">

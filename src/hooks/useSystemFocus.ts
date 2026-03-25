@@ -8,6 +8,7 @@ export type SystemFocus =
     | "home"
     | "menu"
     | "activities"
+    | "account"
     | string;
 
 export function useSystemFocus(menuOpen: boolean): SystemFocus {

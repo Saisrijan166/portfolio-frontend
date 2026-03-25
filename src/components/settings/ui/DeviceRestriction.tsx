@@ -32,7 +32,7 @@ export default function DeviceRestriction({
 
     const Indicator = icon ?? (
         <Image
-            src={resolveAssetUrl("/icons/not_mobile.png")}
+            src={resolveAssetUrl("/icons/not_mobile_icon.png")}
             alt=""
             title="Not available on mobile"
             width={16}

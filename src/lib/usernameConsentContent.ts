@@ -19,7 +19,7 @@ export function getUsernameConsentContent(rootDomain: string): UsernameConsentCo
     modalDescription:
       "Please review these points before continuing. This update only changes your sign-in username and public portfolio links, but it does not change your saved portfolio data.",
     acknowledgementLabel:
-      "I understand these points and want to continue.",
+      "I understand",
     previewCount: 2,
     items: [
       {

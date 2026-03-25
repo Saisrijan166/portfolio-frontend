@@ -17,7 +17,7 @@ export default function HelpSettings({ mode = "viewer" }: { mode?: "admin" | "vi
         <div className="max-w-3xl mx-auto space-y-8 mt-4 mb-4">
             <header className="space-y-1">
                 <h2 className="text-base lg:text-[18px] font-semibold tracking-wide opacity-80">
-                    {resolvedMode === "admin" ? "Admin Help & Tips" : "Help & Tips"}
+                    {resolvedMode === "admin" ? "Dashboard Help & Tips" : "Help & Tips"}
                 </h2>
 
                 <p className="text-xs lg:text-sm text-[var(--os-text)]/60">

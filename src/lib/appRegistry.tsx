@@ -32,7 +32,7 @@ export const coreAppRegistry: Record<string, AppDefinition> = {
   show_apps: {
     id: "show_apps",
     title: "Show Apps",
-    icon: resolveAssetUrl("/icons/show_apps.png"),
+    icon: resolveAssetUrl("/icons/show_apps_icon.png"),
     component: dynamic(() => import("@/components/apps/ShowAppsApp"), {
       loading: () => loaderWrapper("Opening apps . . ."),
       ssr: false,
@@ -44,7 +44,7 @@ export const coreAppRegistry: Record<string, AppDefinition> = {
   appearance: {
     id: "appearance",
     title: "Appearance",
-    icon: resolveAssetUrl("/icons/themes_icon.png"),
+    icon: resolveAssetUrl("/icons/wallpaper_icon.png"),
     component: dynamic(() => import("@/components/apps/AppearanceApp"), {
       loading: () => loaderWrapper("Opening appearance . . ."),
       ssr: false,
@@ -55,7 +55,7 @@ export const coreAppRegistry: Record<string, AppDefinition> = {
   feedback: {
     id: "feedback",
     title: "Feedback",
-    icon: resolveAssetUrl("/icons/thems_icon.png"),
+    icon: resolveAssetUrl("/icons/feedback_icon.png"),
     component: dynamic(() => import("@/components/apps/FeedbackApp"), {
       loading: () => loaderWrapper("Opening feedback . . ."),
       ssr: false,
@@ -66,7 +66,7 @@ export const coreAppRegistry: Record<string, AppDefinition> = {
   help: {
     id: "help",
     title: "Help",
-    icon: resolveAssetUrl("/icons/thems_icon.png"),
+    icon: resolveAssetUrl("/icons/help_icon2.png"),
     component: dynamic(() => import("@/components/apps/HelpApp"), {
       loading: () => loaderWrapper("Opening help . . ."),
       ssr: false,
@@ -77,7 +77,7 @@ export const coreAppRegistry: Record<string, AppDefinition> = {
   activities: {
     id: "activities",
     title: "Activities",
-    icon: resolveAssetUrl("/icons/activities_icon.png"),
+    icon: resolveAssetUrl("/icons/desktop_activities_icon.png"),
     showInAppSwitcher: true,
   },
 
@@ -300,7 +300,7 @@ export const adminAppRegistry: Record<string, AppDefinition> = {
   widgets: {
     id: "widgets",
     title: "Widgets ( dashboard )",
-    icon: resolveAssetUrl("/icons/show_apps.png"),
+    icon: resolveAssetUrl("/icons/widgets_icon.png"),
     component: dynamic(() => import("@/components/apps/admin/WidgetsAdminApp"), {
       loading: () => loaderWrapper("Opening widgets manager . . ."),
       ssr: false,
@@ -324,7 +324,7 @@ export const adminAppRegistry: Record<string, AppDefinition> = {
   account: {
     id: "account",
     title: "Account",
-    icon: resolveAssetUrl("/icons/profile_icon.png"),
+    icon: resolveAssetUrl("/icons/account_icon.png"),
     component: dynamic(() => import("@/components/apps/admin/AccountAdminApp"), {
       loading: () => loaderWrapper("Opening account center . . ."),
       ssr: false,

@@ -86,6 +86,7 @@ export default function AccountAdminApp() {
   const [savingUsername, setSavingUsername] = useState(false);
   const [savingPassword, setSavingPassword] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [loggingOutAll, setLoggingOutAll] = useState(false);
   const [editingUsername, setEditingUsername] = useState(false);
 
   const [usernameInput, setUsernameInput] = useState("");
@@ -190,8 +191,6 @@ export default function AccountAdminApp() {
   }, [account, editingUsername, normalizedUsername, usernameChanged, usernameInput]);
 
   async function handleLogout() {
-    const refreshToken = useAuthStore.getState().refreshToken;
-
     const confirmed = await confirm({
       title: "Sign out",
       message: "You will be logged out from this device.",
@@ -206,11 +205,32 @@ export default function AccountAdminApp() {
 
     try {
       setLoggingOut(true);
-      if (refreshToken) {
-        await authApi.logout(refreshToken);
-      }
+      await authApi.logout();
     } catch (error: unknown) {
       notify.error(getApiErrorMessage(error, "Failed to revoke the current session cleanly"));
+    } finally {
+      logoutAndRedirect();
+    }
+  }
+
+  async function handleLogoutAll() {
+    const confirmed = await confirm({
+      title: "Sign out all devices",
+      message: "This will revoke all active sessions and require sign-in again everywhere.",
+      confirmText: "Logout All",
+      cancelText: "Cancel",
+      variant: "danger",
+    });
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      setLoggingOutAll(true);
+      await authApi.logoutAll();
+    } catch (error: unknown) {
+      notify.error(getApiErrorMessage(error, "Failed to revoke all sessions"));
     } finally {
       logoutAndRedirect();
     }
@@ -374,6 +394,17 @@ export default function AccountAdminApp() {
                   <ReadOnlyRow icon={<ShieldCheck size={16} />} value={account?.role ? account.role.replace(/^ROLE_/, "") : ""} />
                 </Field>
 
+                <Field label="Email Status">
+                  <ReadOnlyRow
+                    icon={account?.emailVerified ? <CheckCircle2 size={16} /> : <XCircle size={16} />}
+                    value={account?.emailVerified ? "Verified" : "Not verified"}
+                  />
+                </Field>
+
+                <Field label="Account Status">
+                  <ReadOnlyRow icon={<ShieldCheck size={16} />} value={account?.status ?? ""} />
+                </Field>
+
                 <Field label="Username" className="md:col-span-2">
                   {!editingUsername ? (
                     <div className="space-y-3">
@@ -458,6 +489,22 @@ export default function AccountAdminApp() {
                     </div>
                   )}
                 </Field>
+              </div>
+            </Section>
+
+            <Section title="Linked Sign-In Methods" icon={<ShieldCheck size={15} />}>
+              <div className="flex flex-wrap gap-3">
+                {account.providers.map((provider) => (
+                  <span
+                    key={provider}
+                    className="rounded-full border border-[var(--os-border)] bg-[var(--os-hover)]/20 px-4 py-2 text-sm font-medium"
+                  >
+                    {provider}
+                  </span>
+                ))}
+                <span className="rounded-full border border-[var(--os-border)] bg-[var(--os-hover)]/10 px-4 py-2 text-sm text-[var(--os-text)]/60">
+                  Password {account.hasPassword ? "enabled" : "not set"}
+                </span>
               </div>
             </Section>
 
@@ -668,6 +715,15 @@ export default function AccountAdminApp() {
               >
                 <LogOut size={20} />
                 {loggingOut ? "Logging Out..." : "Logout"}
+              </button>
+              <button
+                type="button"
+                onClick={handleLogoutAll}
+                disabled={loggingOutAll}
+                className="mt-3 ml-3 inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--os-border)] bg-[var(--os-hover)]/20 px-6 py-2 text-sm font-semibold transition hover:bg-[var(--os-hover)]/35 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <ShieldCheck size={18} />
+                {loggingOutAll ? "Revoking..." : "Logout All Devices"}
               </button>
             </div>
           </div>

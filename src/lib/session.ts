@@ -10,7 +10,6 @@ type LogoutOptions = {
 const AUTH_INITIAL_STATE = {
   user: null,
   accessToken: null,
-  refreshToken: null,
   isAuthenticated: false,
   hasHydrated: true,
 };

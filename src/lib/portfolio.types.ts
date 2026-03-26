@@ -146,8 +146,12 @@ export interface ContactDto {
 export interface AccountDto {
     userId: number;
     username: string;
-    email: string;
+    email: string | null;
     role: string;
+    emailVerified: boolean;
+    status: string;
+    hasPassword: boolean;
+    providers: string[];
     createdAt?: string | null;
 }
 

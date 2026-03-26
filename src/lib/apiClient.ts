@@ -14,7 +14,9 @@ export const apiClient = axios.create({
 
 function isPublicOrAuthRoute(url: string | undefined): boolean {
   if (!url) return false;
-  return url.includes("/api/public/") || url.includes("/api/auth/");
+  if (url.includes("/api/public/")) return true;
+  if (url.includes("/api/auth/logout-all")) return false;
+  return url.includes("/api/auth/");
 }
 
 apiClient.interceptors.request.use(
@@ -83,14 +85,9 @@ apiClient.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        const refreshToken = useAuthStore.getState().refreshToken;
-        if (!refreshToken) {
-          throw new Error("No refresh token");
-        }
-
         const refreshResponse = await axios.post(
           `${API_BASE_URL}/api/auth/refresh`,
-          { refreshToken },
+          {},
           {
             withCredentials: true,
             headers: {
@@ -99,9 +96,17 @@ apiClient.interceptors.response.use(
           }
         );
         const refreshed = refreshResponse.data?.data ?? refreshResponse.data;
+        const existingUser = useAuthStore.getState().user;
         useAuthStore.getState().setTokens(
           refreshed.accessToken,
-          refreshed.refreshToken
+          refreshed.username && refreshed.userId
+            ? {
+                id: refreshed.userId,
+                username: refreshed.username,
+                email: existingUser?.email ?? null,
+                emailVerified: existingUser?.emailVerified,
+              }
+            : existingUser
         );
 
         processQueue(null, refreshed.accessToken);

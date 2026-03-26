@@ -6,172 +6,161 @@ import { authApi, getApiErrorMessage } from "@/lib/api";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import AuthLayout from "@/components/system/AuthLayout";
+import OAuthProviderButtons from "@/components/system/OAuthProviderButtons";
 import { Eye, EyeOff, UserPlus, Mail, Lock, User } from "lucide-react";
+import { normalizeEmail, validateEmail, validatePassword } from "@/lib/authValidation";
+import { getUsernameValidationMessage, normalizeUsernameInput } from "@/lib/username";
 
 export default function RegisterPage() {
-    const [username, setUsername] = useState("");
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [error, setError] = useState("");
-    const [loading, setLoading] = useState(false);
-    const [showPassword, setShowPassword] = useState(false);
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
-    const setAuth = useAuthStore((state) => state.setAuth);
-    const router = useRouter();
+  const setAuth = useAuthStore((state) => state.setAuth);
+  const router = useRouter();
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setError("");
-        setLoading(true);
-      
-        try {
-          const auth = await authApi.register({
-            username,
-            email,
-            password,
-          });
-      
-          setAuth(
-            { id: auth.userId, username: auth.username },
-            auth.accessToken,
-            auth.refreshToken
-          );
-      
-          router.push(`/dashboard/${auth.username}`);
-        } catch (err: unknown) {
-          setError(getApiErrorMessage(err, "Registration failed"));
-        } finally {
-          setLoading(false);
-        }
-    };
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
 
-    return (
-        <AuthLayout>
-            <div
-                className="
-                    flex flex-col items-center gap-6
-                    bg-white/5 backdrop-blur-2xl
-                    border border-white/10
-                    px-10 py-10 w-[380px]
-                    rounded-3xl shadow-2xl
-                "
-            >
-                {/* Header */}
-                <div className="flex flex-col items-center gap-2">
-                    <div className="w-20 h-20 rounded-full bg-white/10 flex items-center justify-center border border-white/20">
-                        <UserPlus size={40} className="text-white/60" />
-                    </div>
-                    <h1 className="text-2xl font-semibold mt-2">Create Account</h1>
-                    <p className="text-sm opacity-50 text-center">Join the multi-tenant OS platform</p>
-                </div>
+    const normalizedUsername = normalizeUsernameInput(username);
+    const usernameError = getUsernameValidationMessage(normalizedUsername);
+    const emailError = validateEmail(email);
+    const passwordError = validatePassword(password);
 
-                {error && (
-                    <div className="w-full py-2 px-3 bg-red-500/10 border border-red-500/20 rounded-lg text-xs text-red-500 text-center animate-shake">
-                        {error}
-                    </div>
-                )}
+    if (usernameError || emailError || passwordError) {
+      setError(usernameError ?? emailError ?? passwordError ?? "Invalid registration details");
+      return;
+    }
 
-                <form onSubmit={handleSubmit} className="w-full flex flex-col gap-4">
-                    {/* Username Field */}
-                    <div className="relative w-full group">
-                        <div className="absolute left-3 top-1/2 -translate-y-1/2 opacity-40 group-focus-within:opacity-100 transition-opacity">
-                            <User size={18} />
-                        </div>
-                        <input
-                            type="text"
-                            placeholder="Username"
-                            value={username}
-                            onChange={(e) => setUsername(e.target.value)}
-                            required
-                            className="
-                                w-full pl-10 pr-3
-                                bg-white/10 border border-white/20
-                                py-2.5 rounded-xl outline-none
-                                focus:border-white/40 transition-all
-                                placeholder:text-white/20 text-sm
-                            "
-                        />
-                    </div>
+    setLoading(true);
 
-                    {/* Email Field */}
-                    <div className="relative w-full group">
-                        <div className="absolute left-3 top-1/2 -translate-y-1/2 opacity-40 group-focus-within:opacity-100 transition-opacity">
-                            <Mail size={18} />
-                        </div>
-                        <input
-                            type="email"
-                            placeholder="Email Address"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            required
-                            className="
-                                w-full pl-10 pr-3
-                                bg-white/10 border border-white/20
-                                py-2.5 rounded-xl outline-none
-                                focus:border-white/40 transition-all
-                                placeholder:text-white/20 text-sm
-                            "
-                        />
-                    </div>
+    try {
+      const auth = await authApi.register({
+        username: normalizedUsername,
+        email: normalizeEmail(email),
+        password,
+      });
 
-                    {/* Password Field */}
-                    <div className="relative w-full group">
-                        <div className="absolute left-3 top-1/2 -translate-y-1/2 opacity-40 group-focus-within:opacity-100 transition-opacity">
-                            <Lock size={18} />
-                        </div>
-                        <input
-                            type={showPassword ? "text" : "password"}
-                            placeholder="Password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            required
-                            className="
-                                w-full pl-10 pr-12
-                                bg-white/10 border border-white/20
-                                py-2.5 rounded-xl outline-none
-                                focus:border-white/40 transition-all
-                                placeholder:text-white/20 text-sm
-                            "
-                        />
-                        <button
-                            type="button"
-                            onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 opacity-40 hover:opacity-100 transition-opacity"
-                        >
-                            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                        </button>
-                    </div>
+      setAuth(
+        {
+          id: auth.userId,
+          username: auth.username,
+          email: auth.email,
+          emailVerified: auth.emailVerified,
+        },
+        auth.accessToken
+      );
 
-                    <motion.button
-                        whileTap={{ scale: 0.98 }}
-                        disabled={loading}
-                        className="
-                            mt-4 w-full py-2.5 rounded-xl
-                            bg-white text-black font-semibold
-                            hover:bg-gray-200 transition-colors
-                            disabled:opacity-50
-                        "
-                    >
-                        {loading ? "Creating Account..." : "Sign Up"}
-                    </motion.button>
-                </form>
+      router.push(`/dashboard/${auth.username}`);
+    } catch (err: unknown) {
+      setError(getApiErrorMessage(err, "Registration failed"));
+    } finally {
+      setLoading(false);
+    }
+  }
 
-                <div className="w-full flex flex-col items-center gap-4 border-t border-white/10 pt-6">
-                    <p className="text-xs opacity-50">
-                        Already have an account?
-                    </p>
-                    <button
-                        onClick={() => router.push("/login")}
-                        className="
-                            w-full py-2.5 rounded-xl
-                            border border-white/10 bg-white/5
-                            hover:bg-white/10 transition-colors text-sm
-                        "
-                    >
-                        Back to Login
-                    </button>
-                </div>
+  function handleOAuth(provider: "google" | "github" | "linkedin") {
+    window.location.assign(authApi.oauthUrl(provider));
+  }
+
+  return (
+    <AuthLayout>
+      <div className="flex w-full max-w-[92vw] flex-col items-center gap-2 rounded-[26px] border border-white/10 bg-white/5 px-4 py-5 shadow-2xl backdrop-blur-2xl sm:max-w-[460px] sm:gap-3 sm:px-6 sm:py-6 md:max-w-[480px] lg:max-w-[440px] lg:px-6 lg:py-6">
+        <div className="flex flex-col items-center gap-1">
+          <div className="flex h-14 w-14 items-center justify-center rounded-full border border-white/20 bg-white/10 sm:h-20 sm:w-20">
+            <UserPlus size={36} className="text-white/60" />
+          </div>
+          <h1 className="mt-0 text-lg font-semibold sm:text-xl">Create Account</h1>
+          <p className="max-w-sm text-center text-[11px] opacity-50 sm:text-xs">Reserve your tenant username and create your portfolio workspace.</p>
+        </div>
+
+        {error && (
+          <div className="w-full rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-center text-xs text-red-400">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="flex w-full flex-col gap-3">
+          <div className="group relative w-full">
+            <div className="absolute left-3 top-1/2 -translate-y-1/2 opacity-40 transition-opacity group-focus-within:opacity-100">
+              <User size={18} />
             </div>
-        </AuthLayout>
-    );
+            <input
+              type="text"
+              placeholder="Username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              required
+              className="w-full rounded-xl border border-white/20 bg-white/10 py-2 pl-10 pr-3 text-base outline-none transition-all placeholder:text-white/20 focus:border-white/40"
+            />
+          </div>
+
+          <div className="group relative w-full">
+            <div className="absolute left-3 top-1/2 -translate-y-1/2 opacity-40 transition-opacity group-focus-within:opacity-100">
+              <Mail size={18} />
+            </div>
+            <input
+              type="email"
+              placeholder="Email Address"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              className="w-full rounded-xl border border-white/20 bg-white/10 py-2 pl-10 pr-3 text-base outline-none transition-all placeholder:text-white/20 focus:border-white/40"
+            />
+          </div>
+
+          <div className="group relative w-full">
+            <div className="absolute left-3 top-1/2 -translate-y-1/2 opacity-40 transition-opacity group-focus-within:opacity-100">
+              <Lock size={18} />
+            </div>
+            <input
+              type={showPassword ? "text" : "password"}
+              placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="w-full rounded-xl border border-white/20 bg-white/10 py-2 pl-10 pr-12 text-base outline-none transition-all placeholder:text-white/20 focus:border-white/40"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="cursor-pointer absolute right-3 top-1/2 -translate-y-1/2 opacity-40 transition-opacity hover:opacity-100"
+            >
+              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+            </button>
+          </div>
+
+          <motion.button
+            whileTap={{ scale: 0.98 }}
+            disabled={loading}
+            className="cursor-pointer mt-1 w-full rounded-xl bg-white py-2.5 text-sm font-semibold text-black transition-colors hover:bg-gray-200 disabled:opacity-50"
+          >
+            {loading ? "Creating Account..." : "Sign Up"}
+          </motion.button>
+        </form>
+
+        <div className="flex w-full items-center gap-3 text-[10px] uppercase tracking-[0.18em] text-white/35">
+          <div className="h-px flex-1 bg-white/10" />
+          or continue with
+          <div className="h-px flex-1 bg-white/10" />
+        </div>
+
+        <OAuthProviderButtons onSelect={handleOAuth} />
+
+        <div className="flex w-full flex-col items-center gap-2 border-t border-white/10 pt-3">
+          <p className="text-center text-sm opacity-50">Already have an account?</p>
+          <button
+            onClick={() => router.push("/login")}
+            className="cursor-pointer w-full rounded-xl border border-white/10 bg-white/5 py-2 text-base transition-colors hover:bg-white/10"
+          >
+            Back to Login
+          </button>
+        </div>
+      </div>
+    </AuthLayout>
+  );
 }

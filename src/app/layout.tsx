@@ -6,6 +6,7 @@ import "./globals.css";
 import { TooltipProvider } from "@/components/system/TooltipProvider";
 import { SystemThemeProvider } from "@/context/SystemThemeContext";
 import ConfirmationDialogHost from "@/components/system/ConfirmationDialogHost";
+import AuthBootstrap from "@/components/system/AuthBootstrap";
 
 
 const geistSans = Geist({
@@ -34,6 +35,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <SystemThemeProvider>
+          <AuthBootstrap />
           <TooltipProvider>
             {children}
             <ConfirmationDialogHost />

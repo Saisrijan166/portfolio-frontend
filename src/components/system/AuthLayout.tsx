@@ -14,7 +14,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
     const lc = getLockScreenContent();
 
     return (
-        <div className="w-screen h-dvh relative overflow-hidden text-white select-none">
+        <div className="relative h-dvh w-screen overflow-hidden text-white select-none">
             {/* Wallpaper */}
             <div
                 className="absolute inset-0 bg-cover bg-center"
@@ -30,16 +30,17 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
             <div className="absolute inset-0 bg-black/40 backdrop-blur-md" />
 
             {/* Content */}
-            <div className="relative z-10 flex flex-col items-center justify-center h-full px-4">
+            <div className="relative z-10 flex h-full flex-col items-center justify-center px-4 pb-16 pt-6 sm:px-6 sm:pb-20 sm:pt-8 lg:px-8">
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.6 }}
+                    className="flex w-full max-w-full items-center justify-center"
                 >
                     {children}
                 </motion.div>
 
-                <div className="absolute bottom-8 text-[15px] opacity-60">
+                <div className="absolute bottom-4 px-6 text-center text-xs opacity-60 sm:bottom-6 sm:text-sm md:text-[15px]">
                     {lc.system.footer}
                 </div>
             </div>

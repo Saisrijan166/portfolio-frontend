@@ -1,24 +1,26 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
+export interface AuthUser {
+  id: number;
+  username: string;
+  email?: string | null;
+  emailVerified?: boolean;
+}
+
 interface AuthState {
-  user: { id: number; username: string } | null;
+  user: AuthUser | null;
   accessToken: string | null;
-  refreshToken: string | null;
 
   isAuthenticated: boolean;
   hasHydrated: boolean;
 
-  setAuth: (
-    user: { id: number; username: string },
-    accessToken: string,
-    refreshToken: string
-  ) => void;
+  setAuth: (user: AuthUser, accessToken: string) => void;
 
   setAccessToken: (token: string) => void;
-  setTokens: (accessToken: string, refreshToken: string) => void;
+  setTokens: (accessToken: string, user?: AuthUser | null) => void;
   setHasHydrated: (state: boolean) => void;
-
+  setLoggedOut: () => void;
   logout: () => void;
 }
 
@@ -27,16 +29,14 @@ export const useAuthStore = create<AuthState>()(
     (set) => ({
       user: null,
       accessToken: null,
-      refreshToken: null,
 
       isAuthenticated: false,
       hasHydrated: false,
 
-      setAuth: (user, accessToken, refreshToken) =>
+      setAuth: (user, accessToken) =>
         set({
           user,
           accessToken,
-          refreshToken,
           isAuthenticated: true,
         }),
 
@@ -44,27 +44,34 @@ export const useAuthStore = create<AuthState>()(
 
       setAccessToken: (token) => set({ accessToken: token }),
 
-      setTokens: (accessToken, refreshToken) =>
-        set({
+      setTokens: (accessToken, user) =>
+        set((state) => ({
+          user: user ?? state.user,
           accessToken,
-          refreshToken,
           isAuthenticated: true,
+        })),
+
+      setLoggedOut: () =>
+        set({
+          user: null,
+          accessToken: null,
+          isAuthenticated: false,
+          hasHydrated: true,
         }),
 
       logout: () =>
         set({
           user: null,
           accessToken: null,
-          refreshToken: null,
           isAuthenticated: false,
         }),
     }),
     {
       name: "auth-storage",
-
-      onRehydrateStorage: () => (state) => {
-        state?.setHasHydrated(true);
-      },
+      partialize: (state) => ({
+        user: state.user,
+        isAuthenticated: state.isAuthenticated,
+      }),
     }
   )
 );

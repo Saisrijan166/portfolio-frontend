@@ -36,10 +36,13 @@ export interface AuthPayload {
   refreshToken: string;
   username: string;
   userId: number;
+  email?: string | null;
+  emailVerified?: boolean;
 }
 
 export interface LoginPayload {
-  username: string;
+  username?: string;
+  identifier?: string;
   password: string;
 }
 
@@ -50,6 +53,17 @@ export interface RegisterPayload extends LoginPayload {
 export interface RefreshPayload {
   accessToken: string;
   refreshToken: string;
+  username: string;
+  userId: number;
+}
+
+export interface OtpRequestPayload {
+  email: string;
+}
+
+export interface OtpVerifyPayload {
+  email: string;
+  otp: string;
 }
 
 export interface ChangePasswordPayload {
@@ -166,10 +180,15 @@ export const authApi = {
   login: (payload: LoginPayload) => apiPost<AuthPayload, LoginPayload>("/api/auth/login", payload),
   register: (payload: RegisterPayload) =>
     apiPost<AuthPayload, RegisterPayload>("/api/auth/register", payload),
-  refresh: (refreshToken: string) =>
-    apiPost<RefreshPayload, { refreshToken: string }>("/api/auth/refresh", { refreshToken }),
-  logout: (refreshToken: string) =>
-    apiPost<null, { refreshToken: string }>("/api/auth/logout", { refreshToken }),
+  refresh: (refreshToken?: string | null) =>
+    apiPost<RefreshPayload, { refreshToken?: string }>("/api/auth/refresh", refreshToken ? { refreshToken } : {}),
+  logout: (refreshToken?: string | null) =>
+    apiPost<null, { refreshToken?: string }>("/api/auth/logout", refreshToken ? { refreshToken } : {}),
+  logoutAll: () => apiPost<null, Record<string, never>>("/api/auth/logout-all", {}),
+  requestOtp: (payload: OtpRequestPayload) => apiPost<null, OtpRequestPayload>("/api/auth/otp/request", payload),
+  verifyOtp: (payload: OtpVerifyPayload) => apiPost<AuthPayload, OtpVerifyPayload>("/api/auth/otp/verify", payload),
+  oauthUrl: (provider: "google" | "github" | "linkedin") =>
+    `${process.env.NEXT_PUBLIC_API_URL}/api/auth/oauth/${provider}`,
 };
 
 export const publicPortfolioApi = {

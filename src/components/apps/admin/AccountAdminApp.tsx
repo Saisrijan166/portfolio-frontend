@@ -85,6 +85,7 @@ export default function AccountAdminApp() {
   const [loading, setLoading] = useState(true);
   const [savingUsername, setSavingUsername] = useState(false);
   const [savingPassword, setSavingPassword] = useState(false);
+  const [verifyingEmail, setVerifyingEmail] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [loggingOutAll, setLoggingOutAll] = useState(false);
   const [editingUsername, setEditingUsername] = useState(false);
@@ -354,16 +355,32 @@ export default function AccountAdminApp() {
 
     try {
       setSavingPassword(true);
-      await accountApi.changePassword({
+      const updated = await accountApi.changePassword({
         newPassword: trimmedPassword,
       });
+      accountBootstrapCache = { data: updated, fetchedAt: Date.now() };
+      setAccount(updated);
       setNewPassword("");
       setConfirmPassword("");
-      notify.success("Password updated successfully.");
+      notify.success(updated.hasPassword ? "Password updated successfully." : "Password status could not be updated.");
     } catch (error: unknown) {
       notify.error(getApiErrorMessage(error, "Failed to update password"));
     } finally {
       setSavingPassword(false);
+    }
+  }
+
+  async function handleVerifyEmail() {
+    try {
+      setVerifyingEmail(true);
+      const updated = await accountApi.verifyEmail();
+      accountBootstrapCache = { data: updated, fetchedAt: Date.now() };
+      setAccount(updated);
+      notify.success("Email marked as verified.");
+    } catch (error: unknown) {
+      notify.error(getApiErrorMessage(error, "Failed to update email verification"));
+    } finally {
+      setVerifyingEmail(false);
     }
   }
 
@@ -384,6 +401,22 @@ export default function AccountAdminApp() {
               </p>
             </header>
 
+            <Section title="Linked Sign-In Methods" icon={<ShieldCheck size={15} />}>
+              <div className="flex flex-wrap gap-3">
+                {account.providers.map((provider) => (
+                  <span
+                    key={provider}
+                    className="rounded-lg border border-[var(--os-border)] bg-[var(--os-hover)]/20 px-4 py-2 text-sm font-medium"
+                  >
+                    {formatProviderLabel(provider, account.hasPassword)}
+                  </span>
+                ))}
+                <span className="rounded-lg border border-[var(--os-border)] bg-[var(--os-hover)]/10 px-4 py-2 text-sm text-[var(--os-text)]/60">
+                  Password {account.hasPassword ? "enabled" : "not set"}
+                </span>
+              </div>
+            </Section>
+
             <Section title="Identity" icon={<UserRound size={15} />}>
               <div className="grid gap-5 md:grid-cols-2">
                 <Field label="Email">
@@ -395,10 +428,23 @@ export default function AccountAdminApp() {
                 </Field>
 
                 <Field label="Email Status">
-                  <ReadOnlyRow
-                    icon={account?.emailVerified ? <CheckCircle2 size={16} /> : <XCircle size={16} />}
-                    value={account?.emailVerified ? "Verified" : "Not verified"}
-                  />
+                  <div className="space-y-3">
+                    <ReadOnlyRow
+                      icon={account?.emailVerified ? <CheckCircle2 size={16} /> : <XCircle size={16} />}
+                      value={account?.emailVerified ? "Verified" : "Not verified"}
+                    />
+                    {!account.emailVerified && (
+                      <button
+                        type="button"
+                        onClick={handleVerifyEmail}
+                        disabled={verifyingEmail}
+                        className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-2.5 text-sm font-medium text-emerald-300 transition hover:bg-emerald-500/15 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        <CheckCircle2 size={15} />
+                        {verifyingEmail ? "Updating..." : "Mark Email Verified"}
+                      </button>
+                    )}
+                  </div>
                 </Field>
 
                 <Field label="Account Status">
@@ -489,22 +535,6 @@ export default function AccountAdminApp() {
                     </div>
                   )}
                 </Field>
-              </div>
-            </Section>
-
-            <Section title="Linked Sign-In Methods" icon={<ShieldCheck size={15} />}>
-              <div className="flex flex-wrap gap-3">
-                {account.providers.map((provider) => (
-                  <span
-                    key={provider}
-                    className="rounded-full border border-[var(--os-border)] bg-[var(--os-hover)]/20 px-4 py-2 text-sm font-medium"
-                  >
-                    {provider}
-                  </span>
-                ))}
-                <span className="rounded-full border border-[var(--os-border)] bg-[var(--os-hover)]/10 px-4 py-2 text-sm text-[var(--os-text)]/60">
-                  Password {account.hasPassword ? "enabled" : "not set"}
-                </span>
               </div>
             </Section>
 
@@ -687,7 +717,9 @@ export default function AccountAdminApp() {
               </div>
 
               <div className="rounded-2xl border border-[var(--os-border)]/70 bg-[var(--os-hover)]/12 px-4 py-3 text-sm text-[var(--os-text)]/65">
-                Choose a strong password you can remember. After saving, your new password is used the next time you sign in.
+                {account.hasPassword
+                  ? "Choose a strong password you can remember. After saving, your new password is used the next time you sign in."
+                  : "You do not have a password yet. Set one here to enable email/username plus password sign-in alongside your existing methods."}
               </div>
 
               <motion.button
@@ -698,7 +730,7 @@ export default function AccountAdminApp() {
                 className="flex cursor-pointer items-center gap-2 rounded-xl bg-[var(--os-text)] px-5 py-2.5 font-medium text-[var(--os-bg)] transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <KeyRound size={16} />
-                {savingPassword ? "Updating..." : "Update Password"}
+                {savingPassword ? "Updating..." : account.hasPassword ? "Update Password" : "Set Password"}
               </motion.button>
             </Section>
 
@@ -798,6 +830,19 @@ function toAvailabilityState(result: UsernameAvailabilityDto): AvailabilityState
     state: "taken",
     message: "Username already taken. Please choose another.",
   };
+}
+
+function formatProviderLabel(provider: string, hasPassword: boolean) {
+  switch (provider) {
+    case "LOCAL":
+      return hasPassword ? "Email OTP / Password" : "Email OTP";
+    case "GOOGLE":
+      return "Google";
+    case "GITHUB":
+      return "GitHub";
+    default:
+      return provider;
+  }
 }
 
 function Section({

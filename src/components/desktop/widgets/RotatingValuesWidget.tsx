@@ -37,12 +37,12 @@ export default function RotatingValuesWidget({
     if (!hasContent && mode === "admin") {
       return [
         {
-          title: "Add your first section",
-          points: ["Pick predefined tags or add custom text from Edit."],
+          title: "Add 1st section",
+          points: ["Add widget content from Edit and tell about what you care about."],
         },
         {
-          title: "Add your second section",
-          points: ["This area mirrors the public widget once configured."],
+          title: "Add 2nd section",
+          points: ["Add widget content from Edit and tell about how you think."],
         },
       ];
     }

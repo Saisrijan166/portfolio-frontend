@@ -38,6 +38,7 @@ export interface AuthPayload {
   userId: number;
   email?: string | null;
   emailVerified?: boolean;
+  tenantKey?: string | null;
 }
 
 export interface LoginPayload {
@@ -55,6 +56,9 @@ export interface RefreshPayload {
   refreshToken: string;
   username: string;
   userId: number;
+  email?: string | null;
+  emailVerified?: boolean;
+  tenantKey?: string | null;
 }
 
 export interface OtpRequestPayload {
@@ -65,6 +69,18 @@ export interface OtpVerifyPayload {
   email: string;
   otp: string;
 }
+
+export interface PasswordResetRequestPayload {
+  email: string;
+}
+
+export interface PasswordResetConfirmPayload {
+  email: string;
+  otp: string;
+  newPassword: string;
+}
+
+export type OAuthProvider = "google" | "github";
 
 export interface ChangePasswordPayload {
   newPassword: string;
@@ -187,7 +203,11 @@ export const authApi = {
   logoutAll: () => apiPost<null, Record<string, never>>("/api/auth/logout-all", {}),
   requestOtp: (payload: OtpRequestPayload) => apiPost<null, OtpRequestPayload>("/api/auth/otp/request", payload),
   verifyOtp: (payload: OtpVerifyPayload) => apiPost<AuthPayload, OtpVerifyPayload>("/api/auth/otp/verify", payload),
-  oauthUrl: (provider: "google" | "github" | "linkedin") =>
+  requestPasswordReset: (payload: PasswordResetRequestPayload) =>
+    apiPost<null, PasswordResetRequestPayload>("/api/auth/password/forgot", payload),
+  resetPassword: (payload: PasswordResetConfirmPayload) =>
+    apiPost<null, PasswordResetConfirmPayload>("/api/auth/password/reset", payload),
+  oauthUrl: (provider: OAuthProvider) =>
     `${process.env.NEXT_PUBLIC_API_URL}/api/auth/oauth/${provider}`,
 };
 
@@ -287,7 +307,8 @@ export const accountApi = {
   updateUsername: (payload: ChangeUsernamePayload) =>
     apiPut<AccountDto, ChangeUsernamePayload>("/api/me/account/username", payload),
   changePassword: (payload: ChangePasswordPayload) =>
-    apiPut<null, ChangePasswordPayload>("/api/me/account/password", payload),
+    apiPut<AccountDto, ChangePasswordPayload>("/api/me/account/password", payload),
+  verifyEmail: () => apiPost<AccountDto, Record<string, never>>("/api/me/account/email/verify", {}),
 };
 
 export const adminFeedbackApi = {

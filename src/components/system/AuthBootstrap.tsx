@@ -23,6 +23,9 @@ export default function AuthBootstrap() {
           {
             id: refreshed.userId,
             username: refreshed.username,
+            email: refreshed.email,
+            emailVerified: refreshed.emailVerified,
+            tenantKey: refreshed.tenantKey,
           },
           refreshed.accessToken
         );

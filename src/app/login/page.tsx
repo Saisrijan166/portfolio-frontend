@@ -6,8 +6,10 @@ import { authApi, getApiErrorMessage } from "@/lib/api";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import AuthLayout from "@/components/system/AuthLayout";
-import OAuthProviderButtons from "@/components/system/OAuthProviderButtons";
-import { Eye, EyeOff, User, Lock, Mail, KeyRound } from "lucide-react";
+import GlobalLoader from "@/components/system/GlobalLoader";
+import OAuthProviderButtons, { type OAuthProvider } from "@/components/system/OAuthProviderButtons";
+import { Eye, EyeOff, User, Lock, Mail, KeyRound, LoaderCircle } from "lucide-react";
+import { notify } from "@/store/useGlobalNotifyStore";
 import {
   normalizeEmail,
   normalizeIdentifier,
@@ -20,6 +22,9 @@ import {
 type LoginMode = "password" | "otp";
 
 export default function LoginPage() {
+  const authUser = useAuthStore((state) => state.user);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const hasHydrated = useAuthStore((state) => state.hasHydrated);
   const [mode, setMode] = useState<LoginMode>("password");
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
@@ -32,15 +37,37 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [otpLoading, setOtpLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetOtp, setResetOtp] = useState("");
+  const [resetPassword, setResetPassword] = useState("");
+  const [resetConfirmPassword, setResetConfirmPassword] = useState("");
+  const [resetRequested, setResetRequested] = useState(false);
+  const [resetCountdown, setResetCountdown] = useState(0);
+  const [resetLoading, setResetLoading] = useState(false);
+  const [resetVerifyLoading, setResetVerifyLoading] = useState(false);
+  const [showResetPassword, setShowResetPassword] = useState(false);
+  const [showResetConfirmPassword, setShowResetConfirmPassword] = useState(false);
+  const [resetError, setResetError] = useState("");
+  const [resetInfo, setResetInfo] = useState("");
+  const [oauthLoadingProvider, setOauthLoadingProvider] = useState<OAuthProvider | null>(null);
 
   const setAuth = useAuthStore((state) => state.setAuth);
   const router = useRouter();
   const searchParams = useSearchParams();
 
   useEffect(() => {
+    if (hasHydrated && isAuthenticated && authUser?.username) {
+      router.replace(`/dashboard/${authUser.username}`);
+    }
+  }, [authUser?.username, hasHydrated, isAuthenticated, router]);
+
+  useEffect(() => {
     const authError = searchParams.get("authError");
     if (authError) {
-      setError(decodeURIComponent(authError));
+      const message = decodeURIComponent(authError);
+      setError(message);
+      notify.error(message);
     }
   }, [searchParams]);
 
@@ -49,6 +76,12 @@ export default function LoginPage() {
     const timer = window.setTimeout(() => setOtpCountdown((current) => Math.max(0, current - 1)), 1000);
     return () => window.clearTimeout(timer);
   }, [otpCountdown]);
+
+  useEffect(() => {
+    if (!resetCountdown) return;
+    const timer = window.setTimeout(() => setResetCountdown((current) => Math.max(0, current - 1)), 1000);
+    return () => window.clearTimeout(timer);
+  }, [resetCountdown]);
 
   const identifierPlaceholder = useMemo(
     () => "Email or username",
@@ -81,6 +114,7 @@ export default function LoginPage() {
           username: auth.username,
           email: auth.email,
           emailVerified: auth.emailVerified,
+          tenantKey: auth.tenantKey,
         },
         auth.accessToken
       );
@@ -139,6 +173,7 @@ export default function LoginPage() {
           username: auth.username,
           email: auth.email,
           emailVerified: auth.emailVerified,
+          tenantKey: auth.tenantKey,
         },
         auth.accessToken
       );
@@ -150,13 +185,116 @@ export default function LoginPage() {
     }
   }
 
-  function handleOAuth(provider: "google" | "github" | "linkedin") {
-    window.location.assign(authApi.oauthUrl(provider));
+  function getPasswordRules(pw: string) {
+    return [
+      { label: "Minimum 8 characters", met: pw.length >= 8 },
+      { label: "Has uppercase letter", met: /[A-Z]/.test(pw) },
+      { label: "Has lowercase letter", met: /[a-z]/.test(pw) },
+      { label: "Has number", met: /[0-9]/.test(pw) },
+      { label: "Has special character", met: /[^A-Za-z0-9]/.test(pw) },
+    ];
+  }
+
+  async function handleRequestPasswordReset() {
+    setResetError("");
+    setResetInfo("");
+    const validationError = validateEmail(resetEmail);
+    if (validationError) {
+      setResetError(validationError);
+      return;
+    }
+
+    setResetLoading(true);
+    try {
+      await authApi.requestPasswordReset({ email: normalizeEmail(resetEmail) });
+      setResetRequested(true);
+      setResetCountdown(45);
+      const message = "If that email exists, a reset code has been sent.";
+      setResetInfo(message);
+      notify.success("Password reset code sent.");
+    } catch (err: unknown) {
+      const message = getApiErrorMessage(err, "Failed to request password reset");
+      setResetError(message);
+      notify.error(message);
+    } finally {
+      setResetLoading(false);
+    }
+  }
+
+  async function handleResetPassword(e: React.FormEvent) {
+    e.preventDefault();
+    setResetError("");
+    setResetInfo("");
+
+    const emailError = validateEmail(resetEmail);
+    const otpError = validateOtp(resetOtp);
+    if (emailError || otpError) {
+      setResetError(emailError ?? otpError ?? "Invalid reset details");
+      return;
+    }
+
+    const rules = getPasswordRules(resetPassword.trim());
+    const failedRules = rules.filter((rule) => !rule.met);
+    if (failedRules.length > 0) {
+      setResetError(`Password must satisfy: ${failedRules.map((rule) => rule.label.toLowerCase()).join(", ")}`);
+      return;
+    }
+
+    if (resetPassword !== resetConfirmPassword) {
+      setResetError("New password and confirmation do not match.");
+      return;
+    }
+
+    setResetVerifyLoading(true);
+    try {
+      await authApi.resetPassword({
+        email: normalizeEmail(resetEmail),
+        otp: normalizeOtp(resetOtp),
+        newPassword: resetPassword.trim(),
+      });
+      setResetInfo("Password reset successful. Closing...");
+      notify.success("Password reset successful.");
+      window.setTimeout(() => {
+        setShowForgotPassword(false);
+        setResetOtp("");
+        setResetPassword("");
+        setResetConfirmPassword("");
+        setResetRequested(false);
+        setResetCountdown(0);
+        setResetError("");
+        setResetInfo("");
+        setPassword("");
+        setIdentifier(normalizeEmail(resetEmail));
+        setInfo("Password reset successful. You can now sign in with your new password.");
+      }, 700);
+    } catch (err: unknown) {
+      const message = getApiErrorMessage(err, "Failed to reset password");
+      setResetError(message);
+      notify.error(message);
+    } finally {
+      setResetVerifyLoading(false);
+    }
+  }
+
+  function handleOAuth(provider: OAuthProvider) {
+    const providerLabel = provider === "google" ? "Google" : "GitHub";
+    setOauthLoadingProvider(provider);
+    notify.info(`Continuing with ${providerLabel}...`);
+    window.requestAnimationFrame(() => {
+      window.location.assign(authApi.oauthUrl(provider));
+    });
   }
 
   return (
     <AuthLayout>
-      <div className="flex w-full max-w-[92vw] flex-col items-center gap-2 rounded-[26px] border border-white/10 bg-white/5 px-4 py-5 shadow-2xl backdrop-blur-2xl sm:max-w-[460px] sm:gap-3 sm:px-6 sm:py-6 md:max-w-[480px] lg:max-w-[440px] lg:px-6 lg:py-6">
+      <div className="relative flex w-full max-w-[92vw] flex-col items-center gap-2 rounded-[26px] border border-white/10 bg-white/5 px-4 py-5 shadow-2xl backdrop-blur-2xl sm:max-w-[460px] sm:gap-3 sm:px-6 sm:py-6 md:max-w-[480px] lg:max-w-[440px] lg:px-6 lg:py-6">
+        {oauthLoadingProvider && (
+          <div className="absolute inset-0 z-20 flex items-center justify-center rounded-[26px] bg-[#0c1017]/88 backdrop-blur-md">
+            <GlobalLoader
+              label={`Continuing with ${oauthLoadingProvider === "google" ? "Google" : "GitHub"}...`}
+            />
+          </div>
+        )}
         <div className="flex flex-col items-center gap-1">
           <div className="flex h-14 w-14 items-center justify-center rounded-full border border-white/20 bg-white/10 sm:h-20 sm:w-20">
             {mode === "password" ? <User size={36} className="text-white/60" /> : <Mail size={36} className="text-white/60" />}
@@ -211,6 +349,7 @@ export default function LoginPage() {
               <input
                 type="text"
                 placeholder={identifierPlaceholder}
+                title="Use your email address or username to sign in with your password."
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
                 required
@@ -225,6 +364,7 @@ export default function LoginPage() {
               <input
                 type={showPassword ? "text" : "password"}
                 placeholder="Password"
+                title="Enter the password linked to this account."
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -233,6 +373,8 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
+                title={showPassword ? "Hide password" : "Show password"}
+                data-tooltip={showPassword ? "HIDE_PASSWORD" : "SHOW_PASSWORD"}
                 className="cursor-pointer absolute right-3 top-1/2 -translate-y-1/2 opacity-40 transition-opacity hover:opacity-100"
               >
                 {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
@@ -246,6 +388,23 @@ export default function LoginPage() {
             >
               {loading ? "Signing in..." : "Sign In"}
             </motion.button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setShowForgotPassword(true);
+                setError("");
+                setInfo("");
+                setResetError("");
+                setResetInfo("");
+                setResetEmail(normalizeEmail(identifier));
+              }}
+              title="Open the password reset dialog and request a one-time code by email."
+              data-tooltip="FORGOT_PASSWORD"
+              className="cursor-pointer text-sm text-white/60 transition hover:text-white"
+            >
+              Forgot password?
+            </button>
           </form>
         ) : (
           <form onSubmit={handleVerifyOtp} className="flex w-full flex-col gap-3">
@@ -256,6 +415,7 @@ export default function LoginPage() {
               <input
                 type="email"
                 placeholder="Email address"
+                title="Enter the email address that should receive your one-time login code."
                 value={otpEmail}
                 onChange={(e) => setOtpEmail(e.target.value)}
                 required
@@ -272,6 +432,7 @@ export default function LoginPage() {
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 placeholder="6-digit OTP"
+                title="Enter the 6-digit code sent to your email."
                 value={otp}
                 onChange={(e) => setOtp(normalizeOtp(e.target.value))}
                 maxLength={6}
@@ -285,6 +446,8 @@ export default function LoginPage() {
                 type="button"
                 disabled={otpLoading || otpCountdown > 0}
                 onClick={handleRequestOtp}
+                title="Send or resend a one-time login code to the email above."
+                data-tooltip="SEND_LOGIN_OTP"
                 className="cursor-pointer rounded-xl border border-white/15 bg-white/8 px-4 py-2 text-base transition hover:bg-white/12 disabled:opacity-50"
               >
                 {otpLoading ? "Sending..." : otpCountdown > 0 ? `Resend in ${otpCountdown}s` : otpRequested ? "Resend OTP" : "Send OTP"}
@@ -292,7 +455,7 @@ export default function LoginPage() {
               <motion.button
                 whileTap={{ scale: 0.98 }}
                 disabled={loading}
-                className="rounded-xl bg-white py-2 text-base font-semibold text-black transition-colors hover:bg-gray-200 disabled:opacity-50"
+                className="cursor-pointer rounded-xl bg-white py-2 text-base font-semibold text-black transition-colors hover:bg-gray-200 disabled:opacity-50"
               >
                 {loading ? "Verifying..." : "Verify OTP"}
               </motion.button>
@@ -306,18 +469,243 @@ export default function LoginPage() {
           <div className="h-px flex-1 bg-white/10" />
         </div>
 
-        <OAuthProviderButtons onSelect={handleOAuth} />
+        <OAuthProviderButtons onSelect={handleOAuth} disabled={oauthLoadingProvider !== null} />
 
         <div className="flex w-full flex-col items-center gap-2 border-t border-white/10 pt-2">
           <p className="text-center text-sm opacity-50">Don&apos;t have an account?</p>
           <button
             onClick={() => router.push("/register")}
+            title="Create a new account with username, email, and password."
+            data-tooltip="CREATE_ACCOUNT"
             className="cursor-pointer w-full rounded-xl border border-white/10 bg-white/5 py-2 text-base transition-colors hover:bg-white/10"
           >
-            Register Subdomain
+            Create Account
           </button>
         </div>
       </div>
+      <ForgotPasswordModal
+        open={showForgotPassword}
+        resetEmail={resetEmail}
+        setResetEmail={setResetEmail}
+        resetOtp={resetOtp}
+        setResetOtp={setResetOtp}
+        resetPassword={resetPassword}
+        setResetPassword={setResetPassword}
+        resetConfirmPassword={resetConfirmPassword}
+        setResetConfirmPassword={setResetConfirmPassword}
+        resetRequested={resetRequested}
+        resetCountdown={resetCountdown}
+        resetLoading={resetLoading}
+        resetVerifyLoading={resetVerifyLoading}
+        resetError={resetError}
+        resetInfo={resetInfo}
+        showResetPassword={showResetPassword}
+        setShowResetPassword={setShowResetPassword}
+        showResetConfirmPassword={showResetConfirmPassword}
+        setShowResetConfirmPassword={setShowResetConfirmPassword}
+        onClose={() => setShowForgotPassword(false)}
+        onRequestPasswordReset={handleRequestPasswordReset}
+        onResetPassword={handleResetPassword}
+      />
     </AuthLayout>
+  );
+}
+
+function ForgotPasswordModal({
+  open,
+  resetEmail,
+  setResetEmail,
+  resetOtp,
+  setResetOtp,
+  resetPassword,
+  setResetPassword,
+  resetConfirmPassword,
+  setResetConfirmPassword,
+  resetRequested,
+  resetCountdown,
+  resetLoading,
+  resetVerifyLoading,
+  resetError,
+  resetInfo,
+  showResetPassword,
+  setShowResetPassword,
+  showResetConfirmPassword,
+  setShowResetConfirmPassword,
+  onClose,
+  onRequestPasswordReset,
+  onResetPassword,
+}: {
+  open: boolean;
+  resetEmail: string;
+  setResetEmail: (value: string) => void;
+  resetOtp: string;
+  setResetOtp: (value: string) => void;
+  resetPassword: string;
+  setResetPassword: (value: string) => void;
+  resetConfirmPassword: string;
+  setResetConfirmPassword: (value: string) => void;
+  resetRequested: boolean;
+  resetCountdown: number;
+  resetLoading: boolean;
+  resetVerifyLoading: boolean;
+  resetError: string;
+  resetInfo: string;
+  showResetPassword: boolean;
+  setShowResetPassword: React.Dispatch<React.SetStateAction<boolean>>;
+  showResetConfirmPassword: boolean;
+  setShowResetConfirmPassword: React.Dispatch<React.SetStateAction<boolean>>;
+  onClose: () => void;
+  onRequestPasswordReset: () => void;
+  onResetPassword: (e: React.FormEvent) => Promise<void>;
+}) {
+  if (!open) {
+    return null;
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm">
+      <form
+        onSubmit={onResetPassword}
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-[460px] rounded-[28px] border border-white/10 bg-[#111318]/95 p-5 shadow-2xl"
+      >
+        <div className="mb-4 flex items-start justify-between gap-4">
+          <div>
+            <h2 className="text-base font-semibold text-white">Reset password</h2>
+            <p className="mt-1 text-xs text-white/55">Request a code, then verify it here to set a new password.</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="cursor-pointer rounded-full border border-white/50 px-3 py-1 text-xs text-white/75 transition hover:text-white"
+          >
+            Close
+          </button>
+        </div>
+
+        {resetError && (
+          <div className="mb-3 w-full rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-center text-xs text-red-400">
+            {resetError}
+          </div>
+        )}
+
+        {resetInfo && (
+          <div className="mb-3 w-full rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-center text-xs text-emerald-300">
+            {resetInfo}
+          </div>
+        )}
+
+        <div className="flex flex-col gap-3">
+          <div className="group relative w-full">
+            <div className="absolute left-3 top-1/2 -translate-y-1/2 opacity-40 transition-opacity group-focus-within:opacity-100">
+              <Mail size={18} />
+            </div>
+            <input
+              type="email"
+              placeholder="Account email"
+              title="Use the exact account email where the reset code should be delivered."
+              value={resetEmail}
+              onChange={(e) => setResetEmail(e.target.value)}
+              required
+              className="w-full rounded-xl border border-white/20 bg-white/10 py-2 pl-10 pr-3 text-base outline-none transition-all placeholder:text-white/20 focus:border-white/40"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              disabled={resetLoading || resetCountdown > 0}
+              onClick={onRequestPasswordReset}
+              title="Send a password reset code to the email entered above."
+              data-tooltip="SEND_RESET_CODE"
+              className="cursor-pointer rounded-xl border border-white/15 bg-white/8 px-4 py-2 text-sm transition hover:bg-white/12 disabled:opacity-50"
+            >
+              {resetLoading ? "Sending..." : resetCountdown > 0 ? `Resend in ${resetCountdown}s` : resetRequested ? "Resend Code" : "Send Reset Code"}
+            </button>
+            <div className="flex items-center justify-center rounded-xl border border-white/10 bg-white/5 px-3 text-xs text-white/45">
+              Check spam if needed
+            </div>
+          </div>
+
+          <div className="group relative w-full">
+            <div className="absolute left-3 top-1/2 -translate-y-1/2 opacity-40 transition-opacity group-focus-within:opacity-100">
+              <KeyRound size={18} />
+            </div>
+            <input
+              type="text"
+              inputMode="numeric"
+              placeholder="6-digit reset code"
+              title="Enter the 6-digit password reset code from your email."
+              value={resetOtp}
+              onChange={(e) => setResetOtp(normalizeOtp(e.target.value))}
+              maxLength={6}
+              required
+              className="w-full rounded-xl border border-white/20 bg-white/10 py-2 pl-10 pr-3 text-base tracking-[0.25em] outline-none transition-all placeholder:text-white/20 focus:border-white/40"
+            />
+          </div>
+
+          <div className="group relative w-full">
+            <div className="absolute left-3 top-1/2 -translate-y-1/2 opacity-40 transition-opacity group-focus-within:opacity-100">
+              <Lock size={18} />
+            </div>
+            <input
+              type={showResetPassword ? "text" : "password"}
+              placeholder="New password"
+              title="Choose a new password for future sign-ins."
+              value={resetPassword}
+              onChange={(e) => setResetPassword(e.target.value)}
+              required
+              className="w-full rounded-xl border border-white/20 bg-white/10 py-2 pl-10 pr-12 text-base outline-none transition-all placeholder:text-white/20 focus:border-white/40"
+            />
+            <button
+              type="button"
+              onClick={() => setShowResetPassword((current) => !current)}
+              title={showResetPassword ? "Hide new password" : "Show new password"}
+              data-tooltip={showResetPassword ? "HIDE_RESET_PASSWORD" : "SHOW_RESET_PASSWORD"}
+              className="cursor-pointer absolute right-3 top-1/2 -translate-y-1/2 opacity-40 transition-opacity hover:opacity-100"
+            >
+              {showResetPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+            </button>
+          </div>
+
+          <div className="group relative w-full">
+            <div className="absolute left-3 top-1/2 -translate-y-1/2 opacity-40 transition-opacity group-focus-within:opacity-100">
+              <Lock size={18} />
+            </div>
+            <input
+              type={showResetConfirmPassword ? "text" : "password"}
+              placeholder="Confirm new password"
+              title="Re-enter the new password to confirm it."
+              value={resetConfirmPassword}
+              onChange={(e) => setResetConfirmPassword(e.target.value)}
+              required
+              className="w-full rounded-xl border border-white/20 bg-white/10 py-2 pl-10 pr-12 text-base outline-none transition-all placeholder:text-white/20 focus:border-white/40"
+            />
+            <button
+              type="button"
+              onClick={() => setShowResetConfirmPassword((current) => !current)}
+              title={showResetConfirmPassword ? "Hide password confirmation" : "Show password confirmation"}
+              data-tooltip={showResetConfirmPassword ? "HIDE_RESET_CONFIRM" : "SHOW_RESET_CONFIRM"}
+              className="cursor-pointer absolute right-3 top-1/2 -translate-y-1/2 opacity-40 transition-opacity hover:opacity-100"
+            >
+              {showResetConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+            </button>
+          </div>
+
+          <motion.button
+            whileTap={{ scale: 0.98 }}
+            disabled={resetVerifyLoading}
+            title="Verify the reset code and save your new password."
+            data-tooltip="RESET_PASSWORD"
+            className="cursor-pointer rounded-xl bg-white py-2 text-base font-semibold text-black transition-colors hover:bg-gray-200 disabled:opacity-50"
+          >
+            <span className="inline-flex items-center justify-center gap-2">
+              {resetVerifyLoading ? <LoaderCircle size={18} className="animate-spin" /> : null}
+              {resetVerifyLoading ? "Resetting..." : "Reset Password"}
+            </span>
+          </motion.button>
+        </div>
+      </form>
+    </div>
   );
 }

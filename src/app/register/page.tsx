@@ -6,7 +6,7 @@ import { authApi, getApiErrorMessage } from "@/lib/api";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import AuthLayout from "@/components/system/AuthLayout";
-import OAuthProviderButtons from "@/components/system/OAuthProviderButtons";
+import OAuthProviderButtons, { type OAuthProvider } from "@/components/system/OAuthProviderButtons";
 import { Eye, EyeOff, UserPlus, Mail, Lock, User } from "lucide-react";
 import { normalizeEmail, validateEmail, validatePassword } from "@/lib/authValidation";
 import { getUsernameValidationMessage, normalizeUsernameInput } from "@/lib/username";
@@ -51,6 +51,7 @@ export default function RegisterPage() {
           username: auth.username,
           email: auth.email,
           emailVerified: auth.emailVerified,
+          tenantKey: auth.tenantKey,
         },
         auth.accessToken
       );
@@ -63,7 +64,7 @@ export default function RegisterPage() {
     }
   }
 
-  function handleOAuth(provider: "google" | "github" | "linkedin") {
+  function handleOAuth(provider: OAuthProvider) {
     window.location.assign(authApi.oauthUrl(provider));
   }
 
@@ -137,7 +138,7 @@ export default function RegisterPage() {
           <motion.button
             whileTap={{ scale: 0.98 }}
             disabled={loading}
-            className="cursor-pointer mt-1 w-full rounded-xl bg-white py-2.5 text-sm font-semibold text-black transition-colors hover:bg-gray-200 disabled:opacity-50"
+            className="cursor-pointer mt-1 w-full rounded-xl bg-white py-2 text-base font-semibold text-black transition-colors hover:bg-gray-200 disabled:opacity-50"
           >
             {loading ? "Creating Account..." : "Sign Up"}
           </motion.button>

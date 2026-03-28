@@ -103,8 +103,9 @@ apiClient.interceptors.response.use(
             ? {
                 id: refreshed.userId,
                 username: refreshed.username,
-                email: existingUser?.email ?? null,
-                emailVerified: existingUser?.emailVerified,
+                email: refreshed.email ?? existingUser?.email ?? null,
+                emailVerified: refreshed.emailVerified ?? existingUser?.emailVerified,
+                tenantKey: refreshed.tenantKey ?? existingUser?.tenantKey ?? null,
               }
             : existingUser
         );

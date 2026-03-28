@@ -16,6 +16,7 @@ export default function AuthCallbackPage() {
     const userId = searchParams.get("userId");
     const email = searchParams.get("email");
     const emailVerified = searchParams.get("emailVerified");
+    const tenantKey = searchParams.get("tenantKey");
 
     if (!accessToken || !username || !userId) {
       router.replace("/login?authError=OAuth%20login%20failed");
@@ -28,6 +29,7 @@ export default function AuthCallbackPage() {
         username,
         email,
         emailVerified: emailVerified === "true",
+        tenantKey,
       },
       accessToken
     );

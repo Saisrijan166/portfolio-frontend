@@ -6,6 +6,7 @@ export interface AuthUser {
   username: string;
   email?: string | null;
   emailVerified?: boolean;
+  tenantKey?: string | null;
 }
 
 interface AuthState {

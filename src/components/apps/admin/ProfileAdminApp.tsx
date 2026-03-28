@@ -255,7 +255,7 @@ export default function ProfileAdminApp() {
                                     className={`${inputCls} ${errorFields.has("name")
                                         ? "ring-1 ring-red-500/50 border-red-500/70"
                                         : ""}`}
-                                    placeholder="John Doe"
+                                    placeholder="Name"
                                 />
                                 <AdminCharacterCount value={identity.name} max={ADMIN_LIMITS.shared.shortText} />
                             </Field>

@@ -616,7 +616,7 @@ export default function ExperienceAdminApp() {
                                                         clearError("company");
                                                     }}
                                                     maxLength={ADMIN_LIMITS.shared.shortText}
-                                                    className={`${inputCls} ${errorFields.has("company") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
+                                                    className={`${inputCls} capitalize ${errorFields.has("company") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
                                                     placeholder="Google, Startup..."
                                                 />
                                                 <AdminCharacterCount value={form.company} max={ADMIN_LIMITS.shared.shortText} />
@@ -631,7 +631,7 @@ export default function ExperienceAdminApp() {
                                                         clearError("roleTitle");
                                                     }}
                                                     maxLength={ADMIN_LIMITS.shared.shortText}
-                                                    className={`${inputCls} ${errorFields.has("roleTitle") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
+                                                    className={`${inputCls} capitalize ${errorFields.has("roleTitle") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
                                                     placeholder="Senior Engineer, Intern..."
                                                 />
                                                 <AdminCharacterCount value={form.roleTitle} max={ADMIN_LIMITS.shared.shortText} />
@@ -844,7 +844,7 @@ export default function ExperienceAdminApp() {
                                                             clearError("level");
                                                         }}
                                                         maxLength={ADMIN_LIMITS.shared.shortText}
-                                                        className={`${inputCls} ${errorFields.has("level") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
+                                                        className={`${inputCls} capitalize ${errorFields.has("level") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
                                                         placeholder="Enter your academic level . . ."
                                                         autoFocus
                                                     />
@@ -860,7 +860,7 @@ export default function ExperienceAdminApp() {
                                                     value={form.institute || ""}
                                                     onChange={(e) => setAcadField("institute", e.target.value)}
                                                     maxLength={ADMIN_LIMITS.shared.shortText}
-                                                    className={`${inputCls} ${errorFields.has("institute") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
+                                                    className={`${inputCls} capitalize ${errorFields.has("institute") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
                                                     placeholder="IIT Delhi, Stanford, MIT..."
                                                 />
                                                 <AdminCharacterCount value={form.institute} max={ADMIN_LIMITS.shared.shortText} />
@@ -874,7 +874,7 @@ export default function ExperienceAdminApp() {
                                                         value={form.location || ""}
                                                         onChange={(e) => setAcadField("location", e.target.value)}
                                                         maxLength={ADMIN_LIMITS.shared.shortText}
-                                                        className={`${inputCls} pl-9`}
+                                                        className={`${inputCls} pl-9 capitalize`}
                                                         placeholder="Hyderabad, Telangana, India"
                                                     />
                                                 </div>
@@ -889,7 +889,7 @@ export default function ExperienceAdminApp() {
                                                 value={form.degree || ""}
                                                 onChange={(e) => setAcadField("degree", e.target.value)}
                                                 maxLength={ADMIN_LIMITS.shared.shortText}
-                                                className={`${inputCls} ${errorFields.has("degree") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
+                                                className={`${inputCls} capitalize ${errorFields.has("degree") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
                                                 placeholder="Bachelor of Computer Science Engineering"
                                             />
                                             <AdminCharacterCount value={form.degree} max={ADMIN_LIMITS.shared.shortText} />

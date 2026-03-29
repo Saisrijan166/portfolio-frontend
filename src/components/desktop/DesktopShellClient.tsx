@@ -22,7 +22,6 @@ const WindowLayer = dynamic(() => import('./window/WindowLayer'), { ssr: false }
 const WallpaperLayer = dynamic(() => import('./wallpaper/WallpaperLayer'), { ssr: false });
 const MobileDock = dynamic(() => import('../mobile/MobileDock'), { ssr: false });
 const DesktopQuickActions = dynamic(() => import('./DesktopQuickActions'), { ssr: false });
-const GlobalActivityNotifier = dynamic(() => import("../system/GlobalActivityNotifier"), { ssr: false });
 const ActivitiesOverlay = dynamic(() => import("./activities/ActivitiesOverlay"), { ssr: false });
 const DesktopWidgetLayer = dynamic(() => import("./widgets/DesktopWidgetLayer"), { ssr: false });
 const QuickFeedbackPopup = dynamic(() => import("./popups/QuickFeedbackPopup"), { ssr: false });
@@ -46,7 +45,6 @@ export default function DesktopShellClient() {
       }}
     >
       <SystemVisualEffects />
-      <GlobalActivityNotifier />
       <TipEngine />
       <TipActivityListener />
 

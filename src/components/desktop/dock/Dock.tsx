@@ -122,6 +122,20 @@ const Dock: React.FC = () => {
     [dynamicRunningApps]
   );
 
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    if (focusedAppId && scrollRef.current) {
+      setTimeout(() => {
+        const el = scrollRef.current?.querySelector(`[data-app-id="${focusedAppId}"]`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }, 50);
+    }
+  }, [focusedAppId, dockApps.length]);
+
+
   return (
     <aside className={`
         h-full flex flex-col items-center py-4  gap-3 
@@ -139,7 +153,7 @@ const Dock: React.FC = () => {
       }}
     >
 
-      <div className="mt-3 pb-4 pt-5 flex-1 min-h-0 w-full pl-3.5 overflow-y-auto md:overflow-y-auto lg:overflow-y-auto no-scrollbar">
+      <div ref={scrollRef} className="mt-3 pb-4 pt-5 flex-1 min-h-0 w-full pl-3.5 overflow-y-auto md:overflow-y-auto lg:overflow-y-auto no-scrollbar">
         <div className="flex flex-col gap-4">
           {dockApps.map((it) => (
             <DockIcon
@@ -202,6 +216,7 @@ const DockIcon: React.FC<{
       data-tooltip-preview={previewsEnabled && running ? appId : undefined}
       data-tooltip-title={title}
       data-tooltip-mode="element"
+      data-app-id={appId}
       className="w-11 h-14 relative rounded-lg flex items-center justify-center cursor-pointer"
     >
       {focused && (

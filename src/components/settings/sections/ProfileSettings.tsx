@@ -109,15 +109,15 @@ export default function ProfileSettings() {
         <div className="border border-[var(--os-border)] rounded-xl overflow-hidden">
           <SettingRow
             title="Account Type"
-            description={role.title}
+            description={<span className="capitalize">{role.title}</span>}
           />
           <SettingRow
             title="Role"
-            description={role.description}
+            description={<span className="capitalize">{role.description}</span>}
           />
           <SettingRow
             title="Control Level"
-            description={role.access}
+            description={<span className="capitalize">{role.access}</span>}
           />
         </div>
 
@@ -125,12 +125,12 @@ export default function ProfileSettings() {
         <div className="border border-[var(--os-border)] rounded-xl overflow-hidden">
           <SettingRow
             title="Based In"
-            description={presence.location}
+            description={<span className="capitalize">{presence.location}</span>}
           />
 
           <SettingRow
             title="Availability"
-            description={presence.availability}
+            description={<span className="capitalize">{presence.availability}</span>}
           />
         </div>
 

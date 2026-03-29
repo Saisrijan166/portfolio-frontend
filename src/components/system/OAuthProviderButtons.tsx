@@ -30,7 +30,6 @@ export default function OAuthProviderButtons({ onSelect, disabled = false }: OAu
           disabled={disabled}
           onClick={() => onSelect(provider.key)}
           aria-label={`Continue with ${provider.label}`}
-          title={`Continue with ${provider.label}`}
           data-tooltip={`OAUTH_${provider.label.toUpperCase()}`}
           className="cursor-pointer group flex min-w-0 flex-1 flex-col items-center gap-2 disabled:cursor-not-allowed disabled:opacity-45"
         >

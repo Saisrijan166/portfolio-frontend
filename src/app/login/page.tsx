@@ -67,7 +67,7 @@ export default function LoginPage() {
     if (authError) {
       const message = decodeURIComponent(authError);
       setError(message);
-      notify.error(message);
+      notify.info(message);
     }
   }, [searchParams]);
 
@@ -119,9 +119,12 @@ export default function LoginPage() {
         auth.accessToken
       );
 
+      notify.info("Sign in successful!");
       router.push(`/dashboard/${auth.username}`);
     } catch (err: unknown) {
-      setError(getApiErrorMessage(err, "Login failed"));
+      const msg = getApiErrorMessage(err, "Login failed");
+      setError(msg);
+      notify.info(msg);
     } finally {
       setLoading(false);
     }
@@ -142,8 +145,11 @@ export default function LoginPage() {
       setOtpRequested(true);
       setOtpCountdown(45);
       setInfo("A 6-digit OTP has been sent to your email.");
+      notify.info("OTP sent to your email.");
     } catch (err: unknown) {
-      setError(getApiErrorMessage(err, "Failed to send OTP"));
+      const msg = getApiErrorMessage(err, "Failed to send OTP");
+      setError(msg);
+      notify.info(msg);
     } finally {
       setOtpLoading(false);
     }
@@ -177,9 +183,12 @@ export default function LoginPage() {
         },
         auth.accessToken
       );
+      notify.info("OTP verified. Sign in successful!");
       router.push(`/dashboard/${auth.username}`);
     } catch (err: unknown) {
-      setError(getApiErrorMessage(err, "OTP verification failed"));
+      const msg = getApiErrorMessage(err, "OTP verification failed");
+      setError(msg);
+      notify.info(msg);
     } finally {
       setLoading(false);
     }
@@ -211,11 +220,11 @@ export default function LoginPage() {
       setResetCountdown(45);
       const message = "If that email exists, a reset code has been sent.";
       setResetInfo(message);
-      notify.success("Password reset code sent.");
+      notify.info("Password reset code sent.");
     } catch (err: unknown) {
       const message = getApiErrorMessage(err, "Failed to request password reset");
       setResetError(message);
-      notify.error(message);
+      notify.info(message);
     } finally {
       setResetLoading(false);
     }
@@ -253,7 +262,7 @@ export default function LoginPage() {
         newPassword: resetPassword.trim(),
       });
       setResetInfo("Password reset successful. Closing...");
-      notify.success("Password reset successful.");
+      notify.info("Password reset successful.");
       window.setTimeout(() => {
         setShowForgotPassword(false);
         setResetOtp("");
@@ -270,7 +279,7 @@ export default function LoginPage() {
     } catch (err: unknown) {
       const message = getApiErrorMessage(err, "Failed to reset password");
       setResetError(message);
-      notify.error(message);
+      notify.info(message);
     } finally {
       setResetVerifyLoading(false);
     }
@@ -283,6 +292,16 @@ export default function LoginPage() {
     window.requestAnimationFrame(() => {
       window.location.assign(authApi.oauthUrl(provider));
     });
+  }
+
+  if (!hasHydrated) {
+    return (
+      <AuthLayout>
+        <div className="relative flex min-h-[400px] w-full max-w-[92vw] flex-col items-center justify-center gap-2 rounded-[26px] border border-white/10 bg-white/5 px-4 py-5 shadow-2xl backdrop-blur-2xl sm:max-w-[460px] sm:gap-3 sm:px-6 sm:py-6 md:max-w-[480px] lg:max-w-[440px] lg:px-6 lg:py-6">
+          <GlobalLoader label="Securing authentication..." />
+        </div>
+      </AuthLayout>
+    );
   }
 
   return (
@@ -329,13 +348,13 @@ export default function LoginPage() {
         </div>
 
         {error && (
-          <div className="w-full rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-center text-xs text-red-400">
+          <div className="w-full rounded-full border border-red-500/20 bg-red-500/20 px-3 py-1 text-center text-xs text-red-400">
             {error}
           </div>
         )}
 
         {info && (
-          <div className="w-full rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-center text-xs text-emerald-300">
+          <div className="w-full rounded-full border border-emerald-500/20 bg-emerald-500/20 px-3 py-1 text-center text-xs text-emerald-400">
             {info}
           </div>
         )}
@@ -349,7 +368,7 @@ export default function LoginPage() {
               <input
                 type="text"
                 placeholder={identifierPlaceholder}
-                title="Use your email address or username to sign in with your password."
+                data-tooltip="AUTH_LOGIN_IDENTIFIER"
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
                 required
@@ -364,7 +383,7 @@ export default function LoginPage() {
               <input
                 type={showPassword ? "text" : "password"}
                 placeholder="Password"
-                title="Enter the password linked to this account."
+                data-tooltip="AUTH_LOGIN_PASSWORD"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -373,7 +392,6 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                title={showPassword ? "Hide password" : "Show password"}
                 data-tooltip={showPassword ? "HIDE_PASSWORD" : "SHOW_PASSWORD"}
                 className="cursor-pointer absolute right-3 top-1/2 -translate-y-1/2 opacity-40 transition-opacity hover:opacity-100"
               >
@@ -399,7 +417,6 @@ export default function LoginPage() {
                 setResetInfo("");
                 setResetEmail(normalizeEmail(identifier));
               }}
-              title="Open the password reset dialog and request a one-time code by email."
               data-tooltip="FORGOT_PASSWORD"
               className="cursor-pointer text-sm text-white/60 transition hover:text-white"
             >
@@ -415,7 +432,7 @@ export default function LoginPage() {
               <input
                 type="email"
                 placeholder="Email address"
-                title="Enter the email address that should receive your one-time login code."
+                data-tooltip="AUTH_OTP_EMAIL"
                 value={otpEmail}
                 onChange={(e) => setOtpEmail(e.target.value)}
                 required
@@ -432,7 +449,7 @@ export default function LoginPage() {
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 placeholder="6-digit OTP"
-                title="Enter the 6-digit code sent to your email."
+                data-tooltip="AUTH_OTP_CODE"
                 value={otp}
                 onChange={(e) => setOtp(normalizeOtp(e.target.value))}
                 maxLength={6}
@@ -446,7 +463,6 @@ export default function LoginPage() {
                 type="button"
                 disabled={otpLoading || otpCountdown > 0}
                 onClick={handleRequestOtp}
-                title="Send or resend a one-time login code to the email above."
                 data-tooltip="SEND_LOGIN_OTP"
                 className="cursor-pointer rounded-xl border border-white/15 bg-white/8 px-4 py-2 text-base transition hover:bg-white/12 disabled:opacity-50"
               >
@@ -475,7 +491,6 @@ export default function LoginPage() {
           <p className="text-center text-sm opacity-50">Don&apos;t have an account?</p>
           <button
             onClick={() => router.push("/register")}
-            title="Create a new account with username, email, and password."
             data-tooltip="CREATE_ACCOUNT"
             className="cursor-pointer w-full rounded-xl border border-white/10 bg-white/5 py-2 text-base transition-colors hover:bg-white/10"
           >
@@ -563,11 +578,11 @@ function ForgotPasswordModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 backdrop-blur-sm">
       <form
         onSubmit={onResetPassword}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[460px] rounded-[28px] border border-white/10 bg-[#111318]/95 p-5 shadow-2xl"
+        className="w-full max-w-[460px] rounded-[28px] border border-white/10 bg-[#111318]/95 p-6 shadow-2xl"
       >
         <div className="mb-4 flex items-start justify-between gap-4">
           <div>
@@ -584,13 +599,13 @@ function ForgotPasswordModal({
         </div>
 
         {resetError && (
-          <div className="mb-3 w-full rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-center text-xs text-red-400">
+          <div className="mb-3 w-full rounded-full border border-red-500/20 bg-red-500/20 px-3 py-1 text-center text-xs text-red-400">
             {resetError}
           </div>
         )}
 
         {resetInfo && (
-          <div className="mb-3 w-full rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-center text-xs text-emerald-300">
+          <div className="mb-3 w-full rounded-full border border-emerald-500/20 bg-emerald-500/20 px-3 py-1 text-center text-xs text-emerald-400">
             {resetInfo}
           </div>
         )}
@@ -603,7 +618,7 @@ function ForgotPasswordModal({
             <input
               type="email"
               placeholder="Account email"
-              title="Use the exact account email where the reset code should be delivered."
+              data-tooltip="AUTH_RESET_EMAIL"
               value={resetEmail}
               onChange={(e) => setResetEmail(e.target.value)}
               required
@@ -616,7 +631,6 @@ function ForgotPasswordModal({
               type="button"
               disabled={resetLoading || resetCountdown > 0}
               onClick={onRequestPasswordReset}
-              title="Send a password reset code to the email entered above."
               data-tooltip="SEND_RESET_CODE"
               className="cursor-pointer rounded-xl border border-white/15 bg-white/8 px-4 py-2 text-sm transition hover:bg-white/12 disabled:opacity-50"
             >
@@ -635,7 +649,7 @@ function ForgotPasswordModal({
               type="text"
               inputMode="numeric"
               placeholder="6-digit reset code"
-              title="Enter the 6-digit password reset code from your email."
+              data-tooltip="AUTH_RESET_OTP"
               value={resetOtp}
               onChange={(e) => setResetOtp(normalizeOtp(e.target.value))}
               maxLength={6}
@@ -651,7 +665,7 @@ function ForgotPasswordModal({
             <input
               type={showResetPassword ? "text" : "password"}
               placeholder="New password"
-              title="Choose a new password for future sign-ins."
+              data-tooltip="AUTH_RESET_NEW_PASSWORD"
               value={resetPassword}
               onChange={(e) => setResetPassword(e.target.value)}
               required
@@ -660,7 +674,6 @@ function ForgotPasswordModal({
             <button
               type="button"
               onClick={() => setShowResetPassword((current) => !current)}
-              title={showResetPassword ? "Hide new password" : "Show new password"}
               data-tooltip={showResetPassword ? "HIDE_RESET_PASSWORD" : "SHOW_RESET_PASSWORD"}
               className="cursor-pointer absolute right-3 top-1/2 -translate-y-1/2 opacity-40 transition-opacity hover:opacity-100"
             >
@@ -675,7 +688,7 @@ function ForgotPasswordModal({
             <input
               type={showResetConfirmPassword ? "text" : "password"}
               placeholder="Confirm new password"
-              title="Re-enter the new password to confirm it."
+              data-tooltip="AUTH_RESET_CONFIRM_PASSWORD"
               value={resetConfirmPassword}
               onChange={(e) => setResetConfirmPassword(e.target.value)}
               required
@@ -684,7 +697,6 @@ function ForgotPasswordModal({
             <button
               type="button"
               onClick={() => setShowResetConfirmPassword((current) => !current)}
-              title={showResetConfirmPassword ? "Hide password confirmation" : "Show password confirmation"}
               data-tooltip={showResetConfirmPassword ? "HIDE_RESET_CONFIRM" : "SHOW_RESET_CONFIRM"}
               className="cursor-pointer absolute right-3 top-1/2 -translate-y-1/2 opacity-40 transition-opacity hover:opacity-100"
             >
@@ -695,7 +707,6 @@ function ForgotPasswordModal({
           <motion.button
             whileTap={{ scale: 0.98 }}
             disabled={resetVerifyLoading}
-            title="Verify the reset code and save your new password."
             data-tooltip="RESET_PASSWORD"
             className="cursor-pointer rounded-xl bg-white py-2 text-base font-semibold text-black transition-colors hover:bg-gray-200 disabled:opacity-50"
           >

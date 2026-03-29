@@ -6,10 +6,12 @@ import { authApi, getApiErrorMessage } from "@/lib/api";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import AuthLayout from "@/components/system/AuthLayout";
+import GlobalLoader from "@/components/system/GlobalLoader";
 import OAuthProviderButtons, { type OAuthProvider } from "@/components/system/OAuthProviderButtons";
 import { Eye, EyeOff, UserPlus, Mail, Lock, User } from "lucide-react";
 import { normalizeEmail, validateEmail, validatePassword } from "@/lib/authValidation";
 import { getUsernameValidationMessage, normalizeUsernameInput } from "@/lib/username";
+import { notify } from "@/store/useGlobalNotifyStore";
 
 export default function RegisterPage() {
   const [username, setUsername] = useState("");
@@ -20,6 +22,7 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
 
   const setAuth = useAuthStore((state) => state.setAuth);
+  const hasHydrated = useAuthStore((state) => state.hasHydrated);
   const router = useRouter();
 
   async function handleSubmit(e: React.FormEvent) {
@@ -56,9 +59,12 @@ export default function RegisterPage() {
         auth.accessToken
       );
 
+      notify.info("Account created successfully!");
       router.push(`/dashboard/${auth.username}`);
     } catch (err: unknown) {
-      setError(getApiErrorMessage(err, "Registration failed"));
+      const msg = getApiErrorMessage(err, "Registration failed");
+      setError(msg);
+      notify.info(msg);
     } finally {
       setLoading(false);
     }
@@ -66,6 +72,16 @@ export default function RegisterPage() {
 
   function handleOAuth(provider: OAuthProvider) {
     window.location.assign(authApi.oauthUrl(provider));
+  }
+
+  if (!hasHydrated) {
+    return (
+      <AuthLayout>
+        <div className="relative flex min-h-[400px] w-full max-w-[92vw] flex-col items-center justify-center gap-2 rounded-[26px] border border-white/10 bg-white/5 px-4 py-5 shadow-2xl backdrop-blur-2xl sm:max-w-[460px] sm:gap-3 sm:px-6 sm:py-6 md:max-w-[480px] lg:max-w-[440px] lg:px-6 lg:py-6">
+          <GlobalLoader label="Securing authentication..." />
+        </div>
+      </AuthLayout>
+    );
   }
 
   return (
@@ -80,7 +96,7 @@ export default function RegisterPage() {
         </div>
 
         {error && (
-          <div className="w-full rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-center text-xs text-red-400">
+          <div className="w-full rounded-full border border-red-500/20 bg-red-500/20 px-3 py-1 text-center text-xs text-red-400">
             {error}
           </div>
         )}
@@ -93,6 +109,7 @@ export default function RegisterPage() {
             <input
               type="text"
               placeholder="Username"
+              data-tooltip="AUTH_REG_USERNAME"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               required
@@ -107,6 +124,7 @@ export default function RegisterPage() {
             <input
               type="email"
               placeholder="Email Address"
+              data-tooltip="AUTH_REG_EMAIL"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -121,6 +139,7 @@ export default function RegisterPage() {
             <input
               type={showPassword ? "text" : "password"}
               placeholder="Password"
+              data-tooltip="AUTH_REG_PASSWORD"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
@@ -128,6 +147,7 @@ export default function RegisterPage() {
             />
             <button
               type="button"
+              data-tooltip={showPassword ? "HIDE_PASSWORD" : "SHOW_PASSWORD"}
               onClick={() => setShowPassword(!showPassword)}
               className="cursor-pointer absolute right-3 top-1/2 -translate-y-1/2 opacity-40 transition-opacity hover:opacity-100"
             >
@@ -156,6 +176,7 @@ export default function RegisterPage() {
           <p className="text-center text-sm opacity-50">Already have an account?</p>
           <button
             onClick={() => router.push("/login")}
+            data-tooltip="AUTH_BACK_LOGIN"
             className="cursor-pointer w-full rounded-xl border border-white/10 bg-white/5 py-2 text-base transition-colors hover:bg-white/10"
           >
             Back to Login

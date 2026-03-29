@@ -87,7 +87,7 @@ export const TOOLTIP = {
     WIDGET_LAST_UPDATED: "The last update made to the portfolio by the admin",
 
     RESUME_LAST_UPDATED: "The last saved date of the resume",
-    
+
 } as const;
 
 export const THEME_TOOLTIP: Record<SystemTheme, string> = {
@@ -234,12 +234,43 @@ export const ADMIN_TOOLTIP = {
     ADMIN_ACCOUNT_CHANGE_USERNAME_BTN: "Start the process to change your username",
     ADMIN_ACCOUNT_LOGOUT: "Sign out of your account",
     ADMIN_ACCOUNT_UPDATE_PASSWORD: "Update your account password",
+    ADMIN_ACCOUNT_SET_PASSWORD: "You didn't set your password yet, set a secure password for your account",
     COPY_PORTFOLIO_LINK: "Copy portfolio link",
 
     ADMIN_WIDGETS_SAVE: "Save desktop widget configurations",
     ADMIN_WIDGETS_TAB_STATUS: "Configure the top-right status widget",
     ADMIN_WIDGETS_TAB_ROTATING: "Configure the bottom-left rotating widget",
     ADMIN_WIDGETS_ADD_CUSTOM: "Add a custom entry to the widget",
+
+    ADMIN_ACCOUNT_VERIFY_EMAIL: "Verify your email address via OTP",
+
+    // Auth tooltips
+    AUTH_LOGIN_IDENTIFIER: "Use your email address or username to sign in",
+    AUTH_LOGIN_PASSWORD: "Enter the password linked to this account",
+    SHOW_PASSWORD: "Show password",
+    HIDE_PASSWORD: "Hide password",
+    FORGOT_PASSWORD: "Reset your password if you forgot it",
+    AUTH_OTP_EMAIL: "Enter the email address that should receive your one-time login code",
+    AUTH_OTP_CODE: "Enter the 6-digit code sent to your email",
+    SEND_LOGIN_OTP: "Send or resend a one-time login code to the email above",
+    CREATE_ACCOUNT: "Create a new account",
+    AUTH_REG_USERNAME: "Choose a unique username for your account",
+    AUTH_REG_EMAIL: "Provide an active email address for verification",
+    AUTH_REG_PASSWORD: "Create a strong password for your new account",
+    AUTH_BACK_LOGIN: "Go back to the sign in page",
+    AUTH_RESET_EMAIL: "Use your account email where the reset code should be delivered",
+    SEND_RESET_CODE: "Send a password reset code to the email entered above",
+    AUTH_RESET_OTP: "Enter the 6-digit password reset code from your email",
+    AUTH_RESET_NEW_PASSWORD: "Choose a new password for future sign-ins",
+    AUTH_RESET_CONFIRM_PASSWORD: "Re-enter the new password to confirm it",
+    SHOW_RESET_PASSWORD: "Show new password",
+    HIDE_RESET_PASSWORD: "Hide new password",
+    SHOW_RESET_CONFIRM: "Show password confirmation",
+    HIDE_RESET_CONFIRM: "Hide password confirmation",
+    RESET_PASSWORD: "Verify the reset code and save your new password.",
+
+    OAUTH_GOOGLE: "Sign in with Google",
+    OAUTH_GITHUB: "Sign in with GitHub",
 
 } as const;
 

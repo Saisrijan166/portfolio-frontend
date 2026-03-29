@@ -4,7 +4,7 @@ import React from "react";
 
 type Props = {
   title: string;
-  description?: string;
+  description?: React.ReactNode;
   control?: React.ReactNode;
   onClick?: () => void;
   clickable?: boolean;
@@ -22,7 +22,7 @@ export default function SettingRow({
   return (
     <div
       onClick={onClick}
-      data-tooltip={disabled ? "TEMP_DIS": ""}
+      data-tooltip={disabled ? "TEMP_DIS" : ""}
       className={`
         flex
         items-center

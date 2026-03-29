@@ -23,6 +23,10 @@ export function useSystemFocus(menuOpen: boolean): SystemFocus {
         const visible = Object.values(windows).filter(w => !w.minimized);
 
         if (visible.length) {
+            const topWindow = visible.reduce((a, b) => a.zIndex > b.zIndex ? a : b);
+            if (topWindow.appId === "account") {
+                return "account";
+            }
             return "menu";
         }
 

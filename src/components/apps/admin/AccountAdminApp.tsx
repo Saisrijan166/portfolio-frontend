@@ -102,6 +102,7 @@ export default function AccountAdminApp() {
   const [copiedPortfolio, setCopiedPortfolio] = useState(false);
 
   const [showConsent, setShowConsent] = useState(false);
+  const [showVerifyEmail, setShowVerifyEmail] = useState(false);
   const [consentChecked, setConsentChecked] = useState(false);
   const [inlineConsentExpanded, setInlineConsentExpanded] = useState(false);
 
@@ -370,13 +371,14 @@ export default function AccountAdminApp() {
     }
   }
 
-  async function handleVerifyEmail() {
+  async function handleVerifyEmailSuccess() {
     try {
       setVerifyingEmail(true);
       const updated = await accountApi.verifyEmail();
       accountBootstrapCache = { data: updated, fetchedAt: Date.now() };
       setAccount(updated);
       notify.success("Email marked as verified.");
+      setShowVerifyEmail(false);
     } catch (error: unknown) {
       notify.error(getApiErrorMessage(error, "Failed to update email verification"));
     } finally {
@@ -411,7 +413,7 @@ export default function AccountAdminApp() {
                     {formatProviderLabel(provider, account.hasPassword)}
                   </span>
                 ))}
-                <span className="rounded-lg border border-[var(--os-border)] bg-[var(--os-hover)]/10 px-4 py-2 text-sm text-[var(--os-text)]/60">
+                <span className={`rounded-lg border border-[var(--os-border)] bg-[var(--os-hover)]/20 px-4 py-2 text-sm text-[var(--os-text)]/60 ${account.hasPassword ? "" : "border-red-500/20 bg-red-500/20"}`}>
                   Password {account.hasPassword ? "enabled" : "not set"}
                 </span>
               </div>
@@ -436,12 +438,13 @@ export default function AccountAdminApp() {
                     {!account.emailVerified && (
                       <button
                         type="button"
-                        onClick={handleVerifyEmail}
+                        onClick={() => setShowVerifyEmail(true)}
+                        data-tooltip="ADMIN_ACCOUNT_VERIFY_EMAIL"
                         disabled={verifyingEmail}
-                        className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-2.5 text-sm font-medium text-emerald-300 transition hover:bg-emerald-500/15 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-orange-500 bg-orange-500 px-4 py-2.5 text-sm font-semibold text-black transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-50"
                       >
-                        <CheckCircle2 size={15} />
-                        {verifyingEmail ? "Updating..." : "Mark Email Verified"}
+                        <ShieldCheck size={15} />
+                        {verifyingEmail ? "Verifying..." : "Verify Email"}
                       </button>
                     )}
                   </div>
@@ -719,15 +722,18 @@ export default function AccountAdminApp() {
               <div className="rounded-2xl border border-[var(--os-border)]/70 bg-[var(--os-hover)]/12 px-4 py-3 text-sm text-[var(--os-text)]/65">
                 {account.hasPassword
                   ? "Choose a strong password you can remember. After saving, your new password is used the next time you sign in."
-                  : "You do not have a password yet. Set one here to enable email/username plus password sign-in alongside your existing methods."}
+                  : "You do not have a password yet. Set one here to enable email/username plus password sign-in alongside your existing login methods."}
               </div>
 
               <motion.button
                 whileTap={{ scale: 0.98 }}
-                data-tooltip="ADMIN_ACCOUNT_UPDATE_PASSWORD"
+                data-tooltip={account.hasPassword ? "ADMIN_ACCOUNT_UPDATE_PASSWORD" : "ADMIN_ACCOUNT_SET_PASSWORD"}
                 onClick={handlePasswordSave}
                 disabled={savingPassword}
-                className="flex cursor-pointer items-center gap-2 rounded-xl bg-[var(--os-text)] px-5 py-2.5 font-medium text-[var(--os-bg)] transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50"
+                className={`flex cursor-pointer items-center gap-2 rounded-xl px-5 py-2.5 font-medium transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50 ${!account.hasPassword
+                  ? "bg-orange-500 text-[var(--os-bg)]"
+                  : "bg-[var(--os-text)] text-[var(--os-bg)]"
+                  }`}
               >
                 <KeyRound size={16} />
                 {savingPassword ? "Updating..." : account.hasPassword ? "Update Password" : "Set Password"}
@@ -775,7 +781,120 @@ export default function AccountAdminApp() {
         }}
         onConfirm={handleConsentConfirm}
       />
+      <VerifyEmailModal
+        open={showVerifyEmail}
+        email={account?.email || ""}
+        onClose={() => setShowVerifyEmail(false)}
+        onSuccess={handleVerifyEmailSuccess}
+      />
     </SkeletonWrapper>
+  );
+}
+
+function VerifyEmailModal({
+  open,
+  email,
+  onClose,
+  onSuccess,
+}: {
+  open: boolean;
+  email: string;
+  onClose: () => void;
+  onSuccess: () => void;
+}) {
+  const [otp, setOtp] = useState("");
+  const [otpRequested, setOtpRequested] = useState(false);
+  const [otpCountdown, setOtpCountdown] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
+
+  useEffect(() => {
+    if (!otpCountdown) return;
+    const timer = window.setTimeout(() => setOtpCountdown((c) => Math.max(0, c - 1)), 1000);
+    return () => window.clearTimeout(timer);
+  }, [otpCountdown]);
+
+  if (!open) return null;
+
+  async function handleRequestOtp() {
+    setError("");
+    setInfo("");
+    setLoading(true);
+    try {
+      await authApi.requestOtp({ email });
+      setOtpRequested(true);
+      setOtpCountdown(45);
+      setInfo("OTP sent to your email.");
+    } catch (err) {
+      setError(getApiErrorMessage(err, "Failed to request OTP"));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleVerify(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    try {
+      await authApi.verifyOtp({ email, otp });
+      onSuccess();
+    } catch (err) {
+      setError(getApiErrorMessage(err, "Failed to verify OTP"));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm">
+      <div className="w-full max-w-[460px] rounded-3xl border border-white/10 bg-[#111318]/95 p-6 shadow-2xl">
+        <h2 className="text-base font-semibold text-white mb-2">Verify Email</h2>
+        <p className="text-xs text-white/60 mb-4">Click send OTP, then enter the code below to mark your email as verified in our system.</p>
+        {error && <div className="mb-3 rounded-full text-red-400 text-xs px-3 py-1 bg-red-500/10">{error}</div>}
+        {info && <div className="mb-3 rounded-full text-emerald-300 text-xs px-3 py-1 bg-emerald-500/10">{info}</div>}
+
+        <div className="mb-4">
+          <label className="block text-xs text-white/50 mb-1">Email address</label>
+          <input disabled value={email} className="w-full rounded-xl border border-white/20 bg-white/5 py-2 px-3 text-sm text-white/50" />
+        </div>
+
+        <div className="mb-4">
+          <button
+            type="button"
+            disabled={loading || otpCountdown > 0}
+            onClick={handleRequestOtp}
+            className="cursor-pointer rounded-xl border border-white/15 bg-white/8 px-4 py-2 text-sm transition hover:bg-white/12 disabled:opacity-50 text-white"
+          >
+            {loading && !otpRequested ? "Sending..." : otpCountdown > 0 ? `Resend in ${otpCountdown}s` : "Send OTP"}
+          </button>
+        </div>
+
+        {otpRequested && (
+          <form onSubmit={handleVerify} className="flex flex-col gap-3">
+            <input
+              type="text"
+              placeholder="6-digit OTP"
+              value={otp}
+              onChange={(e) => setOtp(e.target.value)}
+              className="w-full rounded-full border border-white/20 bg-white/10 py-2 px-3 tracking-widest text-center text-white"
+              maxLength={6}
+              required
+            />
+            <button
+              type="submit"
+              disabled={loading || otp.length < 6}
+              className="cursor-pointer rounded-xl bg-white text-black py-2 text-sm font-semibold transition hover:bg-gray-200 disabled:opacity-50 mt-2"
+            >
+              {loading ? "Verifying..." : "Verify OTP"}
+            </button>
+          </form>
+        )}
+
+        <button onClick={onClose} className="cursor-pointer mt-4 w-full text-lg text-white/50 hover:text-white transition">Cancel</button>
+      </div>
+    </div>
   );
 }
 

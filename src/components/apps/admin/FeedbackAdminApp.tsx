@@ -7,6 +7,8 @@ import type { AdminFeedbackDashboardDto, FeedbackSubmissionResponse, ReceivedFee
 import StarRating from "@/components/system/StarRating";
 import { notify } from "@/store/useGlobalNotifyStore";
 import { feedbackContent } from "@/data/portfolioContent/feedbackContent";
+import SkeletonWrapper from "@/components/system/SkeletonWrapper";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 type AdminTab = "received" | "send";
 
@@ -121,190 +123,185 @@ export default function FeedbackAdminApp() {
   }
 
   return (
-    <div className="p-2 lg:p-7 lg:mt-1 max-w-4xl space-y-8 mx-auto mt-3 bg-[var(--os-bg)] text-[var(--os-text)]">
-      <header className="space-y-1">
-        <h2 className="text-base lg:text-[18px] font-semibold tracking-wide opacity-80">
-          {feedbackContent.adminView.header.title}
-        </h2>
-        <div className="text-xs lg:text-sm text-[var(--os-text)]/60">
-          {feedbackContent.adminView.header.subtitle}
+    <SkeletonWrapper isLoading={loading} skeleton={<FeedbackAdminSkeleton />}>
+      <div className="p-2 lg:p-7 lg:mt-1 max-w-4xl space-y-8 mx-auto mt-3 bg-[var(--os-bg)] text-[var(--os-text)]">
+        <header className="space-y-1">
+          <h2 className="text-base lg:text-[18px] font-semibold tracking-wide opacity-80">
+            {feedbackContent.adminView.header.title}
+          </h2>
+          <div className="text-xs lg:text-sm text-[var(--os-text)]/60">
+            {feedbackContent.adminView.header.subtitle}
+          </div>
+        </header>
+
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => setActiveTab("received")}
+            className={`${tabButtonClass} ${activeTab === "received"
+              ? "border-[var(--os-text)] bg-[var(--os-text)] text-[var(--os-bg)]"
+              : "border-[var(--os-border)] bg-[var(--os-hover)]/20 text-[var(--os-text)]/72 hover:bg-[var(--os-hover)]/35"
+              }`}
+          >
+            {feedbackContent.adminView.tabs.received}
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("send")}
+            className={`${tabButtonClass} ${activeTab === "send"
+              ? "border-[var(--os-text)] bg-[var(--os-text)] text-[var(--os-bg)]"
+              : "border-[var(--os-border)] bg-[var(--os-hover)]/20 text-[var(--os-text)]/72 hover:bg-[var(--os-hover)]/35"
+              }`}
+          >
+            {feedbackContent.adminView.tabs.send}
+          </button>
         </div>
-      </header>
 
-      <div className="flex flex-wrap gap-3">
-        <button
-          type="button"
-          onClick={() => setActiveTab("received")}
-          className={`${tabButtonClass} ${
-            activeTab === "received"
-              ? "border-[var(--os-text)] bg-[var(--os-text)] text-[var(--os-bg)]"
-              : "border-[var(--os-border)] bg-[var(--os-hover)]/20 text-[var(--os-text)]/72 hover:bg-[var(--os-hover)]/35"
-          }`}
-        >
-          {feedbackContent.adminView.tabs.received}
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab("send")}
-          className={`${tabButtonClass} ${
-            activeTab === "send"
-              ? "border-[var(--os-text)] bg-[var(--os-text)] text-[var(--os-bg)]"
-              : "border-[var(--os-border)] bg-[var(--os-hover)]/20 text-[var(--os-text)]/72 hover:bg-[var(--os-hover)]/35"
-          }`}
-        >
-          {feedbackContent.adminView.tabs.send}
-        </button>
-      </div>
-
-      {activeTab === "received" ? (
-        <section className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-[1.15fr_0.85fr]">
-            <div className="rounded-3xl border border-[var(--os-border)] bg-[var(--os-hover)]/12 p-5">
-              <div className="text-sm text-[var(--os-text)]/56">{feedbackContent.adminView.received.averageLabel}</div>
-              <div className="mt-2 flex items-end gap-3">
-                <span className="text-4xl font-semibold text-[var(--os-text)]">
-                  {received?.averageRating?.toFixed(2) ?? "0.00"}
-                </span>
-                <span className="pb-1 text-sm text-[var(--os-text)]/56">
-                  from {received?.feedbackCount ?? 0} visitor entries
-                </span>
+        {activeTab === "received" ? (
+          <section className="space-y-4">
+            <div className="grid gap-4 md:grid-cols-[1.15fr_0.85fr]">
+              <div className="rounded-3xl border border-[var(--os-border)] bg-[var(--os-hover)]/12 p-5">
+                <div className="text-sm text-[var(--os-text)]/56">{feedbackContent.adminView.received.averageLabel}</div>
+                <div className="mt-2 flex items-end gap-3">
+                  <span className="text-4xl font-semibold text-[var(--os-text)]">
+                    {received?.averageRating?.toFixed(2) ?? "0.00"}
+                  </span>
+                  <span className="pb-1 text-sm text-[var(--os-text)]/56">
+                    from {received?.feedbackCount ?? 0} visitor entries
+                  </span>
+                </div>
+                <div className="mt-4">
+                  <StarRating value={Math.round(received?.averageRating ?? 0)} readonly label={feedbackContent.adminView.received.roundedAverageLabel} />
+                </div>
               </div>
-              <div className="mt-4">
-                <StarRating value={Math.round(received?.averageRating ?? 0)} readonly label={feedbackContent.adminView.received.roundedAverageLabel} />
+
+              <div className="rounded-3xl border border-[var(--os-border)] bg-[var(--os-hover)]/12 p-5">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <div className="text-sm font-medium text-[var(--os-text)]">{feedbackContent.adminView.received.inboxLabel}</div>
+                    <div className="mt-1 text-sm text-[var(--os-text)]/58">
+                      Page {received?.page ?? page} of {received?.totalPages || 1}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void loadDashboard(page, true)}
+                    disabled={refreshing}
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--os-border)] px-3.5 py-2 text-sm text-[var(--os-text)]/78 transition hover:bg-[var(--os-hover)]/35 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <RefreshCw size={14} className={refreshing ? "animate-spin" : ""} />
+                    Refresh
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-3xl border border-[var(--os-border)] bg-[var(--os-hover)]/10 p-4">
+              {!received || received.items.length === 0 ? (
+                <div className="py-10 text-center text-sm text-[var(--os-text)]/58">
+                  {feedbackContent.adminView.received.empty}
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {received.items.map((item) => (
+                    <article key={item.id} className="rounded-2xl border border-[var(--os-border)] bg-[var(--os-bg)]/70 p-4">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                          <div className="text-sm font-medium text-[var(--os-text)]/84">
+                            {item.submitterName}
+                          </div>
+                          <StarRating value={item.rating} readonly size={22} label={item.rating == null ? "No star rating" : undefined} />
+                          <div className="mt-2 text-xs text-[var(--os-text)]/48">
+                            {formatFeedbackDate(item.updatedAt)}
+                          </div>
+                        </div>
+                      </div>
+                      <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-[var(--os-text)]/78">
+                        {item.message?.trim() ? item.message : feedbackContent.adminView.received.noMessage}
+                      </p>
+                    </article>
+                  ))}
+
+                  <div className="flex items-center justify-between pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setPage((current) => Math.max(current - 1, 1))}
+                      disabled={page <= 1}
+                      className="rounded-full border border-[var(--os-border)] px-4 py-2 text-sm text-[var(--os-text)]/72 transition hover:bg-[var(--os-hover)]/35 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Previous
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPage((current) => current + 1)}
+                      disabled={!received || page >= received.totalPages}
+                      className="rounded-full border border-[var(--os-border)] px-4 py-2 text-sm text-[var(--os-text)]/72 transition hover:bg-[var(--os-hover)]/35 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+        ) : (
+          <section className="grid gap-4 lg:grid-cols-[1fr_1.1fr]">
+            <div className="rounded-3xl border border-[var(--os-border)] bg-[var(--os-hover)]/12 p-5">
+              <div className="flex items-center gap-2 text-sm font-medium text-[var(--os-text)]">
+                <StarIcon size={16} />
+                {feedbackContent.adminView.send.ratingTitle}
+              </div>
+              <p className="mt-2 text-sm leading-6 text-[var(--os-text)]/60">
+                {feedbackContent.adminView.send.ratingDescription}
+              </p>
+              <div className="mt-5">
+                <StarRating
+                  value={rating}
+                  disabled={submittingRating}
+                  onChange={handleRate}
+                  size={42}
+                  label={submittingRating ? "Saving rating..." : "Star rating stays editable and updates your latest preference"}
+                />
               </div>
             </div>
 
             <div className="rounded-3xl border border-[var(--os-border)] bg-[var(--os-hover)]/12 p-5">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <div className="text-sm font-medium text-[var(--os-text)]">{feedbackContent.adminView.received.inboxLabel}</div>
-                  <div className="mt-1 text-sm text-[var(--os-text)]/58">
-                    Page {received?.page ?? page} of {received?.totalPages || 1}
-                  </div>
+              <div className="flex items-center gap-2 text-sm font-medium text-[var(--os-text)]">
+                <MessageSquareText size={16} />
+                {feedbackContent.adminView.send.messageTitle}
+              </div>
+              <textarea
+                value={message}
+                onChange={(event) => setMessage(event.target.value)}
+                placeholder={feedbackContent.adminView.send.messagePlaceholder}
+                className="mt-4 h-36 w-full resize-none rounded-2xl border border-[var(--os-border)] bg-[var(--os-bg)]/70 p-3 text-sm outline-none transition focus:border-orange-500"
+              />
+              <input
+                type="text"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder={feedbackContent.shared.namePlaceholder}
+                className="mt-3 h-11 w-full rounded-2xl border border-[var(--os-border)] bg-[var(--os-bg)]/70 px-3 text-sm outline-none transition focus:border-orange-500"
+              />
+              <div className="mt-4 flex items-center justify-between gap-3">
+                <div className="text-xs text-[var(--os-text)]/52">
+                  Every submit sends a fresh message.<br />Optional: Developer will get back to you soon. Kindly leave your contact address (e.g. email).
                 </div>
                 <button
                   type="button"
-                  onClick={() => void loadDashboard(page, true)}
-                  disabled={refreshing}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--os-border)] px-3.5 py-2 text-sm text-[var(--os-text)]/78 transition hover:bg-[var(--os-hover)]/35 disabled:cursor-not-allowed disabled:opacity-50"
+                  onClick={() => void handleSendMessage()}
+                  disabled={!message.trim() || submittingMessage}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[var(--os-text)] px-4 py-2 text-sm font-medium text-[var(--os-bg)] transition hover:opacity-88 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  <RefreshCw size={14} className={refreshing ? "animate-spin" : ""} />
-                  Refresh
+                  {submittingMessage ? <LoaderCircle size={15} className="animate-spin" /> : <Send size={15} />}
+                  Send
                 </button>
               </div>
             </div>
-          </div>
-
-          <div className="rounded-3xl border border-[var(--os-border)] bg-[var(--os-hover)]/10 p-4">
-            {loading ? (
-              <div className="flex items-center gap-2 py-10 text-sm text-[var(--os-text)]/64">
-                <LoaderCircle size={16} className="animate-spin" />
-                {feedbackContent.adminView.received.loading}
-              </div>
-            ) : !received || received.items.length === 0 ? (
-              <div className="py-10 text-center text-sm text-[var(--os-text)]/58">
-                {feedbackContent.adminView.received.empty}
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {received.items.map((item) => (
-                  <article key={item.id} className="rounded-2xl border border-[var(--os-border)] bg-[var(--os-bg)]/70 p-4">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
-                        <div className="text-sm font-medium text-[var(--os-text)]/84">
-                          {item.submitterName}
-                        </div>
-                        <StarRating value={item.rating} readonly size={22} label={item.rating == null ? "No star rating" : undefined} />
-                        <div className="mt-2 text-xs text-[var(--os-text)]/48">
-                          {formatFeedbackDate(item.updatedAt)}
-                        </div>
-                      </div>
-                    </div>
-                    <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-[var(--os-text)]/78">
-                      {item.message?.trim() ? item.message : feedbackContent.adminView.received.noMessage}
-                    </p>
-                  </article>
-                ))}
-
-                <div className="flex items-center justify-between pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setPage((current) => Math.max(current - 1, 1))}
-                    disabled={page <= 1}
-                    className="rounded-full border border-[var(--os-border)] px-4 py-2 text-sm text-[var(--os-text)]/72 transition hover:bg-[var(--os-hover)]/35 disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    Previous
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPage((current) => current + 1)}
-                    disabled={!received || page >= received.totalPages}
-                    className="rounded-full border border-[var(--os-border)] px-4 py-2 text-sm text-[var(--os-text)]/72 transition hover:bg-[var(--os-hover)]/35 disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    Next
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        </section>
-      ) : (
-        <section className="grid gap-4 lg:grid-cols-[1fr_1.1fr]">
-          <div className="rounded-3xl border border-[var(--os-border)] bg-[var(--os-hover)]/12 p-5">
-            <div className="flex items-center gap-2 text-sm font-medium text-[var(--os-text)]">
-              <StarIcon size={16} />
-              {feedbackContent.adminView.send.ratingTitle}
-            </div>
-            <p className="mt-2 text-sm leading-6 text-[var(--os-text)]/60">
-              {feedbackContent.adminView.send.ratingDescription}
-            </p>
-            <div className="mt-5">
-              <StarRating
-                value={rating}
-                disabled={submittingRating}
-                onChange={handleRate}
-                size={42}
-                label={submittingRating ? "Saving rating..." : "Star rating stays editable and updates your latest preference"}
-              />
-            </div>
-          </div>
-
-          <div className="rounded-3xl border border-[var(--os-border)] bg-[var(--os-hover)]/12 p-5">
-            <div className="flex items-center gap-2 text-sm font-medium text-[var(--os-text)]">
-              <MessageSquareText size={16} />
-              {feedbackContent.adminView.send.messageTitle}
-            </div>
-            <textarea
-              value={message}
-              onChange={(event) => setMessage(event.target.value)}
-              placeholder={feedbackContent.adminView.send.messagePlaceholder}
-              className="mt-4 h-36 w-full resize-none rounded-2xl border border-[var(--os-border)] bg-[var(--os-bg)]/70 p-3 text-sm outline-none transition focus:border-orange-500"
-            />
-            <input
-              type="text"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder={feedbackContent.shared.namePlaceholder}
-              className="mt-3 h-11 w-full rounded-2xl border border-[var(--os-border)] bg-[var(--os-bg)]/70 px-3 text-sm outline-none transition focus:border-orange-500"
-            />
-            <div className="mt-4 flex items-center justify-between gap-3">
-              <div className="text-xs text-[var(--os-text)]/52">
-                Every submit sends a fresh message.<br />Optional: Developer will get back to you soon. Kindly leave your contact address (e.g. email).
-              </div>
-              <button
-                type="button"
-                onClick={() => void handleSendMessage()}
-                disabled={!message.trim() || submittingMessage}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[var(--os-text)] px-4 py-2 text-sm font-medium text-[var(--os-bg)] transition hover:opacity-88 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {submittingMessage ? <LoaderCircle size={15} className="animate-spin" /> : <Send size={15} />}
-                Send
-              </button>
-            </div>
-          </div>
-        </section>
-      )}
-    </div>
+          </section>
+        )}
+      </div>
+    </SkeletonWrapper>
   );
 }
 
@@ -313,4 +310,26 @@ function formatFeedbackDate(value: string) {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(new Date(value));
+}
+
+function FeedbackAdminSkeleton() {
+  return (
+    <div className="p-2 lg:p-7 lg:mt-1 max-w-4xl space-y-8 mx-auto mt-3 pointer-events-none select-none">
+      <header className="space-y-2">
+        <Skeleton className="h-6 w-48" />
+        <Skeleton className="h-4 w-72" />
+      </header>
+      <div className="flex gap-3">
+        <Skeleton className="h-10 w-24 rounded-full" />
+        <Skeleton className="h-10 w-24 rounded-full" />
+      </div>
+      <section className="space-y-4">
+        <div className="grid gap-4 md:grid-cols-[1.15fr_0.85fr]">
+          <Skeleton className="h-32 rounded-3xl" />
+          <Skeleton className="h-32 rounded-3xl" />
+        </div>
+        <Skeleton className="h-64 rounded-3xl" />
+      </section>
+    </div>
+  );
 }

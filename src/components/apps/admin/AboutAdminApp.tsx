@@ -237,7 +237,7 @@ export default function AboutAdminApp() {
                                 value={aboutData.name}
                                 onChange={setField("name")}
                                 maxLength={ADMIN_LIMITS.shared.shortText}
-                                className={`${inputCls} ${errorFields.has("name")
+                                className={`${inputCls} capitalize ${errorFields.has("name")
                                     ? "ring-1 ring-red-500/50 border-red-500/70"
                                     : ""}`}
                                 placeholder="Name"
@@ -258,7 +258,7 @@ export default function AboutAdminApp() {
                                     setField("roleTitle")(event);
                                 }}
                                 maxLength={ADMIN_LIMITS.shared.shortText}
-                                className={`${inputCls} ${errorFields.has("roleTitle")
+                                className={`${inputCls} capitalize ${errorFields.has("roleTitle")
                                     ? "ring-1 ring-red-500/50 border-red-500/70"
                                     : ""}`}
                                 placeholder="Full-Stack Developer • Creative Technologist"
@@ -297,7 +297,7 @@ export default function AboutAdminApp() {
                                 value={aboutData.location}
                                 onChange={setField("location")}
                                 maxLength={ADMIN_LIMITS.about.shortTags}
-                                className={inputCls}
+                                className={`${inputCls} capitalize`}
                                 placeholder="India"
                             />
                             <AdminCharacterCount value={aboutData.location} max={ADMIN_LIMITS.about.shortTags} />
@@ -321,7 +321,7 @@ export default function AboutAdminApp() {
                                 value={aboutData.availability}
                                 onChange={setField("availability")}
                                 maxLength={ADMIN_LIMITS.about.shortTags}
-                                className={inputCls}
+                                className={`${inputCls} capitalize`}
                                 placeholder="Open to opportunities"
                             />
                             <AdminCharacterCount value={aboutData.availability} max={ADMIN_LIMITS.about.shortTags} />
@@ -393,7 +393,7 @@ export default function AboutAdminApp() {
                                             updatePrinciple(i, "title", e.target.value)
                                         }
                                         maxLength={ADMIN_LIMITS.about.principleTitle}
-                                        className={`${inputCls} !w-[50%]`}
+                                        className={`${inputCls} !w-[50%] capitalize`}
                                         placeholder="Clarity First, Continuous Improvement . . ."
                                     />
                                     <AdminCharacterCount value={p.title} max={ADMIN_LIMITS.about.principleTitle} className="!w-[50%] -mt-2" />

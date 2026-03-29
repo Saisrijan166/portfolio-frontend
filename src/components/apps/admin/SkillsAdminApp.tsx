@@ -265,7 +265,7 @@ export default function SkillsAdminApp() {
                                                     clearNameError();
                                                 }}
                                                 maxLength={ADMIN_LIMITS.shared.shortText}
-                                                className={`${inputCls} ${errorFields.has("name") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
+                                                className={`${inputCls} capitalize ${errorFields.has("name") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
                                                 placeholder="React, Java, Docker..."
                                             />
                                             <AdminCharacterCount value={form.name} max={ADMIN_LIMITS.shared.shortText} />
@@ -306,7 +306,7 @@ export default function SkillsAdminApp() {
                                                         setForm((f) => ({ ...f, domain: e.target.value }))
                                                     }
                                                     maxLength={ADMIN_LIMITS.shared.shortText}
-                                                    className={inputCls}
+                                                    className={`${inputCls} capitalize`}
                                                     placeholder="Or type custom domain..."
                                                 />
                                                 <AdminCharacterCount value={form.domain} max={ADMIN_LIMITS.shared.shortText} />

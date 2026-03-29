@@ -87,7 +87,7 @@ function SkillsApp() {
             <section key={domain.domain}>
               {/* Domain */}
               <div className="mb-2">
-                <h3 className="text-[14px] lg:text-[16px]  font-medium opacity-70">
+                <h3 className="text-[14px] lg:text-[16px] font-medium opacity-70 capitalize">
                   {domain.domain}
                 </h3>
                 {/* <div className="h-px w-full bg-[var(--os-border)] mt-2 opacity-70" /> */}
@@ -113,7 +113,7 @@ function SkillsApp() {
                   >
                     <div className="py-2 border-t border-[var(--os-border)]/70">
                       <motion.span
-                        className="block opacity-80 font-mono text-[12px] lg:text-[13px]"
+                        className="block opacity-80 font-mono text-[12px] lg:text-[13px] capitalize"
                         initial={{ fontSize: "13px" }}
                         whileHover={{ fontSize: "18px", opacity: 1 }}
                         transition={{ type: "spring", stiffness: 300, damping: 20 }}
@@ -159,7 +159,7 @@ function SkillsApp() {
                 bg-[var(--os-hover)]/20
               "
                 >
-                  <div className="font-medium  opacity-80">
+                  <div className="font-medium opacity-80 capitalize">
                     {skill.name}
                   </div>
                   <div className=" text-[12px] lg:text-[13px] opacity-80">

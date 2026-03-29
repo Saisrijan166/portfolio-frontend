@@ -126,7 +126,7 @@ export default function AboutApp() {
               )}
 
               {p?.roleTitle && (
-                <p className="text-base sm:text-lg text-[var(--os-text)]/70">
+                <p className="text-base sm:text-lg text-[var(--os-text)]/70 capitalize">
                   {p?.roleTitle}
                 </p>
               )}
@@ -270,7 +270,7 @@ const InfoRow = memo(function InfoRow({
         <span>{label}</span>
       </div>
 
-      <span className="text-sm font-medium text-[var(--os-text)]/85">
+      <span className="text-sm font-medium text-[var(--os-text)]/85 capitalize">
         {value}
       </span>
     </div>

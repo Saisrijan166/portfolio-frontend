@@ -94,8 +94,8 @@ export default function ExperienceApp() {
                 <div className="flex items-center px-2 py-1">
 
                   <div>
-                    <p className="font-semibold text-[16px] lg:text-[19px] opacity-75">{entry.company}</p>
-                    <p className="text-[13px] lg:text-[16px]">{entry.roleTitle}</p>
+                    <p className="font-semibold text-[16px] lg:text-[19px] opacity-75 capitalize">{entry.company}</p>
+                    <p className="text-[13px] lg:text-[16px] capitalize">{entry.roleTitle}</p>
                   </div>
                 </div>
                 <p

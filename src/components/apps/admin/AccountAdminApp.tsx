@@ -734,25 +734,27 @@ export default function AccountAdminApp() {
               </motion.button>
             </Section>
 
-            <div className="rounded-2xl border border-[var(--os-border)]/60 bg-[var(--os-hover)]/10 px-4 py-4 text-base text-[var(--os-text)]/60">
+            <div className="rounded-2xl border border-red-500/60 bg-red-500/20 px-4 py-4 text-base text-[var(--os-text)]/60">
               <div>
-                Signed in as <span className="font-medium text-[var(--os-text)]">{authUser?.username ?? account?.username}</span>
+                <div>
+                  Signed in as <span className="font-medium text-[var(--os-text)]">{authUser?.username ?? account?.username}</span>
+                </div>
+                <button
+                  type="button"
+                  data-tooltip="ADMIN_ACCOUNT_LOGOUT"
+                  onClick={handleLogout}
+                  disabled={loggingOut}
+                  className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-full bg-red-500 px-8 py-2 text-lg font-semibold text-[var(--os-bg)] transition hover:bg-red-500/80 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <LogOut size={20} />
+                  {loggingOut ? "Logging Out..." : "Logout"}
+                </button>
               </div>
-              <button
-                type="button"
-                data-tooltip="ADMIN_ACCOUNT_LOGOUT"
-                onClick={handleLogout}
-                disabled={loggingOut}
-                className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-full border border-red-500 bg-red-500 px-8 py-2 text-lg font-semibold text-[var(--os-bg)] transition hover:bg-red-500/80 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <LogOut size={20} />
-                {loggingOut ? "Logging Out..." : "Logout"}
-              </button>
               <button
                 type="button"
                 onClick={handleLogoutAll}
                 disabled={loggingOutAll}
-                className="mt-3 ml-3 inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--os-border)] bg-[var(--os-hover)]/20 px-6 py-2 text-sm font-semibold transition hover:bg-[var(--os-hover)]/35 disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-full bg-[var(--os-hover)] px-8 py-2 text-lg font-semibold transition hover:bg-[var(--os-hover)]/50 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <ShieldCheck size={18} />
                 {loggingOutAll ? "Revoking..." : "Logout All Devices"}

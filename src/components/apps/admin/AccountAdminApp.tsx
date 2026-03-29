@@ -758,6 +758,7 @@ export default function AccountAdminApp() {
               </div>
               <button
                 type="button"
+                data-tooltip="ADMIN_ACCOUNT_LOGOUT_ALL"
                 onClick={handleLogoutAll}
                 disabled={loggingOutAll}
                 className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-full bg-[var(--os-hover)] px-8 py-2 text-lg font-semibold transition hover:bg-[var(--os-hover)]/50 disabled:cursor-not-allowed disabled:opacity-50"

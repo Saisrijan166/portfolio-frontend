@@ -26,11 +26,9 @@ export function validateEmail(value: string) {
 }
 
 export function validatePassword(value: string) {
-  if (value.length < 8) return "Password must be at least 8 characters.";
-  if (!/[A-Z]/.test(value)) return "Password must include an uppercase letter.";
-  if (!/[a-z]/.test(value)) return "Password must include a lowercase letter.";
-  if (!/\d/.test(value)) return "Password must include a number.";
-  if (!/[^A-Za-z0-9]/.test(value)) return "Password must include a special character.";
+  if (value.length < 8 || !/[A-Z]/.test(value) || !/[a-z]/.test(value) || !/\d/.test(value) || !/[^A-Za-z0-9]/.test(value)) {
+    return "Password must contain at least 8 characters including an uppercase letter, a lowercase letter, a number, and a special character.";
+  }
   return null;
 }
 

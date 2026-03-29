@@ -62,7 +62,7 @@ export function getUsernameValidationMessage(value: string): string | null {
     }
 
     if (!USERNAME_PATTERN.test(normalized)) {
-        return "Use 3-31 lowercase letters, numbers, or hyphens.";
+        return "Username: Use 3-31 lowercase letters, numbers, or hyphens.";
     }
 
     return null;

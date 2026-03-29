@@ -16,6 +16,7 @@ import {
   normalizeOtp,
   validateEmail,
   validateIdentifier,
+  validatePassword,
   validateOtp,
 } from "@/lib/authValidation";
 
@@ -67,7 +68,6 @@ export default function LoginPage() {
     if (authError) {
       const message = decodeURIComponent(authError);
       setError(message);
-      notify.info(message);
     }
   }, [searchParams]);
 
@@ -124,7 +124,6 @@ export default function LoginPage() {
     } catch (err: unknown) {
       const msg = getApiErrorMessage(err, "Login failed");
       setError(msg);
-      notify.info(msg);
     } finally {
       setLoading(false);
     }
@@ -145,11 +144,10 @@ export default function LoginPage() {
       setOtpRequested(true);
       setOtpCountdown(45);
       setInfo("A 6-digit OTP has been sent to your email.");
-      notify.info("OTP sent to your email.");
+      notify.info("OTP sent to your email");
     } catch (err: unknown) {
       const msg = getApiErrorMessage(err, "Failed to send OTP");
       setError(msg);
-      notify.info(msg);
     } finally {
       setOtpLoading(false);
     }
@@ -188,7 +186,6 @@ export default function LoginPage() {
     } catch (err: unknown) {
       const msg = getApiErrorMessage(err, "OTP verification failed");
       setError(msg);
-      notify.info(msg);
     } finally {
       setLoading(false);
     }
@@ -220,11 +217,10 @@ export default function LoginPage() {
       setResetCountdown(45);
       const message = "If that email exists, a reset code has been sent.";
       setResetInfo(message);
-      notify.info("Password reset code sent.");
+      notify.info("Password reset code sent");
     } catch (err: unknown) {
       const message = getApiErrorMessage(err, "Failed to request password reset");
       setResetError(message);
-      notify.info(message);
     } finally {
       setResetLoading(false);
     }
@@ -242,10 +238,9 @@ export default function LoginPage() {
       return;
     }
 
-    const rules = getPasswordRules(resetPassword.trim());
-    const failedRules = rules.filter((rule) => !rule.met);
-    if (failedRules.length > 0) {
-      setResetError(`Password must satisfy: ${failedRules.map((rule) => rule.label.toLowerCase()).join(", ")}`);
+    const passwordError = validatePassword(resetPassword.trim());
+    if (passwordError) {
+      setResetError(passwordError);
       return;
     }
 
@@ -262,7 +257,7 @@ export default function LoginPage() {
         newPassword: resetPassword.trim(),
       });
       setResetInfo("Password reset successful. Closing...");
-      notify.info("Password reset successful.");
+      notify.info("Password reset successful");
       window.setTimeout(() => {
         setShowForgotPassword(false);
         setResetOtp("");
@@ -279,7 +274,6 @@ export default function LoginPage() {
     } catch (err: unknown) {
       const message = getApiErrorMessage(err, "Failed to reset password");
       setResetError(message);
-      notify.info(message);
     } finally {
       setResetVerifyLoading(false);
     }

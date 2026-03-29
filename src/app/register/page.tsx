@@ -64,7 +64,6 @@ export default function RegisterPage() {
     } catch (err: unknown) {
       const msg = getApiErrorMessage(err, "Registration failed");
       setError(msg);
-      notify.info(msg);
     } finally {
       setLoading(false);
     }

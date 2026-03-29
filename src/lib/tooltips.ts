@@ -233,6 +233,7 @@ export const ADMIN_TOOLTIP = {
     ADMIN_ACCOUNT_CANCEL_USERNAME: "Discard changes and keep your current username",
     ADMIN_ACCOUNT_CHANGE_USERNAME_BTN: "Start the process to change your username",
     ADMIN_ACCOUNT_LOGOUT: "Sign out of your account",
+    ADMIN_ACCOUNT_LOGOUT_ALL: "Sign out of all devices",
     ADMIN_ACCOUNT_UPDATE_PASSWORD: "Update your account password",
     ADMIN_ACCOUNT_SET_PASSWORD: "You didn't set your password yet, set a secure password for your account",
     COPY_PORTFOLIO_LINK: "Copy portfolio link",

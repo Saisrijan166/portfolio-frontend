@@ -56,12 +56,13 @@ export default function LoginPage() {
   const setAuth = useAuthStore((state) => state.setAuth);
   const router = useRouter();
   const searchParams = useSearchParams();
+  const oauthSuccess = searchParams.get("oauth") === "success";
 
   useEffect(() => {
-    if (hasHydrated && isAuthenticated && authUser?.username) {
+    if (hasHydrated && isAuthenticated && authUser?.username && oauthSuccess) {
       router.replace(`/dashboard/${authUser.username}`);
     }
-  }, [authUser?.username, hasHydrated, isAuthenticated, router]);
+  }, [authUser?.username, hasHydrated, isAuthenticated, oauthSuccess, router]);
 
   useEffect(() => {
     const authError = searchParams.get("authError");

@@ -3,6 +3,7 @@ import { apiClient } from "@/lib/apiClient";
 import type {
   AboutDto,
   ContactDto,
+  ContactMessagePayload,
   AccountDto,
   DesktopWidgetsDto,
   ExperienceDto,
@@ -218,6 +219,8 @@ export const publicPortfolioApi = {
   getSkills: (username: string) => apiGet<SkillDto[] | null>(`/api/public/portfolio/${username}/skills`),
   getResume: (username: string) => apiGet<ResumeDto | null>(`/api/public/portfolio/${username}/resume`),
   getContact: (username: string) => apiGet<ContactDto | null>(`/api/public/portfolio/${username}/contact`),
+  sendContactMessage: (username: string, payload: ContactMessagePayload) =>
+    apiPost<null, ContactMessagePayload>(`/api/public/portfolio/${username}/contact/message`, payload),
 };
 
 export const publicFeedbackApi = {

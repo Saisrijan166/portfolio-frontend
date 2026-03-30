@@ -2,27 +2,65 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { LoaderCircle } from "lucide-react";
+import { getApiErrorMessage, publicPortfolioApi } from "@/lib/api";
+import { notify } from "@/store/useGlobalNotifyStore";
 
 type EmailComposerProps = {
   to: string;
+  username: string;
 };
 
-export function EmailComposer({ to }: EmailComposerProps) {
+export function EmailComposer({ to, username }: EmailComposerProps) {
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [inlineError, setInlineError] = useState("");
 
-  const handleSend = () => {
-    console.log({ to, subject, message });
-    setSent(true);
+  useEffect(() => {
+    if (!sent) {
+      return undefined;
+    }
 
-    setTimeout(() => {
+    const timer = window.setTimeout(() => {
       setSent(false);
+    }, 2200);
+
+    return () => window.clearTimeout(timer);
+  }, [sent]);
+
+  const handleSend = async () => {
+    const trimmedSubject = subject.trim();
+    const trimmedMessage = message.trim();
+
+    if (!trimmedSubject || !trimmedMessage) {
+      const validationMessage = "Add both a subject and message before sending.";
+      setInlineError(validationMessage);
+      notify.warning(validationMessage);
+      return;
+    }
+
+    try {
+      setSending(true);
+      setInlineError("");
+      await publicPortfolioApi.sendContactMessage(username, {
+        subject: trimmedSubject,
+        message: trimmedMessage,
+      });
+      setSent(true);
       setSubject("");
       setMessage("");
-    }, 2000);
+      notify.success("Message sent");
+    } catch (error: unknown) {
+      const message = getApiErrorMessage(error, "Failed to send message");
+      setInlineError(message);
+      notify.error(message);
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -43,7 +81,12 @@ export function EmailComposer({ to }: EmailComposerProps) {
           <span className="opacity-60 w-16">Subject:</span>
           <input
             value={subject}
-            onChange={(e) => setSubject(e.target.value)}
+            onChange={(e) => {
+              setSubject(e.target.value);
+              if (inlineError) {
+                setInlineError("");
+              }
+            }}
             placeholder="Enter subject . . ."
             className="
               flex-1
@@ -59,7 +102,12 @@ export function EmailComposer({ to }: EmailComposerProps) {
       {/* Message */}
       <textarea
         value={message}
-        onChange={(e) => setMessage(e.target.value)}
+        onChange={(e) => {
+          setMessage(e.target.value);
+          if (inlineError) {
+            setInlineError("");
+          }
+        }}
         placeholder="Write your message . . ."
         className="
           flex-1 min-h-[220px]
@@ -87,23 +135,42 @@ export function EmailComposer({ to }: EmailComposerProps) {
           )}
         </AnimatePresence>
 
+        <AnimatePresence>
+          {!sent && inlineError ? (
+            <motion.span
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="text-red-500 text-[13px] font-medium"
+            >
+              {inlineError}
+            </motion.span>
+          ) : null}
+        </AnimatePresence>
+
         <div className="flex gap-3 ml-auto">
           <button
             onClick={() => {
               setSubject("");
               setMessage("");
+              setInlineError("");
             }}
-            className="px-3 py-1.5 border border-[var(--os-border)] rounded-md hover:bg-[var(--os-hover)] cursor-pointer"
+            disabled={sending}
+            className="px-3 py-1.5 border border-[var(--os-border)] rounded-md hover:bg-[var(--os-hover)] cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
           >
             Cancel
           </button>
 
           <motion.button
             whileTap={{ scale: 0.96 }}
-            onClick={handleSend}
-            className="px-4 py-1.5 border border-[var(--os-border)] rounded-md hover:bg-[var(--os-hover)] cursor-pointer"
+            onClick={() => void handleSend()}
+            disabled={sending}
+            className="px-4 py-1.5 border border-[var(--os-border)] rounded-md hover:bg-[var(--os-hover)] cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Send
+            <span className="inline-flex items-center gap-2">
+              {sending ? <LoaderCircle size={14} className="animate-spin" /> : null}
+              {sending ? "Sending..." : "Send"}
+            </span>
           </motion.button>
         </div>
       </div>

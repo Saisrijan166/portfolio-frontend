@@ -143,6 +143,11 @@ export interface ContactDto {
     socialLinks: ContactLinkDto[];
 }
 
+export interface ContactMessagePayload {
+    subject: string;
+    message: string;
+}
+
 export interface AccountDto {
     userId: number;
     username: string;

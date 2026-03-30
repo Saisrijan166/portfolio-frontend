@@ -93,6 +93,7 @@ function ContactApp() {
   const APP_ID = "contact";
   type TabId = "e-mail" | "professional" | "social";
   const [activeTab, setActiveTab] = useState<TabId>("e-mail");
+  const username = getUsername();
   const isMaximized = useWindowManager(
     (state) => state.windows[`win-contact`]?.maximized
   );
@@ -103,7 +104,6 @@ function ContactApp() {
   const fetchedRef = useRef<string | null>(null);
 
   useEffect(() => {
-    const username = getUsername();
     if (fetchedRef.current === username) {
       return;
     }
@@ -189,11 +189,23 @@ function ContactApp() {
         </div>
 
         <div className="min-h-[320px]">
-          {activeTab === "e-mail" && contactData?.primaryEmail && (
-            <EmailComposer to={contactData.primaryEmail} />
+          {error && !loading && (
+            <div className="flex min-h-[220px] items-center justify-center rounded-xl border border-[var(--os-border)] bg-[var(--os-surface)] px-6 text-center text-sm italic opacity-60">
+              Contact details could not be loaded right now.
+            </div>
           )}
 
-          {activeTab === "professional" && (
+          {!error && activeTab === "e-mail" && contactData?.primaryEmail && (
+            <EmailComposer to={contactData.primaryEmail} username={username} />
+          )}
+
+          {activeTab === "e-mail" && !error && !loading && !contactData?.primaryEmail && (
+            <div className="flex min-h-[220px] items-center justify-center rounded-xl border border-[var(--os-border)] bg-[var(--os-surface)] px-6 text-center text-sm italic opacity-60">
+              Email contact is not available for this portfolio right now.
+            </div>
+          )}
+
+          {!error && activeTab === "professional" && (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {contactData?.professionalLinks && contactData.professionalLinks.length > 0 ? (
                 contactData.professionalLinks.map((item) => (
@@ -211,7 +223,7 @@ function ContactApp() {
             </div>
           )}
 
-          {activeTab === "social" && (
+          {!error && activeTab === "social" && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {contactData?.socialLinks && contactData.socialLinks.length > 0 ? (
                 contactData.socialLinks.map((item) => (

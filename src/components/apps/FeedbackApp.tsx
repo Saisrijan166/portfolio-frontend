@@ -198,7 +198,7 @@ function PublicFeedbackWorkspace({ username }: { username: string }) {
             </div>
             <p className="mt-2 text-xs lg:text-sm leading-6 text-[var(--os-text)]/60">
               {target === "portfolio"
-                ? `${currentContent.ratingDescription} . . . @${username}.`
+                ? `${currentContent.ratingDescription} . . . @${username}`
                 : currentContent.ratingDescription}
             </p>
             <div className="mt-5">

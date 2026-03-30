@@ -107,19 +107,3 @@ export function hasAnySubmittedFeedback(username: string): boolean {
   const state = getStoredFeedbackState(username);
   return !!state.portfolio.rating || !!state.platform.rating;
 }
-
-export function hasSeenQuickFeedbackPopup(username: string): boolean {
-  if (!isBrowser()) {
-    return false;
-  }
-
-  return window.sessionStorage.getItem(`${POPUP_SEEN_KEY_PREFIX}${username}`) === "true";
-}
-
-export function markQuickFeedbackPopupSeen(username: string) {
-  if (!isBrowser()) {
-    return;
-  }
-
-  window.sessionStorage.setItem(`${POPUP_SEEN_KEY_PREFIX}${username}`, "true");
-}

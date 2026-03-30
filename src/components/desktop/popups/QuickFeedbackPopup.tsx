@@ -8,9 +8,7 @@ import StarRating from "@/components/system/StarRating";
 import {
   getVisitorFeedbackToken,
   hasAnySubmittedFeedback,
-  hasSeenQuickFeedbackPopup,
   markFeedbackRated,
-  markQuickFeedbackPopupSeen,
 } from "@/lib/feedback";
 import { notify } from "@/store/useGlobalNotifyStore";
 import { feedbackContent } from "@/data/portfolioContent/feedbackContent";
@@ -24,14 +22,13 @@ export default function QuickFeedbackPopup({ username }: QuickFeedbackPopupProps
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    if (!username || hasSeenQuickFeedbackPopup(username) || hasAnySubmittedFeedback(username)) {
+    if (!username || hasAnySubmittedFeedback(username)) {
       return;
     }
 
     const timer = window.setTimeout(() => {
       setOpen(true);
-      markQuickFeedbackPopupSeen(username);
-    }, 60000);
+    }, 10000);
 
     return () => window.clearTimeout(timer);
   }, [username]);
@@ -54,7 +51,6 @@ export default function QuickFeedbackPopup({ username }: QuickFeedbackPopupProps
   }
 
   function closePopup() {
-    markQuickFeedbackPopupSeen(username);
     setOpen(false);
   }
 
@@ -66,7 +62,7 @@ export default function QuickFeedbackPopup({ username }: QuickFeedbackPopupProps
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 20, scale: 0.98 }}
           transition={{ duration: 0.18 }}
-          className="absolute bottom-5 right-5 z-[85] w-[min(92vw,380px)] rounded-3xl border border-[var(--os-border)] bg-[var(--os-bg)]/95 p-4 shadow-2xl backdrop-blur-xl"
+          className="absolute bottom-5 right-5 z-[85] w-[min(92vw,380px)] rounded-3xl border border-[var(--os-border)] bg-[var(--os-bg)]/95 p-5 shadow-2xl backdrop-blur-xl"
         >
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -74,6 +70,7 @@ export default function QuickFeedbackPopup({ username }: QuickFeedbackPopupProps
                 {feedbackContent.quickPopup.eyebrow}
               </div>
               <h3 className="mt-1 text-lg font-semibold text-[var(--os-text)]">{feedbackContent.quickPopup.title}</h3>
+              <p className="mt-1 text-sm text-[var(--os-text)]/70">Please rate, your feedback will help me to improve</p>
             </div>
             <button
               type="button"

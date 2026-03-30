@@ -31,6 +31,7 @@ import type { AccountDto, UsernameAvailabilityDto } from "@/lib/portfolio.types"
 import { buildLandingPageUrl, buildPortfolioPageUrl } from "@/lib/publicUrls";
 import SkeletonWrapper from "@/components/system/SkeletonWrapper";
 import { Skeleton } from "@/components/ui/Skeleton";
+import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
 import UsernameConsentModal from "@/components/apps/admin/UsernameConsentModal";
 import { getUsernameConsentContent } from "@/lib/usernameConsentContent";
 
@@ -473,6 +474,7 @@ export default function AccountAdminApp() {
                       <input
                         value={usernameInput}
                         onChange={(event) => setUsernameInput(event.target.value)}
+                        maxLength={31}
                         className={`${inputCls} ${availability.state === "taken" || availability.state === "invalid"
                           ? "border-red-500/70 ring-1 ring-red-500/40"
                           : ""
@@ -482,6 +484,7 @@ export default function AccountAdminApp() {
                         autoCorrect="off"
                         spellCheck={false}
                       />
+                      <AdminCharacterCount value={usernameInput} max={31} className="-mt-2" />
 
                       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--os-border)]/70 bg-[var(--os-hover)]/12 px-4 py-3 text-sm">
                         <div className="flex items-center gap-2">
@@ -654,6 +657,7 @@ export default function AccountAdminApp() {
                       type={showNewPassword ? "text" : "password"}
                       value={newPassword}
                       onChange={(event) => setNewPassword(event.target.value)}
+                      maxLength={72}
                       className={inputCls}
                       placeholder="New password"
                       autoComplete="new-password"
@@ -667,6 +671,7 @@ export default function AccountAdminApp() {
                       {showNewPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                     </button>
                   </div>
+                  <AdminCharacterCount value={newPassword} max={72} />
 
                   {/* Password Strength Rules */}
                   {newPassword.length > 0 && (
@@ -691,6 +696,7 @@ export default function AccountAdminApp() {
                       type={showConfirmPassword ? "text" : "password"}
                       value={confirmPassword}
                       onChange={(event) => setConfirmPassword(event.target.value)}
+                      maxLength={72}
                       className={inputCls}
                       placeholder="Confirm new password"
                       autoComplete="new-password"
@@ -704,6 +710,7 @@ export default function AccountAdminApp() {
                       {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                     </button>
                   </div>
+                  <AdminCharacterCount value={confirmPassword} max={72} />
 
                   {/* Password match indicator */}
                   {confirmPassword.length > 0 && (

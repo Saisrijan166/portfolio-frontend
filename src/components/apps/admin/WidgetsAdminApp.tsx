@@ -16,6 +16,7 @@ import {
   BOTTOM_LEFT_SECONDARY_OPTIONS,
   TOP_RIGHT_OPTIONS,
 } from "@/components/desktop/widgets/widgetConfig";
+import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
 
 function uniq(values: string[]): string[] {
   return Array.from(new Set(values.map((value) => value.trim()).filter(Boolean)));
@@ -69,6 +70,7 @@ function OptionSection({
         <input
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
+          maxLength={80}
           placeholder="Add custom text"
           className="w-full rounded-xl border border-[var(--os-border)] bg-[var(--os-bg)]/55 px-3 py-2 text-sm outline-none focus:border-orange-500"
         />
@@ -87,6 +89,8 @@ function OptionSection({
         </button>
       </div>
 
+      <AdminCharacterCount value={draft} max={80} className="-mt-3 mr-17" />
+
       {values.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {values.map((value) => (
@@ -101,6 +105,11 @@ function OptionSection({
           ))}
         </div>
       )}
+
+      <div className="mt-8 text-xs text-[var(--os-text)]/50">
+        Note: Click on the button to remove it
+      </div>
+
     </section>
   );
 }

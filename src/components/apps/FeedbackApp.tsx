@@ -14,6 +14,7 @@ import {
 } from "@/lib/feedback";
 import StarRating from "@/components/system/StarRating";
 import FeedbackAdminApp from "@/components/apps/admin/FeedbackAdminApp";
+import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
 import { notify } from "@/store/useGlobalNotifyStore";
 import { feedbackContent } from "@/data/portfolioContent/feedbackContent";
 
@@ -224,17 +225,21 @@ function PublicFeedbackWorkspace({ username }: { username: string }) {
           <textarea
             value={currentMessage}
             onChange={(event) => setMessages((current) => ({ ...current, [target]: event.target.value }))}
+            maxLength={500}
             placeholder={currentContent.messagePlaceholder}
-            className="mt-4 h-40 w-full resize-none rounded-2xl border border-[var(--os-border)] bg-[var(--os-bg)]/70 p-3 text-sm outline-none transition focus:border-orange-500"
+            className="no-scrollbar mt-4 h-40 w-full resize-none rounded-2xl border border-[var(--os-border)] bg-[var(--os-bg)]/70 p-3 text-sm outline-none transition focus:border-orange-500"
           />
+          <AdminCharacterCount value={currentMessage} max={500} className="mt-1" />
 
           <input
             type="text"
             value={currentName}
             onChange={(event) => setNames((current) => ({ ...current, [target]: event.target.value }))}
+            maxLength={50}
             placeholder={feedbackContent.shared.namePlaceholder}
             className="mt-3 h-11 w-full rounded-2xl border border-[var(--os-border)] bg-[var(--os-bg)]/70 px-3 text-sm outline-none transition focus:border-orange-500"
           />
+          <AdminCharacterCount value={currentName} max={50} className="mt-1" />
 
           <div className="mt-4 flex items-center justify-between gap-3">
             <div className="text-xs text-[var(--os-text)]/52">

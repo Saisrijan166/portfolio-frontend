@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { LoaderCircle } from "lucide-react";
 import { getApiErrorMessage, publicPortfolioApi } from "@/lib/api";
+import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
 import { notify } from "@/store/useGlobalNotifyStore";
 
 type EmailComposerProps = {
@@ -87,6 +88,7 @@ export function EmailComposer({ to, username }: EmailComposerProps) {
                 setInlineError("");
               }
             }}
+            maxLength={100}
             placeholder="Enter subject . . ."
             className="
               flex-1
@@ -97,6 +99,7 @@ export function EmailComposer({ to, username }: EmailComposerProps) {
             "
           />
         </div>
+        <AdminCharacterCount value={subject} max={100} className="-mt-3"/>
       </div>
 
       {/* Message */}
@@ -108,6 +111,7 @@ export function EmailComposer({ to, username }: EmailComposerProps) {
             setInlineError("");
           }
         }}
+        maxLength={500}
         placeholder="Write your message . . ."
         className="
           flex-1 min-h-[220px]
@@ -118,6 +122,9 @@ export function EmailComposer({ to, username }: EmailComposerProps) {
           text-[15px]
         "
       />
+      <div className="px-4 pt-2">
+        <AdminCharacterCount value={message} max={500} />
+      </div>
 
       {/* Footer */}
       <div className="flex justify-between items-center px-4 py-3 border-t border-[var(--os-border)] text-[14px]">

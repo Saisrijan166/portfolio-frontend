@@ -9,6 +9,7 @@ import { notify } from "@/store/useGlobalNotifyStore";
 import { feedbackContent } from "@/data/portfolioContent/feedbackContent";
 import SkeletonWrapper from "@/components/system/SkeletonWrapper";
 import { Skeleton } from "@/components/ui/Skeleton";
+import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
 
 type AdminTab = "received" | "send";
 
@@ -273,16 +274,20 @@ export default function FeedbackAdminApp() {
               <textarea
                 value={message}
                 onChange={(event) => setMessage(event.target.value)}
+                maxLength={500}
                 placeholder={feedbackContent.adminView.send.messagePlaceholder}
-                className="mt-4 h-36 w-full resize-none rounded-2xl border border-[var(--os-border)] bg-[var(--os-bg)]/70 p-3 text-sm outline-none transition focus:border-orange-500"
+                className="no-scrollbar mt-4 h-36 w-full resize-none rounded-2xl border border-[var(--os-border)] bg-[var(--os-bg)]/70 p-3 text-sm outline-none transition focus:border-orange-500"
               />
+              <AdminCharacterCount value={message} max={500} className="mt-1" />
               <input
                 type="text"
                 value={name}
                 onChange={(event) => setName(event.target.value)}
+                maxLength={50}
                 placeholder={feedbackContent.shared.namePlaceholder}
                 className="mt-3 h-11 w-full rounded-2xl border border-[var(--os-border)] bg-[var(--os-bg)]/70 px-3 text-sm outline-none transition focus:border-orange-500"
               />
+              <AdminCharacterCount value={name} max={50} className="mt-1" />
               <div className="mt-4 flex items-center justify-between gap-3">
                 <div className="text-xs text-[var(--os-text)]/52">
                   Every submit sends a fresh message.<br />Optional: Developer will get back to you soon. Kindly leave your contact address (e.g. email).

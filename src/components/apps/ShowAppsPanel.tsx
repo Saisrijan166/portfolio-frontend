@@ -58,6 +58,7 @@ export default function ShowAppsPanel({
                     <input
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
+                        maxLength={50}
                         placeholder="Search apps"
                         className="
                             w-full bg-transparent outline-none

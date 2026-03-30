@@ -192,16 +192,6 @@ export default function LoginPage() {
     }
   }
 
-  function getPasswordRules(pw: string) {
-    return [
-      { label: "Minimum 8 characters", met: pw.length >= 8 },
-      { label: "Has uppercase letter", met: /[A-Z]/.test(pw) },
-      { label: "Has lowercase letter", met: /[a-z]/.test(pw) },
-      { label: "Has number", met: /[0-9]/.test(pw) },
-      { label: "Has special character", met: /[^A-Za-z0-9]/.test(pw) },
-    ];
-  }
-
   async function handleRequestPasswordReset() {
     setResetError("");
     setResetInfo("");
@@ -366,6 +356,7 @@ export default function LoginPage() {
                 data-tooltip="AUTH_LOGIN_IDENTIFIER"
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
+                maxLength={255}
                 required
                 className="w-full rounded-xl border border-white/20 bg-white/10 py-2 pl-10 pr-3 text-base outline-none transition-all placeholder:text-white/20 focus:border-white/40"
               />
@@ -381,6 +372,7 @@ export default function LoginPage() {
                 data-tooltip="AUTH_LOGIN_PASSWORD"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                maxLength={72}
                 required
                 className="w-full rounded-xl border border-white/20 bg-white/10 py-2 pl-10 pr-12 text-base outline-none transition-all placeholder:text-white/20 focus:border-white/40"
               />
@@ -430,6 +422,7 @@ export default function LoginPage() {
                 data-tooltip="AUTH_OTP_EMAIL"
                 value={otpEmail}
                 onChange={(e) => setOtpEmail(e.target.value)}
+                maxLength={255}
                 required
                 className="w-full rounded-xl border border-white/20 bg-white/10 py-2 pl-10 pr-3 text-base outline-none transition-all placeholder:text-white/20 focus:border-white/40"
               />
@@ -616,6 +609,7 @@ function ForgotPasswordModal({
               data-tooltip="AUTH_RESET_EMAIL"
               value={resetEmail}
               onChange={(e) => setResetEmail(e.target.value)}
+              maxLength={255}
               required
               className="w-full rounded-xl border border-white/20 bg-white/10 py-2 pl-10 pr-3 text-base outline-none transition-all placeholder:text-white/20 focus:border-white/40"
             />
@@ -663,6 +657,7 @@ function ForgotPasswordModal({
               data-tooltip="AUTH_RESET_NEW_PASSWORD"
               value={resetPassword}
               onChange={(e) => setResetPassword(e.target.value)}
+              maxLength={72}
               required
               className="w-full rounded-xl border border-white/20 bg-white/10 py-2 pl-10 pr-12 text-base outline-none transition-all placeholder:text-white/20 focus:border-white/40"
             />
@@ -686,6 +681,7 @@ function ForgotPasswordModal({
               data-tooltip="AUTH_RESET_CONFIRM_PASSWORD"
               value={resetConfirmPassword}
               onChange={(e) => setResetConfirmPassword(e.target.value)}
+              maxLength={72}
               required
               className="w-full rounded-xl border border-white/20 bg-white/10 py-2 pl-10 pr-12 text-base outline-none transition-all placeholder:text-white/20 focus:border-white/40"
             />

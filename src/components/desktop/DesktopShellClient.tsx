@@ -10,6 +10,8 @@ import SystemVisualEffects from '../system/SystemVisualEffects';
 import { useKeyboardShortcuts } from "@/lib/useKeyboardShortcuts";
 import TipEngine from "../system/TipEngine";
 import TipActivityListener from '../system/TipActivityListener';
+import PortfolioPromptEngine from "../system/PortfolioModalEngine";
+import PortfolioPromptModalHost from "../system/PortfolioModalHost";
 import { usePathname } from 'next/navigation';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useWindowManager } from '@/lib/windowManager';
@@ -22,6 +24,7 @@ const WindowLayer = dynamic(() => import('./window/WindowLayer'), { ssr: false }
 const WallpaperLayer = dynamic(() => import('./wallpaper/WallpaperLayer'), { ssr: false });
 const MobileDock = dynamic(() => import('../mobile/MobileDock'), { ssr: false });
 const DesktopQuickActions = dynamic(() => import('./DesktopQuickActions'), { ssr: false });
+const DesktopAppsLayer = dynamic(() => import('./DesktopAppsLayer'), { ssr: false });
 const ActivitiesOverlay = dynamic(() => import("./activities/ActivitiesOverlay"), { ssr: false });
 const DesktopWidgetLayer = dynamic(() => import("./widgets/DesktopWidgetLayer"), { ssr: false });
 const QuickFeedbackPopup = dynamic(() => import("./popups/QuickFeedbackPopup"), { ssr: false });
@@ -47,6 +50,7 @@ export default function DesktopShellClient() {
       <SystemVisualEffects />
       <TipEngine />
       <TipActivityListener />
+      <PortfolioPromptEngine />
 
       {/* LOADER OVERLAY */}
       <DesktopLoader />
@@ -81,6 +85,7 @@ export default function DesktopShellClient() {
       >
         <WallpaperLayer />
         <DesktopWidgetLayer />
+        <DesktopAppsLayer />
       </main>
 
       <DesktopQuickActions />
@@ -99,6 +104,8 @@ export default function DesktopShellClient() {
       <div className="absolute inset-0 z-30 pointer-events-none">
         <WindowLayer />
       </div>
+
+      <PortfolioPromptModalHost />
 
       {/* Activities Overlay */}
       <ActivitiesOverlay />

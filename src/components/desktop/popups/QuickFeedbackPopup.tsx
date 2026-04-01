@@ -28,7 +28,7 @@ export default function QuickFeedbackPopup({ username }: QuickFeedbackPopupProps
 
     const timer = window.setTimeout(() => {
       setOpen(true);
-    }, 10000);
+    }, 90000);
 
     return () => window.clearTimeout(timer);
   }, [username]);

@@ -8,6 +8,7 @@ import { SystemThemeProvider } from "@/context/SystemThemeContext";
 import ConfirmationDialogHost from "@/components/system/ConfirmationDialogHost";
 import AuthBootstrap from "@/components/system/AuthBootstrap";
 import GlobalNotifierHost from "@/components/system/GlobalNotifierHost";
+import { ModalProvider } from "@/components/system/modal/ModalProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -34,14 +35,16 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <SystemThemeProvider>
-          <AuthBootstrap />
-          <GlobalNotifierHost />
-          <TooltipProvider>
-            {children}
-            <ConfirmationDialogHost />
-          </TooltipProvider>
-        </SystemThemeProvider>
+        <ModalProvider>
+          <SystemThemeProvider>
+            <AuthBootstrap />
+            <GlobalNotifierHost />
+            <TooltipProvider>
+              {children}
+              <ConfirmationDialogHost />
+            </TooltipProvider>
+          </SystemThemeProvider>
+        </ModalProvider>
 
       </body>
     </html>

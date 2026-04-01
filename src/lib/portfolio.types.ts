@@ -216,3 +216,82 @@ export interface AdminFeedbackDashboardDto {
     received: ReceivedFeedbackPageDto;
     platform: FeedbackStateDto | null;
 }
+
+// ─── Resume Parse Response ───────────────────────────────────────────────────
+
+export interface ResumeParseResponse {
+    name: string | null;
+    email: string | null;
+    phone: string | null;
+    location: string | null;
+    headline: string | null;
+    summary: string | null;
+    about: string[] | null;
+    availability: string | null;
+    experienceYears: string | null;
+    skills: string[] | null;
+    experience: ParsedExperience[] | null;
+    education: ParsedEducation[] | null;
+    projects: ParsedProject[] | null;
+    certifications: string[] | null;
+    linkedinUrl: string | null;
+    githubUrl: string | null;
+    websiteUrl: string | null;
+    otherLinks: ParsedLink[] | null;
+    principles: ParsedPrinciple[] | null;
+    provider: string;
+}
+
+export interface ParsedExperience {
+    company: string | null;
+    roleTitle: string | null;
+    duration: string | null;
+    startMonth: number | null;
+    startYear: number | null;
+    endMonth: number | null;
+    endYear: number | null;
+    current: boolean;
+    responsibilities: string[] | null;
+    achievements: string[] | null;
+    skills: string[] | null;
+    location: string | null;
+    academic: boolean;
+    level: string | null;
+    institute: string | null;
+    degree: string | null;
+    scoreLabel: string | null;
+    scoreValue: string | null;
+}
+
+export interface ParsedEducation {
+    level: string | null;
+    institute: string | null;
+    location: string | null;
+    degree: string | null;
+    scoreLabel: string | null;
+    scoreValue: string | null;
+    duration: string | null;
+    startYear: number | null;
+    endYear: number | null;
+}
+
+export interface ParsedProject {
+    name: string | null;
+    type: string | null;
+    status: string | null;
+    year: string | null;
+    overview: string | null;
+    techStack: string[] | null;
+    liveLink: string | null;
+    sourceLink: string | null;
+}
+
+export interface ParsedLink {
+    label: string;
+    url: string;
+}
+
+export interface ParsedPrinciple {
+    title: string;
+    description: string;
+}

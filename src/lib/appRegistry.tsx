@@ -346,6 +346,18 @@ export const adminAppRegistry: Record<string, AppDefinition> = {
     showInAppSwitcher: true,
   },
 
+  resume_ai: {
+    id: "resume_ai",
+    title: "Resume AI",
+    icon: resolveAssetUrl("/dock_icons/resume_icon.png"),
+    component: dynamic(() => import("@/components/apps/admin/ResumeAIApp"), {
+      loading: () => loaderWrapper("Opening resume AI . . ."),
+      ssr: false,
+    }),
+    showInDock: false,
+    showInAppSwitcher: true,
+  },
+
 };
 
 // --- All Apps (Combined for Window Manager Metadata) ---

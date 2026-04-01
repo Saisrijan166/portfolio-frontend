@@ -3,13 +3,14 @@
 import type { LucideIcon } from "lucide-react";
 import type { PortfolioMode } from "@/store/usePortfolioBootstrapStore";
 
-import { Sparkles } from "lucide-react";
+import { Sparkles, FileText } from "lucide-react";
 import { memo } from "react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { usePortfolioPromptStore } from "@/store/usePortfolioModalStore";
 import { useDeviceType } from "@/hooks";
 import { useSystemTheme } from "@/context/SystemThemeContext";
 import { useSettingsStore } from "@/store/useSettingsStore";
+import { useWindowManager } from "@/lib/windowManager";
 import { TOPBAR_HEIGHT, M_TOPBAR_HEIGHT, DOCK_WIDTH } from "@/lib/constants";
 
 // ─── Desktop App Definition ─────────────────────────────────────────────────
@@ -25,6 +26,7 @@ export type DesktopAppItem = {
 function useDesktopApps(): DesktopAppItem[] {
     const { mode } = usePortfolio();
     const openPrompt = usePortfolioPromptStore((s) => s.openPrompt);
+    const openWindow = useWindowManager((s) => s.open);
 
     const apps: DesktopAppItem[] = [
         {
@@ -33,7 +35,14 @@ function useDesktopApps(): DesktopAppItem[] {
             icon: Sparkles,
             onClick: () => openPrompt({ mode, trigger: "app" }),
         },
-        
+        {
+            id: "resume-ai",
+            label: "Resume AI",
+            icon: FileText,
+            modes: ["admin"],
+            onClick: () => openWindow("resume_ai"),
+        },
+
     ];
 
     return apps.filter((app) => !app.modes || app.modes.includes(mode));

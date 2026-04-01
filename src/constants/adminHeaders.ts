@@ -35,6 +35,10 @@ export const ADMIN_HEADERS = {
         title: "Desktop Widgets",
         subtitle: "Manage the public desktop widgets shown on the portfolio home screen.",
     },
+    RESUME_AI: {
+        title: "Build your portfolio in one click with Resume AI",
+        subtitle: "Skip manual entry. Upload your resume and auto-fill your portfolio in seconds.",
+    },
 } as const;
 
 export type AdminAppKey = keyof typeof ADMIN_HEADERS;

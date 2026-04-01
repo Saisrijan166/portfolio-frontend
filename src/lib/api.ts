@@ -16,6 +16,7 @@ import type {
   FeedbackSubmitPayload,
   FeedbackSubmissionResponse,
   AdminFeedbackDashboardDto,
+  ResumeParseResponse,
 } from "@/lib/portfolio.types";
 
 export interface ApiSuccessResponse<T> {
@@ -319,4 +320,9 @@ export const adminFeedbackApi = {
     apiGet<AdminFeedbackDashboardDto>(`/api/me/feedback?page=${page}&size=${size}`),
   submitPlatformFeedback: (payload: FeedbackSubmitPayload) =>
     apiPost<FeedbackSubmissionResponse, FeedbackSubmitPayload>("/api/me/feedback/platform", payload),
+};
+
+export const adminResumeAiApi = {
+  parseResume: (payload: { fileBase64: string; fileType: string; fileName: string }) =>
+    apiPost<ResumeParseResponse, typeof payload>("/api/me/resume/parse", payload),
 };

@@ -7,6 +7,7 @@ import { useWindowManager } from "@/lib/windowManager";
 import { useActivitiesStore } from "@/store/useActivitiesStore";
 import { useDeviceType } from "@/hooks";
 import { usePortfolio } from "@/context/PortfolioContext";
+import { getProfileDisplayName } from "@/lib/portfolioIdentity";
 
 const TopBarLeft = () => {
     const { isMobile } = useDeviceType();
@@ -17,7 +18,7 @@ const TopBarLeft = () => {
     const openApp = useActivitiesStore(s => s.openApp);
     const closeActivities = useActivitiesStore(s => s.closeActivities);
     const { data, mode } = usePortfolio();
-    const displayName = (data?.profile?.name || data?.username || "Portfolio").toUpperCase();
+    const displayName = (getProfileDisplayName(data) || "Portfolio").toUpperCase();
     const suffix = mode === "admin" ? "DASHBOARD OS" : "OS";
     const isLongName = displayName.length > 16;
 

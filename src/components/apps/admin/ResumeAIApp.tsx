@@ -451,6 +451,7 @@ export default function ResumeAIApp() {
             if (savedLabels.length > 0 && result.failedSections.length === 0) {
                 const successMessage = `Saved successfully: ${savedLabels.join(", ")}.`;
                 setSaveResult({ ok: true, msg: successMessage, details });
+                setState("success");
                 notify.success(successMessage);
                 return;
             }
@@ -529,7 +530,7 @@ export default function ResumeAIApp() {
                             {state === "preview" && data && <ProviderBadge provider={data.provider} />}
                             <button onClick={handleReupload}
                                 data-tooltip="ADMIN_RESUME_AI_REUPLOAD"
-                                className="cursor-pointer flex min-h-10 items-center gap-1.5 rounded-lg border border-[var(--os-border)] px-1 lg:px-3 py-1 lg:py-2 text-xs transition-colors hover:bg-[var(--os-hover)] sm:text-sm">
+                                className="cursor-pointer flex lg:h-10 h-7 items-center gap-1.5 rounded-lg border border-[var(--os-border)] px-1 lg:px-3 py-0 lg:py-2 text-xs transition-colors hover:bg-[var(--os-hover)] sm:text-sm">
                                 <RotateCcw className="lg:w-4 lg:h-4 w-3 h-3" />
                                 {state === "processing" ? "Cancel & Re-upload" : state === "success" ? "Upload Another Resume" : "Re-upload"}
                             </button>

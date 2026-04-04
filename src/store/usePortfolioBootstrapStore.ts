@@ -21,6 +21,41 @@ type PortfolioBootstrapState = {
   patchWidgets: (widgets: DesktopWidgetsDto | null) => void;
 };
 
+function nextPortfolioIdentity(
+  current: PortfolioResponse,
+  profile?: ProfileDto | null,
+  about?: AboutDto | null
+) {
+  const nextProfileName = profile?.name ?? about?.name ?? current.profile?.name ?? current.about?.name ?? null;
+  const nextRoleTitle = profile?.roleTitle ?? about?.roleTitle ?? current.profile?.roleTitle ?? current.about?.roleTitle ?? null;
+
+  return {
+    profile: (current.profile || nextProfileName || nextRoleTitle)
+      ? {
+          name: nextProfileName,
+          image: current.profile?.image ?? null,
+          roleTitle: nextRoleTitle,
+        }
+      : null,
+    about: about
+      ? {
+          name: about.name,
+          roleTitle: about.roleTitle,
+        }
+      : current.about
+        ? {
+            name: profile?.name ?? current.about.name,
+            roleTitle: profile?.roleTitle ?? current.about.roleTitle,
+          }
+        : profile
+          ? {
+              name: profile.name,
+              roleTitle: profile.roleTitle,
+            }
+          : null,
+  };
+}
+
 async function fetchBootstrap(
   username: string,
   mode: PortfolioMode,
@@ -118,15 +153,13 @@ export const usePortfolioBootstrapStore = create<PortfolioBootstrapState>((set, 
         return {};
       }
 
+      const identity = nextPortfolioIdentity(state.data, null, about);
+
       return {
         data: {
           ...state.data,
-          about: about
-            ? {
-              name: about.name,
-              roleTitle: about.roleTitle,
-            }
-            : null,
+          profile: identity.profile,
+          about: identity.about,
         },
       };
     }),
@@ -137,15 +170,13 @@ export const usePortfolioBootstrapStore = create<PortfolioBootstrapState>((set, 
         return {};
       }
 
+      const identity = nextPortfolioIdentity(state.data, profile, null);
+
       return {
         data: {
           ...state.data,
-          profile: state.data.profile || profile
-            ? {
-              name: profile?.name ?? null,
-              image: state.data.profile?.image ?? null,
-            }
-            : null,
+          profile: identity.profile,
+          about: identity.about,
         },
       };
     }),

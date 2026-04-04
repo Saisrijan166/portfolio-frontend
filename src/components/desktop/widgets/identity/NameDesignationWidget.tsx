@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { useDesktopUIStore } from "@/store/useDesktopUIStore";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { usePortfolio } from "@/context/PortfolioContext";
+import { getAboutDisplayName, getAboutDisplayRole } from "@/lib/portfolioIdentity";
 
 export default function NameDesignationWidget() {
   const pcZoomed = useDesktopUIStore((s) => s.pcZoomed);
@@ -19,8 +20,8 @@ export default function NameDesignationWidget() {
     return null;
   }
 
-  const name = data?.about?.name?.trim() ?? "";
-  const role = data?.about?.roleTitle?.trim() ?? "";
+  const name = getAboutDisplayName(data);
+  const role = getAboutDisplayRole(data);
 
   if (!name && !role && mode !== "admin") {
     return null;

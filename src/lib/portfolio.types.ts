@@ -20,6 +20,7 @@ export interface PortfolioResponse {
 export interface PortfolioIdentityDto {
     name: string | null;
     image: string | null;
+    roleTitle?: string | null;
 }
 
 export interface PortfolioAboutSummaryDto {

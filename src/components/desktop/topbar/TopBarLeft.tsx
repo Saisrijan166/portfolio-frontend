@@ -19,6 +19,7 @@ const TopBarLeft = () => {
     const { data, mode } = usePortfolio();
     const displayName = (data?.profile?.name || data?.username || "Portfolio").toUpperCase();
     const suffix = mode === "admin" ? "DASHBOARD OS" : "OS";
+    const isLongName = displayName.length > 16;
 
     return (
         <div
@@ -61,9 +62,19 @@ const TopBarLeft = () => {
                 }}
                 className="flex items-center gap-2 px-2 py-0 hover:opacity-200 opacity-85 tracking-wide cursor-pointer"
             >
-                <span className="font-semibold  text-[var(--os-text)]">
-                    {displayName}
-                </span>
+                <div className={`
+                    font-semibold text-[var(--os-text)]
+                    ${isLongName ? "marquee-container max-w-[120px] lg:max-w-[180px]" : ""}
+                `}>
+                    <span className={isLongName ? "marquee-content" : ""}>
+                        {displayName}
+                    </span>
+                    {isLongName && (
+                        <span className="marquee-content">
+                            {displayName}
+                        </span>
+                    )}
+                </div>
                 <span className="font-semibold  text-orange-500/90">
                     {suffix}
                 </span>

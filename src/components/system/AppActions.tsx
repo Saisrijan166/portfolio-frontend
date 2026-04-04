@@ -23,7 +23,7 @@ export function AppActions({
 
     return (
         <section
-        className={`
+            className={`
                 pt-6 pb-2
                 flex flex-wrap gap-3
                 border-t border-orange-500
@@ -34,6 +34,7 @@ export function AppActions({
             {actions.map((action) => (
                 <PeelButton
                     key={action.appId}
+                    data-tooltip={`APP_ACTION_${action.appId.toUpperCase()}`}
                     onClick={() => open(action.appId)}
                     className="text-xs lg:text-sm"
                 >

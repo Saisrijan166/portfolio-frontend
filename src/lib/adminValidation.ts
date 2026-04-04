@@ -34,6 +34,11 @@ export const ADMIN_LIMITS = {
         minYear: 1950,
         maxYear: 2100,
     },
+    certificationAchievements: {
+        maxItems: 15,
+        text: 50,
+        description: 200,
+    },
     profile: {
         maxProfessionalLinks: 10,
         maxSocialLinks: 10,

@@ -379,7 +379,7 @@ export default function AboutAdminApp() {
                                     className="relative border border-[var(--os-border)] rounded-xl p-4 bg-[var(--os-bg)]/30 space-y-3"
                                 >
                                     <button
-                                        data-tooltip="ADMIN_ABOUT_REMOVE_PRINCIPLE"
+                                        data-tooltip="ADMIN_COMMON_REMOVE"
                                         onClick={() => removePrinciple(i)}
                                         className="absolute right-4 top-4 text-red-400 hover:text-red-500 cursor-pointer"
                                     >

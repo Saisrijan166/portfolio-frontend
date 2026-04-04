@@ -27,12 +27,12 @@ export type AdminPromptInsights = {
 };
 
 const PUBLIC_PROMPT_CONFIG: PortfolioPromptConfig = {
-  timeDelayMs: 60000,
+  timeDelayMs: 75000,
   appOpenThreshold: 2,
 };
 
 const ADMIN_PROMPT_CONFIG: PortfolioPromptConfig = {
-  timeDelayMs: 60000,
+  timeDelayMs: 75000,
   appOpenThreshold: 2,
 };
 

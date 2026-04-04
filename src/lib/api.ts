@@ -3,6 +3,7 @@ import { apiClient } from "@/lib/apiClient";
 import type {
   AboutDto,
   ContactDto,
+  CertificationAchievementDto,
   ContactMessagePayload,
   AccountDto,
   DesktopWidgetsDto,
@@ -217,6 +218,8 @@ export const publicPortfolioApi = {
   getBootstrap: (username: string) => apiGet<PortfolioResponse | null>(`/api/public/portfolio/${username}`),
   getProjects: (username: string) => apiGet<ProjectDto[] | null>(`/api/public/portfolio/${username}/projects`),
   getExperience: (username: string) => apiGet<ExperienceDto[] | null>(`/api/public/portfolio/${username}/experience`),
+  getCertificationAchievements: (username: string) =>
+    apiGet<CertificationAchievementDto[] | null>(`/api/public/portfolio/${username}/certifications-achievements`),
   getSkills: (username: string) => apiGet<SkillDto[] | null>(`/api/public/portfolio/${username}/skills`),
   getResume: (username: string) => apiGet<ResumeDto | null>(`/api/public/portfolio/${username}/resume`),
   getContact: (username: string) => apiGet<ContactDto | null>(`/api/public/portfolio/${username}/contact`),
@@ -293,6 +296,12 @@ export const adminPortfolioApi = {
   updateExperience: (id: string | number, payload: ExperienceDto) =>
     apiPut<ExperienceDto, ExperienceDto>(`/api/me/experience/${id}`, payload),
   deleteExperience: (id: string | number) => apiDelete(`/api/me/experience/${id}`),
+  getCertificationAchievements: () => apiGet<CertificationAchievementDto[]>("/api/me/certifications-achievements"),
+  createCertificationAchievement: (payload: CertificationAchievementDto) =>
+    apiPost<CertificationAchievementDto, CertificationAchievementDto>("/api/me/certifications-achievements", payload),
+  updateCertificationAchievement: (id: string | number, payload: CertificationAchievementDto) =>
+    apiPut<CertificationAchievementDto, CertificationAchievementDto>(`/api/me/certifications-achievements/${id}`, payload),
+  deleteCertificationAchievement: (id: string | number) => apiDelete(`/api/me/certifications-achievements/${id}`),
   getSkills: () => apiGet<SkillDto[]>("/api/me/skills"),
   createSkill: (payload: SkillDto) => apiPost<SkillDto, SkillDto>("/api/me/skills", payload),
   updateSkill: (id: string | number, payload: SkillDto) =>

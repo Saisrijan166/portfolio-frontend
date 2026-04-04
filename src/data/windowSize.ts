@@ -28,6 +28,11 @@ export const windowSizeMap: Record<string, WindowSizeConfig> = {
     minSize: { width: 700, height: 500 }
   },
 
+  certifications: {
+    defaultSize: { width: 0.58, height: 0.72 },
+    minSize: { width: 760, height: 540 }
+  },
+
   projects: {
     defaultSize: { width: 0.7, height: 0.75 },
     minSize: { width: 800, height: 550 }

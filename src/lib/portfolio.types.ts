@@ -7,6 +7,7 @@ export interface PortfolioResponse {
     widgets: DesktopWidgetsDto | null;
     projects?: ProjectDto[];
     experiences?: ExperienceDto[];
+    certificationAchievements?: CertificationAchievementDto[];
     skills?: SkillDto[];
     educations?: EducationDto[];
     resume: ResumeDto | null;
@@ -113,6 +114,17 @@ export interface SkillDto {
     level: number;
     isMetaSkill: boolean;
     metaDescription?: string | null;
+}
+
+export interface CertificationAchievementDto {
+    id?: number;
+    type: "certification" | "achievement";
+    title: string;
+    issuer?: string | null;
+    issuedOn?: string | null;
+    description?: string | null;
+    referenceUrl?: string | null;
+    imageUrl?: string | null;
 }
 
 export interface EducationDto {
@@ -233,7 +245,7 @@ export interface ResumeParseResponse {
     experience: ParsedExperience[] | null;
     education: ParsedEducation[] | null;
     projects: ParsedProject[] | null;
-    certifications: string[] | null;
+    certificationAchievements: ParsedCertificationAchievement[] | null;
     linkedinUrl: string | null;
     githubUrl: string | null;
     websiteUrl: string | null;
@@ -288,4 +300,14 @@ export interface ParsedLink {
 export interface ParsedPrinciple {
     title: string;
     description: string;
+}
+
+export interface ParsedCertificationAchievement {
+    type: "certification" | "achievement" | null;
+    title: string | null;
+    issuer: string | null;
+    issuedOn: string | null;
+    description: string | null;
+    referenceUrl: string | null;
+    imageUrl: string | null;
 }

@@ -16,8 +16,8 @@ import {
 import { notify } from "@/store/useGlobalNotifyStore";
 import type {
     ResumeParseResponse, ParsedExperience, ParsedEducation,
-    ParsedProject, ParsedLink, ParsedPrinciple,
-    ProfileDto, AboutDto, ExperienceDto, ProjectDto, SkillDto, PrincipleDto
+    ParsedProject, ParsedLink, ParsedPrinciple, ParsedCertificationAchievement,
+    ProfileDto, AboutDto, ExperienceDto, ProjectDto, SkillDto, PrincipleDto, CertificationAchievementDto
 } from "@/lib/portfolio.types";
 
 // ─── Constants ──────────────────────────────────────────────────────────────
@@ -237,15 +237,16 @@ export default function ResumeAIApp() {
         updateField("projects", data.projects.filter((_, i) => i !== idx));
     };
 
-    // Certifications
-    const updateCert = (idx: number, value: string) => {
-        if (!data?.certifications) return;
-        const arr = [...data.certifications]; arr[idx] = value;
-        updateField("certifications", arr);
+    // Certifications & Achievements
+    const updateCertAchievement = (idx: number, key: keyof ParsedCertificationAchievement, value: string) => {
+        if (!data?.certificationAchievements) return;
+        const arr = [...data.certificationAchievements];
+        arr[idx] = { ...arr[idx], [key]: value };
+        updateField("certificationAchievements", arr);
     };
-    const removeCert = (idx: number) => {
-        if (!data?.certifications) return;
-        updateField("certifications", data.certifications.filter((_, i) => i !== idx));
+    const removeCertAchievement = (idx: number) => {
+        if (!data?.certificationAchievements) return;
+        updateField("certificationAchievements", data.certificationAchievements.filter((_, i) => i !== idx));
     };
 
     // Principles
@@ -471,14 +472,34 @@ export default function ResumeAIApp() {
             }
             if ((data.projects?.length ?? 0) > 0) results.push("Projects");
 
-            // 6. Create Skill entries
+            // 6. Create Certifications & Achievements
+            for (const entry of (data.certificationAchievements ?? [])) {
+                if (!entry.title?.trim()) continue;
+                try {
+                    const payload: CertificationAchievementDto = {
+                        type: entry.type === "achievement" ? "achievement" : "certification",
+                        title: entry.title ?? "",
+                        issuer: entry.issuer,
+                        issuedOn: entry.issuedOn,
+                        description: entry.description,
+                        referenceUrl: entry.referenceUrl,
+                        imageUrl: entry.imageUrl,
+                    };
+                    await adminPortfolioApi.createCertificationAchievement(payload);
+                } catch (e) {
+                    console.warn("Certification/Achievement save failed:", e);
+                }
+            }
+            if ((data.certificationAchievements?.length ?? 0) > 0) results.push("Certifications & Achievements");
+
+            // 7. Create Skill entries
             const uniqueSkills = [...new Set((data.skills ?? []).filter(s => s.trim()))];
             for (const skill of uniqueSkills) {
                 try {
                     const payload: SkillDto = {
                         domain: "General",
                         name: skill,
-                        level: 50,
+                        level: 3,
                         isMetaSkill: false,
                     };
                     await adminPortfolioApi.createSkill(payload);
@@ -525,7 +546,7 @@ export default function ResumeAIApp() {
     const showExperienceSection = hasItems(data?.experience);
     const showEducationSection = hasItems(data?.education);
     const showProjectsSection = hasItems(data?.projects);
-    const showCertificationsSection = hasItems(data?.certifications);
+    const showCertificationsSection = hasItems(data?.certificationAchievements);
     const showLinksSection = Boolean(
         data?.linkedinUrl?.trim() ||
         data?.githubUrl?.trim() ||
@@ -554,6 +575,7 @@ export default function ResumeAIApp() {
                         <div className="flex flex-wrap items-center gap-2 sm:justify-end -mt-2 mb-1 lg:mt-0 lg:pt-1">
                             {state === "preview" && data && <ProviderBadge provider={data.provider} />}
                             <button onClick={handleReupload}
+                                data-tooltip="ADMIN_RESUME_AI_REUPLOAD"
                                 className="cursor-pointer flex min-h-10 items-center gap-1.5 rounded-lg border border-[var(--os-border)] px-1 lg:px-3 py-1 lg:py-2 text-xs transition-colors hover:bg-[var(--os-hover)] sm:text-sm">
                                 <RotateCcw className="lg:w-4 lg:h-4 w-3 h-3" />
                                 {state === "processing" ? "Cancel & Re-upload" : "Re-upload"}
@@ -672,7 +694,7 @@ export default function ResumeAIApp() {
                                                     style={{ width: `${Math.max(40, (skill?.length ?? 0) * 7 + 10)}px` }}
                                                     placeholder="Skill"
                                                     value={skill ?? ""} onChange={(e) => updateSkill(i, e.target.value)} />
-                                                <button onClick={() => removeSkill(i)} className="cursor-pointer hover:text-red-400 transition-colors">
+                                                <button onClick={() => removeSkill(i)} data-tooltip="ADMIN_COMMON_REMOVE" className="cursor-pointer hover:text-red-400 transition-colors">
                                                     <X className="w-3 h-3" />
                                                 </button>
                                             </span>
@@ -691,7 +713,7 @@ export default function ResumeAIApp() {
                                             <div key={i} className="p-4 rounded-xl border border-[var(--os-border)] bg-[var(--os-hover)]/20 space-y-3">
                                                 <div className="flex items-center justify-between">
                                                     <span className="text-xs font-semibold text-[var(--os-text)]">Entry {i + 1}</span>
-                                                    <button onClick={() => removeExp(i)} className={delBtnCls}><Trash2 className="cursor-pointer w-3.5 h-3.5" /></button>
+                                                    <button onClick={() => removeExp(i)} data-tooltip="ADMIN_COMMON_DELETE" className={delBtnCls}><Trash2 className="cursor-pointer w-3.5 h-3.5" /></button>
                                                 </div>
                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                                     <Field label="Role Title" data-tooltip="ADMIN_RESUME_AI_EXP_ROLE">
@@ -718,7 +740,7 @@ export default function ResumeAIApp() {
                                                     {(exp.responsibilities ?? []).map((r, j) => (
                                                         <div key={j} className="flex items-center gap-2">
                                                             <input className={`${inputCls} text-xs`} placeholder="Responsibility or achievement" value={r} onChange={(e) => updateExpResp(i, j, e.target.value)} />
-                                                            <button onClick={() => removeExpResp(i, j)} className={delBtnCls}><X className="cursor-pointer w-3 h-3" /></button>
+                                                            <button onClick={() => removeExpResp(i, j)} data-tooltip="ADMIN_COMMON_REMOVE" className={delBtnCls}><X className="cursor-pointer w-3 h-3" /></button>
                                                         </div>
                                                     ))}
                                                     <button onClick={() => addExpResp(i)} className={addBtnCls}><Plus className="cursor-pointer w-3 h-3" /> Add</button>
@@ -739,7 +761,7 @@ export default function ResumeAIApp() {
                                             <div key={i} className="p-4 rounded-xl border border-[var(--os-border)] bg-[var(--os-hover)]/20 space-y-3">
                                                 <div className="flex items-center justify-between">
                                                     <span className="text-xs font-semibold text-[var(--os-text)]">Entry {i + 1}</span>
-                                                    <button onClick={() => removeEdu(i)} className={delBtnCls}><Trash2 className="cursor-pointer w-3.5 h-3.5" /></button>
+                                                    <button onClick={() => removeEdu(i)} data-tooltip="ADMIN_COMMON_DELETE" className={delBtnCls}><Trash2 className="cursor-pointer w-3.5 h-3.5" /></button>
                                                 </div>
                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                                     <Field label="Degree" data-tooltip="ADMIN_RESUME_AI_EDU_DEGREE">
@@ -780,7 +802,7 @@ export default function ResumeAIApp() {
                                             <div key={i} className="p-4 rounded-xl border border-[var(--os-border)] bg-[var(--os-hover)]/20 space-y-3">
                                                 <div className="flex items-center justify-between">
                                                     <span className="text-xs font-semibold text-[var(--os-text)]">Project {i + 1}</span>
-                                                    <button onClick={() => removeProj(i)} className={delBtnCls}><Trash2 className="cursor-pointer w-3.5 h-3.5" /></button>
+                                                    <button onClick={() => removeProj(i)} data-tooltip="ADMIN_COMMON_DELETE" className={delBtnCls}><Trash2 className="cursor-pointer w-3.5 h-3.5" /></button>
                                                 </div>
                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                                     <Field label="Name" data-tooltip="ADMIN_RESUME_AI_PROJ_NAME">
@@ -820,7 +842,7 @@ export default function ResumeAIApp() {
                                                                     style={{ width: `${Math.max(40, (t?.length ?? 0) * 7 + 10)}px` }}
                                                                     placeholder="Tech"
                                                                     value={t ?? ""} onChange={(e) => updateProjTech(i, j, e.target.value)} />
-                                                                <button onClick={() => removeProjTech(i, j)} className="cursor-pointer hover:text-red-400 transition-colors">
+                                                                <button onClick={() => removeProjTech(i, j)} data-tooltip="ADMIN_COMMON_REMOVE" className="cursor-pointer hover:text-red-400 transition-colors">
                                                                     <X className="w-3 h-3" />
                                                                 </button>
                                                             </span>
@@ -834,18 +856,85 @@ export default function ResumeAIApp() {
                                 </CollapsibleSection>
                             )}
 
-                            {/* Certifications */}
+                            {/* Certifications & Achievements */}
                             {showCertificationsSection && (
-                                <CollapsibleSection title={`Certifications (${data.certifications?.length ?? 0})`}
+                                <CollapsibleSection title={`Certifications & Achievements (${data.certificationAchievements?.length ?? 0})`}
                                     icon={<Award className="w-4 h-4" />}
                                     collapsed={collapsed["certs"]} onToggle={() => toggle("certs")}>
-                                    <div className="space-y-2">
-                                        {(data.certifications ?? []).map((cert, i) => (
-                                            <div key={i} className="flex items-center gap-2">
-                                                <Award className="w-3.5 h-3.5 text-yellow-400 shrink-0" />
-                                                <input className={`${inputCls} text-xs`} placeholder="Certification title" value={cert ?? ""}
-                                                    onChange={(e) => updateCert(i, e.target.value)} />
-                                                <button onClick={() => removeCert(i)} className={delBtnCls}><X className="cursor-pointer w-3 h-3" /></button>
+                                    <div className="space-y-3">
+                                        {(data.certificationAchievements ?? []).map((entry, i) => (
+                                            <div key={i} className="p-4 rounded-xl border border-[var(--os-border)] bg-[var(--os-hover)]/20 space-y-3">
+                                                <div className="flex items-center justify-between gap-3">
+                                                    <span className="text-xs font-semibold text-[var(--os-text)]">
+                                                        Entry {i + 1}
+                                                    </span>
+                                                    <button onClick={() => removeCertAchievement(i)} data-tooltip="ADMIN_COMMON_DELETE" className={delBtnCls}>
+                                                        <Trash2 className="cursor-pointer w-3.5 h-3.5" />
+                                                    </button>
+                                                </div>
+
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                    <Field label="Type" data-tooltip="ADMIN_RESUME_AI_CERT_TYPE">
+                                                        <select
+                                                            className={inputCls}
+                                                            value={entry.type ?? "certification"}
+                                                            onChange={(e) => updateCertAchievement(i, "type", e.target.value)}
+                                                        >
+                                                            <option value="certification">Certification</option>
+                                                            <option value="achievement">Achievement</option>
+                                                        </select>
+                                                    </Field>
+                                                    <Field label="Title" data-tooltip="ADMIN_RESUME_AI_CERT_TITLE">
+                                                        <input
+                                                            className={inputCls}
+                                                            placeholder="Certification or achievement title"
+                                                            value={entry.title ?? ""}
+                                                            onChange={(e) => updateCertAchievement(i, "title", e.target.value)}
+                                                        />
+                                                    </Field>
+                                                    <Field label="Issuer" data-tooltip="ADMIN_RESUME_AI_CERT_ISSUER">
+                                                        <input
+                                                            className={inputCls}
+                                                            placeholder="Issuer or awarding body"
+                                                            value={entry.issuer ?? ""}
+                                                            onChange={(e) => updateCertAchievement(i, "issuer", e.target.value)}
+                                                        />
+                                                    </Field>
+                                                    <Field label="Date" data-tooltip="ADMIN_RESUME_AI_CERT_DATE">
+                                                        <input
+                                                            className={inputCls}
+                                                            placeholder="e.g. 2025 or Mar 2025"
+                                                            value={entry.issuedOn ?? ""}
+                                                            onChange={(e) => updateCertAchievement(i, "issuedOn", e.target.value)}
+                                                        />
+                                                    </Field>
+                                                    <Field label="Reference URL" data-tooltip="ADMIN_RESUME_AI_CERT_REFERENCE">
+                                                        <input
+                                                            className={inputCls}
+                                                            placeholder="https://reference-link"
+                                                            value={entry.referenceUrl ?? ""}
+                                                            onChange={(e) => updateCertAchievement(i, "referenceUrl", e.target.value)}
+                                                        />
+                                                    </Field>
+                                                    <Field label="Image URL" data-tooltip="ADMIN_RESUME_AI_CERT_IMAGE">
+                                                        <input
+                                                            className={inputCls}
+                                                            placeholder="https://image-link"
+                                                            value={entry.imageUrl ?? ""}
+                                                            onChange={(e) => updateCertAchievement(i, "imageUrl", e.target.value)}
+                                                        />
+                                                    </Field>
+                                                </div>
+
+                                                <Field label="Description" data-tooltip="ADMIN_RESUME_AI_CERT_DESCRIPTION">
+                                                    <textarea
+                                                        className={`${inputCls} min-h-[70px] resize-y text-xs`}
+                                                        rows={3}
+                                                        placeholder="Optional extra context"
+                                                        value={entry.description ?? ""}
+                                                        onChange={(e) => updateCertAchievement(i, "description", e.target.value)}
+                                                    />
+                                                </Field>
                                             </div>
                                         ))}
                                     </div>
@@ -875,7 +964,7 @@ export default function ResumeAIApp() {
                                                     onChange={(e) => updateLink(i, "label", e.target.value)} />
                                                 <input className={`${inputCls} text-xs flex-1`} value={link.url ?? ""} placeholder="URL"
                                                     onChange={(e) => updateLink(i, "url", e.target.value)} />
-                                                <button onClick={() => removeLink(i)} className={delBtnCls}><X className="cursor-pointer w-3 h-3" /></button>
+                                                <button onClick={() => removeLink(i)} data-tooltip="ADMIN_COMMON_REMOVE" className={delBtnCls}><X className="cursor-pointer w-3 h-3" /></button>
                                             </div>
                                         ))}
                                     </div>
@@ -893,7 +982,7 @@ export default function ResumeAIApp() {
                                                 <div className="flex items-center justify-between">
                                                     <input className={`${inputCls} font-semibold text-xs`} value={p.title ?? ""} placeholder="Title"
                                                         onChange={(e) => updatePrinciple(i, "title", e.target.value)} />
-                                                    <button onClick={() => removePrinciple(i)} className={`${delBtnCls} ml-2 cursor-pointer`}><X className="w-3 h-3" /></button>
+                                                    <button onClick={() => removePrinciple(i)} data-tooltip="ADMIN_COMMON_REMOVE" className={`${delBtnCls} ml-2 cursor-pointer`}><X className="w-3 h-3" /></button>
                                                 </div>
                                                 <textarea className={`${inputCls} text-xs min-h-[40px] resize-y`} rows={2} value={p.description ?? ""} placeholder="Description"
                                                     onChange={(e) => updatePrinciple(i, "description", e.target.value)} />
@@ -911,7 +1000,7 @@ export default function ResumeAIApp() {
             {/* Bottom bar (preview mode) */}
             {state === "preview" && data && (
                 <div className="sticky bottom-0 px-3 py-3 sm:px-4 lg:px-10.5 lg:py-4 border-t border-[var(--os-border)] bg-[var(--os-bg)]/90 backdrop-blur-xl">
-                    <button onClick={handleSave} disabled={saving}
+                    <button onClick={handleSave} data-tooltip="ADMIN_RESUME_AI_SAVE_ALL" disabled={saving}
                         className="cursor-pointer w-full flex items-center justify-center gap-2 px-6 py-3 rounded-xl
                                    bg-gradient-to-r from-orange-500 to-amber-500 text-white font-semibold text-base sm:text-lg
                                    hover:from-orange-600 hover:to-amber-600 disabled:opacity-50 
@@ -1019,6 +1108,7 @@ function ProcessingView({ fileName, onReupload }: { fileName: string; onReupload
 
             <button
                 onClick={onReupload}
+                data-tooltip="ADMIN_RESUME_AI_REUPLOAD"
                 className="flex min-h-10 items-center gap-2 rounded-lg border border-[var(--os-border)] px-4 py-2 text-sm transition-colors hover:bg-[var(--os-hover)] sm:text-base"
             >
                 <RotateCcw className="w-3.5 h-3.5" />
@@ -1096,7 +1186,7 @@ function CollapsibleSection({
 function Field({
     label, icon, error, "data-tooltip": dataTooltip, children,
 }: {
-    label: string; icon?: React.ReactNode; error?: string; 
+    label: string; icon?: React.ReactNode; error?: string;
     "data-tooltip"?: string; children: React.ReactNode;
 }) {
     return (

@@ -3,7 +3,7 @@
 import type { LucideIcon } from "lucide-react";
 import type { PortfolioMode } from "@/store/usePortfolioBootstrapStore";
 
-import { BadgeCheck, FileSearch  } from "lucide-react";
+import { BadgeCheck, FileSearch } from "lucide-react";
 import { memo } from "react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { usePortfolioPromptStore } from "@/store/usePortfolioModalStore";
@@ -18,6 +18,7 @@ export type DesktopAppItem = {
     id: string;
     label: string;
     icon: LucideIcon;
+    tooltipKey?: string;
     modes?: PortfolioMode[];
     onClick: () => void;
 };
@@ -33,12 +34,14 @@ function useDesktopApps(): DesktopAppItem[] {
             id: "about-portfolio",
             label: "About Portfolio",
             icon: BadgeCheck,
+            tooltipKey: "DESKTOP_APP_ABOUT",
             onClick: () => openPrompt({ mode, trigger: "app" }),
         },
         {
             id: "resume-ai",
             label: "Resume AI",
             icon: FileSearch,
+            tooltipKey: "DESKTOP_APP_RESUME_AI",
             modes: ["admin"],
             onClick: () => openWindow("resume_ai"),
         },
@@ -58,6 +61,7 @@ function DesktopAppIcon({ app }: { app: DesktopAppItem }) {
     return (
         <button
             onClick={app.onClick}
+            data-tooltip={app.tooltipKey}
             className="ml-0 mt-10 lg:-ml-12 lg:mt-2
         group flex flex-col items-center gap-1.5
         cursor-pointer select-none
@@ -106,7 +110,7 @@ function DesktopAppsLayer() {
 
     return (
         <div
-            className="absolute z-[25] pointer-events-auto flex flex-col gap-3"
+            className="absolute z-[25] pointer-events-auto flex flex-col lg:gap-3 gap-0"
             style={{
                 top: topOffset,
                 left: leftOffset,

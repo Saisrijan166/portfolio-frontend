@@ -15,6 +15,10 @@ export const ADMIN_HEADERS = {
         title: "Experience Manager",
         subtitle: "Detailed track record of your career.",
     },
+    CERTIFICATIONS: {
+        title: "Certifications & Achievements",
+        subtitle: "Manage your licenses, certificates, awards, and recognitions in one place.",
+    },
     PROJECTS: {
         title: "Project Portfolio",
         subtitle: "Showcase your best work and technical projects.",

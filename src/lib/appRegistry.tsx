@@ -171,6 +171,18 @@ export const publicAppRegistry: Record<string, AppDefinition> = {
     showInAppSwitcher: true,
   },
 
+  certifications: {
+    id: "certifications",
+    title: "Certifications & Achievements",
+    icon: resolveAssetUrl("/icons/achievements_icon.png"),
+    component: dynamic(() => import("@/components/apps/CertificationsApp"), {
+      loading: () => loaderWrapper("Opening certifications . . ."),
+      ssr: false,
+    }),
+    showInDock: true,
+    showInAppSwitcher: true,
+  },
+
   contact: {
     id: "contact",
     title: "Contact",
@@ -279,6 +291,18 @@ export const adminAppRegistry: Record<string, AppDefinition> = {
     icon: resolveAssetUrl("/dock_icons/resume_icon.png"),
     component: dynamic(() => import("@/components/apps/admin/ResumeAdminApp"), {
       loading: () => loaderWrapper("Opening resume editor . . ."),
+      ssr: false,
+    }),
+    showInDock: true,
+    showInAppSwitcher: true,
+  },
+
+  certifications: {
+    id: "certifications",
+    title: "Certifications & Achievements ( dashboard )",
+    icon: resolveAssetUrl("/icons/achievements_icon.png"),
+    component: dynamic(() => import("@/components/apps/admin/CertificationsAdminApp"), {
+      loading: () => loaderWrapper("Opening certifications manager . . ."),
       ssr: false,
     }),
     showInDock: true,

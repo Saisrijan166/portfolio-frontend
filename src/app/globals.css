@@ -5,7 +5,9 @@
   --foreground: #171717;
 }
 
-html, body, #__next {
+html,
+body,
+#__next {
   height: 100%;
   background: transparent;
 }
@@ -23,6 +25,7 @@ html, body, #__next {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -90,11 +93,39 @@ html, body, #__next {
   transform: translateY(4px);
 }
 
-.peel-btn:hover {
-  /* background: color-mix(in srgb, var(--os-hover) 60%, white); */
-}
+
 
 .peel-btn:focus-visible {
   outline: 2px solid orange;
   outline-offset: 2px;
+}
+
+/* Marquee Animation */
+@keyframes marquee {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+.marquee-container {
+  overflow: hidden;
+  white-space: nowrap;
+  display: flex;
+}
+
+.marquee-content {
+  display: inline-block;
+  animation: marquee var(--marquee-duration, 12s) linear infinite;
+  padding-right: 2rem;
+  /* Gap between repetitions */
+  will-change: transform;
+}
+
+/* Pause animation on hover */
+.marquee-container:hover .marquee-content {
+  animation-play-state: paused;
 }

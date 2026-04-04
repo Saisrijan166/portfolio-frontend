@@ -197,11 +197,26 @@ export const ADMIN_TOOLTIP = {
     ADMIN_COMMON_COLLAPSE: "Hide details",
     ADMIN_COMMON_CANCEL: "Discard changes and close",
     ADMIN_COMMON_ADD: "Add item",
-    ADMIN_COMMON_REMOVE: "Remove item",
+    ADMIN_COMMON_REMOVE: "Remove this item",
+    ADMIN_COMMON_DELETE: "Delete this entry",
     ADMIN_COMMON_HELP: (val: string) => val,
 
     ADMIN_EXP_TAB_PROFESSIONAL: "View professional experience",
     ADMIN_EXP_TAB_ACADEMIC: "View academic history",
+
+    // Certifications & Achievements Admin App
+    ADMIN_CERTS_ADD: "Add a certification or achievement entry",
+    ADMIN_CERTS_CLOSE_FORM: "Close the form without saving",
+    ADMIN_CERTS_TYPE: "Choose whether this entry is a certification or an achievement",
+    ADMIN_CERTS_TITLE: "Enter the certificate, award, or achievement title",
+    ADMIN_CERTS_ISSUER: "Enter the issuing organization, institution, or awarding body",
+    ADMIN_CERTS_DATE: "Enter the date, year, or timeline label shown publicly",
+    ADMIN_CERTS_DESCRIPTION: "Add optional context, highlights, or details for this entry",
+    ADMIN_CERTS_REFERENCE: "Add an optional verification, credential, or related URL",
+    ADMIN_CERTS_IMAGE: "Add an optional public image URL for the certificate or achievement",
+    ADMIN_CERTS_SAVE: "Save this certification or achievement entry",
+    ADMIN_CERTS_EDIT: "Edit this certification or achievement entry",
+    ADMIN_CERTS_DELETE: "Delete this certification or achievement entry",
 
     // Contact Admin App
     ADMIN_CONTACT_SAVE: "Save all contact settings",
@@ -273,7 +288,7 @@ export const ADMIN_TOOLTIP = {
 
     OAUTH_GITHUB: "Sign in with GitHub",
     // Resume AI Admin App
-    ADMIN_RESUME_AI_TITLE_INFO: "Resume AI analyzes your PDF/DOCX resume and automatically fills your profile, about, experience, education, skills, and projects in one click.",
+    ADMIN_RESUME_AI_TITLE_INFO: "Resume AI analyzes your PDF/DOCX resume and automatically fills your portfolio in one click",
     ADMIN_RESUME_AI_NAME: "Your display name across the portfolio",
     ADMIN_RESUME_AI_HEADLINE: "A short role label shown in profile and about sections",
     ADMIN_RESUME_AI_EMAIL: "Primary email for contact and profile cards",
@@ -299,9 +314,28 @@ export const ADMIN_TOOLTIP = {
     ADMIN_RESUME_AI_PROJ_OVERVIEW: "Short description of what the project does and why it matters",
     ADMIN_RESUME_AI_PROJ_LIVE: "Link to your production project or demo",
     ADMIN_RESUME_AI_PROJ_SOURCE: "Link to your project's repository",
+    ADMIN_RESUME_AI_CERT_TYPE: "Choose whether the parsed entry is a certification or achievement",
+    ADMIN_RESUME_AI_CERT_TITLE: "Public title for this certification or achievement",
+    ADMIN_RESUME_AI_CERT_ISSUER: "Issuer, organizer, or awarding body",
+    ADMIN_RESUME_AI_CERT_DATE: "Visible issue date or year label",
+    ADMIN_RESUME_AI_CERT_DESCRIPTION: "Optional extra context saved into the certifications app",
+    ADMIN_RESUME_AI_CERT_REFERENCE: "Optional verification or related URL",
+    ADMIN_RESUME_AI_CERT_IMAGE: "Optional image URL saved into the certifications app",
     ADMIN_RESUME_AI_LINKEDIN: "Public LinkedIn profile URL",
     ADMIN_RESUME_AI_GITHUB: "Public GitHub profile URL",
     ADMIN_RESUME_AI_WEBSITE: "Primary portfolio or personal site URL",
+    ADMIN_RESUME_AI_SAVE_ALL: "Confirm and save all extracted information to your portfolio",
+    ADMIN_RESUME_AI_REUPLOAD: "Discard current data and upload a different resume",
+    ADMIN_RESUME_AI_PREVIEW: "Preview extracted data (edit before saving)",
+
+    // Desktop Apps
+    DESKTOP_APP_ABOUT: "Learn more about this portfolio and its usage",
+    DESKTOP_APP_RESUME_AI: "Build your portfolio instantly using AI",
+
+    // Modal CTAs
+    MODAL_CTA_PREVIEW: "Open your public portfolio in a new tab",
+    MODAL_CTA_CREATE: "Sign up and build your own professional portfolio",
+    MODAL_CTA_GET_STARTED: "Start creating your unique profile",
 
 } as const;
 

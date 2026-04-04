@@ -264,6 +264,7 @@ export default function PortfolioPromptModal() {
                       <button
                         type="button"
                         onClick={closePrompt}
+                        data-tooltip="MODAL_CLOSE"
                         className="cursor-pointer rounded-full border border-[var(--os-border)] bg-[var(--os-hover)]/18 p-2 transition hover:bg-red-500/70 hover:text-white"
                         aria-label="Close modal"
                       >
@@ -393,6 +394,7 @@ export default function PortfolioPromptModal() {
                             <button
                               type="button"
                               onClick={handleAdminSecondary}
+                              data-tooltip="MODAL_CTA_PREVIEW"
                               className="cursor-pointer inline-flex items-center justify-center rounded-2xl border border-[var(--os-border)] bg-[var(--os-hover)]/16 px-5 py-3 text-sm font-medium transition hover:bg-[var(--os-hover)]/30"
                             >
                               {adminContent.ctas.secondary}
@@ -540,6 +542,7 @@ export default function PortfolioPromptModal() {
                             <button
                               type="button"
                               onClick={handlePublicPrimary}
+                              data-tooltip="MODAL_CTA_CREATE"
                               className="cursor-pointer inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--os-text)] px-5 py-3 text-sm font-semibold text-[var(--os-bg)] transition hover:opacity-92"
                             >
                               {publicContent.ctas.primary}
@@ -548,6 +551,7 @@ export default function PortfolioPromptModal() {
                             <button
                               type="button"
                               onClick={handlePublicSecondary}
+                              data-tooltip="MODAL_CTA_GET_STARTED"
                               className="cursor-pointer inline-flex items-center justify-center rounded-2xl border border-[var(--os-border)] bg-[var(--os-hover)]/16 px-5 py-3 text-sm font-medium transition hover:bg-[var(--os-hover)]/30"
                             >
                               {publicContent.ctas.secondary}

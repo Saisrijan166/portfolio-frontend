@@ -323,6 +323,11 @@ export const adminFeedbackApi = {
 };
 
 export const adminResumeAiApi = {
-  parseResume: (payload: { fileBase64: string; fileType: string; fileName: string }) =>
-    apiPost<ResumeParseResponse, typeof payload>("/api/me/resume/parse", payload),
+  parseResume: (
+    payload: { fileBase64: string; fileType: string; fileName: string },
+    signal?: AbortSignal
+  ) =>
+    apiClient
+      .post<ApiEnvelope<ResumeParseResponse>>("/api/me/resume/parse", payload, { signal })
+      .then((response) => unwrap(response.data)),
 };

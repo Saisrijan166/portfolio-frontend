@@ -3,7 +3,7 @@
 import type { LucideIcon } from "lucide-react";
 import type { PortfolioMode } from "@/store/usePortfolioBootstrapStore";
 
-import { Sparkles, FileText } from "lucide-react";
+import { BadgeCheck, FileSearch  } from "lucide-react";
 import { memo } from "react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { usePortfolioPromptStore } from "@/store/usePortfolioModalStore";
@@ -32,13 +32,13 @@ function useDesktopApps(): DesktopAppItem[] {
         {
             id: "about-portfolio",
             label: "About Portfolio",
-            icon: Sparkles,
+            icon: BadgeCheck,
             onClick: () => openPrompt({ mode, trigger: "app" }),
         },
         {
             id: "resume-ai",
             label: "Resume AI",
-            icon: FileText,
+            icon: FileSearch,
             modes: ["admin"],
             onClick: () => openWindow("resume_ai"),
         },
@@ -70,7 +70,7 @@ function DesktopAppIcon({ app }: { app: DesktopAppItem }) {
                 className={`
           flex items-center justify-center
           h-12 w-12 rounded-2xl transition-all duration-200
-          ${isLightWP ? ((theme === "light" ? "text-[var(--os-text)]" : "text-[var(--os-text)]")) : (theme === "light" ? "text-[var(--os-bg)]/75" : "text-[var(--os-text)]")}
+          ${isLightWP ? "text-[var(--os-text)]" : (theme === "light" ? "text-[var(--os-bg)]/75" : "text-[var(--os-text)]")}
           group-hover:bg-[var(--os-bg)]/45
           group-hover:border-[var(--os-bg)]
           group-hover:scale-110
@@ -82,7 +82,7 @@ function DesktopAppIcon({ app }: { app: DesktopAppItem }) {
             <span
                 className={`
           text-[12px] font-medium leading-tight text-center
-          ${isLightWP ? ((theme === "light" ? "text-[var(--os-text)]" : "text-[var(--os-text)]")) : (theme === "light" ? "text-[var(--os-bg)]/90" : "text-[var(--os-text)]")}
+          ${isLightWP ? "text-[var(--os-text)]" : (theme === "light" ? "text-[var(--os-bg)]/90" : "text-[var(--os-text)]")}
           drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]
           transition-colors duration-200
           max-w-[60px] truncate text-wrap

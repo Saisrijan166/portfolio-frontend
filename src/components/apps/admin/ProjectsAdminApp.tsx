@@ -835,7 +835,6 @@ function ProjectCard({
                                 data-tooltip={expanded ? "ADMIN_COMMON_COLLAPSE" : "ADMIN_COMMON_EXPAND"}
                                 onClick={() => setExpanded((v) => !v)}
                                 className="p-1.5 rounded-lg hover:bg-[var(--os-hover)] opacity-60 hover:opacity-100 transition cursor-pointer"
-                                title="Preview media"
                             >
                                 {expanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
                             </button>

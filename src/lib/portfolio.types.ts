@@ -255,12 +255,6 @@ export interface ParsedExperience {
     achievements: string[] | null;
     skills: string[] | null;
     location: string | null;
-    academic: boolean;
-    level: string | null;
-    institute: string | null;
-    degree: string | null;
-    scoreLabel: string | null;
-    scoreValue: string | null;
 }
 
 export interface ParsedEducation {

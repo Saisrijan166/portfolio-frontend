@@ -1,19 +1,28 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
     Upload, FileText, CheckCircle, AlertCircle, X, RotateCcw,
     User, Mail, Phone, MapPin, Briefcase, GraduationCap, Code,
     Award, Link, BookOpen, Save, Sparkles, Loader2, ChevronDown,
-    ChevronUp, Cpu, Zap, Database
+    ChevronUp, Cpu, Zap, Database, Plus, Trash2, Info
 } from "lucide-react";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
-import { adminResumeAiApi, getApiErrorMessage } from "@/lib/api";
-import type { ResumeParseResponse } from "@/lib/portfolio.types";
+import {
+    adminResumeAiApi, adminProfileApi, adminAboutApi, adminPortfolioApi,
+    getApiErrorMessage
+} from "@/lib/api";
+import { notify } from "@/store/useGlobalNotifyStore";
+import type {
+    ResumeParseResponse, ParsedExperience, ParsedEducation,
+    ParsedProject, ParsedLink, ParsedPrinciple,
+    ProfileDto, AboutDto, ExperienceDto, ProjectDto, SkillDto, PrincipleDto
+} from "@/lib/portfolio.types";
 
 // ─── Constants ──────────────────────────────────────────────────────────────
 const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
+const MIN_PROCESSING_MS = 2200;
 const ACCEPTED_TYPES: Record<string, string> = {
     "application/pdf": "pdf",
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
@@ -21,8 +30,14 @@ const ACCEPTED_TYPES: Record<string, string> = {
 
 const inputCls =
     "w-full bg-[var(--os-hover)]/30 border border-[var(--os-border)] rounded-xl px-4 py-2.5 outline-none focus:border-orange-500 transition-all text-sm";
+const inputErrCls =
+    "w-full bg-[var(--os-hover)]/30 border border-red-500/60 rounded-xl px-4 py-2.5 outline-none focus:border-red-500 transition-all text-sm ring-1 ring-red-500/20";
 const tagCls =
     "inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-orange-500/15 text-orange-400 text-xs font-medium border border-orange-500/20";
+const addBtnCls =
+    "flex items-center gap-1 px-3 py-1.5 rounded-lg border border-dashed border-[var(--os-border)] text-xs text-[var(--os-text)] hover:text-orange-400 hover:border-orange-400/50 transition-colors";
+const delBtnCls =
+    "p-1 rounded-lg hover:bg-red-500/10 hover:text-red-400 text-[var(--os-text)] transition-colors";
 
 type AppState = "upload" | "processing" | "preview";
 
@@ -37,7 +52,45 @@ export default function ResumeAIApp() {
     const [saving, setSaving] = useState(false);
     const [saveResult, setSaveResult] = useState<{ ok: boolean; msg: string } | null>(null);
     const [dragActive, setDragActive] = useState(false);
+    const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
+    const [reopenFilePicker, setReopenFilePicker] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const parseAbortRef = useRef<AbortController | null>(null);
+    const activeRequestIdRef = useRef(0);
+
+    const cancelActiveParse = useCallback(() => {
+        activeRequestIdRef.current += 1;
+        parseAbortRef.current?.abort();
+        parseAbortRef.current = null;
+    }, []);
+
+    const clearFlow = useCallback(() => {
+        cancelActiveParse();
+        setState("upload");
+        setFile(null);
+        setData(null);
+        setError(null);
+        setSaveResult(null);
+        setValidationErrors({});
+        if (fileInputRef.current) fileInputRef.current.value = "";
+    }, [cancelActiveParse]);
+
+    useEffect(() => {
+        if (state !== "upload" || !reopenFilePicker) return;
+
+        const timer = window.setTimeout(() => {
+            fileInputRef.current?.click();
+            setReopenFilePicker(false);
+        }, 80);
+
+        return () => window.clearTimeout(timer);
+    }, [reopenFilePicker, state]);
+
+    useEffect(() => {
+        return () => {
+            parseAbortRef.current?.abort();
+        };
+    }, []);
 
     // ─── Collapsed sections ─────────────────────────────────────────────
     const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
@@ -61,7 +114,6 @@ export default function ResumeAIApp() {
             const reader = new FileReader();
             reader.onload = () => {
                 const result = reader.result as string;
-                // Remove data URL prefix like "data:application/pdf;base64,"
                 const base64 = result.split(",")[1];
                 resolve(base64);
             };
@@ -73,37 +125,53 @@ export default function ResumeAIApp() {
     // ─── Upload and parse ───────────────────────────────────────────────
     const handleUpload = useCallback(async (selectedFile: File) => {
         const err = validateFile(selectedFile);
-        if (err) {
-            setError(err);
-            return;
-        }
+        if (err) { setError(err); return; }
+
+        cancelActiveParse();
+        const requestId = activeRequestIdRef.current;
+        const controller = new AbortController();
+        parseAbortRef.current = controller;
+        const processingStartedAt = Date.now();
 
         setFile(selectedFile);
         setError(null);
         setState("processing");
         setSaveResult(null);
+        setValidationErrors({});
+        setReopenFilePicker(false);
 
         try {
             const base64 = await toBase64(selectedFile);
+            if (activeRequestIdRef.current !== requestId || controller.signal.aborted) return;
             const fileType = ACCEPTED_TYPES[selectedFile.type] || "pdf";
             const result = await adminResumeAiApi.parseResume({
-                fileBase64: base64,
-                fileType,
-                fileName: selectedFile.name,
-            });
+                fileBase64: base64, fileType, fileName: selectedFile.name,
+            }, controller.signal);
 
+            const remainingProcessingTime = MIN_PROCESSING_MS - (Date.now() - processingStartedAt);
+            if (remainingProcessingTime > 0) {
+                await new Promise((resolve) => window.setTimeout(resolve, remainingProcessingTime));
+            }
+
+            if (activeRequestIdRef.current !== requestId || controller.signal.aborted) return;
             setData(result);
             setState("preview");
         } catch (e) {
+            if ((e as { code?: string })?.code === "ERR_CANCELED") {
+                return;
+            }
             setError(getApiErrorMessage(e, "Failed to parse resume. Please try again."));
             setState("upload");
+        } finally {
+            if (parseAbortRef.current === controller) {
+                parseAbortRef.current = null;
+            }
         }
-    }, [validateFile, toBase64]);
+    }, [cancelActiveParse, validateFile, toBase64]);
 
     // ─── Drop handler ───────────────────────────────────────────────────
     const handleDrop = useCallback((e: React.DragEvent) => {
-        e.preventDefault();
-        setDragActive(false);
+        e.preventDefault(); setDragActive(false);
         const droppedFile = e.dataTransfer.files[0];
         if (droppedFile) handleUpload(droppedFile);
     }, [handleUpload]);
@@ -116,80 +184,379 @@ export default function ResumeAIApp() {
     // ─── Data mutation helpers ──────────────────────────────────────────
     const updateField = (field: keyof ResumeParseResponse, value: unknown) => {
         setData((prev) => prev ? { ...prev, [field]: value } : prev);
+        // Clear validation error for this field
+        if (validationErrors[field]) {
+            setValidationErrors((prev) => { const n = { ...prev }; delete n[field]; return n; });
+        }
     };
 
+    // Skills
     const updateSkill = (idx: number, value: string) => {
         if (!data?.skills) return;
-        const newSkills = [...data.skills];
-        newSkills[idx] = value;
-        updateField("skills", newSkills);
+        const arr = [...data.skills]; arr[idx] = value;
+        updateField("skills", arr);
     };
-
     const removeSkill = (idx: number) => {
         if (!data?.skills) return;
         updateField("skills", data.skills.filter((_, i) => i !== idx));
     };
 
-    const addSkill = () => {
-        updateField("skills", [...(data?.skills ?? []), ""]);
+    // Experience
+    const updateExp = (idx: number, key: keyof ParsedExperience, value: unknown) => {
+        if (!data?.experience) return;
+        const arr = [...data.experience];
+        arr[idx] = { ...arr[idx], [key]: value };
+        updateField("experience", arr);
+    };
+    const removeExp = (idx: number) => {
+        if (!data?.experience) return;
+        updateField("experience", data.experience.filter((_, i) => i !== idx));
+    };
+
+    // Education
+    const updateEdu = (idx: number, key: keyof ParsedEducation, value: unknown) => {
+        if (!data?.education) return;
+        const arr = [...data.education];
+        arr[idx] = { ...arr[idx], [key]: value };
+        updateField("education", arr);
+    };
+    const removeEdu = (idx: number) => {
+        if (!data?.education) return;
+        updateField("education", data.education.filter((_, i) => i !== idx));
+    };
+
+    // Projects
+    const updateProj = (idx: number, key: keyof ParsedProject, value: unknown) => {
+        if (!data?.projects) return;
+        const arr = [...data.projects];
+        arr[idx] = { ...arr[idx], [key]: value };
+        updateField("projects", arr);
+    };
+    const removeProj = (idx: number) => {
+        if (!data?.projects) return;
+        updateField("projects", data.projects.filter((_, i) => i !== idx));
+    };
+
+    // Certifications
+    const updateCert = (idx: number, value: string) => {
+        if (!data?.certifications) return;
+        const arr = [...data.certifications]; arr[idx] = value;
+        updateField("certifications", arr);
+    };
+    const removeCert = (idx: number) => {
+        if (!data?.certifications) return;
+        updateField("certifications", data.certifications.filter((_, i) => i !== idx));
+    };
+
+    // Principles
+    const updatePrinciple = (idx: number, key: keyof ParsedPrinciple, value: string) => {
+        if (!data?.principles) return;
+        const arr = [...data.principles];
+        arr[idx] = { ...arr[idx], [key]: value };
+        updateField("principles", arr);
+    };
+    const removePrinciple = (idx: number) => {
+        if (!data?.principles) return;
+        updateField("principles", data.principles.filter((_, i) => i !== idx));
+    };
+
+    // Other Links
+    const updateLink = (idx: number, key: keyof ParsedLink, value: string) => {
+        if (!data?.otherLinks) return;
+        const arr = [...data.otherLinks];
+        arr[idx] = { ...arr[idx], [key]: value };
+        updateField("otherLinks", arr);
+    };
+    const removeLink = (idx: number) => {
+        if (!data?.otherLinks) return;
+        updateField("otherLinks", data.otherLinks.filter((_, i) => i !== idx));
+    };
+
+    // Experience responsibilities
+    const updateExpResp = (expIdx: number, respIdx: number, value: string) => {
+        if (!data?.experience) return;
+        const arr = [...data.experience];
+        const resps = [...(arr[expIdx].responsibilities ?? [])];
+        resps[respIdx] = value;
+        arr[expIdx] = { ...arr[expIdx], responsibilities: resps };
+        updateField("experience", arr);
+    };
+    const removeExpResp = (expIdx: number, respIdx: number) => {
+        if (!data?.experience) return;
+        const arr = [...data.experience];
+        arr[expIdx] = { ...arr[expIdx], responsibilities: (arr[expIdx].responsibilities ?? []).filter((_, i) => i !== respIdx) };
+        updateField("experience", arr);
+    };
+    const addExpResp = (expIdx: number) => {
+        if (!data?.experience) return;
+        const arr = [...data.experience];
+        arr[expIdx] = { ...arr[expIdx], responsibilities: [...(arr[expIdx].responsibilities ?? []), ""] };
+        updateField("experience", arr);
+    };
+
+    // Project tech stack
+    const updateProjTech = (projIdx: number, techIdx: number, value: string) => {
+        if (!data?.projects) return;
+        const arr = [...data.projects];
+        const techs = [...(arr[projIdx].techStack ?? [])];
+        techs[techIdx] = value;
+        arr[projIdx] = { ...arr[projIdx], techStack: techs };
+        updateField("projects", arr);
+    };
+    const removeProjTech = (projIdx: number, techIdx: number) => {
+        if (!data?.projects) return;
+        const arr = [...data.projects];
+        arr[projIdx] = { ...arr[projIdx], techStack: (arr[projIdx].techStack ?? []).filter((_, i) => i !== techIdx) };
+        updateField("projects", arr);
+    };
+    const addProjTech = (projIdx: number) => {
+        if (!data?.projects) return;
+        const arr = [...data.projects];
+        arr[projIdx] = { ...arr[projIdx], techStack: [...(arr[projIdx].techStack ?? []), ""] };
+        updateField("projects", arr);
     };
 
     // ─── Reset ──────────────────────────────────────────────────────────
-    const handleReset = () => {
-        setState("upload");
-        setFile(null);
-        setData(null);
-        setError(null);
-        setSaveResult(null);
-        if (fileInputRef.current) fileInputRef.current.value = "";
+    const handleReupload = useCallback(() => {
+        clearFlow();
+        setReopenFilePicker(true);
+    }, [clearFlow]);
+
+    // ─── Validation ─────────────────────────────────────────────────────
+    const validateBeforeSave = (): boolean => {
+        if (!data) return false;
+        const errors: Record<string, string> = {};
+
+        if (!data.name?.trim()) errors.name = "Full name is required";
+        if (!data.headline?.trim()) errors.headline = "Headline / Role is required";
+
+        setValidationErrors(errors);
+        return Object.keys(errors).length === 0;
     };
 
     // ─── Save ───────────────────────────────────────────────────────────
     const handleSave = async () => {
         if (!data) return;
+        if (!validateBeforeSave()) return;
+
         setSaving(true);
         setSaveResult(null);
 
         try {
-            // For now, show the extracted data in the console and notify user
-            // The actual save to individual admin APIs would be done here:
-            // await adminProfileApi.updateProfile({ name, email, phone, ... })
-            // await adminAboutApi.updateAbout({ bio, about, ... })
-            // etc.
-            console.log("Resume data to save:", data);
+            const results: string[] = [];
 
-            // Simulate save delay for now 
-            await new Promise(resolve => setTimeout(resolve, 800));
+            // 1. Update Profile
+            try {
+                const profilePayload: ProfileDto = {
+                    name: data.name,
+                    roleTitle: data.headline,
+                    location: data.location,
+                    availability: data.availability,
+                    primaryEmail: data.email,
+                    professionalLinks: [
+                        ...(data.linkedinUrl ? [{ label: "LinkedIn", url: data.linkedinUrl }] : []),
+                        ...(data.githubUrl ? [{ label: "GitHub", url: data.githubUrl }] : []),
+                        ...(data.websiteUrl ? [{ label: "Website", url: data.websiteUrl }] : []),
+                    ],
+                    socialLinks: (data.otherLinks ?? []).map(l => ({ label: l.label, url: l.url })),
+                };
+                await adminProfileApi.updateProfile(profilePayload);
+                results.push("Profile");
+            } catch (e) {
+                console.warn("Profile save failed:", e);
+            }
 
-            setSaveResult({ ok: true, msg: "Resume data extracted successfully! Copy values to individual admin apps to save." });
+            // 2. Update About
+            try {
+                const aboutPayload: AboutDto = {
+                    name: data.name,
+                    roleTitle: data.headline,
+                    bio: data.summary,
+                    image: null,
+                    location: data.location,
+                    availability: data.availability,
+                    experienceYears: data.experienceYears,
+                    about: data.about ?? [],
+                    principles: (data.principles ?? []).map(p => ({
+                        title: p.title, description: p.description
+                    } as PrincipleDto)),
+                };
+                await adminAboutApi.updateAbout(aboutPayload);
+                results.push("About");
+            } catch (e) {
+                console.warn("About save failed:", e);
+            }
+
+            // 3. Create Experience entries
+            for (const exp of (data.experience ?? [])) {
+                if (!exp.company?.trim() && !exp.roleTitle?.trim()) continue;
+                try {
+                    const payload: ExperienceDto = {
+                        company: exp.company ?? "",
+                        roleTitle: exp.roleTitle ?? "",
+                        duration: exp.duration ?? "",
+                        startMonth: exp.startMonth,
+                        startYear: exp.startYear,
+                        endMonth: exp.endMonth,
+                        endYear: exp.endYear,
+                        current: exp.current ?? false,
+                        responsibilities: exp.responsibilities ?? [],
+                        achievements: exp.achievements ?? [],
+                        skills: exp.skills ?? [],
+                        academic: false,
+                        level: null,
+                        institute: null,
+                        location: exp.location,
+                        degree: null,
+                        scoreLabel: null,
+                        scoreValue: null,
+                    };
+                    await adminPortfolioApi.createExperience(payload);
+                } catch (e) {
+                    console.warn("Experience save failed:", e);
+                }
+            }
+            if ((data.experience?.length ?? 0) > 0) results.push("Experience");
+
+            // 4. Create Education entries (as academic experience)
+            for (const edu of (data.education ?? [])) {
+                if (!edu.degree?.trim() && !edu.institute?.trim()) continue;
+                try {
+                    const payload: ExperienceDto = {
+                        company: edu.institute ?? "",
+                        roleTitle: edu.degree ?? "",
+                        duration: edu.duration ?? "",
+                        startMonth: null,
+                        startYear: edu.startYear,
+                        endMonth: null,
+                        endYear: edu.endYear,
+                        current: false,
+                        responsibilities: [],
+                        achievements: [],
+                        skills: [],
+                        academic: true,
+                        level: edu.level ?? null,
+                        institute: edu.institute ?? null,
+                        location: edu.location ?? null,
+                        degree: edu.degree ?? null,
+                        scoreLabel: edu.scoreLabel ?? null,
+                        scoreValue: edu.scoreValue ?? null,
+                    };
+                    await adminPortfolioApi.createExperience(payload);
+                } catch (e) {
+                    console.warn("Education save failed:", e);
+                }
+            }
+            if ((data.education?.length ?? 0) > 0) results.push("Education");
+
+            // 5. Create Project entries
+            for (const proj of (data.projects ?? [])) {
+                if (!proj.name?.trim()) continue;
+                try {
+                    const payload: ProjectDto = {
+                        name: proj.name ?? "",
+                        type: proj.type ?? "Personal",
+                        status: proj.status ?? "Completed",
+                        year: proj.year ?? "",
+                        overview: proj.overview ?? "",
+                        techStack: proj.techStack ?? [],
+                        liveLink: proj.liveLink ?? undefined,
+                        sourceLink: proj.sourceLink ?? undefined,
+                        research: false,
+                    };
+                    await adminPortfolioApi.createProject(payload);
+                } catch (e) {
+                    console.warn("Project save failed:", e);
+                }
+            }
+            if ((data.projects?.length ?? 0) > 0) results.push("Projects");
+
+            // 6. Create Skill entries
+            const uniqueSkills = [...new Set((data.skills ?? []).filter(s => s.trim()))];
+            for (const skill of uniqueSkills) {
+                try {
+                    const payload: SkillDto = {
+                        domain: "General",
+                        name: skill,
+                        level: 50,
+                        isMetaSkill: false,
+                    };
+                    await adminPortfolioApi.createSkill(payload);
+                } catch (e) {
+                    console.warn("Skill save failed:", e);
+                }
+            }
+            if (uniqueSkills.length > 0) results.push("Skills");
+
+            if (results.length > 0) {
+                setSaveResult({
+                    ok: true,
+                    msg: `Saved successfully: ${results.join(", ")}. Open individual admin apps to review.`
+                });
+                notify.success(`Saved successfully: ${results.join(", ")}. Open individual admin apps to review.`);
+            } else {
+                setSaveResult({ ok: false, msg: "No data was saved. Please check your entries." });
+                notify.warning("No data was saved. Please check your entries.");
+            }
         } catch (e) {
             setSaveResult({ ok: false, msg: getApiErrorMessage(e, "Save failed. Please try again.") });
+            notify.error(getApiErrorMessage(e, "Save failed. Please try again."));
         } finally {
             setSaving(false);
         }
     };
 
+    // ─── Field error helper ─────────────────────────────────────────────
+    const fieldCls = (key: string) => validationErrors[key] ? inputErrCls : inputCls;
+    const hasItems = (items?: Array<string | object | null> | null) =>
+        Array.isArray(items) && items.some((item) => {
+            if (typeof item === "string") return item.trim().length > 0;
+            if (!item || typeof item !== "object") return false;
+            return Object.values(item).some((value) => {
+                if (typeof value === "string") return value.trim().length > 0;
+                if (typeof value === "number") return true;
+                if (typeof value === "boolean") return value;
+                if (Array.isArray(value)) return value.some((entry) => typeof entry === "string" ? entry.trim().length > 0 : Boolean(entry));
+                return false;
+            });
+        });
+    const showSummarySection = Boolean(data?.summary?.trim() || hasItems(data?.about));
+    const showSkillsSection = hasItems(data?.skills);
+    const showExperienceSection = hasItems(data?.experience);
+    const showEducationSection = hasItems(data?.education);
+    const showProjectsSection = hasItems(data?.projects);
+    const showCertificationsSection = hasItems(data?.certifications);
+    const showLinksSection = Boolean(
+        data?.linkedinUrl?.trim() ||
+        data?.githubUrl?.trim() ||
+        data?.websiteUrl?.trim() ||
+        hasItems(data?.otherLinks)
+    );
+    const showPrinciplesSection = hasItems(data?.principles);
+
     // ─── Render ─────────────────────────────────────────────────────────
     return (
         <div className="flex flex-col h-full bg-[var(--os-bg)] text-[var(--os-text)]">
             {/* Header */}
-            <div className="sticky top-0 z-10 px-2 lg:px-6 pt-5 lg:pb-4 pb-2 border-b border-[var(--os-border)] bg-[var(--os-bg)]/90 backdrop-blur-xl">
-                <div className="flex items-center px-1 justify-between">
-                    <div>
-                        <h1 className="lg:text-[17px] text-[14.5px] font-bold flex items-center gap-2 capitalize lg:mt-0 mt-6">
+            <div className="sticky top-0 z-10 px-3 lg:px-6 pt-8 lg:pt-2 pb-1 mt-1 lg:pb-3 border-b border-[var(--os-border)] bg-[var(--os-bg)]/90 backdrop-blur-xl">
+                <div className="flex flex-col gap-3 px-1 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0">
+                        <h1 className="flex items-center gap-2 text-[15px] font-bold capitalize sm:text-[16px] lg:text-[17px]">
                             <Sparkles className="w-5 h-5 text-orange-400" />
                             {title}
+                            <span data-tooltip="ADMIN_RESUME_AI_TITLE_INFO" className="inline-flex cursor-help">
+                                <Info className="w-3.5 h-3.5 text-[var(--os-text)]/60" />
+                            </span>
                         </h1>
-                        <p className="lg:text-[13.5px] text-[12px] text-[var(--os-text)] mt-1">{subtitle}</p>
+                        <p className="mt-1 text-[12px] text-[var(--os-text)] sm:text-[13px] lg:text-[13.5px]">{subtitle}</p>
                     </div>
-                    {state === "preview" && data && (
-                        <div className="flex items-center gap-2">
-                            {/* <ProviderBadge provider={data.provider} /> */}
-                            <button onClick={handleReset}
-                                className="flex items-center gap-1 lg:gap-1.5 px-1 py-1 lg:px-3 lg:py-1.5 rounded-lg lg:text-base text-xs
-                                         border border-[var(--os-border)] hover:bg-[var(--os-hover)] transition-colors lg:mt-0 mt-1">
+                    {(state === "preview" || state === "processing") && (
+                        <div className="flex flex-wrap items-center gap-2 sm:justify-end -mt-2 mb-1 lg:mt-0 lg:pt-1">
+                            {state === "preview" && data && <ProviderBadge provider={data.provider} />}
+                            <button onClick={handleReupload}
+                                className="cursor-pointer flex min-h-10 items-center gap-1.5 rounded-lg border border-[var(--os-border)] px-1 lg:px-3 py-1 lg:py-2 text-xs transition-colors hover:bg-[var(--os-hover)] sm:text-sm">
                                 <RotateCcw className="lg:w-4 lg:h-4 w-3 h-3" />
-                                Re-upload
+                                {state === "processing" ? "Cancel & Re-upload" : "Re-upload"}
                             </button>
                         </div>
                     )}
@@ -197,14 +564,12 @@ export default function ResumeAIApp() {
             </div>
 
             {/* Content */}
-            <div className="flex-1 overflow-y-auto no-scrollbar px-6 py-5 space-y-5">
+            <div className="flex-1 overflow-y-auto no-scrollbar px-3 py-4 sm:px-4 lg:px-6 lg:py-5 space-y-5">
                 <AnimatePresence mode="wait">
                     {state === "upload" && (
                         <motion.div key="upload" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
                             <UploadZone
-                                dragActive={dragActive}
-                                error={error}
-                                fileInputRef={fileInputRef}
+                                dragActive={dragActive} error={error} fileInputRef={fileInputRef}
                                 onDrop={handleDrop}
                                 onDragOver={(e) => { e.preventDefault(); setDragActive(true); }}
                                 onDragLeave={() => setDragActive(false)}
@@ -216,115 +581,148 @@ export default function ResumeAIApp() {
 
                     {state === "processing" && (
                         <motion.div key="processing" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-                            <ProcessingView fileName={file?.name ?? "document"} />
+                            <ProcessingView fileName={file?.name ?? "document"} onReupload={handleReupload} />
                         </motion.div>
                     )}
 
                     {state === "preview" && data && (
                         <motion.div key="preview" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
                             className="space-y-4 lg:px-6 px-0">
+
+                            {/* Preview guidance banner */}
+                            <div className="flex items-start gap-3 px-3 py-2 rounded-xl bg-blue-500/8 border border-blue-500/15 text-xs lg:text-sm">
+                                <Info className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
+                                <div>
+                                    <p className="text-blue-400 font-semibold">Review your extracted data</p>
+                                    <p className="text-[var(--os-text)] mt-0.5">
+                                        Edit the fields below, edit /  remove anything incorrect, then click &quot;Confirm &amp; Save All&quot; to save directly to your portfolio.
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Validation errors banner */}
+                            {Object.keys(validationErrors).length > 0 && (
+                                <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}
+                                    className="flex items-start gap-2 px-4 py-3 rounded-xl bg-red-500/10 text-red-400 text-xs border border-red-500/20">
+                                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                                    <div>
+                                        <p className="font-semibold">Please fix the following:</p>
+                                        <ul className="mt-1 space-y-0.5">
+                                            {Object.values(validationErrors).map((msg, i) => (
+                                                <li key={i}>• {msg}</li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                </motion.div>
+                            )}
+
                             {/* Identity */}
                             <CollapsibleSection title="Identity" icon={<User className="w-4 h-4" />}
                                 collapsed={collapsed["identity"]} onToggle={() => toggle("identity")}>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    <Field label="Full Name" icon={<User className="w-3.5 h-3.5" />}>
-                                        <input className={inputCls} value={data.name ?? ""} onChange={(e) => updateField("name", e.target.value)} />
+                                    <Field label="Full Name *" icon={<User className="w-3.5 h-3.5" />} error={validationErrors.name} data-tooltip="ADMIN_RESUME_AI_NAME">
+                                        <input className={fieldCls("name")} placeholder="e.g. Srijan Kumar" value={data.name ?? ""} onChange={(e) => updateField("name", e.target.value)} />
                                     </Field>
-                                    <Field label="Headline / Role" icon={<Briefcase className="w-3.5 h-3.5" />}>
-                                        <input className={inputCls} value={data.headline ?? ""} onChange={(e) => updateField("headline", e.target.value)} />
+                                    <Field label="Headline / Role *" icon={<Briefcase className="w-3.5 h-3.5" />} error={validationErrors.headline} data-tooltip="ADMIN_RESUME_AI_HEADLINE">
+                                        <input className={fieldCls("headline")} placeholder="e.g. Full Stack Developer" value={data.headline ?? ""} onChange={(e) => updateField("headline", e.target.value)} />
                                     </Field>
-                                    <Field label="Email" icon={<Mail className="w-3.5 h-3.5" />}>
-                                        <input className={inputCls} type="email" value={data.email ?? ""} onChange={(e) => updateField("email", e.target.value)} />
+                                    <Field label="Email" icon={<Mail className="w-3.5 h-3.5" />} data-tooltip="ADMIN_RESUME_AI_EMAIL">
+                                        <input className={inputCls} type="email" placeholder="e.g. hello@example.com" value={data.email ?? ""} onChange={(e) => updateField("email", e.target.value)} />
                                     </Field>
-                                    <Field label="Phone" icon={<Phone className="w-3.5 h-3.5" />}>
-                                        <input className={inputCls} value={data.phone ?? ""} onChange={(e) => updateField("phone", e.target.value)} />
+                                    <Field label="Phone" icon={<Phone className="w-3.5 h-3.5" />} data-tooltip="ADMIN_RESUME_AI_PHONE">
+                                        <input className={inputCls} placeholder="e.g. +91 98765 43210" value={data.phone ?? ""} onChange={(e) => updateField("phone", e.target.value)} />
                                     </Field>
-                                    <Field label="Location" icon={<MapPin className="w-3.5 h-3.5" />}>
-                                        <input className={inputCls} value={data.location ?? ""} onChange={(e) => updateField("location", e.target.value)} />
+                                    <Field label="Location" icon={<MapPin className="w-3.5 h-3.5" />} data-tooltip="ADMIN_RESUME_AI_LOCATION">
+                                        <input className={inputCls} placeholder="e.g. Bengaluru, India" value={data.location ?? ""} onChange={(e) => updateField("location", e.target.value)} />
                                     </Field>
-                                    <Field label="Experience Years">
-                                        <input className={inputCls} value={data.experienceYears ?? ""} onChange={(e) => updateField("experienceYears", e.target.value)} />
+                                    <Field label="Experience Years" data-tooltip="ADMIN_RESUME_AI_EXP_YEARS">
+                                        <input className={inputCls} placeholder="e.g. 3+ years" value={data.experienceYears ?? ""} onChange={(e) => updateField("experienceYears", e.target.value)} />
                                     </Field>
                                 </div>
                             </CollapsibleSection>
 
                             {/* Summary & About */}
-                            <CollapsibleSection title="Summary & About" icon={<BookOpen className="w-4 h-4" />}
-                                collapsed={collapsed["summary"]} onToggle={() => toggle("summary")}>
-                                <div className="space-y-3">
-                                    <Field label="Short Bio">
-                                        <textarea className={`${inputCls} min-h-[60px] resize-y`} rows={2}
-                                            value={data.summary ?? ""} onChange={(e) => updateField("summary", e.target.value)} />
-                                    </Field>
-                                    <Field label="About (detailed)">
-                                        <textarea className={`${inputCls} min-h-[100px] resize-y`} rows={4}
-                                            value={(data.about ?? []).join("\n\n")}
-                                            onChange={(e) => updateField("about", e.target.value.split("\n\n").filter(Boolean))} />
-                                    </Field>
-                                </div>
-                            </CollapsibleSection>
+                            {showSummarySection && (
+                                <CollapsibleSection title="Summary & About" icon={<BookOpen className="w-4 h-4" />}
+                                    collapsed={collapsed["summary"]} onToggle={() => toggle("summary")}>
+                                    <div className="space-y-3">
+                                        <Field label="Short Bio" data-tooltip="ADMIN_RESUME_AI_BIO">
+                                            <textarea className={`${inputCls} min-h-[60px] resize-y`} rows={2}
+                                                placeholder="A short professional summary"
+                                                value={data.summary ?? ""} onChange={(e) => updateField("summary", e.target.value)} />
+                                        </Field>
+                                        <Field label="About (detailed)" data-tooltip="ADMIN_RESUME_AI_ABOUT">
+                                            <textarea className={`${inputCls} min-h-[100px] resize-y`} rows={4}
+                                                placeholder="Detailed about paragraphs separated by blank lines"
+                                                value={(data.about ?? []).join("\n\n")}
+                                                onChange={(e) => updateField("about", e.target.value.split("\n\n").filter(Boolean))} />
+                                        </Field>
+                                    </div>
+                                </CollapsibleSection>
+                            )}
 
                             {/* Skills */}
-                            <CollapsibleSection title={`Skills (${data.skills?.length ?? 0})`} icon={<Code className="w-4 h-4" />}
-                                collapsed={collapsed["skills"]} onToggle={() => toggle("skills")}>
-                                <div className="flex flex-wrap gap-2">
-                                    {(data.skills ?? []).map((skill, i) => (
-                                        <span key={i} className={tagCls}>
-                                            <input className="bg-transparent outline-none w-auto min-w-[40px] text-xs"
-                                                style={{ width: `${Math.max(40, (skill?.length ?? 0) * 7 + 10)}px` }}
-                                                value={skill ?? ""} onChange={(e) => updateSkill(i, e.target.value)} />
-                                            <button onClick={() => removeSkill(i)}
-                                                className="hover:text-red-400 transition-colors">
-                                                <X className="w-3 h-3" />
-                                            </button>
-                                        </span>
-                                    ))}
-                                    <button onClick={addSkill}
-                                        className="px-2.5 py-1 rounded-lg border border-dashed border-[var(--os-border)] 
-                                                   text-xs text-[var(--os-text)] hover:text-orange-400 hover:border-orange-400/50 transition-colors">
-                                        + Add
-                                    </button>
-                                </div>
-                            </CollapsibleSection>
+                            {showSkillsSection && (
+                                <CollapsibleSection title={`Skills (${data.skills?.length ?? 0})`} icon={<Code className="w-4 h-4" />}
+                                    collapsed={collapsed["skills"]} onToggle={() => toggle("skills")}>
+                                    <div className="flex flex-wrap gap-2">
+                                        {(data.skills ?? []).map((skill, i) => (
+                                            <span key={i} className={tagCls}>
+                                                <input className="bg-transparent outline-none w-auto min-w-[40px] text-xs"
+                                                    style={{ width: `${Math.max(40, (skill?.length ?? 0) * 7 + 10)}px` }}
+                                                    placeholder="Skill"
+                                                    value={skill ?? ""} onChange={(e) => updateSkill(i, e.target.value)} />
+                                                <button onClick={() => removeSkill(i)} className="cursor-pointer hover:text-red-400 transition-colors">
+                                                    <X className="w-3 h-3" />
+                                                </button>
+                                            </span>
+                                        ))}
+                                    </div>
+                                </CollapsibleSection>
+                            )}
 
                             {/* Experience */}
-                            {(data.experience?.length ?? 0) > 0 && (
-                                <CollapsibleSection title={`Experience (${data.experience!.length})`}
+                            {showExperienceSection && (
+                                <CollapsibleSection title={`Experience (${data.experience?.length ?? 0})`}
                                     icon={<Briefcase className="w-4 h-4" />}
                                     collapsed={collapsed["experience"]} onToggle={() => toggle("experience")}>
                                     <div className="space-y-3">
-                                        {data.experience!.map((exp, i) => (
-                                            <div key={i} className="p-4 rounded-xl border border-[var(--os-border)] bg-[var(--os-hover)]/20 space-y-2">
-                                                <div className="flex items-start justify-between gap-2">
-                                                    <div>
-                                                        <p className="font-semibold text-sm">{exp.roleTitle ?? "Role"}</p>
-                                                        <p className="text-xs text-[var(--os-text)]">
-                                                            {exp.company ?? "Company"} {exp.duration ? `· ${exp.duration}` : ""}
-                                                            {exp.current && <span className="ml-1.5 text-green-400 text-[10px] font-medium">CURRENT</span>}
-                                                        </p>
-                                                    </div>
-                                                    {exp.location && (
-                                                        <span className="text-[10px] text-[var(--os-text)] flex items-center gap-1">
-                                                            <MapPin className="w-3 h-3" /> {exp.location}
-                                                        </span>
-                                                    )}
+                                        {(data.experience ?? []).map((exp, i) => (
+                                            <div key={i} className="p-4 rounded-xl border border-[var(--os-border)] bg-[var(--os-hover)]/20 space-y-3">
+                                                <div className="flex items-center justify-between">
+                                                    <span className="text-xs font-semibold text-[var(--os-text)]">Entry {i + 1}</span>
+                                                    <button onClick={() => removeExp(i)} className={delBtnCls}><Trash2 className="cursor-pointer w-3.5 h-3.5" /></button>
                                                 </div>
-                                                {(exp.responsibilities?.length ?? 0) > 0 && (
-                                                    <ul className="text-xs text-[var(--os-text)] space-y-1 pl-3.5">
-                                                        {exp.responsibilities!.map((r, j) => (
-                                                            <li key={j} className="list-disc">{r}</li>
-                                                        ))}
-                                                    </ul>
-                                                )}
-                                                {(exp.skills?.length ?? 0) > 0 && (
-                                                    <div className="flex flex-wrap gap-1 mt-1">
-                                                        {exp.skills!.map((s, j) => (
-                                                            <span key={j} className="px-1.5 py-0.5 rounded text-[10px] bg-[var(--os-hover)] text-[var(--os-text)]">
-                                                                {s}
-                                                            </span>
-                                                        ))}
-                                                    </div>
-                                                )}
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                    <Field label="Role Title" data-tooltip="ADMIN_RESUME_AI_EXP_ROLE">
+                                                        <input className={inputCls} placeholder="e.g. Software Engineer" value={exp.roleTitle ?? ""} onChange={(e) => updateExp(i, "roleTitle", e.target.value)} />
+                                                    </Field>
+                                                    <Field label="Company" data-tooltip="ADMIN_RESUME_AI_EXP_COMPANY">
+                                                        <input className={inputCls} placeholder="e.g. Acme Technologies" value={exp.company ?? ""} onChange={(e) => updateExp(i, "company", e.target.value)} />
+                                                    </Field>
+                                                    <Field label="Duration" data-tooltip="ADMIN_RESUME_AI_EXP_DURATION">
+                                                        <input className={inputCls} placeholder="e.g. Jan 2023 - Present" value={exp.duration ?? ""} onChange={(e) => updateExp(i, "duration", e.target.value)} />
+                                                    </Field>
+                                                    <Field label="Location" data-tooltip="ADMIN_RESUME_AI_EXP_LOCATION">
+                                                        <input className={inputCls} placeholder="e.g. Remote / Pune, India" value={exp.location ?? ""} onChange={(e) => updateExp(i, "location", e.target.value)} />
+                                                    </Field>
+                                                </div>
+                                                <label className="flex items-center gap-2 text-xs">
+                                                    <input type="checkbox" checked={exp.current ?? false}
+                                                        onChange={(e) => updateExp(i, "current", e.target.checked)}
+                                                        className="rounded border-[var(--os-border)]" />
+                                                    Currently working here
+                                                </label>
+                                                <div className="space-y-1.5">
+                                                    <p className="text-xs font-medium text-[var(--os-text)]">Responsibilities</p>
+                                                    {(exp.responsibilities ?? []).map((r, j) => (
+                                                        <div key={j} className="flex items-center gap-2">
+                                                            <input className={`${inputCls} text-xs`} placeholder="Responsibility or achievement" value={r} onChange={(e) => updateExpResp(i, j, e.target.value)} />
+                                                            <button onClick={() => removeExpResp(i, j)} className={delBtnCls}><X className="cursor-pointer w-3 h-3" /></button>
+                                                        </div>
+                                                    ))}
+                                                    <button onClick={() => addExpResp(i)} className={addBtnCls}><Plus className="cursor-pointer w-3 h-3" /> Add</button>
+                                                </div>
                                             </div>
                                         ))}
                                     </div>
@@ -332,28 +730,40 @@ export default function ResumeAIApp() {
                             )}
 
                             {/* Education */}
-                            {(data.education?.length ?? 0) > 0 && (
-                                <CollapsibleSection title={`Education (${data.education!.length})`}
+                            {showEducationSection && (
+                                <CollapsibleSection title={`Education (${data.education?.length ?? 0})`}
                                     icon={<GraduationCap className="w-4 h-4" />}
                                     collapsed={collapsed["education"]} onToggle={() => toggle("education")}>
                                     <div className="space-y-3">
-                                        {data.education!.map((edu, i) => (
-                                            <div key={i} className="p-4 rounded-xl border border-[var(--os-border)] bg-[var(--os-hover)]/20 space-y-1">
-                                                <p className="font-semibold text-sm">{edu.degree ?? "Degree"}</p>
-                                                <p className="text-xs text-[var(--os-text)]">
-                                                    {edu.institute ?? "Institute"}
-                                                    {edu.duration ? ` · ${edu.duration}` : ""}
-                                                </p>
-                                                {edu.level && (
-                                                    <span className="inline-block px-2 py-0.5 rounded text-[10px] bg-blue-500/15 text-blue-400 border border-blue-500/20 mt-1">
-                                                        {edu.level}
-                                                    </span>
-                                                )}
-                                                {edu.scoreLabel && edu.scoreValue && (
-                                                    <p className="text-xs text-[var(--os-text)] mt-1">
-                                                        {edu.scoreLabel}: <span className="text-[var(--os-fg)] font-medium">{edu.scoreValue}</span>
-                                                    </p>
-                                                )}
+                                        {(data.education ?? []).map((edu, i) => (
+                                            <div key={i} className="p-4 rounded-xl border border-[var(--os-border)] bg-[var(--os-hover)]/20 space-y-3">
+                                                <div className="flex items-center justify-between">
+                                                    <span className="text-xs font-semibold text-[var(--os-text)]">Entry {i + 1}</span>
+                                                    <button onClick={() => removeEdu(i)} className={delBtnCls}><Trash2 className="cursor-pointer w-3.5 h-3.5" /></button>
+                                                </div>
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                    <Field label="Degree" data-tooltip="ADMIN_RESUME_AI_EDU_DEGREE">
+                                                        <input className={inputCls} placeholder="e.g. B.Tech in Computer Science" value={edu.degree ?? ""} onChange={(e) => updateEdu(i, "degree", e.target.value)} />
+                                                    </Field>
+                                                    <Field label="Institute" data-tooltip="ADMIN_RESUME_AI_EDU_INSTITUTE">
+                                                        <input className={inputCls} placeholder="e.g. XYZ University" value={edu.institute ?? ""} onChange={(e) => updateEdu(i, "institute", e.target.value)} />
+                                                    </Field>
+                                                    <Field label="Level" data-tooltip="ADMIN_RESUME_AI_EDU_LEVEL">
+                                                        <input className={inputCls} value={edu.level ?? ""} placeholder="e.g. Bachelors, Masters"
+                                                            onChange={(e) => updateEdu(i, "level", e.target.value)} />
+                                                    </Field>
+                                                    <Field label="Duration" data-tooltip="ADMIN_RESUME_AI_EDU_DURATION">
+                                                        <input className={inputCls} placeholder="e.g. 2019 - 2023" value={edu.duration ?? ""} onChange={(e) => updateEdu(i, "duration", e.target.value)} />
+                                                    </Field>
+                                                    <Field label="Score Label" data-tooltip="ADMIN_RESUME_AI_EDU_SCORE_LABEL">
+                                                        <input className={inputCls} value={edu.scoreLabel ?? ""} placeholder="GPA / CGPA / Percentage"
+                                                            onChange={(e) => updateEdu(i, "scoreLabel", e.target.value)} />
+                                                    </Field>
+                                                    <Field label="Score Value" data-tooltip="ADMIN_RESUME_AI_EDU_SCORE_VALUE">
+                                                        <input className={inputCls} value={edu.scoreValue ?? ""} placeholder="e.g. 3.8/4.0"
+                                                            onChange={(e) => updateEdu(i, "scoreValue", e.target.value)} />
+                                                    </Field>
+                                                </div>
                                             </div>
                                         ))}
                                     </div>
@@ -361,56 +771,63 @@ export default function ResumeAIApp() {
                             )}
 
                             {/* Projects */}
-                            {(data.projects?.length ?? 0) > 0 && (
-                                <CollapsibleSection title={`Projects (${data.projects!.length})`}
+                            {showProjectsSection && (
+                                <CollapsibleSection title={`Projects (${data.projects?.length ?? 0})`}
                                     icon={<Code className="w-4 h-4" />}
                                     collapsed={collapsed["projects"]} onToggle={() => toggle("projects")}>
                                     <div className="space-y-3">
-                                        {data.projects!.map((proj, i) => (
-                                            <div key={i} className="p-4 rounded-xl border border-[var(--os-border)] bg-[var(--os-hover)]/20 space-y-2">
-                                                <div className="flex items-start justify-between gap-2">
-                                                    <p className="font-semibold text-sm">{proj.name ?? "Project"}</p>
-                                                    <div className="flex items-center gap-1.5">
-                                                        {proj.type && (
-                                                            <span className="px-1.5 py-0.5 rounded text-[10px] bg-purple-500/15 text-purple-400 border border-purple-500/20">
-                                                                {proj.type}
-                                                            </span>
-                                                        )}
-                                                        {proj.status && (
-                                                            <span className="px-1.5 py-0.5 rounded text-[10px] bg-green-500/15 text-green-400 border border-green-500/20">
-                                                                {proj.status}
-                                                            </span>
-                                                        )}
-                                                    </div>
+                                        {(data.projects ?? []).map((proj, i) => (
+                                            <div key={i} className="p-4 rounded-xl border border-[var(--os-border)] bg-[var(--os-hover)]/20 space-y-3">
+                                                <div className="flex items-center justify-between">
+                                                    <span className="text-xs font-semibold text-[var(--os-text)]">Project {i + 1}</span>
+                                                    <button onClick={() => removeProj(i)} className={delBtnCls}><Trash2 className="cursor-pointer w-3.5 h-3.5" /></button>
                                                 </div>
-                                                {proj.overview && (
-                                                    <p className="text-xs text-[var(--os-text)]">{proj.overview}</p>
-                                                )}
-                                                {(proj.techStack?.length ?? 0) > 0 && (
-                                                    <div className="flex flex-wrap gap-1">
-                                                        {proj.techStack!.map((t, j) => (
-                                                            <span key={j} className="px-1.5 py-0.5 rounded text-[10px] bg-orange-500/10 text-orange-400 border border-orange-500/15">
-                                                                {t}
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                    <Field label="Name" data-tooltip="ADMIN_RESUME_AI_PROJ_NAME">
+                                                        <input className={inputCls} placeholder="e.g. Resume AI" value={proj.name ?? ""} onChange={(e) => updateProj(i, "name", e.target.value)} />
+                                                    </Field>
+                                                    <Field label="Type" data-tooltip="ADMIN_RESUME_AI_PROJ_TYPE">
+                                                        <input className={inputCls} value={proj.type ?? ""} placeholder="Personal / Academic"
+                                                            onChange={(e) => updateProj(i, "type", e.target.value)} />
+                                                    </Field>
+                                                    <Field label="Status" data-tooltip="ADMIN_RESUME_AI_PROJ_STATUS">
+                                                        <input className={inputCls} value={proj.status ?? ""} placeholder="Completed / In Progress"
+                                                            onChange={(e) => updateProj(i, "status", e.target.value)} />
+                                                    </Field>
+                                                    <Field label="Year" data-tooltip="ADMIN_RESUME_AI_PROJ_YEAR">
+                                                        <input className={inputCls} placeholder="e.g. 2025" value={proj.year ?? ""} onChange={(e) => updateProj(i, "year", e.target.value)} />
+                                                    </Field>
+                                                </div>
+                                                <Field label="Overview" data-tooltip="ADMIN_RESUME_AI_PROJ_OVERVIEW">
+                                                    <textarea className={`${inputCls} min-h-[60px] resize-y text-xs`} rows={2}
+                                                        placeholder="Brief project overview"
+                                                        value={proj.overview ?? ""} onChange={(e) => updateProj(i, "overview", e.target.value)} />
+                                                </Field>
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                    <Field label="Live Link" data-tooltip="ADMIN_RESUME_AI_PROJ_LIVE">
+                                                        <input className={inputCls} placeholder="https://example.com" value={proj.liveLink ?? ""} onChange={(e) => updateProj(i, "liveLink", e.target.value)} />
+                                                    </Field>
+                                                    <Field label="Source Link" data-tooltip="ADMIN_RESUME_AI_PROJ_SOURCE">
+                                                        <input className={inputCls} placeholder="https://github.com/..." value={proj.sourceLink ?? ""} onChange={(e) => updateProj(i, "sourceLink", e.target.value)} />
+                                                    </Field>
+                                                </div>
+                                                <div className="space-y-1.5">
+                                                    <p className="text-xs font-medium text-[var(--os-text)]">Tech Stack</p>
+                                                    <div className="flex flex-wrap gap-2">
+                                                        {(proj.techStack ?? []).map((t, j) => (
+                                                            <span key={j} className={tagCls}>
+                                                                <input className="bg-transparent outline-none w-auto min-w-[40px] text-xs"
+                                                                    style={{ width: `${Math.max(40, (t?.length ?? 0) * 7 + 10)}px` }}
+                                                                    placeholder="Tech"
+                                                                    value={t ?? ""} onChange={(e) => updateProjTech(i, j, e.target.value)} />
+                                                                <button onClick={() => removeProjTech(i, j)} className="cursor-pointer hover:text-red-400 transition-colors">
+                                                                    <X className="w-3 h-3" />
+                                                                </button>
                                                             </span>
                                                         ))}
+                                                        <button onClick={() => addProjTech(i)} className={addBtnCls}><Plus className="cursor-pointer w-3 h-3" /> Add</button>
                                                     </div>
-                                                )}
-                                                {(proj.liveLink || proj.sourceLink) && (
-                                                    <div className="flex gap-3 mt-1">
-                                                        {proj.liveLink && (
-                                                            <a href={proj.liveLink} target="_blank" rel="noreferrer"
-                                                                className="text-[10px] text-blue-400 hover:underline flex items-center gap-0.5">
-                                                                <Link className="w-3 h-3" /> Live
-                                                            </a>
-                                                        )}
-                                                        {proj.sourceLink && (
-                                                            <a href={proj.sourceLink} target="_blank" rel="noreferrer"
-                                                                className="text-[10px] text-blue-400 hover:underline flex items-center gap-0.5">
-                                                                <Code className="w-3 h-3" /> Source
-                                                            </a>
-                                                        )}
-                                                    </div>
-                                                )}
+                                                </div>
                                             </div>
                                         ))}
                                     </div>
@@ -418,76 +835,74 @@ export default function ResumeAIApp() {
                             )}
 
                             {/* Certifications */}
-                            {(data.certifications?.length ?? 0) > 0 && (
-                                <CollapsibleSection title={`Certifications (${data.certifications!.length})`}
+                            {showCertificationsSection && (
+                                <CollapsibleSection title={`Certifications (${data.certifications?.length ?? 0})`}
                                     icon={<Award className="w-4 h-4" />}
                                     collapsed={collapsed["certs"]} onToggle={() => toggle("certs")}>
-                                    <ul className="space-y-1.5">
-                                        {data.certifications!.map((cert, i) => (
-                                            <li key={i} className="flex items-center gap-2 text-xs text-[var(--os-text)]">
-                                                <Award className="w-3 h-3 text-yellow-400 shrink-0" />
-                                                {cert}
-                                            </li>
+                                    <div className="space-y-2">
+                                        {(data.certifications ?? []).map((cert, i) => (
+                                            <div key={i} className="flex items-center gap-2">
+                                                <Award className="w-3.5 h-3.5 text-yellow-400 shrink-0" />
+                                                <input className={`${inputCls} text-xs`} placeholder="Certification title" value={cert ?? ""}
+                                                    onChange={(e) => updateCert(i, e.target.value)} />
+                                                <button onClick={() => removeCert(i)} className={delBtnCls}><X className="cursor-pointer w-3 h-3" /></button>
+                                            </div>
                                         ))}
-                                    </ul>
+                                    </div>
                                 </CollapsibleSection>
                             )}
 
                             {/* Links */}
-                            <CollapsibleSection title="Links" icon={<Link className="w-4 h-4" />}
-                                collapsed={collapsed["links"]} onToggle={() => toggle("links")}>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    <Field label="LinkedIn">
-                                        <input className={inputCls} value={data.linkedinUrl ?? ""} onChange={(e) => updateField("linkedinUrl", e.target.value)} />
-                                    </Field>
-                                    <Field label="GitHub">
-                                        <input className={inputCls} value={data.githubUrl ?? ""} onChange={(e) => updateField("githubUrl", e.target.value)} />
-                                    </Field>
-                                    <Field label="Website">
-                                        <input className={inputCls} value={data.websiteUrl ?? ""} onChange={(e) => updateField("websiteUrl", e.target.value)} />
-                                    </Field>
-                                </div>
-                                {(data.otherLinks?.length ?? 0) > 0 && (
+                            {showLinksSection && (
+                                <CollapsibleSection title="Links" icon={<Link className="w-4 h-4" />}
+                                    collapsed={collapsed["links"]} onToggle={() => toggle("links")}>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <Field label="LinkedIn" data-tooltip="ADMIN_RESUME_AI_LINKEDIN">
+                                            <input className={inputCls} placeholder="https://linkedin.com/in/username" value={data.linkedinUrl ?? ""} onChange={(e) => updateField("linkedinUrl", e.target.value)} />
+                                        </Field>
+                                        <Field label="GitHub" data-tooltip="ADMIN_RESUME_AI_GITHUB">
+                                            <input className={inputCls} placeholder="https://github.com/username" value={data.githubUrl ?? ""} onChange={(e) => updateField("githubUrl", e.target.value)} />
+                                        </Field>
+                                        <Field label="Website" data-tooltip="ADMIN_RESUME_AI_WEBSITE">
+                                            <input className={inputCls} placeholder="https://your-site.com" value={data.websiteUrl ?? ""} onChange={(e) => updateField("websiteUrl", e.target.value)} />
+                                        </Field>
+                                    </div>
                                     <div className="mt-3 space-y-2">
                                         <p className="text-xs font-medium text-[var(--os-text)]">Other Links</p>
-                                        {data.otherLinks!.map((link, i) => (
-                                            <div key={i} className="flex items-center gap-2 text-xs">
-                                                <span className="text-[var(--os-text)] w-20 shrink-0">{link.label}:</span>
-                                                <a href={link.url} target="_blank" rel="noreferrer" className="text-blue-400 hover:underline truncate">
-                                                    {link.url}
-                                                </a>
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
-                            </CollapsibleSection>
-
-                            {/* Principles */}
-                            {(data.principles?.length ?? 0) > 0 && (
-                                <CollapsibleSection title={`Principles (${data.principles!.length})`}
-                                    icon={<Sparkles className="w-4 h-4" />}
-                                    collapsed={collapsed["principles"]} onToggle={() => toggle("principles")}>
-                                    <div className="space-y-2">
-                                        {data.principles!.map((p, i) => (
-                                            <div key={i} className="p-3 rounded-xl border border-[var(--os-border)] bg-[var(--os-hover)]/20">
-                                                <p className="font-semibold text-xs">{p.title}</p>
-                                                <p className="text-xs text-[var(--os-text)] mt-0.5">{p.description}</p>
+                                        {(data.otherLinks ?? []).map((link, i) => (
+                                            <div key={i} className="flex items-center gap-2">
+                                                <input className={`${inputCls} text-xs w-24`} value={link.label ?? ""} placeholder="Label"
+                                                    onChange={(e) => updateLink(i, "label", e.target.value)} />
+                                                <input className={`${inputCls} text-xs flex-1`} value={link.url ?? ""} placeholder="URL"
+                                                    onChange={(e) => updateLink(i, "url", e.target.value)} />
+                                                <button onClick={() => removeLink(i)} className={delBtnCls}><X className="cursor-pointer w-3 h-3" /></button>
                                             </div>
                                         ))}
                                     </div>
                                 </CollapsibleSection>
                             )}
 
-                            {/* Save */}
-                            {saveResult && (
-                                <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}
-                                    className={`flex items-center gap-2 px-4 py-3 rounded-xl text-xs font-medium ${saveResult.ok ? "bg-green-500/10 text-green-400 border border-green-500/20"
-                                        : "bg-red-500/10 text-red-400 border border-red-500/20"
-                                        }`}>
-                                    {saveResult.ok ? <CheckCircle className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
-                                    {saveResult.msg}
-                                </motion.div>
+                            {/* Principles */}
+                            {showPrinciplesSection && (
+                                <CollapsibleSection title={`Principles (${data.principles?.length ?? 0})`}
+                                    icon={<Sparkles className="w-4 h-4" />}
+                                    collapsed={collapsed["principles"]} onToggle={() => toggle("principles")}>
+                                    <div className="space-y-2">
+                                        {(data.principles ?? []).map((p, i) => (
+                                            <div key={i} className="p-3 rounded-xl border border-[var(--os-border)] bg-[var(--os-hover)]/20 space-y-2">
+                                                <div className="flex items-center justify-between">
+                                                    <input className={`${inputCls} font-semibold text-xs`} value={p.title ?? ""} placeholder="Title"
+                                                        onChange={(e) => updatePrinciple(i, "title", e.target.value)} />
+                                                    <button onClick={() => removePrinciple(i)} className={`${delBtnCls} ml-2 cursor-pointer`}><X className="w-3 h-3" /></button>
+                                                </div>
+                                                <textarea className={`${inputCls} text-xs min-h-[40px] resize-y`} rows={2} value={p.description ?? ""} placeholder="Description"
+                                                    onChange={(e) => updatePrinciple(i, "description", e.target.value)} />
+                                            </div>
+                                        ))}
+                                    </div>
+                                </CollapsibleSection>
                             )}
+
                         </motion.div>
                     )}
                 </AnimatePresence>
@@ -495,10 +910,10 @@ export default function ResumeAIApp() {
 
             {/* Bottom bar (preview mode) */}
             {state === "preview" && data && (
-                <div className="sticky bottom-0 px-6 lg:px-10.5 py-4 border-t border-[var(--os-border)] bg-[var(--os-bg)]/90 backdrop-blur-xl">
+                <div className="sticky bottom-0 px-3 py-3 sm:px-4 lg:px-10.5 lg:py-4 border-t border-[var(--os-border)] bg-[var(--os-bg)]/90 backdrop-blur-xl">
                     <button onClick={handleSave} disabled={saving}
-                        className="w-full flex items-center justify-center gap-2 px-6 py-2 rounded-xl
-                                   bg-gradient-to-r from-orange-500 to-amber-500 text-white font-semibold text-lg
+                        className="cursor-pointer w-full flex items-center justify-center gap-2 px-6 py-3 rounded-xl
+                                   bg-gradient-to-r from-orange-500 to-amber-500 text-white font-semibold text-base sm:text-lg
                                    hover:from-orange-600 hover:to-amber-600 disabled:opacity-50 
                                    transition-all shadow-lg shadow-orange-500/20">
                         {saving ? (
@@ -534,7 +949,6 @@ function UploadZone({
 }) {
     return (
         <div className="flex flex-col items-center gap-5 pt-4">
-            {/* Hero text */}
             <div className="text-center space-y-2">
                 <div className="inline-flex p-4 rounded-2xl bg-gradient-to-br from-orange-500/20 to-amber-500/20 border border-orange-500/20 mb-2">
                     <Sparkles className="w-8 h-8 text-orange-400" />
@@ -546,13 +960,10 @@ function UploadZone({
                 </p>
             </div>
 
-            {/* Drop zone */}
             <div
-                onDrop={onDrop}
-                onDragOver={onDragOver}
-                onDragLeave={onDragLeave}
+                onDrop={onDrop} onDragOver={onDragOver} onDragLeave={onDragLeave}
                 onClick={() => fileInputRef.current?.click()}
-                className={`w-full max-w-md cursor-pointer rounded-2xl border-2 border-dashed p-10 text-center
+                className={`w-full max-w-md cursor-pointer rounded-2xl border-2 border-dashed p-6 sm:p-10 text-center
                     transition-all duration-200
                     ${dragActive
                         ? "border-orange-500 bg-orange-500/10 scale-[1.02]"
@@ -570,13 +981,12 @@ function UploadZone({
                 <input ref={fileInputRef} type="file" accept=".pdf,.docx" className="hidden" onChange={onFileChange} />
             </div>
 
-            {/* Error */}
             {error && (
                 <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}
                     className="flex items-center gap-2 px-4 py-3 rounded-xl bg-red-500/10 text-red-400 text-xs border border-red-500/20 max-w-md w-full">
                     <AlertCircle className="w-4 h-4 shrink-0" />
                     <span className="flex-1">{error}</span>
-                    <button onClick={onClearError} className="hover:text-red-300 transition-colors">
+                    <button onClick={onClearError} className="cursor-pointer hover:text-red-300 transition-colors">
                         <X className="w-3.5 h-3.5" />
                     </button>
                 </motion.div>
@@ -585,27 +995,12 @@ function UploadZone({
             <div className="flex items-center -mt-1 text-[13px] text-[var(--os-text)] max-w-sm">
                 Upload . Review . Done
             </div>
-            {/* Provider info */}
-            {/* <div className="flex items-center gap-4 text-[10px] text-[var(--os-text)] max-w-sm">
-                <div className="flex items-center gap-1">
-                    <Cpu className="w-3 h-3 text-blue-400" />
-                    <span>Gemini 2.0 Flash</span>
-                </div>
-                <div className="flex items-center gap-1">
-                    <Zap className="w-3 h-3 text-green-400" />
-                    <span>Groq Fallback</span>
-                </div>
-                <div className="flex items-center gap-1">
-                    <Database className="w-3 h-3 text-purple-400" />
-                    <span>Internal Parser</span>
-                </div>
-            </div> */}
         </div>
     );
 }
 
 // ─── Processing View ───────────────────────────────────────────────────────
-function ProcessingView({ fileName }: { fileName: string }) {
+function ProcessingView({ fileName, onReupload }: { fileName: string; onReupload: () => void }) {
     return (
         <div className="flex flex-col items-center justify-center gap-5 pt-16">
             <div className="relative">
@@ -613,18 +1008,25 @@ function ProcessingView({ fileName }: { fileName: string }) {
                 <FileText className="w-8 h-8 text-orange-400 absolute inset-0 m-auto" />
             </div>
             <div className="text-center space-y-1.5">
-                <h2 className="text-base font-bold">Analyzing your resume...</h2>
-                <p className="text-xs text-[var(--os-text)]">
+                <h2 className="text-lg font-bold">Analyzing your resume...</h2>
+                <p className="text-sm text-[var(--os-text)]">
                     Reading <span className="text-[var(--os-fg)] font-medium">{fileName}</span>
                 </p>
-                <p className="text-[10px] text-[var(--os-text)]">
+                <p className="text-[14px] text-[var(--os-text)]">
                     This usually takes 3–8 seconds
                 </p>
             </div>
 
-            {/* Animated steps */}
-            <div className="space-y-2 text-xs text-[var(--os-text)] mt-4">
-                {["Extracting document content", "Identifying structure & sections", "Parsing skills & experience", "Generating structured data"].map((step, i) => (
+            <button
+                onClick={onReupload}
+                className="flex min-h-10 items-center gap-2 rounded-lg border border-[var(--os-border)] px-4 py-2 text-sm transition-colors hover:bg-[var(--os-hover)] sm:text-base"
+            >
+                <RotateCcw className="w-3.5 h-3.5" />
+                Cancel and choose another file
+            </button>
+
+            <div className="space-y-2 text-sm text-[var(--os-text)] mt-1">
+                {["Extracting resume content . .", "Identifying structure & sections . .", "Organizing everything neatly . .", "Generating structured data . .", "Almost done . ."].map((step, i) => (
                     <motion.div key={i}
                         initial={{ opacity: 0, x: -10 }}
                         animate={{ opacity: 1, x: 0 }}
@@ -645,15 +1047,13 @@ function ProcessingView({ fileName }: { fileName: string }) {
 // ─── Provider Badge ─────────────────────────────────────────────────────────
 function ProviderBadge({ provider }: { provider: string }) {
     const config: Record<string, { icon: React.ReactNode; label: string; color: string }> = {
-        gemini: { icon: <Cpu className="w-3 h-3" />, label: "Gemini 2.0", color: "text-blue-400 bg-blue-500/10 border-blue-500/20" },
-        groq: { icon: <Zap className="w-3 h-3" />, label: "Groq", color: "text-green-400 bg-green-500/10 border-green-500/20" },
-        internal: { icon: <Database className="w-3 h-3" />, label: "Internal", color: "text-purple-400 bg-purple-500/10 border-purple-500/20" },
+        gemini: { icon: <Cpu className="w-4 h-4" />, label: "AI", color: "text-blue-400 bg-blue-500/10 border-blue-500/20" },
+        groq: { icon: <Zap className="w-4 h-4" />, label: "AI", color: "text-green-400 bg-green-500/10 border-green-500/20" },
+        internal: { icon: <Database className="w-4 h-4" />, label: "Internal Parser", color: "text-purple-400 bg-purple-500/10 border-purple-500/20" },
     };
-
     const p = config[provider] ?? config.internal;
-
     return (
-        <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-medium border ${p.color}`}>
+        <span className={`inline-flex items-center gap-1 px-1 lg:px-2 py-1 lg:py-2 rounded-lg text-[12px] lg:text-[13px] font-medium border ${p.color}`}>
             {p.icon} {p.label}
         </span>
     );
@@ -669,7 +1069,7 @@ function CollapsibleSection({
     return (
         <div className="rounded-2xl border border-[var(--os-border)] overflow-hidden">
             <button onClick={onToggle}
-                className="w-full flex items-center gap-2 px-5 py-3 bg-[var(--os-hover)]/20 hover:bg-[var(--os-hover)]/40 transition-colors text-left">
+                className="cursor-pointer w-full flex items-center gap-2 px-5 py-3 bg-[var(--os-hover)]/20 hover:bg-[var(--os-hover)]/40 transition-colors text-left">
                 <span className="text-orange-400">{icon}</span>
                 <span className="font-semibold text-sm flex-1">{title}</span>
                 {collapsed ? <ChevronDown className="w-4 h-4 text-[var(--os-text)]" /> : <ChevronUp className="w-4 h-4 text-[var(--os-text)]" />}
@@ -694,17 +1094,24 @@ function CollapsibleSection({
 
 // ─── Field ──────────────────────────────────────────────────────────────────
 function Field({
-    label, icon, children,
+    label, icon, error, "data-tooltip": dataTooltip, children,
 }: {
-    label: string; icon?: React.ReactNode; children: React.ReactNode;
+    label: string; icon?: React.ReactNode; error?: string; 
+    "data-tooltip"?: string; children: React.ReactNode;
 }) {
     return (
         <div className="space-y-1">
             <label className="flex items-center gap-1 text-xs font-medium text-[var(--os-text)]">
                 {icon}
                 {label}
+                {dataTooltip && (
+                    <span data-tooltip={dataTooltip} className="inline-flex cursor-help">
+                        <Info className="w-3.5 h-3.5 text-[var(--os-text)]/70" />
+                    </span>
+                )}
             </label>
             {children}
+            {error && <p className="text-[10px] text-red-400 mt-0.5">{error}</p>}
         </div>
     );
 }

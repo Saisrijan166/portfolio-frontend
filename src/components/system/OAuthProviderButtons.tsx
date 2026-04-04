@@ -16,8 +16,8 @@ const providers: Array<{
   icon: string;
   iconSize: number;
 }> = [
-  { key: "google", label: "Google", icon: resolveAssetUrl("/icons/icons8-google-100.png"), iconSize: 42 },
-  { key: "github", label: "GitHub", icon: resolveAssetUrl("/icons/icons8-github-64.png"), iconSize: 54 },
+  { key: "google", label: "Google", icon: resolveAssetUrl("/icons/google_icon.png"), iconSize: 42 },
+  { key: "github", label: "GitHub", icon: resolveAssetUrl("/icons/github_icon.png"), iconSize: 54 },
 ];
 
 export default function OAuthProviderButtons({ onSelect, disabled = false }: OAuthProviderButtonsProps) {

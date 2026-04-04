@@ -292,7 +292,6 @@ export const ADMIN_TOOLTIP = {
     ADMIN_RESUME_AI_NAME: "Your display name across the portfolio",
     ADMIN_RESUME_AI_HEADLINE: "A short role label shown in profile and about sections",
     ADMIN_RESUME_AI_EMAIL: "Primary email for contact and profile cards",
-    ADMIN_RESUME_AI_PHONE: "Optional phone number from the resume",
     ADMIN_RESUME_AI_LOCATION: "City or region displayed on your portfolio",
     ADMIN_RESUME_AI_EXP_YEARS: "Optional summary text like 2+ years or Fresher",
     ADMIN_RESUME_AI_BIO: "A concise intro used in your About section",

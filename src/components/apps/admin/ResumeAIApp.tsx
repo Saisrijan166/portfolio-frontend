@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
     Upload, FileText, CheckCircle, AlertCircle, X, RotateCcw,
-    User, Mail, Phone, MapPin, Briefcase, GraduationCap, Code,
+    User, Mail, MapPin, Briefcase, GraduationCap, Code,
     Award, Link, BookOpen, Save, Sparkles, Loader2, ChevronDown,
     ChevronUp, Cpu, Zap, Database, Plus, Trash2, Info
 } from "lucide-react";
@@ -17,7 +17,7 @@ import { notify } from "@/store/useGlobalNotifyStore";
 import type {
     ResumeParseResponse, ParsedExperience, ParsedEducation,
     ParsedProject, ParsedLink, ParsedPrinciple, ParsedCertificationAchievement,
-    ProfileDto, AboutDto, ExperienceDto, ProjectDto, SkillDto, PrincipleDto, CertificationAchievementDto
+    ProfileDto, AboutDto, ExperienceDto, ProjectDto, SkillDto, PrincipleDto, CertificationAchievementDto, ContactDto
 } from "@/lib/portfolio.types";
 
 // ─── Constants ──────────────────────────────────────────────────────────────
@@ -345,6 +345,14 @@ export default function ResumeAIApp() {
 
         try {
             const results: string[] = [];
+            const professionalLinks = [
+                ...(data.linkedinUrl ? [{ label: "LinkedIn", url: data.linkedinUrl }] : []),
+                ...(data.githubUrl ? [{ label: "GitHub", url: data.githubUrl }] : []),
+                ...(data.websiteUrl ? [{ label: "Website", url: data.websiteUrl }] : []),
+            ];
+            const socialLinks = (data.otherLinks ?? []).filter((link) => link.label?.trim() || link.url?.trim())
+                .map((link) => ({ label: link.label, url: link.url }));
+            const profileLinks = [...professionalLinks, ...socialLinks];
 
             // 1. Update Profile
             try {
@@ -354,12 +362,8 @@ export default function ResumeAIApp() {
                     location: data.location,
                     availability: data.availability,
                     primaryEmail: data.email,
-                    professionalLinks: [
-                        ...(data.linkedinUrl ? [{ label: "LinkedIn", url: data.linkedinUrl }] : []),
-                        ...(data.githubUrl ? [{ label: "GitHub", url: data.githubUrl }] : []),
-                        ...(data.websiteUrl ? [{ label: "Website", url: data.websiteUrl }] : []),
-                    ],
-                    socialLinks: (data.otherLinks ?? []).map(l => ({ label: l.label, url: l.url })),
+                    professionalLinks: profileLinks,
+                    socialLinks: [],
                 };
                 await adminProfileApi.updateProfile(profilePayload);
                 results.push("Profile");
@@ -367,7 +371,22 @@ export default function ResumeAIApp() {
                 console.warn("Profile save failed:", e);
             }
 
-            // 2. Update About
+            // 2. Update Contact
+            try {
+                if (data.email?.trim() || professionalLinks.length > 0 || socialLinks.length > 0) {
+                    const contactPayload: ContactDto = {
+                        primaryEmail: data.email?.trim() ?? "",
+                        professionalLinks,
+                        socialLinks,
+                    };
+                    await adminPortfolioApi.updateContact(contactPayload);
+                    results.push("Contact");
+                }
+            } catch (e) {
+                console.warn("Contact save failed:", e);
+            }
+
+            // 3. Update About
             try {
                 const aboutPayload: AboutDto = {
                     name: data.name,
@@ -388,7 +407,7 @@ export default function ResumeAIApp() {
                 console.warn("About save failed:", e);
             }
 
-            // 3. Create Experience entries
+            // 4. Create Experience entries
             for (const exp of (data.experience ?? [])) {
                 if (!exp.company?.trim() && !exp.roleTitle?.trim()) continue;
                 try {
@@ -419,7 +438,7 @@ export default function ResumeAIApp() {
             }
             if ((data.experience?.length ?? 0) > 0) results.push("Experience");
 
-            // 4. Create Education entries (as academic experience)
+            // 5. Create Education entries (as academic experience)
             for (const edu of (data.education ?? [])) {
                 if (!edu.degree?.trim() && !edu.institute?.trim()) continue;
                 try {
@@ -450,7 +469,7 @@ export default function ResumeAIApp() {
             }
             if ((data.education?.length ?? 0) > 0) results.push("Education");
 
-            // 5. Create Project entries
+            // 6. Create Project entries
             for (const proj of (data.projects ?? [])) {
                 if (!proj.name?.trim()) continue;
                 try {
@@ -472,7 +491,7 @@ export default function ResumeAIApp() {
             }
             if ((data.projects?.length ?? 0) > 0) results.push("Projects");
 
-            // 6. Create Certifications & Achievements
+            // 7. Create Certifications & Achievements
             for (const entry of (data.certificationAchievements ?? [])) {
                 if (!entry.title?.trim()) continue;
                 try {
@@ -492,7 +511,7 @@ export default function ResumeAIApp() {
             }
             if ((data.certificationAchievements?.length ?? 0) > 0) results.push("Certifications & Achievements");
 
-            // 7. Create Skill entries
+            // 8. Create Skill entries
             const uniqueSkills = [...new Set((data.skills ?? []).filter(s => s.trim()))];
             for (const skill of uniqueSkills) {
                 try {
@@ -643,7 +662,7 @@ export default function ResumeAIApp() {
                                 collapsed={collapsed["identity"]} onToggle={() => toggle("identity")}>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     <Field label="Full Name *" icon={<User className="w-3.5 h-3.5" />} error={validationErrors.name} data-tooltip="ADMIN_RESUME_AI_NAME">
-                                        <input className={fieldCls("name")} placeholder="e.g. Srijan Kumar" value={data.name ?? ""} onChange={(e) => updateField("name", e.target.value)} />
+                                        <input className={fieldCls("name")} placeholder="Name" value={data.name ?? ""} onChange={(e) => updateField("name", e.target.value)} />
                                     </Field>
                                     <Field label="Headline / Role *" icon={<Briefcase className="w-3.5 h-3.5" />} error={validationErrors.headline} data-tooltip="ADMIN_RESUME_AI_HEADLINE">
                                         <input className={fieldCls("headline")} placeholder="e.g. Full Stack Developer" value={data.headline ?? ""} onChange={(e) => updateField("headline", e.target.value)} />
@@ -651,11 +670,8 @@ export default function ResumeAIApp() {
                                     <Field label="Email" icon={<Mail className="w-3.5 h-3.5" />} data-tooltip="ADMIN_RESUME_AI_EMAIL">
                                         <input className={inputCls} type="email" placeholder="e.g. hello@example.com" value={data.email ?? ""} onChange={(e) => updateField("email", e.target.value)} />
                                     </Field>
-                                    <Field label="Phone" icon={<Phone className="w-3.5 h-3.5" />} data-tooltip="ADMIN_RESUME_AI_PHONE">
-                                        <input className={inputCls} placeholder="e.g. +91 98765 43210" value={data.phone ?? ""} onChange={(e) => updateField("phone", e.target.value)} />
-                                    </Field>
                                     <Field label="Location" icon={<MapPin className="w-3.5 h-3.5" />} data-tooltip="ADMIN_RESUME_AI_LOCATION">
-                                        <input className={inputCls} placeholder="e.g. Bengaluru, India" value={data.location ?? ""} onChange={(e) => updateField("location", e.target.value)} />
+                                        <input className={inputCls} placeholder="e.g. Hyderabad, India" value={data.location ?? ""} onChange={(e) => updateField("location", e.target.value)} />
                                     </Field>
                                     <Field label="Experience Years" data-tooltip="ADMIN_RESUME_AI_EXP_YEARS">
                                         <input className={inputCls} placeholder="e.g. 3+ years" value={data.experienceYears ?? ""} onChange={(e) => updateField("experienceYears", e.target.value)} />

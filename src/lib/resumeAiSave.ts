@@ -120,7 +120,7 @@ function buildMergedProfilePayload(
 ): ProfileDto {
   return {
     name: mergeText(data.name, existing?.name),
-    roleTitle: mergeText(data.headline, existing?.roleTitle),
+    roleTitle: existing?.roleTitle ?? null,
     location: mergeText(data.location, existing?.location),
     availability: mergeText(data.availability, existing?.availability),
     primaryEmail: existing?.primaryEmail ?? null,
@@ -135,25 +135,32 @@ function buildMergedProfilePayload(
 
 function buildMergedAboutPayload(
   existing: AboutDto | null,
-  data: ResumeParseResponse
+  data: ResumeParseResponse,
+  options?: {
+    identityOnly?: boolean;
+  }
 ): AboutDto {
+  const identityOnly = options?.identityOnly ?? false;
+
   return {
     name: mergeText(data.name, existing?.name),
     roleTitle: mergeText(data.headline, existing?.roleTitle),
-    bio: mergeText(data.summary, existing?.bio),
+    bio: identityOnly ? existing?.bio ?? null : mergeText(data.summary, existing?.bio),
     image: existing?.image ?? null,
-    location: mergeText(data.location, existing?.location),
-    availability: mergeText(data.availability, existing?.availability),
-    experienceYears: mergeText(data.experienceYears, existing?.experienceYears),
-    about: mergeList(data.about, existing?.about, hasText),
-    principles: mergeList(
-      data.principles?.map((item) => ({
-        title: item.title?.trim() ?? "",
-        description: item.description?.trim() ?? "",
-      })),
-      existing?.principles,
-      (item) => hasText(item.title) && hasText(item.description)
-    ),
+    location: identityOnly ? existing?.location ?? null : mergeText(data.location, existing?.location),
+    availability: identityOnly ? existing?.availability ?? null : mergeText(data.availability, existing?.availability),
+    experienceYears: identityOnly ? existing?.experienceYears ?? null : mergeText(data.experienceYears, existing?.experienceYears),
+    about: identityOnly ? existing?.about ?? null : mergeList(data.about, existing?.about, hasText),
+    principles: identityOnly
+      ? existing?.principles ?? null
+      : mergeList(
+          data.principles?.map((item) => ({
+            title: item.title?.trim() ?? "",
+            description: item.description?.trim() ?? "",
+          })),
+          existing?.principles,
+          (item) => hasText(item.title) && hasText(item.description)
+        ),
   };
 }
 
@@ -313,6 +320,13 @@ export async function saveResumeAiSections(
         result.savedProfile = await adminProfileApi.updateProfile(
           buildMergedProfilePayload(existing, data)
         );
+
+        if (!selected.has("about") && (hasText(data.name) || hasText(data.headline))) {
+          const existingAbout = await adminAboutApi.getAbout();
+          result.savedAbout = await adminAboutApi.updateAbout(
+            buildMergedAboutPayload(existingAbout, data, { identityOnly: true })
+          );
+        }
       },
       result
     );

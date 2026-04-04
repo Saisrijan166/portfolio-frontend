@@ -70,7 +70,7 @@ const resumeAiSectionRegistry: ResumeAiSectionDefinition[] = [
     mode: "merge",
     summary: "Only extracted fields will be updated.",
     isExtracted: (data) =>
-      [data.summary, data.experienceYears].some(hasText) ||
+      [data.name, data.headline, data.summary, data.experienceYears].some(hasText) ||
       hasArrayItems(data.about, hasText) ||
       hasArrayItems(
         data.principles,

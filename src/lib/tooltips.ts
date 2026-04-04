@@ -328,7 +328,7 @@ export const ADMIN_TOOLTIP = {
     ADMIN_RESUME_AI_PREVIEW: "Preview extracted data (edit before saving)",
 
     // Desktop Apps
-    DESKTOP_APP_ABOUT: "Learn more about this portfolio and its usage",
+    DESKTOP_APP_ABOUT: "Learn more about this portfolio and its use",
     DESKTOP_APP_RESUME_AI: "Build your portfolio instantly using AI",
 
     // Modal CTAs

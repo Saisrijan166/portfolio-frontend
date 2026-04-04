@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
     Upload, FileText, CheckCircle, AlertCircle, X, RotateCcw,
@@ -10,14 +10,19 @@ import {
 } from "lucide-react";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import {
-    adminResumeAiApi, adminProfileApi, adminAboutApi, adminPortfolioApi,
+    adminResumeAiApi,
     getApiErrorMessage
 } from "@/lib/api";
 import { notify } from "@/store/useGlobalNotifyStore";
+import { useConfirmationDialogStore } from "@/store/useConfirmationDialogStore";
+import ModalRoot from "@/components/system/modal/ModalRoot";
+import { useBodyScrollLock } from "@/components/system/modal/useBodyScrollLock";
+import { usePortfolio } from "@/context/PortfolioContext";
+import { getExtractedResumeAiSections, getResumeAiSectionDefinition, type ResumeAiSectionDefinition, type ResumeAiSectionId } from "@/lib/resumeAiSections";
+import { saveResumeAiSections } from "@/lib/resumeAiSave";
 import type {
     ResumeParseResponse, ParsedExperience, ParsedEducation,
     ParsedProject, ParsedLink, ParsedPrinciple, ParsedCertificationAchievement,
-    ProfileDto, AboutDto, ExperienceDto, ProjectDto, SkillDto, PrincipleDto, CertificationAchievementDto, ContactDto
 } from "@/lib/portfolio.types";
 
 // ─── Constants ──────────────────────────────────────────────────────────────
@@ -39,24 +44,32 @@ const addBtnCls =
 const delBtnCls =
     "p-1 rounded-lg hover:bg-red-500/10 hover:text-red-400 text-[var(--os-text)] transition-colors";
 
-type AppState = "upload" | "processing" | "preview";
+type AppState = "upload" | "processing" | "preview" | "success";
 
 // ─── Main ───────────────────────────────────────────────────────────────────
 export default function ResumeAIApp() {
     const { title, subtitle } = ADMIN_HEADERS.RESUME_AI;
+    const { patchProfile, patchAbout, refresh } = usePortfolio();
 
     const [state, setState] = useState<AppState>("upload");
     const [error, setError] = useState<string | null>(null);
     const [file, setFile] = useState<File | null>(null);
     const [data, setData] = useState<ResumeParseResponse | null>(null);
     const [saving, setSaving] = useState(false);
-    const [saveResult, setSaveResult] = useState<{ ok: boolean; msg: string } | null>(null);
+    const [saveResult, setSaveResult] = useState<{
+        ok: boolean;
+        msg: string;
+        details?: Array<{ label: string; message: string; ok: boolean }>;
+    } | null>(null);
     const [dragActive, setDragActive] = useState(false);
     const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
     const [reopenFilePicker, setReopenFilePicker] = useState(false);
+    const [selectionModalOpen, setSelectionModalOpen] = useState(false);
+    const [selectedSectionIds, setSelectedSectionIds] = useState<ResumeAiSectionId[]>([]);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const parseAbortRef = useRef<AbortController | null>(null);
     const activeRequestIdRef = useRef(0);
+    const confirm = useConfirmationDialogStore((state) => state.confirm);
 
     const cancelActiveParse = useCallback(() => {
         activeRequestIdRef.current += 1;
@@ -72,8 +85,12 @@ export default function ResumeAIApp() {
         setError(null);
         setSaveResult(null);
         setValidationErrors({});
+        setSelectionModalOpen(false);
+        setSelectedSectionIds([]);
         if (fileInputRef.current) fileInputRef.current.value = "";
     }, [cancelActiveParse]);
+
+    useBodyScrollLock(selectionModalOpen);
 
     useEffect(() => {
         if (state !== "upload" || !reopenFilePicker) return;
@@ -335,212 +352,129 @@ export default function ResumeAIApp() {
         return Object.keys(errors).length === 0;
     };
 
+    const extractedSections = useMemo(
+        () => (data ? getExtractedResumeAiSections(data) : []),
+        [data]
+    );
+
+    useEffect(() => {
+        if (!selectionModalOpen) {
+            return;
+        }
+
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                setSelectionModalOpen(false);
+            }
+        };
+
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, [selectionModalOpen]);
+
     // ─── Save ───────────────────────────────────────────────────────────
     const handleSave = async () => {
-        if (!data) return;
-        if (!validateBeforeSave()) return;
+        if (!data || !validateBeforeSave()) return;
+
+        if (extractedSections.length === 0) {
+            notify.warning("No extracted sections are available to save.");
+            return;
+        }
+
+        setSelectedSectionIds(extractedSections.map((section) => section.id));
+        setSelectionModalOpen(true);
+    };
+
+    const handleConfirmSectionSelection = async () => {
+        if (!data || selectedSectionIds.length === 0) {
+            notify.warning("Select at least one section to continue.");
+            return;
+        }
+
+        const selectedDefinitions = selectedSectionIds.map((id) => getResumeAiSectionDefinition(id));
+        const selectedLabels = selectedDefinitions.map((section) => section.label).join(", ");
+        const replaceLabels = selectedDefinitions
+            .filter((section) => section.mode === "replace")
+            .map((section) => section.label)
+            .join(", ");
+        const mergeLabels = selectedDefinitions
+            .filter((section) => section.mode === "merge")
+            .map((section) => section.label)
+            .join(", ");
+
+        setSelectionModalOpen(false);
+        await new Promise((resolve) => window.setTimeout(resolve, 0));
+
+        const confirmed = await confirm({
+            title: "Confirm Resume Update",
+            message: [
+                "You're about to update your Portfolio with your resume. This action may overwrite existing information.",
+            ].filter(Boolean).join(" "),
+            confirmText: "Update Sections",
+            cancelText: "Cancel",
+            variant: "danger",
+        });
+
+        if (!confirmed) {
+            return;
+        }
 
         setSaving(true);
         setSaveResult(null);
 
         try {
-            const results: string[] = [];
-            const professionalLinks = [
-                ...(data.linkedinUrl ? [{ label: "LinkedIn", url: data.linkedinUrl }] : []),
-                ...(data.githubUrl ? [{ label: "GitHub", url: data.githubUrl }] : []),
-                ...(data.websiteUrl ? [{ label: "Website", url: data.websiteUrl }] : []),
-            ];
-            const socialLinks = (data.otherLinks ?? []).filter((link) => link.label?.trim() || link.url?.trim())
-                .map((link) => ({ label: link.label, url: link.url }));
-            const profileLinks = [...professionalLinks, ...socialLinks];
-
-            // 1. Update Profile
-            try {
-                const profilePayload: ProfileDto = {
-                    name: data.name,
-                    roleTitle: data.headline,
-                    location: data.location,
-                    availability: data.availability,
-                    primaryEmail: data.email,
-                    professionalLinks: profileLinks,
-                    socialLinks: [],
-                };
-                await adminProfileApi.updateProfile(profilePayload);
-                results.push("Profile");
-            } catch (e) {
-                console.warn("Profile save failed:", e);
-            }
-
-            // 2. Update Contact
-            try {
-                if (data.email?.trim() || professionalLinks.length > 0 || socialLinks.length > 0) {
-                    const contactPayload: ContactDto = {
-                        primaryEmail: data.email?.trim() ?? "",
-                        professionalLinks,
-                        socialLinks,
-                    };
-                    await adminPortfolioApi.updateContact(contactPayload);
-                    results.push("Contact");
-                }
-            } catch (e) {
-                console.warn("Contact save failed:", e);
-            }
-
-            // 3. Update About
-            try {
-                const aboutPayload: AboutDto = {
-                    name: data.name,
-                    roleTitle: data.headline,
-                    bio: data.summary,
-                    image: null,
-                    location: data.location,
-                    availability: data.availability,
-                    experienceYears: data.experienceYears,
-                    about: data.about ?? [],
-                    principles: (data.principles ?? []).map(p => ({
-                        title: p.title, description: p.description
-                    } as PrincipleDto)),
-                };
-                await adminAboutApi.updateAbout(aboutPayload);
-                results.push("About");
-            } catch (e) {
-                console.warn("About save failed:", e);
-            }
-
-            // 4. Create Experience entries
-            for (const exp of (data.experience ?? [])) {
-                if (!exp.company?.trim() && !exp.roleTitle?.trim()) continue;
-                try {
-                    const payload: ExperienceDto = {
-                        company: exp.company ?? "",
-                        roleTitle: exp.roleTitle ?? "",
-                        duration: exp.duration ?? "",
-                        startMonth: exp.startMonth,
-                        startYear: exp.startYear,
-                        endMonth: exp.endMonth,
-                        endYear: exp.endYear,
-                        current: exp.current ?? false,
-                        responsibilities: exp.responsibilities ?? [],
-                        achievements: exp.achievements ?? [],
-                        skills: exp.skills ?? [],
-                        academic: false,
-                        level: null,
-                        institute: null,
-                        location: exp.location,
-                        degree: null,
-                        scoreLabel: null,
-                        scoreValue: null,
-                    };
-                    await adminPortfolioApi.createExperience(payload);
-                } catch (e) {
-                    console.warn("Experience save failed:", e);
-                }
-            }
-            if ((data.experience?.length ?? 0) > 0) results.push("Experience");
-
-            // 5. Create Education entries (as academic experience)
-            for (const edu of (data.education ?? [])) {
-                if (!edu.degree?.trim() && !edu.institute?.trim()) continue;
-                try {
-                    const payload: ExperienceDto = {
-                        company: edu.institute ?? "",
-                        roleTitle: edu.degree ?? "",
-                        duration: edu.duration ?? "",
-                        startMonth: null,
-                        startYear: edu.startYear,
-                        endMonth: null,
-                        endYear: edu.endYear,
-                        current: false,
-                        responsibilities: [],
-                        achievements: [],
-                        skills: [],
-                        academic: true,
-                        level: edu.level ?? null,
-                        institute: edu.institute ?? null,
-                        location: edu.location ?? null,
-                        degree: edu.degree ?? null,
-                        scoreLabel: edu.scoreLabel ?? null,
-                        scoreValue: edu.scoreValue ?? null,
-                    };
-                    await adminPortfolioApi.createExperience(payload);
-                } catch (e) {
-                    console.warn("Education save failed:", e);
-                }
-            }
-            if ((data.education?.length ?? 0) > 0) results.push("Education");
-
-            // 6. Create Project entries
-            for (const proj of (data.projects ?? [])) {
-                if (!proj.name?.trim()) continue;
-                try {
-                    const payload: ProjectDto = {
-                        name: proj.name ?? "",
-                        type: proj.type ?? "Personal",
-                        status: proj.status ?? "Completed",
-                        year: proj.year ?? "",
-                        overview: proj.overview ?? "",
-                        techStack: proj.techStack ?? [],
-                        liveLink: proj.liveLink ?? undefined,
-                        sourceLink: proj.sourceLink ?? undefined,
-                        research: false,
-                    };
-                    await adminPortfolioApi.createProject(payload);
-                } catch (e) {
-                    console.warn("Project save failed:", e);
-                }
-            }
-            if ((data.projects?.length ?? 0) > 0) results.push("Projects");
-
-            // 7. Create Certifications & Achievements
-            for (const entry of (data.certificationAchievements ?? [])) {
-                if (!entry.title?.trim()) continue;
-                try {
-                    const payload: CertificationAchievementDto = {
-                        type: entry.type === "achievement" ? "achievement" : "certification",
-                        title: entry.title ?? "",
-                        issuer: entry.issuer,
-                        issuedOn: entry.issuedOn,
-                        description: entry.description,
-                        referenceUrl: entry.referenceUrl,
-                        imageUrl: entry.imageUrl,
-                    };
-                    await adminPortfolioApi.createCertificationAchievement(payload);
-                } catch (e) {
-                    console.warn("Certification/Achievement save failed:", e);
-                }
-            }
-            if ((data.certificationAchievements?.length ?? 0) > 0) results.push("Certifications & Achievements");
-
-            // 8. Create Skill entries
-            const uniqueSkills = [...new Set((data.skills ?? []).filter(s => s.trim()))];
-            for (const skill of uniqueSkills) {
-                try {
-                    const payload: SkillDto = {
-                        domain: "General",
-                        name: skill,
-                        level: 3,
-                        isMetaSkill: false,
-                    };
-                    await adminPortfolioApi.createSkill(payload);
-                } catch (e) {
-                    console.warn("Skill save failed:", e);
-                }
-            }
-            if (uniqueSkills.length > 0) results.push("Skills");
-
-            if (results.length > 0) {
-                setSaveResult({
+            const result = await saveResumeAiSections(data, selectedSectionIds);
+            const savedLabels = result.savedSectionIds.map((id) => getResumeAiSectionDefinition(id).label);
+            const details = [
+                ...result.savedSectionIds.map((id) => ({
+                    label: getResumeAiSectionDefinition(id).label,
+                    message: "Saved successfully.",
                     ok: true,
-                    msg: `Saved successfully: ${results.join(", ")}. Open individual admin apps to review.`
-                });
-                notify.success(`Saved successfully: ${results.join(", ")}. Open individual admin apps to review.`);
-            } else {
-                setSaveResult({ ok: false, msg: "No data was saved. Please check your entries." });
-                notify.warning("No data was saved. Please check your entries.");
+                })),
+                ...result.failedSections.map((section) => ({
+                    label: section.label,
+                    message: section.message,
+                    ok: false,
+                })),
+            ];
+
+            if (result.savedProfile) {
+                patchProfile(result.savedProfile);
             }
+            if (result.savedAbout) {
+                patchAbout(result.savedAbout);
+            }
+            if (result.savedSectionIds.length > 0) {
+                void refresh();
+            }
+
+            if (savedLabels.length > 0 && result.failedSections.length === 0) {
+                const successMessage = `Saved successfully: ${savedLabels.join(", ")}.`;
+                setSaveResult({ ok: true, msg: successMessage, details });
+                notify.success(successMessage);
+                return;
+            }
+
+            if (savedLabels.length > 0) {
+                const warningMessage = `Updated ${savedLabels.join(", ")}. Failed: ${result.failedSections.map((section) => section.label).join(", ")}.`;
+                setSaveResult({ ok: false, msg: warningMessage, details });
+                notify.warning(warningMessage);
+                return;
+            }
+
+            const failureMessage = result.failedSections.length > 0
+                ? `No sections were saved. Failed: ${result.failedSections.map((section) => section.label).join(", ")}.`
+                : "No data was saved. Please check your entries.";
+            setSaveResult({ ok: false, msg: failureMessage, details });
+            notify.error(failureMessage);
         } catch (e) {
-            setSaveResult({ ok: false, msg: getApiErrorMessage(e, "Save failed. Please try again.") });
-            notify.error(getApiErrorMessage(e, "Save failed. Please try again."));
+            const message = getApiErrorMessage(e, "Save failed. Please try again.");
+            setSaveResult({
+                ok: false,
+                msg: message,
+                details: [{ label: "Save process", message, ok: false }],
+            });
+            notify.error(message);
         } finally {
             setSaving(false);
         }
@@ -590,14 +524,14 @@ export default function ResumeAIApp() {
                         </h1>
                         <p className="mt-1 text-[12px] text-[var(--os-text)] sm:text-[13px] lg:text-[13.5px]">{subtitle}</p>
                     </div>
-                    {(state === "preview" || state === "processing") && (
+                    {(state === "preview" || state === "processing" || state === "success") && (
                         <div className="flex flex-wrap items-center gap-2 sm:justify-end -mt-2 mb-1 lg:mt-0 lg:pt-1">
                             {state === "preview" && data && <ProviderBadge provider={data.provider} />}
                             <button onClick={handleReupload}
                                 data-tooltip="ADMIN_RESUME_AI_REUPLOAD"
                                 className="cursor-pointer flex min-h-10 items-center gap-1.5 rounded-lg border border-[var(--os-border)] px-1 lg:px-3 py-1 lg:py-2 text-xs transition-colors hover:bg-[var(--os-hover)] sm:text-sm">
                                 <RotateCcw className="lg:w-4 lg:h-4 w-3 h-3" />
-                                {state === "processing" ? "Cancel & Re-upload" : "Re-upload"}
+                                {state === "processing" ? "Cancel & Re-upload" : state === "success" ? "Upload Another Resume" : "Re-upload"}
                             </button>
                         </div>
                     )}
@@ -636,7 +570,7 @@ export default function ResumeAIApp() {
                                 <div>
                                     <p className="text-blue-400 font-semibold">Review your extracted data</p>
                                     <p className="text-[var(--os-text)] mt-0.5">
-                                        Edit the fields below, edit /  remove anything incorrect, then click &quot;Confirm &amp; Save All&quot; to save directly to your portfolio.
+                                        Edit the fields below, remove anything incorrect, then click &quot;Save Resume Data&quot; to choose exactly which sections should be updated.
                                     </p>
                                 </div>
                             </div>
@@ -1008,6 +942,54 @@ export default function ResumeAIApp() {
                                 </CollapsibleSection>
                             )}
 
+                            {saveResult && (
+                                <div className={`rounded-2xl border px-4 py-4 text-sm ${
+                                    saveResult.ok
+                                        ? "border-emerald-500/25 bg-emerald-500/10"
+                                        : "border-amber-500/25 bg-amber-500/10"
+                                }`}>
+                                    <p className={`font-semibold ${
+                                        saveResult.ok ? "text-emerald-300" : "text-amber-300"
+                                    }`}>
+                                        {saveResult.msg}
+                                    </p>
+                                    {saveResult.details && saveResult.details.length > 0 && (
+                                        <div className="mt-3 space-y-2">
+                                            {saveResult.details.map((detail, index) => (
+                                                <div
+                                                    key={`${detail.label}-${index}`}
+                                                    className="flex items-start gap-2 rounded-xl bg-black/10 px-3 py-2"
+                                                >
+                                                    {detail.ok ? (
+                                                        <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
+                                                    ) : (
+                                                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+                                                    )}
+                                                    <div>
+                                                        <p className="font-medium text-[var(--os-text)]">{detail.label}</p>
+                                                        <p className="text-xs text-[var(--os-text)]/75">{detail.message}</p>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+
+                        </motion.div>
+                    )}
+
+                    {state === "success" && (
+                        <motion.div
+                            key="success"
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -10 }}
+                        >
+                            <SaveSuccessView
+                                message={saveResult?.msg ?? "Everything was saved successfully."}
+                                onUploadAnother={handleReupload}
+                            />
                         </motion.div>
                     )}
                 </AnimatePresence>
@@ -1016,7 +998,7 @@ export default function ResumeAIApp() {
             {/* Bottom bar (preview mode) */}
             {state === "preview" && data && (
                 <div className="sticky bottom-0 px-3 py-3 sm:px-4 lg:px-10.5 lg:py-4 border-t border-[var(--os-border)] bg-[var(--os-bg)]/90 backdrop-blur-xl">
-                    <button onClick={handleSave} data-tooltip="ADMIN_RESUME_AI_SAVE_ALL" disabled={saving}
+                    <button onClick={handleSave} data-tooltip="ADMIN_RESUME_AI_SAVE_ALL" disabled={saving || selectionModalOpen}
                         className="cursor-pointer w-full flex items-center justify-center gap-2 px-6 py-3 rounded-xl
                                    bg-gradient-to-r from-orange-500 to-amber-500 text-white font-semibold text-base sm:text-lg
                                    hover:from-orange-600 hover:to-amber-600 disabled:opacity-50 
@@ -1029,13 +1011,188 @@ export default function ResumeAIApp() {
                         ) : (
                             <>
                                 <Save className="w-4 h-4" />
-                                Confirm & Save All
+                                Save Resume Data
                             </>
                         )}
                     </button>
                 </div>
             )}
+
+            {state === "preview" && data && (
+                <ResumeSectionSelectionModal
+                    open={selectionModalOpen}
+                    sections={extractedSections}
+                    selectedSectionIds={selectedSectionIds}
+                    onClose={() => setSelectionModalOpen(false)}
+                    onToggleSection={(id) =>
+                        setSelectedSectionIds((prev) =>
+                            prev.includes(id)
+                                ? prev.filter((item) => item !== id)
+                                : [...prev, id]
+                        )
+                    }
+                    onToggleAll={(checked) =>
+                        setSelectedSectionIds(
+                            checked ? extractedSections.map((section) => section.id) : []
+                        )
+                    }
+                    onConfirm={() => {
+                        void handleConfirmSectionSelection();
+                    }}
+                />
+            )}
         </div>
+    );
+}
+
+function ResumeSectionSelectionModal({
+    open,
+    sections,
+    selectedSectionIds,
+    onClose,
+    onToggleSection,
+    onToggleAll,
+    onConfirm,
+}: {
+    open: boolean;
+    sections: ResumeAiSectionDefinition[];
+    selectedSectionIds: ResumeAiSectionId[];
+    onClose: () => void;
+    onToggleSection: (id: ResumeAiSectionId) => void;
+    onToggleAll: (checked: boolean) => void;
+    onConfirm: () => void;
+}) {
+    const allSelected = sections.length > 0 && selectedSectionIds.length === sections.length;
+
+    return (
+        <ModalRoot>
+            <AnimatePresence>
+                {open && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="fixed inset-0 z-[280] flex items-end justify-center bg-black/60 px-2 pb-2 pt-6 backdrop-blur-sm sm:z-[280] sm:items-center sm:px-4 sm:pb-4"
+                        onClick={onClose}
+                    >
+                        <motion.div
+                            initial={{ opacity: 0, y: 20, scale: 0.96 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: 12, scale: 0.98 }}
+                            transition={{ duration: 0.18 }}
+                            onClick={(event) => event.stopPropagation()}
+                            className="flex  w-full max-w-xl flex-col overflow-hidden rounded-[1.35rem] border border-[var(--os-border)] bg-[var(--os-bg)]/96 text-[var(--os-text)] shadow-[0_24px_80px_rgba(0,0,0,0.45)] sm:rounded-[1.5rem]"
+                            role="dialog"
+                            aria-modal="true"
+                            aria-labelledby="resume-section-selection-title"
+                        >
+                            <div className="border-b border-[var(--os-border)] bg-[var(--os-hover)]/25 px-4 py-3 sm:px-5 sm:py-4">
+                                <div className="flex items-start justify-between gap-4">
+                                    <div className="min-w-0">
+                                        <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-orange-400">
+                                            Resume Update
+                                        </p>
+                                        <h2 id="resume-section-selection-title" className="mt-1 text-lg font-semibold">
+                                            Select Sections To Update
+                                        </h2>
+                                        <p className="mt-1 text-sm text-[var(--os-text)]/75">
+                                            Only sections extracted from the AI response are shown here.
+                                        </p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={onClose}
+                                        className="cursor-pointer rounded-full border border-[var(--os-border)] p-2 text-[var(--os-text)]/70 transition hover:bg-[var(--os-hover)]/45 hover:text-[var(--os-text)]"
+                                        aria-label="Close section selection"
+                                    >
+                                        <X className="h-4 w-4" />
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="space-y-3 px-4 py-4 sm:space-y-4 sm:px-5 sm:py-5">
+                                <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-[var(--os-border)] bg-[var(--os-hover)]/18 px-4 py-3">
+                                    <div className="flex items-center gap-3">
+                                        <input
+                                            type="checkbox"
+                                            checked={allSelected}
+                                            onChange={(event) => onToggleAll(event.target.checked)}
+                                            className="h-4 w-4 rounded border-[var(--os-border)] text-orange-500"
+                                        />
+                                        <div>
+                                            <p className="text-sm font-semibold">Select All</p>
+                                            <p className="text-xs text-[var(--os-text)]/65">
+                                                Apply the extracted resume data to every available section.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <span className="rounded-full border border-orange-500/25 bg-orange-500/10 px-2.5 py-1 text-[11px] font-semibold text-orange-400">
+                                        {selectedSectionIds.length}/{sections.length}
+                                    </span>
+                                </label>
+
+                                <div className="max-h-[34dvh] space-y-2 overflow-y-auto no-scrollbar pr-1 sm:max-h-[36dvh] sm:space-y-3">
+                                    {sections.map((section) => {
+                                        const checked = selectedSectionIds.includes(section.id);
+
+                                        return (
+                                            <label
+                                                key={section.id}
+                                                className={`flex cursor-pointer items-start gap-3 rounded-2xl border px-4 py-3 transition ${
+                                                    checked
+                                                        ? "border-orange-500/40 bg-orange-500/10"
+                                                        : "border-[var(--os-border)] bg-[var(--os-hover)]/12 hover:bg-[var(--os-hover)]/24"
+                                                }`}
+                                            >
+                                                <input
+                                                    type="checkbox"
+                                                    checked={checked}
+                                                    onChange={() => onToggleSection(section.id)}
+                                                    className="mt-1 h-4 w-4 rounded border-[var(--os-border)] text-orange-500"
+                                                />
+                                                <div className="min-w-0 flex-1">
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <p className="text-sm font-semibold">{section.label}</p>
+                                                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] ${
+                                                            section.mode === "replace"
+                                                                ? "bg-red-500/12 text-red-300"
+                                                                : "bg-emerald-500/12 text-emerald-300"
+                                                        }`}>
+                                                            {section.mode === "replace" ? "Replace" : "Merge"}
+                                                        </span>
+                                                    </div>
+                                                    <p className="mt-1 text-xs leading-5 text-[var(--os-text)]/68">
+                                                        {section.summary}
+                                                    </p>
+                                                </div>
+                                            </label>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+
+                            <div className="flex items-center justify-end gap-3 border-t border-[var(--os-border)] bg-[var(--os-hover)]/18 px-4 py-3 sm:px-5 sm:py-4">
+                                <button
+                                    type="button"
+                                    onClick={onClose}
+                                    className="cursor-pointer rounded-full border border-[var(--os-border)] px-4 py-2 text-sm font-medium transition hover:bg-[var(--os-hover)]/55"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={onConfirm}
+                                    disabled={selectedSectionIds.length === 0}
+                                    className="cursor-pointer rounded-full bg-orange-500 px-4 py-2 text-sm font-semibold text-black transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                    Confirm
+                                </button>
+                            </div>
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </ModalRoot>
     );
 }
 
@@ -1146,6 +1303,41 @@ function ProcessingView({ fileName, onReupload }: { fileName: string; onReupload
                     </motion.div>
                 ))}
             </div>
+        </div>
+    );
+}
+
+function SaveSuccessView({
+    message,
+    onUploadAnother,
+}: {
+    message: string;
+    onUploadAnother: () => void;
+}) {
+    return (
+        <div className="flex flex-col items-center justify-center gap-5 pt-10 text-center">
+            <div className="inline-flex p-4 rounded-2xl bg-emerald-500/12 border border-emerald-500/20">
+                <CheckCircle className="w-10 h-10 text-emerald-400" />
+            </div>
+
+            <div className="space-y-2 max-w-xl">
+                <h2 className="text-[20px] font-bold">Resume data saved successfully</h2>
+                <p className="text-[14px] text-[var(--os-text)] leading-relaxed">
+                    {message}
+                </p>
+                <p className="text-[13px] text-[var(--os-text)]/75">
+                    You can now review the imported content in the individual admin apps anytime.
+                </p>
+            </div>
+
+            <button
+                onClick={onUploadAnother}
+                data-tooltip="ADMIN_RESUME_AI_REUPLOAD"
+                className="cursor-pointer inline-flex items-center gap-2 rounded-xl border border-[var(--os-border)] px-4 py-2.5 text-sm font-medium transition-colors hover:bg-[var(--os-hover)]"
+            >
+                <RotateCcw className="w-4 h-4" />
+                Upload Another Resume
+            </button>
         </div>
     );
 }

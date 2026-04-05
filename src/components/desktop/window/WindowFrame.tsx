@@ -14,6 +14,7 @@ import React from "react";
 import { usePathname } from "next/navigation";
 import { useAuthStore } from "@/store/useAuthStore";
 import LivePortfolioFloatingButton from "@/components/mobile/LivePortfolioFloatingButton";
+import WindowBackgroundAnimation from "./WindowBackgroundAnimation";
 
 interface Props {
     win: WindowInstance;
@@ -79,6 +80,13 @@ export default function WindowFrame({ win }: Props) {
                 borderRadius: maximized ? 0 : 10,
             }}
         >
+            <WindowBackgroundAnimation />
+            <style>{`
+                #window-preview-${win.appId} > div:first-child {
+                    background-color: transparent !important;
+                }
+            `}</style>
+
             {isAdminMobile && authUser && (
                 <LivePortfolioFloatingButton username={authUser.username} />
             )}
@@ -92,6 +100,7 @@ export default function WindowFrame({ win }: Props) {
                 bg-[var(--os-hover)]/25
                 select-none
                 border-b border-[var(--os-border)]
+                relative z-10
               "
             >
                 {/* Title (LEFT) */}
@@ -151,7 +160,7 @@ export default function WindowFrame({ win }: Props) {
 
             <div
                 id={`window-preview-${win.appId}`}
-                className="flex-1 overflow-auto no-scrollbar bg-[var(--os-bg)]"
+                className="flex-1 overflow-auto no-scrollbar relative z-10"
             >
                 {AppComponent && <AppComponent appId={win.appId} />}
             </div>

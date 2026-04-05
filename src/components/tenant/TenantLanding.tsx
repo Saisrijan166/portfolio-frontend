@@ -1,23 +1,27 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import LockScreen from "@/components/system/LockScreen";
 import PortfolioNotFoundScreen from "@/components/system/PortfolioNotFoundScreen";
 import GlobalLoader from "@/components/system/GlobalLoader";
-import { usePortfolioBootstrapStore } from "@/store/usePortfolioBootstrapStore";
+import { PortfolioProvider, usePortfolio } from "@/context/PortfolioContext";
 
 interface Props {
   tenant: string;
 }
 
 export default function TenantLanding({ tenant }: Props) {
-  const router = useRouter();
-  const { initialize, exists, loading, error } = usePortfolioBootstrapStore();
+  return (
+    <PortfolioProvider username={tenant}>
+      <TenantLandingContent tenant={tenant} />
+    </PortfolioProvider>
+  );
+}
 
-  useEffect(() => {
-    void initialize(tenant, "public");
-  }, [tenant, initialize]);
+function TenantLandingContent({ tenant }: Props) {
+  const router = useRouter();
+  const { loading, loaded, exists, error } = usePortfolio();
 
   const handleUnlock = useCallback(() => {
     if (!tenant) return;
@@ -26,7 +30,7 @@ export default function TenantLanding({ tenant }: Props) {
 
   if (!tenant) return null;
 
-  if (loading) {
+  if (loading && !loaded) {
     return (
       <div className="flex min-h-screen w-screen items-center justify-center bg-black">
         <GlobalLoader label="Validating portfolio . . ." />

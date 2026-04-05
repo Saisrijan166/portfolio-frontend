@@ -1,7 +1,5 @@
-// src/app/page.tsx
-
-import LockScreen from "@/components/system/LockScreen";
+import { redirect } from "next/navigation";
 
 export default function LandingPage() {
-  return <LockScreen />;
+  redirect("/login");
 }

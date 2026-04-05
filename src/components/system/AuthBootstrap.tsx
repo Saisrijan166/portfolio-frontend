@@ -1,16 +1,31 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { authApi } from "@/lib/api";
 import { useAuthStore } from "@/store/useAuthStore";
 
 export default function AuthBootstrap() {
+  const pathname = usePathname();
   const setAuth = useAuthStore((state) => state.setAuth);
   const setLoggedOut = useAuthStore((state) => state.setLoggedOut);
   const setHasHydrated = useAuthStore((state) => state.setHasHydrated);
 
   useEffect(() => {
     let active = true;
+    const isPublicPortfolioPath =
+      pathname
+        ? /^\/([a-z0-9][a-z0-9-]{2,30})(?:\/.*)?$/i.test(pathname) ||
+          pathname.startsWith("/sites/") ||
+          pathname.startsWith("/portfolio/")
+        : false;
+
+    if (isPublicPortfolioPath) {
+      setHasHydrated(true);
+      return () => {
+        active = false;
+      };
+    }
 
     async function bootstrap() {
       try {
@@ -46,7 +61,7 @@ export default function AuthBootstrap() {
     return () => {
       active = false;
     };
-  }, [setAuth, setHasHydrated, setLoggedOut]);
+  }, [pathname, setAuth, setHasHydrated, setLoggedOut]);
 
   return null;
 }

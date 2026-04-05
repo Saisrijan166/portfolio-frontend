@@ -25,7 +25,7 @@ export default function PortfolioNotFoundScreen({
         </p>
         <div className="mt-6">
           <Link
-            href="/"
+            href="/login"
             className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm font-medium text-white transition hover:bg-white/16"
           >
             Return Home

@@ -36,5 +36,6 @@ export const usePortfolio = () =>
       patchAbout: state.patchAbout,
       patchProfile: state.patchProfile,
       patchWidgets: state.patchWidgets,
+      patchAppearance: state.patchAppearance,
     }))
   );

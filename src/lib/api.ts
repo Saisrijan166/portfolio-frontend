@@ -1,6 +1,7 @@
 import type { AxiosError } from "axios";
 import { apiClient } from "@/lib/apiClient";
 import type {
+  AppearanceSettingsDto,
   AboutDto,
   ContactDto,
   CertificationAchievementDto,
@@ -282,6 +283,12 @@ export const adminWidgetApi = {
   getWidgets: () => apiGet<DesktopWidgetsDto | null>("/api/me/widgets"),
   updateWidgets: (payload: DesktopWidgetsDto) =>
     apiPut<DesktopWidgetsDto, DesktopWidgetsDto>("/api/me/widgets", payload),
+};
+
+export const adminAppearanceApi = {
+  getAppearance: () => apiGet<AppearanceSettingsDto | null>("/api/me/appearance"),
+  updateAppearance: (payload: AppearanceSettingsDto) =>
+    apiPut<AppearanceSettingsDto, AppearanceSettingsDto>("/api/me/appearance", payload),
 };
 
 export const adminPortfolioApi = {

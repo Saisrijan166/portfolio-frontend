@@ -17,6 +17,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { useWindowManager } from '@/lib/windowManager';
 import LivePortfolioFloatingButton from '../mobile/LivePortfolioFloatingButton';
 import { usePortfolio } from '@/context/PortfolioContext';
+import PortfolioAppearanceSync from '../system/PortfolioAppearanceSync';
 
 const DesktopTopbar = dynamic(() => import('./topbar/TopBar'), { ssr: false });
 const Dock = dynamic(() => import('./dock/Dock'), { ssr: false });
@@ -48,6 +49,7 @@ export default function DesktopShellClient() {
       }}
     >
       <SystemVisualEffects />
+      <PortfolioAppearanceSync />
       <TipEngine />
       <TipActivityListener />
       <PortfolioPromptEngine />

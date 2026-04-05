@@ -1,7 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import type { AboutDto, DesktopWidgetsDto, PortfolioResponse, ProfileDto } from "@/lib/portfolio.types";
+import type { AboutDto, AppearanceSettingsDto, DesktopWidgetsDto, PortfolioResponse, ProfileDto } from "@/lib/portfolio.types";
 import { getApiErrorMessage, publicPortfolioApi } from "@/lib/api";
 
 export type PortfolioMode = "public" | "admin";
@@ -19,6 +19,7 @@ type PortfolioBootstrapState = {
   patchAbout: (about: AboutDto | null) => void;
   patchProfile: (profile: ProfileDto | null) => void;
   patchWidgets: (widgets: DesktopWidgetsDto | null) => void;
+  patchAppearance: (appearance: AppearanceSettingsDto | null) => void;
 };
 
 function nextPortfolioIdentity(
@@ -195,6 +196,20 @@ export const usePortfolioBootstrapStore = create<PortfolioBootstrapState>((set, 
             bottomLeftSecondary: [],
             topRight: [],
           },
+        },
+      };
+    }),
+
+  patchAppearance: (appearance) =>
+    set((state) => {
+      if (!state.data) {
+        return {};
+      }
+
+      return {
+        data: {
+          ...state.data,
+          appearance,
         },
       };
     }),

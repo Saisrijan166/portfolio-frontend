@@ -12,13 +12,13 @@ export default function WallpaperSection() {
     const IMAGE_WALLPAPERS = isMobile ? M_IMAGE_WALLPAPERS : D_IMAGE_WALLPAPERS;
 
     return (
-        <section className="space-y-3">
-            <h3 className="text-[13px] font-semibold uppercase tracking-wide opacity-80">
+        <section className="space-y-3 text-[var(--os-text)]">
+            <h3 className="text-[13px] font-semibold uppercase tracking-wide text-[var(--os-text)]/80">
                 Background
             </h3>
 
             <section className="space-y-3">
-                <h3 className="text-xs opacity-70">Live Wallpapers</h3>
+                <h3 className="text-xs text-[var(--os-text)]/70">Live Wallpapers</h3>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     {getThreeDWallpapers().map((wp) => {
@@ -31,7 +31,7 @@ export default function WallpaperSection() {
                                 onClick={() =>
                                     setWallpaper({ kind: "3d", id: wp.id as any })
                                 }
-                                className={`relative rounded-xl p-4  lg:p-5 border text-left transition cursor-pointer
+                                className={`relative rounded-xl border p-4 text-left text-[var(--os-text)] transition cursor-pointer lg:p-5
                                     ${active
                                         ? "border-orange-500 border-2"
                                         : "border-[var(--os-border)] hover:border-[var(--os-text)]"
@@ -41,7 +41,7 @@ export default function WallpaperSection() {
                                 <div className="text-sm font-medium">
                                     {wp.label}
                                 </div>
-                                <div className="text-xs opacity-60 mt-1">
+                                <div className="mt-1 text-xs text-[var(--os-text)]/60">
                                     Live 3D background
                                 </div>
                                 {active && (
@@ -56,7 +56,7 @@ export default function WallpaperSection() {
             </section>
 
             <section className="space-y-3 pt-2">
-                <h3 className="text-xs opacity-70">Images</h3>
+                <h3 className="text-xs text-[var(--os-text)]/70">Images</h3>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                     {IMAGE_WALLPAPERS.map((src) => {

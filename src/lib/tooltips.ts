@@ -338,6 +338,7 @@ export const ADMIN_TOOLTIP = {
     MODAL_CTA_CREATE: "Sign up and build your own professional portfolio",
     MODAL_CTA_GET_STARTED: "Start creating your unique profile",
 
+    SAVE_APPEARANCE: "Save your appearance settings",
 } as const;
 
 

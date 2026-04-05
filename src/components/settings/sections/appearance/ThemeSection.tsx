@@ -20,15 +20,15 @@ export default function ThemeSection() {
     const { theme, setTheme } = useSystemTheme();
 
     return (
-        <section className="space-y-2">
-            <h3 className="text-[13px] font-semibold uppercase tracking-wide opacity-80">
+        <section className="space-y-2 text-[var(--os-text)]">
+            <h3 className="text-[13px] font-semibold uppercase tracking-wide text-[var(--os-text)]/80">
                 Theme
             </h3>
 
             <div className="space-y-6">
                 {THEME_CATEGORIES.map((category) => (
                     <div key={category.label}>
-                        <div className="mb-2 text-xs opacity-70">
+                        <div className="mb-2 text-xs text-[var(--os-text)]/70">
                             {category.label}
                         </div>
 
@@ -49,6 +49,7 @@ export default function ThemeSection() {
                                             border
                                             p-3
                                             text-left
+                                            text-[var(--os-text)]
                                             transition
                                             cursor-pointer
                                             ${isActive
@@ -70,7 +71,7 @@ export default function ThemeSection() {
                                         />
 
                                         {/* Label */}
-                                        <div className="text-xs capitalize truncate">
+                                        <div className="text-xs capitalize truncate text-[var(--os-text)]">
                                             {t.replace(/([A-Z])/g, " $1")}
                                         </div>
 

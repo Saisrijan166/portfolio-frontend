@@ -9,6 +9,7 @@ import { useGlobalNotifyStore } from "@/store/useGlobalNotifyStore";
 type ThemeContextType = {
   theme: SystemTheme;
   setTheme: (theme: SystemTheme) => void;
+  hydrateTheme: (theme: SystemTheme) => void;
 };
 
 const ThemeContext = createContext<ThemeContextType | null>(null);
@@ -16,19 +17,25 @@ const ThemeContext = createContext<ThemeContextType | null>(null);
 export function SystemThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<SystemTheme>("light");
 
-  const setTheme = (nextTheme: SystemTheme) => {
+  const applyTheme = (nextTheme: SystemTheme, { silent = false }: { silent?: boolean } = {}) => {
     const notify = useGlobalNotifyStore.getState().show;
     const currentTheme = theme;
 
     if (currentTheme === nextTheme) {
-      notify({
-        message: `Already active`,
-        type: "system",
-      });
+      if (!silent) {
+        notify({
+          message: `Already active`,
+          type: "system",
+        });
+      }
       return;
     }
 
     setThemeState(nextTheme);
+
+    if (silent) {
+      return;
+    }
 
     notify({
       message: `Theme changed to ${nextTheme.replace(/([A-Z])/g, " $1")}`,
@@ -44,6 +51,14 @@ export function SystemThemeProvider({ children }: { children: React.ReactNode })
     }
   };
 
+  const setTheme = (nextTheme: SystemTheme) => {
+    applyTheme(nextTheme);
+  };
+
+  const hydrateTheme = (nextTheme: SystemTheme) => {
+    applyTheme(nextTheme, { silent: true });
+  };
+
   useEffect(() => {
     const root = document.documentElement;
     const vars = THEMES[theme];
@@ -54,7 +69,7 @@ export function SystemThemeProvider({ children }: { children: React.ReactNode })
   }, [theme]);
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme }}>
+    <ThemeContext.Provider value={{ theme, setTheme, hydrateTheme }}>
       {children}
     </ThemeContext.Provider>
   );

@@ -33,6 +33,7 @@ type SettingsState = {
 
     wallpaper: WallpaperType;
     setWallpaper: (wp: WallpaperType) => void;
+    hydrateWallpaper: (wp: WallpaperType) => void;
 
     doNotDisturb: boolean;
     toggleDoNotDisturb: () => void;
@@ -145,13 +146,14 @@ export const useSettingsStore = create<SettingsState>((set) => ({
             });
 
             return {
-                wallpaper: {
-                    ...wp,
-                    isLight:
-                        (wp.kind === "3d" && wp.id === "cosmic-mist") || false,
-                },
+                wallpaper: normalizeWallpaper(wp),
             };
         }),
+
+    hydrateWallpaper: (wp: WallpaperType) =>
+        set(() => ({
+            wallpaper: normalizeWallpaper(wp),
+        })),
 
     doNotDisturb: false,
     toggleDoNotDisturb: () =>
@@ -277,6 +279,16 @@ export const useSettingsStore = create<SettingsState>((set) => ({
 
 }));
 
-type WallpaperType =
+function normalizeWallpaper(wp: WallpaperType): WallpaperType {
+    return {
+        ...wp,
+        isLight:
+            typeof wp.isLight === "boolean"
+                ? wp.isLight
+                : (wp.kind === "3d" && wp.id === "cosmic-mist") || false,
+    };
+}
+
+export type WallpaperType =
     | { kind: "image"; src: string; isLight?: boolean }
     | { kind: "3d"; id: "default" | "blocks" | "cosmic-mist" | "nebulon"; isLight?: boolean };

@@ -1,3 +1,5 @@
+import type { SystemTheme } from "@/lib/themes";
+
 // src/lib/portfolio.types.ts
 
 export interface PortfolioResponse {
@@ -5,6 +7,7 @@ export interface PortfolioResponse {
     profile: PortfolioIdentityDto | null;
     about: PortfolioAboutSummaryDto | null;
     widgets: DesktopWidgetsDto | null;
+    appearance: AppearanceSettingsDto | null;
     projects?: ProjectDto[];
     experiences?: ExperienceDto[];
     certificationAchievements?: CertificationAchievementDto[];
@@ -32,6 +35,18 @@ export interface DesktopWidgetsDto {
     bottomLeftPrimary: string[];
     bottomLeftSecondary: string[];
     topRight: string[];
+}
+
+export interface AppearanceSettingsDto {
+    theme: SystemTheme | null;
+    wallpaper: WallpaperSettingsDto | null;
+}
+
+export interface WallpaperSettingsDto {
+    kind: "image" | "3d";
+    src?: string | null;
+    id?: "default" | "blocks" | "cosmic-mist" | "nebulon" | null;
+    isLight?: boolean | null;
 }
 
 export interface ProfileDto {

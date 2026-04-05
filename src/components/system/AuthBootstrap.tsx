@@ -15,7 +15,7 @@ export default function AuthBootstrap() {
     let active = true;
     const isPublicPortfolioPath =
       pathname
-        ? /^\/([a-z0-9][a-z0-9-]{2,30})(?:\/.*)?$/i.test(pathname) ||
+        ? /^\/[a-z0-9][a-z0-9-]{2,30}$/i.test(pathname) ||
           pathname.startsWith("/sites/") ||
           pathname.startsWith("/portfolio/")
         : false;

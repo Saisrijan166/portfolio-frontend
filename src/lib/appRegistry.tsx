@@ -31,7 +31,7 @@ export const coreAppRegistry: Record<string, AppDefinition> = {
 
   show_apps: {
     id: "show_apps",
-    title: "Show Apps",
+    title: "Show Other Apps",
     icon: resolveAssetUrl("/icons/show_apps_icon.png"),
     component: dynamic(() => import("@/components/apps/ShowAppsApp"), {
       loading: () => loaderWrapper("Opening apps . . ."),
@@ -228,6 +228,30 @@ export const adminAppRegistry: Record<string, AppDefinition> = {
 
   ...coreAppRegistry,
 
+  widgets: {
+    id: "widgets",
+    title: "Widgets ( dashboard )",
+    icon: resolveAssetUrl("/icons/widgets_icon.png"),
+    component: dynamic(() => import("@/components/apps/admin/WidgetsAdminApp"), {
+      loading: () => loaderWrapper("Opening widgets manager . . ."),
+      ssr: false,
+    }),
+    showInDock: false,
+    showInAppSwitcher: true,
+  },
+
+  account: {
+    id: "account",
+    title: "Account",
+    icon: resolveAssetUrl("/icons/account_icon.png"),
+    component: dynamic(() => import("@/components/apps/admin/AccountAdminApp"), {
+      loading: () => loaderWrapper("Opening account center . . ."),
+      ssr: false,
+    }),
+    showInDock: false,
+    showInAppSwitcher: true,
+  },
+
   home: {
     id: "home",
     title: "Home",
@@ -321,17 +345,7 @@ export const adminAppRegistry: Record<string, AppDefinition> = {
     showInAppSwitcher: true,
   },
 
-  widgets: {
-    id: "widgets",
-    title: "Widgets ( dashboard )",
-    icon: resolveAssetUrl("/icons/widgets_icon.png"),
-    component: dynamic(() => import("@/components/apps/admin/WidgetsAdminApp"), {
-      loading: () => loaderWrapper("Opening widgets manager . . ."),
-      ssr: false,
-    }),
-    showInDock: false,
-    showInAppSwitcher: true,
-  },
+  
 
   profile: {
     id: "profile",
@@ -342,18 +356,6 @@ export const adminAppRegistry: Record<string, AppDefinition> = {
       ssr: false,
     }),
     showInDock: true,
-    showInAppSwitcher: true,
-  },
-
-  account: {
-    id: "account",
-    title: "Account",
-    icon: resolveAssetUrl("/icons/account_icon.png"),
-    component: dynamic(() => import("@/components/apps/admin/AccountAdminApp"), {
-      loading: () => loaderWrapper("Opening account center . . ."),
-      ssr: false,
-    }),
-    showInDock: false,
     showInAppSwitcher: true,
   },
 

@@ -75,6 +75,7 @@ export const TOOLTIP = {
     NOTIFY_DISMISS: "Click to dismiss",
     CLEAR_NOTIFY: "Clear notifications",
     OPEN_QUOTE: "Open Quote",
+    DESKTOP_APP_SHARE: "Share portfolio",
 
     // Dock / element tooltips
 
@@ -253,6 +254,7 @@ export const ADMIN_TOOLTIP = {
     ADMIN_ACCOUNT_UPDATE_PASSWORD: "Update your account password",
     ADMIN_ACCOUNT_SET_PASSWORD: "You didn't set your password yet, set a secure password for your account",
     COPY_PORTFOLIO_LINK: "Copy portfolio link",
+    SHARE_PORTFOLIO: "Share portfolio",
 
     ADMIN_WIDGETS_SAVE: "Save desktop widget configurations",
     ADMIN_WIDGETS_TAB_STATUS: "Configure the top-right status widget",

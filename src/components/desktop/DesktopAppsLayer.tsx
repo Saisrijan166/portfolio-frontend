@@ -2,8 +2,9 @@
 
 import type { LucideIcon } from "lucide-react";
 import type { PortfolioMode } from "@/store/usePortfolioBootstrapStore";
+import type { SharePortfolioVariant } from "@/lib/sharePortfolio";
 
-import { BadgeCheck, FileSearch } from "lucide-react";
+import { BadgeCheck, FileSearch, Share2 } from "lucide-react";
 import { memo } from "react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { usePortfolioPromptStore } from "@/store/usePortfolioModalStore";
@@ -12,6 +13,8 @@ import { useSystemTheme } from "@/context/SystemThemeContext";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { useWindowManager } from "@/lib/windowManager";
 import { TOPBAR_HEIGHT, M_TOPBAR_HEIGHT, DOCK_WIDTH } from "@/lib/constants";
+import { buildLandingPageUrl, buildLoginUrl, buildPortfolioPageUrl } from "@/lib/publicUrls";
+import SharePortfolioButton from "@/components/system/SharePortfolioButton";
 
 // ─── Desktop App Definition ─────────────────────────────────────────────────
 export type DesktopAppItem = {
@@ -21,13 +24,26 @@ export type DesktopAppItem = {
     tooltipKey?: string;
     modes?: PortfolioMode[];
     onClick: () => void;
+    shareProps?: {
+        variant: SharePortfolioVariant;
+        portfolioUrl: string;
+        adminLoginUrl?: string;
+    };
 };
 
 // ─── Registry — add new desktop apps here ────────────────────────────────────
 function useDesktopApps(): DesktopAppItem[] {
-    const { mode } = usePortfolio();
+    const { mode, data } = usePortfolio();
     const openPrompt = usePortfolioPromptStore((s) => s.openPrompt);
     const openWindow = useWindowManager((s) => s.open);
+    const username = data?.profile?.username?.trim() || data?.username?.trim() || "";
+    const shareVariant: SharePortfolioVariant = mode === "admin" ? "admin" : "portfolio";
+    const portfolioUrl = !username
+        ? ""
+        : mode === "admin"
+            ? buildPortfolioPageUrl(username)
+            : buildLandingPageUrl(username);
+    const loginUrl = buildLoginUrl();
 
     const apps: DesktopAppItem[] = [
         {
@@ -45,7 +61,18 @@ function useDesktopApps(): DesktopAppItem[] {
             modes: ["admin"],
             onClick: () => openWindow("resume_ai"),
         },
-
+        {
+            id: "share-portfolio",
+            label: "Share Portfolio",
+            icon: Share2,
+            tooltipKey: "DESKTOP_APP_SHARE",
+            onClick: () => undefined,
+            shareProps: {
+                variant: shareVariant,
+                portfolioUrl,
+                adminLoginUrl: loginUrl,
+            },
+        },
     ];
 
     return apps.filter((app) => !app.modes || app.modes.includes(mode));
@@ -57,6 +84,23 @@ function DesktopAppIcon({ app }: { app: DesktopAppItem }) {
     const { theme } = useSystemTheme();
     const { wallpaper } = useSettingsStore();
     const isLightWP = wallpaper.isLight ?? false;
+    const textColorClass = isLightWP ? "text-[var(--os-text)]" : (theme === "light" ? "text-[var(--os-bg)]/90" : "text-[var(--os-text)]");
+    const iconColorClass = isLightWP ? "text-[var(--os-text)]" : (theme === "light" ? "text-[var(--os-bg)]/75" : "text-[var(--os-text)]");
+
+    if (app.shareProps) {
+        return (
+            <div className={`ml-0 mt-10 lg:-ml-12 lg:mt-2 ${textColorClass}`}>
+                <SharePortfolioButton
+                    variant={app.shareProps.variant}
+                    portfolioUrl={app.shareProps.portfolioUrl}
+                    adminLoginUrl={app.shareProps.adminLoginUrl}
+                    label={app.label}
+                    desktopApp
+                    tooltip={app.tooltipKey}
+                />
+            </div>
+        );
+    }
 
     return (
         <button
@@ -74,7 +118,7 @@ function DesktopAppIcon({ app }: { app: DesktopAppItem }) {
                 className={`
           flex items-center justify-center
           h-12 w-12 rounded-2xl transition-all duration-200
-          ${isLightWP ? "text-[var(--os-text)]" : (theme === "light" ? "text-[var(--os-bg)]/75" : "text-[var(--os-text)]")}
+          ${iconColorClass}
           group-hover:bg-[var(--os-bg)]/45
           group-hover:border-[var(--os-bg)]
           group-hover:scale-110
@@ -86,7 +130,7 @@ function DesktopAppIcon({ app }: { app: DesktopAppItem }) {
             <span
                 className={`
           text-[12px] font-medium leading-tight text-center
-          ${isLightWP ? "text-[var(--os-text)]" : (theme === "light" ? "text-[var(--os-bg)]/90" : "text-[var(--os-text)]")}
+          ${textColorClass}
           drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]
           transition-colors duration-200
           max-w-[60px] truncate text-wrap

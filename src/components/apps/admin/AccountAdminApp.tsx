@@ -28,8 +28,9 @@ import { useConfirmationDialogStore } from "@/store/useConfirmationDialogStore";
 import { getUsernameValidationMessage, normalizeUsernameInput } from "@/lib/username";
 import { logoutAndRedirect } from "@/lib/session";
 import type { AccountDto, UsernameAvailabilityDto } from "@/lib/portfolio.types";
-import { buildLandingPageUrl, buildPortfolioPageUrl } from "@/lib/publicUrls";
+import { buildLandingPageUrl, buildLoginUrl, buildPortfolioPageUrl } from "@/lib/publicUrls";
 import SkeletonWrapper from "@/components/system/SkeletonWrapper";
+import SharePortfolioButton from "@/components/system/SharePortfolioButton";
 import { Skeleton } from "@/components/ui/Skeleton";
 import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
 import UsernameConsentModal from "@/components/apps/admin/UsernameConsentModal";
@@ -143,6 +144,7 @@ export default function AccountAdminApp() {
     () => normalizeUsernameInput(usernameInput),
     [usernameInput]
   );
+  const loginUrl = useMemo(() => buildLoginUrl(), []);
   const consentContent = useMemo(
     () => getUsernameConsentContent(process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "your-domain.com"),
     []
@@ -644,6 +646,13 @@ export default function AccountAdminApp() {
                       <ExternalLink size={15} />
                       Open Landing Page
                     </button>
+                    
+                    <SharePortfolioButton
+                      variant="admin"
+                      portfolioUrl={portfolioUrl}
+                      adminLoginUrl={loginUrl}
+                    />
+                    
                   </div>
                 </div>
               </div>

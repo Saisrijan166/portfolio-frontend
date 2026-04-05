@@ -51,3 +51,7 @@ export function buildLandingPageUrl(username: string): string {
 export function buildPortfolioPageUrl(username: string): string {
   return buildAbsolutePath(`/portfolio/${encodeURIComponent(username)}`);
 }
+
+export function buildLoginUrl(): string {
+  return buildAbsolutePath("/login");
+}

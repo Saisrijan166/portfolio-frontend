@@ -33,16 +33,16 @@ export type DesktopAppItem = {
 
 // ─── Registry — add new desktop apps here ────────────────────────────────────
 function useDesktopApps(): DesktopAppItem[] {
-    const { mode, data } = usePortfolio();
+    const { mode, username } = usePortfolio();
     const openPrompt = usePortfolioPromptStore((s) => s.openPrompt);
     const openWindow = useWindowManager((s) => s.open);
-    const username = data?.profile?.username?.trim() || data?.username?.trim() || "";
+    const resolvedUsername = username?.trim() || "";
     const shareVariant: SharePortfolioVariant = mode === "admin" ? "admin" : "portfolio";
-    const portfolioUrl = !username
+    const portfolioUrl = !resolvedUsername
         ? ""
         : mode === "admin"
-            ? buildPortfolioPageUrl(username)
-            : buildLandingPageUrl(username);
+            ? buildPortfolioPageUrl(resolvedUsername)
+            : buildLandingPageUrl(resolvedUsername);
     const loginUrl = buildLoginUrl();
 
     const apps: DesktopAppItem[] = [

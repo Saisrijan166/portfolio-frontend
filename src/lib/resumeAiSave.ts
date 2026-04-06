@@ -162,13 +162,13 @@ function buildMergedAboutPayload(
     principles: identityOnly
       ? existing?.principles ?? null
       : mergeList(
-          data.principles?.map((item) => ({
-            title: item.title?.trim() ?? "",
-            description: item.description?.trim() ?? "",
-          })),
-          existing?.principles,
-          (item) => hasText(item.title) && hasText(item.description)
-        ),
+        data.principles?.map((item) => ({
+          title: item.title?.trim() ?? "",
+          description: item.description?.trim() ?? "",
+        })),
+        existing?.principles,
+        (item) => hasText(item.title) && hasText(item.description)
+      ),
   };
 }
 
@@ -267,7 +267,7 @@ function buildSkillPayloads(data: ResumeParseResponse): SkillDto[] {
       domain: "General",
       name: skill,
       level: 0,
-      isMetaSkill: false,
+      metaSkill: false,
     }));
 }
 
@@ -303,23 +303,23 @@ function buildBulkInsertPayload(
     sections: sectionIds,
     experience: selected.has("experience")
       ? (data.experience ?? [])
-          .filter((item) => hasText(item.company) || hasText(item.roleTitle))
-          .map(buildExperiencePayload)
+        .filter((item) => hasText(item.company) || hasText(item.roleTitle))
+        .map(buildExperiencePayload)
       : [],
     education: selected.has("education")
       ? (data.education ?? [])
-          .filter((item) => hasText(item.degree) || hasText(item.institute))
-          .map(buildEducationPayload)
+        .filter((item) => hasText(item.degree) || hasText(item.institute))
+        .map(buildEducationPayload)
       : [],
     projects: selected.has("projects")
       ? (data.projects ?? [])
-          .filter((item) => hasText(item.name))
-          .map(buildProjectPayload)
+        .filter((item) => hasText(item.name))
+        .map(buildProjectPayload)
       : [],
     certifications: selected.has("certifications")
       ? (data.certificationAchievements ?? [])
-          .filter((item) => hasText(item.title))
-          .map(buildCertificationPayload)
+        .filter((item) => hasText(item.title))
+        .map(buildCertificationPayload)
       : [],
     skills: selected.has("skills") ? buildSkillPayloads(data) : [],
   };

@@ -162,7 +162,7 @@ export const publicAppRegistry: Record<string, AppDefinition> = {
   resume: {
     id: "resume",
     title: "Resume",
-    icon: resolveAssetUrl("/dock_icons/resume_ai_icon.png"),
+    icon: resolveAssetUrl("/dock_icons/resume_icon.png"),
     component: dynamic(() => import("@/components/apps/ResumeApp"), {
       loading: () => loaderWrapper("Opening resume . . ."),
       ssr: false,

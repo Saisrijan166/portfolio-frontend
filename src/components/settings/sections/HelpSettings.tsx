@@ -35,7 +35,7 @@ export default function HelpSettings({ mode = "viewer" }: { mode?: "admin" | "vi
                     return (
                         <div
                             key={item.id}
-                            className="border border-[var(--os-border)] rounded-lg overflow-hidden"
+                            className="border border-[var(--os-border)] text-[var(--os-text)] rounded-lg overflow-hidden"
                         >
                             <button
                                 onClick={() => setOpenId(isOpen ? null : item.id)}

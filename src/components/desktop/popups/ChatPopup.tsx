@@ -1,14 +1,48 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { useOutsideClick } from "@/hooks";
+import { useDeferredValue, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import ChatMessages from "./ChatMessages";
+import { useWindowManager } from "@/lib/windowManager";
+import { useChatStore } from "@/features/chatSupport/useChatStore";
+import { usePortfolioPromptStore } from "@/store/usePortfolioModalStore";
 
 export default function ChatPopup({ onClose }: { onClose: () => void }) {
   const popupRef = useRef<HTMLDivElement>(null);
   const [message, setMessage] = useState("");
+  const deferredMessage = useDeferredValue(message);
+  const initialize = useChatStore((state) => state.initialize);
+  const sendMessage = useChatStore((state) => state.sendMessage);
+  const suggestions = useChatStore((state) => state.suggestions);
+  const mode = useChatStore((state) => state.mode);
+  const isTyping = useChatStore((state) => state.isTyping);
+  const open = useWindowManager((state) => state.open);
+  const openPrompt = usePortfolioPromptStore((state) => state.openPrompt);
+  const pathname = usePathname();
 
-  useOutsideClick(popupRef, onClose);
+  useEffect(() => {
+    initialize();
+  }, [initialize, pathname]);
+
+  const canSend = deferredMessage.trim().length > 0 && !isTyping;
+
+  async function handleSend(rawMessage: string) {
+    const trimmed = rawMessage.trim();
+    if (!trimmed) {
+      return;
+    }
+
+    await sendMessage(trimmed, {
+      openApp: (appId) => open(appId),
+      openLink: (href) => window.open(href, "_blank", "noopener,noreferrer"),
+      openPrompt: () =>
+        openPrompt({
+          mode: "public",
+          trigger: "app",
+        }),
+    });
+    setMessage("");
+  }
 
   return (
     <div
@@ -24,9 +58,12 @@ export default function ChatPopup({ onClose }: { onClose: () => void }) {
       <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--os-border)]">
         <div className="flex items-center gap-2">
           <div className="w-2 h-2 rounded-full bg-blue-500" />
-          <span className="text-sm font-semibold opacity-90">
-            Chat Assistant
-          </span>
+            <span className="text-sm font-semibold opacity-90">
+              Chat Assistant
+            </span>
+            <span className="text-[11px] opacity-60">
+              {mode === "admin" ? "Dashboard Assistant" : "Portfolio Guide"}
+            </span>
         </div>
 
         <button
@@ -50,10 +87,27 @@ export default function ChatPopup({ onClose }: { onClose: () => void }) {
 
       {/* Input */}
       <div className="border-t border-[var(--os-border)] px-3 py-5">
+        {suggestions.length > 0 && (
+          <div className="mb-3 flex flex-wrap gap-2">
+            {suggestions.map((suggestion) => (
+              <button
+                key={suggestion}
+                type="button"
+                onClick={() => {
+                  void handleSend(suggestion);
+                }}
+                className="rounded-full border border-[var(--os-border)] px-3 py-1.5 text-[11px] opacity-80 transition hover:bg-[var(--os-hover)] cursor-pointer"
+              >
+                {suggestion}
+              </button>
+            ))}
+          </div>
+        )}
+
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            setMessage("");
+            void handleSend(message);
           }}
           className="flex items-center gap-3"
         >
@@ -72,12 +126,14 @@ export default function ChatPopup({ onClose }: { onClose: () => void }) {
 
           <button
             type="submit"
+            disabled={!canSend}
             className="
               px-3 py-2 rounded-lg
               bg-[var(--os-text)]
               text-[var(--os-bg)]
               text-sm
               hover:opacity-50
+              disabled:opacity-40
               transition
               cursor-pointer
             "

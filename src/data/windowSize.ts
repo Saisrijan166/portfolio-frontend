@@ -39,7 +39,7 @@ export const windowSizeMap: Record<string, WindowSizeConfig> = {
   },
 
   skills: {
-    defaultSize: { width: 0.6, height: 0.6 },
+    defaultSize: { width: 0.7, height: 0.6 },
     minSize: { width: 520, height: 420 }
   },
 

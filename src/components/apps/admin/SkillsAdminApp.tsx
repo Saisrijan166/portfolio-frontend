@@ -51,7 +51,7 @@ const emptySkill = (): SkillDto => ({
     name: "",
     domain: "",
     level: 1,
-    isMetaSkill: false,
+    metaSkill: false,
     metaDescription: "",
 });
 
@@ -94,9 +94,9 @@ export default function SkillsAdminApp() {
         const payload: SkillDto = {
             ...form,
             name: trimValue(form.name),
-            domain: trimValue(form.domain),
-            metaDescription: nullIfBlank(form.metaDescription),
-            isMetaSkill: !!trimValue(form.metaDescription),
+            domain: form.metaSkill ? "" : trimValue(form.domain),
+            metaDescription: form.metaSkill ? nullIfBlank(form.metaDescription) : null,
+            metaSkill: form.metaSkill,
         };
         const issues: ValidationIssue[] = [];
 
@@ -182,12 +182,12 @@ export default function SkillsAdminApp() {
     }
 
     // ── Derived — grouped for list view ───────────────────────────────────────
-    const technical = skills.filter((s) => !s.isMetaSkill);
-    const meta = skills.filter((s) => s.isMetaSkill);
+    const technical = skills.filter((s) => !s.metaSkill);
+    const meta = skills.filter((s) => s.metaSkill);
 
     // group technical by domain
     const grouped = technical.reduce<Record<string, SkillDto[]>>((acc, skill) => {
-        const key = skill.domain?.trim() || "General";
+        const key = skill.domain?.trim() || "Other";
         if (!acc[key]) acc[key] = [];
         acc[key].push(skill);
         return acc;
@@ -272,46 +272,48 @@ export default function SkillsAdminApp() {
                                         </Field>
 
                                         {/* Domain — pill suggestions + free input */}
-                                        <Field
-                                            label="Domain / Group"
-                                            hint="Which group the skill should be categorized under."
-                                        >
-                                            <div className="space-y-2">
-                                                <div className="flex flex-wrap gap-1.5">
-                                                    {DOMAIN_SUGGESTIONS.map((d) => (
-                                                        <button
-                                                            key={d}
-                                                            type="button"
-                                                            data-tooltip="ADMIN_SKILLS_DOMAIN"
-                                                            onClick={() =>
-                                                                setForm((f) => ({
-                                                                    ...f,
-                                                                    domain: f.domain === d ? "" : d,
-                                                                }))
-                                                            }
-                                                            className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-all cursor-pointer
-                                                            ${form.domain === d
-                                                                    ? "bg-orange-500/20 border-orange-500/40 text-orange-400"
-                                                                    : "bg-[var(--os-bg)]/30 border-[var(--os-border)] opacity-60 hover:opacity-100 hover:border-orange-500/30"
-                                                                }`}
-                                                        >
-                                                            {d}
-                                                        </button>
-                                                    ))}
+                                        {!form.metaSkill && (
+                                            <Field
+                                                label="Domain / Group"
+                                                hint="Which group the skill should be categorized under."
+                                            >
+                                                <div className="space-y-2">
+                                                    <div className="flex flex-wrap gap-1.5">
+                                                        {DOMAIN_SUGGESTIONS.map((d) => (
+                                                            <button
+                                                                key={d}
+                                                                type="button"
+                                                                data-tooltip="ADMIN_SKILLS_DOMAIN"
+                                                                onClick={() =>
+                                                                    setForm((f) => ({
+                                                                        ...f,
+                                                                        domain: f.domain === d ? "" : d,
+                                                                    }))
+                                                                }
+                                                                className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-all cursor-pointer
+                                                                ${form.domain === d
+                                                                        ? "bg-orange-500/20 border-orange-500/40 text-orange-400"
+                                                                        : "bg-[var(--os-bg)]/30 border-[var(--os-border)] opacity-60 hover:opacity-100 hover:border-orange-500/30"
+                                                                    }`}
+                                                            >
+                                                                {d}
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                    <input
+                                                        data-tooltip="ADMIN_SKILLS_DOMAIN_CUSTOM"
+                                                        value={form.domain}
+                                                        onChange={(e) =>
+                                                            setForm((f) => ({ ...f, domain: e.target.value }))
+                                                        }
+                                                        maxLength={ADMIN_LIMITS.shared.shortText}
+                                                        className={`${inputCls} capitalize`}
+                                                        placeholder="Or type custom domain..."
+                                                    />
+                                                    <AdminCharacterCount value={form.domain} max={ADMIN_LIMITS.shared.shortText} />
                                                 </div>
-                                                <input
-                                                    data-tooltip="ADMIN_SKILLS_DOMAIN_CUSTOM"
-                                                    value={form.domain}
-                                                    onChange={(e) =>
-                                                        setForm((f) => ({ ...f, domain: e.target.value }))
-                                                    }
-                                                    maxLength={ADMIN_LIMITS.shared.shortText}
-                                                    className={`${inputCls} capitalize`}
-                                                    placeholder="Or type custom domain..."
-                                                />
-                                                <AdminCharacterCount value={form.domain} max={ADMIN_LIMITS.shared.shortText} />
-                                            </div>
-                                        </Field>
+                                            </Field>
+                                        )}
 
                                         {/* Mastery Level */}
                                         <Field label="Mastery Level">
@@ -339,15 +341,38 @@ export default function SkillsAdminApp() {
                                                 ))}
                                             </div>
                                         </Field>
+
+                                        {/* Meta Skill Toggle */}
+                                        <Field label="Skill Classification" hint="Is this a technical skill or cognitive meta skill?">
+                                            <div className="flex gap-2 pb-4">
+                                                <button
+                                                    type="button"
+                                                    data-tooltip="ADMIN_SKILLS_META_DIV"
+                                                    onClick={() => setForm(f => ({ ...f, metaSkill: false, metaDescription: "" }))}
+                                                    className={`flex-1 py-2 rounded-xl border text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${!form.metaSkill ? "bg-orange-500 border-orange-500 text-white" : "bg-[var(--os-bg)]/30 border-[var(--os-border)] opacity-60 hover:opacity-100 hover:border-orange-500/30"}`}
+                                                >
+                                                    Technical Skill
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    data-tooltip="ADMIN_SKILLS_META_DIV"
+                                                    onClick={() => setForm(f => ({ ...f, metaSkill: true, domain: "" }))}
+                                                    className={`flex-1 py-2 rounded-xl border text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${form.metaSkill ? "bg-orange-500 border-orange-500 text-white" : "bg-[var(--os-bg)]/30 border-[var(--os-border)] opacity-60 hover:opacity-100 hover:border-orange-500/30"}`}
+                                                >
+                                                    Meta Skill
+                                                </button>
+                                            </div>
+                                        </Field>
                                     </div>
 
                                     {/* ── Right: Meta skill ────────────────────── */}
                                     <div>
                                         <div
+                                            data-tooltip={!form.metaSkill ? "ADMIN_SKILLS_META_DIV" : undefined}
                                             className={`h-full p-4 rounded-xl border space-y-3 transition-colors
-                                            ${form.metaDescription?.trim()
+                                            ${form.metaSkill
                                                     ? "bg-orange-500/10 border-orange-500/40"
-                                                    : "bg-[var(--os-bg)]/30 border-[var(--os-border)]"
+                                                    : "bg-[var(--os-bg)]/30 border-[var(--os-border)] opacity-70"
                                                 }`}
                                         >
                                             <div className="flex items-center gap-2 text-orange-400">
@@ -356,24 +381,26 @@ export default function SkillsAdminApp() {
                                                     Cognitive / Meta Skill
                                                 </span>
                                             </div>
+
                                             <p className="text-[12px] opacity-50 leading-relaxed px-1">
-                                                Non-technical skill like &quot;Problem Solving&quot; or &quot;Leadership&quot;?<br />
+                                                Non-technical skill like "Problem Solving" or "Leadership"?<br />
                                                 Fill this field, it will be auto-categorised as a Meta Skill
                                                 and shown in the dedicated section on the viewer.
                                             </p>
                                             <textarea
-                                                data-tooltip="ADMIN_SKILLS_META_DESC"
-                                                rows={5}
+                                                data-tooltip={form.metaSkill ? "ADMIN_SKILLS_META_DESC" : undefined}
+                                                disabled={!form.metaSkill}
+                                                rows={4}
                                                 value={form.metaDescription || ""}
                                                 onChange={(e) =>
                                                     setForm((f) => ({ ...f, metaDescription: e.target.value }))
                                                 }
                                                 maxLength={ADMIN_LIMITS.skills.metaDescription}
-                                                className="w-full bg-[var(--os-bg)]/40 border border-orange-500/20 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-orange-500/50 resize-none no-scrollbar transition-colors"
-                                                placeholder="Describe your meta proficiency in detail..."
+                                                className={`w-full bg-[var(--os-bg)]/40 border border-orange-500/20 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-orange-500/50 resize-none no-scrollbar transition-colors ${!form.metaSkill ? "cursor-not-allowed opacity-85" : ""}`}
+                                                placeholder={form.metaSkill ? "Describe your meta proficiency in detail..." : "Select the Meta Skill tag to unlock"}
                                             />
                                             <AdminCharacterCount value={form.metaDescription} max={ADMIN_LIMITS.skills.metaDescription} />
-                                            {form.metaDescription?.trim() && (
+                                            {form.metaSkill && (
                                                 <p className="text-[10px] text-orange-400/70 flex items-center gap-1">
                                                     <Brain size={10} /> Will be saved as Meta Skill
                                                 </p>
@@ -383,7 +410,7 @@ export default function SkillsAdminApp() {
                                 </div>
 
                                 {/* Save / Cancel */}
-                                <div className="flex flex-wrap gap-3 pt-2 mt-8">
+                                <div className="flex flex-wrap gap-3">
                                     <motion.button
                                         data-tooltip="ADMIN_SKILLS_SAVE"
                                         whileTap={{ scale: 0.95 }}
@@ -502,12 +529,12 @@ function SkillCard({
         >
             {/* Icon */}
             <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0
-                ${skill.isMetaSkill
+                ${skill.metaSkill
                     ? "bg-orange-500/15 text-orange-400"
                     : "bg-orange-500/15 text-orange-400"
                 }`}
             >
-                {skill.isMetaSkill ? <Brain size={18} /> : <Code2 size={18} />}
+                {skill.metaSkill ? <Brain size={18} /> : <Code2 size={18} />}
             </div>
 
             {/* Info */}
@@ -518,7 +545,7 @@ function SkillCard({
                         {LEVELS[skill.level - 1]}
                     </p>
                 )}
-                {skill.isMetaSkill && skill.metaDescription && (
+                {skill.metaSkill && skill.metaDescription && (
                     <p className="text-[11px] opacity-50 line-clamp-1 leading-relaxed">
                         {skill.metaDescription}
                     </p>

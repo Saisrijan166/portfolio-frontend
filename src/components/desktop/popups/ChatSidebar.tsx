@@ -24,11 +24,10 @@ function ChatSidebar({
         <>
             {open && (
                 <div
-                    onClick={onClose}
                     className="
                     fixed inset-0
                     bg-transparent
-                    pointer-events-auto
+                    pointer-events-none
                     "
                 />
             )}

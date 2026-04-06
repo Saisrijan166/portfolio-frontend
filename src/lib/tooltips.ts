@@ -188,6 +188,7 @@ export const ADMIN_TOOLTIP = {
     ADMIN_SKILLS_DOMAIN: "Select the domain to which this skill belongs",
     ADMIN_SKILLS_DOMAIN_CUSTOM: "Enter a custom domain or group",
     ADMIN_SKILLS_LEVEL: "Select your mastery level for this skill",
+    ADMIN_SKILLS_META_DIV: "Select the Meta Skill tag to add a description accordingly",
     ADMIN_SKILLS_META_DESC: "Describe your proficiency in this meta skill",
     ADMIN_SKILLS_SAVE: "Save this skill to your profile",
     ADMIN_SKILLS_EDIT: "Update this skill's details",

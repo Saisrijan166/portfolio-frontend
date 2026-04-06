@@ -5,6 +5,7 @@
 import Image from "next/image";
 import { memo, useEffect, useRef, useState } from "react";
 import { MapPin, Briefcase, Calendar } from "lucide-react";
+import { motion } from "framer-motion";
 
 import { AppActions } from "@/components/system/AppActions";
 import { aboutContent } from "@/data/portfolioContent/aboutContent";
@@ -17,9 +18,26 @@ import SkeletonWrapper from "@/components/system/SkeletonWrapper";
 import { Skeleton } from "@/components/ui/Skeleton";
 
 const ICONS = {
-  MapPin: <MapPin size={15} />,
-  Briefcase: <Briefcase size={15} />,
-  Calendar: <Calendar size={15} />,
+  MapPin: <MapPin size={16} />,
+  Briefcase: <Briefcase size={16} />,
+  Calendar: <Calendar size={16} />,
+};
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.1, delayChildren: 0.1 },
+  },
+};
+
+const itemVariants = {
+  hidden: { y: 20, opacity: 0 },
+  visible: {
+    y: 0,
+    opacity: 1,
+    transition: { type: "spring", stiffness: 300, damping: 24 }
+  },
 };
 
 export default function AboutApp() {
@@ -98,16 +116,25 @@ export default function AboutApp() {
 
   return (
     <SkeletonWrapper isLoading={loading} skeleton={<AboutAppSkeleton isMaximized={!!isMaximized} isMobile={isMobile} />}>
-      <div className="h-full px-4 lg:px-6 pt-4 w-full overflow-y-auto no-scrollbar bg-[var(--os-bg)] text-[var(--os-text)]">
-        <div
-          className={`px-3 py-6 sm:px-6 lg:px-10 ${isMaximized && !isMobile ? "space-y-15" : "space-y-10"
-            }`}
+      <div className="h-full px-4 lg:px-8 pt-4 w-full overflow-y-auto no-scrollbar bg-[var(--os-bg)] text-[var(--os-text)]">
+        <motion.div
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+          className={`px-3 py-6 sm:px-6 lg:px-10 ${isMaximized && !isMobile ? "max-w-6xl mx-auto space-y-16" : "space-y-12"}`}
         >
           {/* ABOUT HEADER */}
+          <motion.section variants={itemVariants} className="flex flex-col gap-8 sm:flex-row sm:items-center relative">
+            <div className="absolute top-0 left-0 w-full h-full pointer-events-none overflow-hidden blur-[100px] opacity-[0.15] -z-10">
+              <div className="w-64 h-64 bg-[var(--os-text)] rounded-full mix-blend-screen -ml-32 mt-[-50px]"></div>
+              <div className="w-64 h-64 bg-[var(--os-text)] rounded-full mix-blend-screen ml-32 mt-[-100px] opacity-70"></div>
+            </div>
 
-          <section className="flex flex-col gap-6 sm:flex-row sm:items-center">
             {p?.image && (
-              <div className="relative h-32 w-32 shrink-0 rounded-xl overflow-hidden shadow-2xl border-l-3 border-b-3 border-1 border-[var(--os-border)]/80 bg-[var(--os-bg)]/20">
+              <motion.div
+                whileHover={{ scale: 1.02, rotate: -1 }}
+                className="relative h-36 w-36 sm:h-40 sm:w-40 shrink-0 rounded-[2rem] overflow-hidden shadow-2xl border-4 border-[var(--os-bg)] bg-[var(--os-bg)]/20 backdrop-blur-md ring-1 ring-[var(--os-border)]"
+              >
                 <Image
                   src={p?.image || ""}
                   alt="Profile"
@@ -115,36 +142,39 @@ export default function AboutApp() {
                   className="object-cover"
                   priority
                 />
-              </div>
+              </motion.div>
             )}
 
-            <div className="space-y-2">
+            <div className="space-y-3 z-10 w-full">
               {p?.name && (
-                <h1 className="text-2xl sm:text-3xl font-semibold tracking-wide capitalize">
+                <motion.h1
+                  variants={itemVariants}
+                  className="text-3xl sm:text-5xl font-extrabold tracking-tight capitalize bg-gradient-to-br from-[var(--os-text)] to-[var(--os-text)]/40 bg-clip-text text-transparent"
+                >
                   {p?.name}
-                </h1>
+                </motion.h1>
               )}
 
               {p?.roleTitle && (
-                <p className="text-base sm:text-lg text-[var(--os-text)]/70 capitalize">
+                <motion.p variants={itemVariants} className="text-lg sm:text-xl font-medium text-[var(--os-text)]/80 capitalize">
                   {p?.roleTitle}
-                </p>
+                </motion.p>
               )}
 
               {p?.bio && (
-                <p className="text-sm sm:text-base text-[var(--os-text)]/70 mt-2 leading-relaxed">
+                <motion.p variants={itemVariants} className="text-[15px] sm:text-[16px] text-[var(--os-text)]/60 mt-2 leading-relaxed max-w-2xl">
                   {p?.bio}
-                </p>
+                </motion.p>
               )}
             </div>
-          </section>
+          </motion.section>
 
           {/* INFO ROWS */}
-
           {infoData.length > 0 && (
-            <section
-              className={`grid transition-all duration-300 grid-cols-1 gap-5
-            ${isMaximized ? "lg:grid-cols-4 lg:gap-8" : "sm:grid-cols-2 lg:gap-5"}`}
+            <motion.section
+              variants={itemVariants}
+              className={`grid transition-all duration-300 grid-cols-1 gap-4
+            ${isMaximized ? "lg:grid-cols-3 lg:gap-6" : "sm:grid-cols-2 lg:gap-5"}`}
             >
               {infoData.map((item) => (
                 <InfoRow
@@ -154,37 +184,43 @@ export default function AboutApp() {
                   value={item.value}
                 />
               ))}
-            </section>
+            </motion.section>
           )}
 
           {/* ABOUT TEXT */}
-
           {aboutParagraphs.length > 0 && (
-            <section className="space-y-4 border-t-3 border-[var(--os-border)] pt-8 border-dashed">
-              <h2 className="text-lg font-medium uppercase tracking-wide">
-                About Me
-              </h2>
+            <motion.section variants={itemVariants} className="space-y-6 relative">
+              <div className="flex items-center gap-4">
+                <h2 className="text-xl font-semibold tracking-wide flex-shrink-0">
+                  About Me
+                </h2>
+                <div className="h-px w-full bg-gradient-to-r from-[var(--os-border)] to-transparent" />
+              </div>
 
-              {aboutParagraphs.map((text, i) => (
-                <p
-                  key={i}
-                  className="text-[14px] lg:text-[15px] leading-relaxed text-[var(--os-text)]/80"
-                >
-                  {text}
-                </p>
-              ))}
-            </section>
+              <div className="space-y-5">
+                {aboutParagraphs.map((text, i) => (
+                  <p
+                    key={i}
+                    className="text-[15px] lg:text-[16px] leading-relaxed text-[var(--os-text)]/70"
+                  >
+                    {text}
+                  </p>
+                ))}
+              </div>
+            </motion.section>
           )}
 
           {/* PRINCIPLES */}
-
           {principles.length > 0 && (
-            <section className="space-y-4 pt-4">
-              <h2 className="text-lg font-medium uppercase tracking-wide">
-                Principles
-              </h2>
+            <motion.section variants={itemVariants} className="space-y-6">
+              <div className="flex items-center gap-4">
+                <h2 className="text-xl font-semibold tracking-wide flex-shrink-0">
+                  Principles
+                </h2>
+                <div className="h-px w-full bg-gradient-to-r from-[var(--os-border)] to-transparent" />
+              </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {principles.map((pr, i) => (
                   <PrincipleCard
                     key={i}
@@ -193,15 +229,14 @@ export default function AboutApp() {
                   />
                 ))}
               </div>
-            </section>
+            </motion.section>
           )}
 
           {/* ACTIONS */}
-
-          <div className="pt-4">
+          <motion.div variants={itemVariants} className="pt-8 pb-12">
             <AppActions actions={aboutContent.actions} parentAppId={APP_ID} />
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       </div>
     </SkeletonWrapper>
   );
@@ -264,16 +299,21 @@ const InfoRow = memo(function InfoRow({
   value: string;
 }) {
   return (
-    <div className="flex items-center justify-between rounded-xl border-b border-l border-[var(--os-border)]/70 bg-[var(--os-bg)]/10 px-2 py-2">
-      <div className="flex items-center gap-2 text-sm text-[var(--os-text)]/60">
-        {icon}
-        <span>{label}</span>
+    <motion.div
+      whileHover={{ y: -2, scale: 1.01 }}
+      className="group relative flex items-center justify-between rounded-2xl border border-[var(--os-border)]/50 bg-[var(--os-bg)]/20 backdrop-blur-sm px-4 py-3 overflow-hidden transition-colors hover:border-[var(--os-border)]/80 hover:bg-[var(--os-bg)]/40"
+    >
+      <div className="absolute inset-0 bg-gradient-to-r from-[var(--os-text)]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+      <div className="flex items-center gap-3 text-sm text-[var(--os-text)]/70 z-10">
+        <div className="p-2 rounded-xl bg-[var(--os-text)]/5 text-[var(--os-text)]/80 group-hover:bg-[var(--os-text)]/10 transition-colors">
+          {icon}
+        </div>
+        <span className="font-medium tracking-wide">{label}</span>
       </div>
-
-      <span className="text-sm font-medium text-[var(--os-text)]/85 capitalize">
+      <span className="text-[15px] font-semibold text-[var(--os-text)]/90 capitalize z-10 group-hover:text-[var(--os-text)] transition-colors">
         {value}
       </span>
-    </div>
+    </motion.div>
   );
 });
 
@@ -287,12 +327,20 @@ const PrincipleCard = memo(function PrincipleCard({
   description: string;
 }) {
   return (
-    <div className="rounded-2xl border border-[var(--os-border)]/80 bg-[var(--os-bg)]/5 p-3 lg:p-4 space-y-2">
-      <h3 className="text-sm font-medium">{title}</h3>
+    <motion.div
+      whileHover={{ y: -4, scale: 1.02 }}
+      className="group rounded-[1.5rem] border border-[var(--os-border)]/50 bg-[var(--os-bg)]/20 backdrop-blur-sm p-6 space-y-3 relative overflow-hidden transition-all duration-300 hover:border-[var(--os-border)] hover:bg-[var(--os-bg)]/40 hover:shadow-xl"
+    >
+      <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-[var(--os-text)]/10 to-transparent rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 transform translate-x-10 -translate-y-10" />
+      <div className="absolute bottom-0 left-0 w-full h-[2px] bg-gradient-to-r from-[var(--os-text)]/10 md:from-[var(--os-text)]/30 to-transparent transform scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500" />
 
-      <p className="text-xs leading-relaxed text-[var(--os-text)]/70">
+      <h3 className="text-[16px] font-semibold tracking-wide text-[var(--os-text)]/90 group-hover:text-[var(--os-text)] transition-colors relative z-10">
+        {title}
+      </h3>
+
+      <p className="text-[14px] leading-relaxed text-[var(--os-text)]/60 group-hover:text-[var(--os-text)]/80 transition-colors relative z-10">
         {description}
       </p>
-    </div>
+    </motion.div>
   );
 });

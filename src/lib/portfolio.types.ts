@@ -121,7 +121,7 @@ export interface SkillDto {
     domain: string;
     name: string;
     level: number;
-    isMetaSkill: boolean;
+    metaSkill: boolean;
     metaDescription?: string | null;
 }
 

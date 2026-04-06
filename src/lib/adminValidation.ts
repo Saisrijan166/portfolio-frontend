@@ -48,7 +48,7 @@ export const ADMIN_LIMITS = {
         maxSocialLinks: 10,
     },
     skills: {
-        metaDescription: 500,
+        metaDescription: 160,
     },
     resume: {
         lastUpdated: 255,

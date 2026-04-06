@@ -1,10 +1,11 @@
 // src/lib/osProfile.defaults.ts
 
 import { Linkedin, Github, Mail } from "lucide-react";
-import { getOsName } from "@/lib/osName";
+import { getOsName, isAdminUsername } from "@/lib/osName";
 import { resolveAssetUrl } from "@/lib/publicUrls";
+import { OS_USER_PROFILE_DEFAULTS } from "@/lib/osUserProfile.defaults";
 
-export const OS_PROFILE_DEFAULTS = {
+export const OS_ADMIN_PROFILE_DEFAULTS = {
   get identity() {
     return {
       name: "",
@@ -50,3 +51,17 @@ export const OS_PROFILE_DEFAULTS = {
     },
   ],
 };
+
+export function getOsProfileDefaults(username?: string | null) {
+  return isAdminUsername(username)
+    ? OS_ADMIN_PROFILE_DEFAULTS
+    : {
+        ...OS_USER_PROFILE_DEFAULTS,
+        identity: {
+          ...OS_USER_PROFILE_DEFAULTS.identity,
+          osName: getOsName(username),
+        },
+      };
+}
+
+export const OS_PROFILE_DEFAULTS = getOsProfileDefaults();

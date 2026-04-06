@@ -45,7 +45,7 @@ export default function ProfileSettings() {
           return;
         }
 
-        hydrateFromAPI(buildOsProfile(data));
+        hydrateFromAPI(buildOsProfile(data, username));
         fetchedRef.current = username;
       } catch (err: unknown) {
         if (!active) {

@@ -1,7 +1,7 @@
 // src/store/useProfileStore.ts
 
 import { create } from "zustand";
-import { OS_PROFILE_DEFAULTS } from "./../lib/osProfile.defaults";
+import { getOsProfileDefaults, OS_PROFILE_DEFAULTS } from "./../lib/osProfile.defaults";
 
 type ProfileState = {
     profile: typeof OS_PROFILE_DEFAULTS;
@@ -12,7 +12,7 @@ type ProfileState = {
 };
 
 export const useProfileStore = create<ProfileState>((set) => ({
-    profile: OS_PROFILE_DEFAULTS,
+    profile: getOsProfileDefaults(),
     hydrated: false,
 
     setProfile: (data) =>

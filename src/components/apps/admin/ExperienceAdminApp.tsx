@@ -246,27 +246,15 @@ export default function ExperienceAdminApp() {
 
         try {
             setSaving(true);
-
-            // For academic entries, mirror institute→company and degree→roleTitle
-            // so existing display logic in view app keeps working, while also
-            // sending the dedicated academic fields for backend to persist separately.
-            const requestPayload: FormState = form.academic
-                ? {
-                    ...payload,
-                    company: payload.institute || payload.company,
-                    roleTitle: payload.degree || payload.roleTitle,
-                }
-                : payload;
-
-            if (requestPayload.id) {
-                const updated = await adminPortfolioApi.updateExperience(requestPayload.id, requestPayload);
+            if (payload.id) {
+                const updated = await adminPortfolioApi.updateExperience(payload.id, payload);
                 setEntries((prev) =>
-                    prev.map((e) => (e.id === requestPayload.id ? hydrateEntry(updated) : e))
+                    prev.map((e) => (e.id === payload.id ? hydrateEntry(updated) : e))
                 );
                 await refresh();
                 notify.success(form.academic ? "Education updated" : "Experience updated");
             } else {
-                const created = await adminPortfolioApi.createExperience(requestPayload);
+                const created = await adminPortfolioApi.createExperience(payload);
                 setEntries((prev) => [...prev, hydrateEntry(created)]);
                 await refresh();
                 notify.success(form.academic ? "Education added" : "Experience added");

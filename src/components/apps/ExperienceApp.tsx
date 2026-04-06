@@ -11,7 +11,7 @@ import { AcademicJourney } from "@/components/apps/experience/AcademicJourney";
 import { getApiErrorMessage, publicPortfolioApi } from "@/lib/api";
 import { getUsername } from "@/lib/username";
 import { calculateTotalDuration } from "@/lib/experienceDuration";
-import { ExperienceDto } from "@/lib/portfolio.types";
+import type { ExperienceDto } from "@/lib/portfolio.types";
 import SkeletonWrapper from "@/components/system/SkeletonWrapper";
 import { Skeleton } from "@/components/ui/Skeleton";
 
@@ -40,6 +40,7 @@ export default function ExperienceApp() {
     try {
       setLoading(true);
       setExperiences((await publicPortfolioApi.getExperience(username)) ?? []);
+      setError(false);
     } catch (err: unknown) {
       console.error(getApiErrorMessage(err, "Failed loading experience content"));
       setError(true);
@@ -60,7 +61,7 @@ export default function ExperienceApp() {
     })
   ) : [];
 
-  const academicExperiences = experiences.filter((e) => e.academic);
+  const academicExperiences = experiences.filter((entry) => entry.academic);
 
   return (
     <SkeletonWrapper isLoading={loading} skeleton={<ExperienceAppSkeleton />}>

@@ -8,13 +8,6 @@ export interface PortfolioResponse {
     about: PortfolioAboutSummaryDto | null;
     widgets: DesktopWidgetsDto | null;
     appearance: AppearanceSettingsDto | null;
-    projects?: ProjectDto[];
-    experiences?: ExperienceDto[];
-    certificationAchievements?: CertificationAchievementDto[];
-    skills?: SkillDto[];
-    educations?: EducationDto[];
-    resume: ResumeDto | null;
-    contact: ContactDto | null;
     lastUpdated?: string | null;
     projectCount?: number;
     experienceCount?: number;
@@ -243,6 +236,37 @@ export interface PublicFeedbackStatusDto {
 export interface AdminFeedbackDashboardDto {
     received: ReceivedFeedbackPageDto;
     platform: FeedbackStateDto | null;
+}
+
+export type ResumeAiBulkSectionId =
+    | "projects"
+    | "experience"
+    | "education"
+    | "certifications"
+    | "skills";
+
+export interface ResumeAiBulkDeletePayload {
+    sections: ResumeAiBulkSectionId[];
+}
+
+export interface ResumeAiBulkInsertPayload {
+    sections: ResumeAiBulkSectionId[];
+    projects?: ProjectDto[];
+    experience?: ExperienceDto[];
+    education?: EducationDto[];
+    certifications?: CertificationAchievementDto[];
+    skills?: SkillDto[];
+}
+
+export interface ResumeAiBulkSectionResult {
+    section: ResumeAiBulkSectionId;
+    success: boolean;
+    processedCount: number;
+    message: string;
+}
+
+export interface ResumeAiBulkMutationResponse {
+    results: ResumeAiBulkSectionResult[];
 }
 
 // ─── Resume Parse Response ───────────────────────────────────────────────────

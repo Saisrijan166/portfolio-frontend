@@ -4,12 +4,15 @@ import {
   adminAboutApi,
   adminPortfolioApi,
   adminProfileApi,
+  adminResumeAiApi,
+  getApiErrorMessage,
 } from "@/lib/api";
 import type {
   AboutDto,
   CertificationAchievementDto,
   ContactDto,
   ContactLinkDto,
+  EducationDto,
   ExperienceDto,
   ParsedCertificationAchievement,
   ParsedEducation,
@@ -17,6 +20,9 @@ import type {
   ParsedProject,
   ProfileDto,
   ProjectDto,
+  ResumeAiBulkInsertPayload,
+  ResumeAiBulkMutationResponse,
+  ResumeAiBulkSectionId,
   ResumeParseResponse,
   SkillDto,
 } from "@/lib/portfolio.types";
@@ -38,6 +44,14 @@ export interface ResumeAiSaveResult {
   savedAbout: AboutDto | null;
   savedContact: ContactDto | null;
 }
+
+const BULK_SECTION_IDS: ResumeAiBulkSectionId[] = [
+  "experience",
+  "education",
+  "projects",
+  "certifications",
+  "skills",
+];
 
 function hasText(value: string | null | undefined): value is string {
   return typeof value === "string" && value.trim().length > 0;
@@ -201,29 +215,15 @@ function buildExperiencePayload(item: ParsedExperience): ExperienceDto {
   };
 }
 
-function buildEducationPayload(item: ParsedEducation): ExperienceDto {
-  const institute = item.institute?.trim() ?? "";
-  const degree = item.degree?.trim() ?? "";
-
+function buildEducationPayload(item: ParsedEducation): EducationDto {
   return {
-    company: institute,
-    roleTitle: degree,
+    level: item.level?.trim() ?? "",
+    institute: item.institute?.trim() ?? "",
+    location: item.location?.trim() ?? "",
+    degree: item.degree?.trim() ?? "",
+    scoreLabel: item.scoreLabel?.trim() ?? "",
+    scoreValue: item.scoreValue?.trim() ?? "",
     duration: item.duration?.trim() ?? "",
-    startMonth: null,
-    startYear: item.startYear,
-    endMonth: null,
-    endYear: item.endYear,
-    current: false,
-    responsibilities: [],
-    achievements: [],
-    skills: [],
-    academic: true,
-    level: item.level?.trim() ?? null,
-    institute: institute || null,
-    location: item.location?.trim() ?? null,
-    degree: degree || null,
-    scoreLabel: item.scoreLabel?.trim() ?? null,
-    scoreValue: item.scoreValue?.trim() ?? null,
   };
 }
 
@@ -299,6 +299,42 @@ async function runSectionSave(
   }
 }
 
+function buildBulkInsertPayload(
+  data: ResumeParseResponse,
+  sectionIds: ResumeAiBulkSectionId[]
+): ResumeAiBulkInsertPayload {
+  const selected = new Set(sectionIds);
+
+  return {
+    sections: sectionIds,
+    experience: selected.has("experience")
+      ? (data.experience ?? [])
+          .filter((item) => hasText(item.company) || hasText(item.roleTitle))
+          .map(buildExperiencePayload)
+      : [],
+    education: selected.has("education")
+      ? (data.education ?? [])
+          .filter((item) => hasText(item.degree) || hasText(item.institute))
+          .map(buildEducationPayload)
+      : [],
+    projects: selected.has("projects")
+      ? (data.projects ?? [])
+          .filter((item) => hasText(item.name))
+          .map(buildProjectPayload)
+      : [],
+    certifications: selected.has("certifications")
+      ? (data.certificationAchievements ?? [])
+          .filter((item) => hasText(item.title))
+          .map(buildCertificationPayload)
+      : [],
+    skills: selected.has("skills") ? buildSkillPayloads(data) : [],
+  };
+}
+
+function getBulkResultMap(response: ResumeAiBulkMutationResponse) {
+  return new Map(response.results.map((item) => [item.section, item]));
+}
+
 export async function saveResumeAiSections(
   data: ResumeParseResponse,
   sectionIds: ResumeAiSectionId[]
@@ -358,117 +394,76 @@ export async function saveResumeAiSections(
     );
   }
 
-  if (selected.has("experience") || selected.has("education")) {
-    const existingEntries = await adminPortfolioApi.getExperience();
+  const bulkSections = BULK_SECTION_IDS.filter((id) => selected.has(id));
+  if (bulkSections.length > 0) {
+    let sectionsReadyForInsert: ResumeAiBulkSectionId[] = [];
 
-    if (selected.has("experience")) {
-      await runSectionSave(
-        "experience",
-        async () => {
-          await Promise.all(
-            existingEntries
-              .filter((entry) => !entry.academic && entry.id != null)
-              .map((entry) => adminPortfolioApi.deleteExperience(entry.id!))
-          );
+    try {
+      const deleteResponse = await adminResumeAiApi.bulkDeleteSections({
+        sections: bulkSections,
+      });
+      const deleteResults = getBulkResultMap(deleteResponse);
 
-          for (const item of data.experience ?? []) {
-            if (!hasText(item.company) && !hasText(item.roleTitle)) {
-              continue;
-            }
-            await adminPortfolioApi.createExperience(buildExperiencePayload(item));
-          }
-        },
-        result
+      for (const id of bulkSections) {
+        const sectionResult = deleteResults.get(id);
+        if (sectionResult?.success) {
+          sectionsReadyForInsert.push(id);
+          continue;
+        }
+
+        result.failedSections.push({
+          id,
+          label: getResumeAiSectionDefinition(id).label,
+          message: sectionResult?.message || "Failed to delete existing section data.",
+        });
+      }
+    } catch (error) {
+      const message = getApiErrorMessage(
+        error,
+        "Failed to delete existing section data."
       );
+
+      for (const id of bulkSections) {
+        result.failedSections.push({
+          id,
+          label: getResumeAiSectionDefinition(id).label,
+          message,
+        });
+      }
+      sectionsReadyForInsert = [];
     }
 
-    if (selected.has("education")) {
-      await runSectionSave(
-        "education",
-        async () => {
-          await Promise.all(
-            existingEntries
-              .filter((entry) => entry.academic && entry.id != null)
-              .map((entry) => adminPortfolioApi.deleteExperience(entry.id!))
-          );
+    if (sectionsReadyForInsert.length > 0) {
+      try {
+        const insertResponse = await adminResumeAiApi.bulkInsertSections(
+          buildBulkInsertPayload(data, sectionsReadyForInsert)
+        );
+        const insertResults = getBulkResultMap(insertResponse);
 
-          for (const item of data.education ?? []) {
-            if (!hasText(item.degree) && !hasText(item.institute)) {
-              continue;
-            }
-            await adminPortfolioApi.createExperience(buildEducationPayload(item));
+        for (const id of sectionsReadyForInsert) {
+          const sectionResult = insertResults.get(id);
+          if (sectionResult?.success) {
+            result.savedSectionIds.push(id);
+            continue;
           }
-        },
-        result
-      );
+
+          result.failedSections.push({
+            id,
+            label: getResumeAiSectionDefinition(id).label,
+            message: sectionResult?.message || "Failed to save section data.",
+          });
+        }
+      } catch (error) {
+        const message = getApiErrorMessage(error, "Failed to save section data.");
+        for (const id of sectionsReadyForInsert) {
+          result.failedSections.push({
+            id,
+            label: getResumeAiSectionDefinition(id).label,
+            message,
+          });
+        }
+      }
     }
-  }
-
-  if (selected.has("projects")) {
-    await runSectionSave(
-      "projects",
-      async () => {
-        const existing = await adminPortfolioApi.getProjects();
-        await Promise.all(
-          existing
-            .filter((entry) => entry.id != null)
-            .map((entry) => adminPortfolioApi.deleteProject(entry.id!))
-        );
-
-        for (const item of data.projects ?? []) {
-          if (!hasText(item.name)) {
-            continue;
-          }
-          await adminPortfolioApi.createProject(buildProjectPayload(item));
-        }
-      },
-      result
-    );
-  }
-
-  if (selected.has("certifications")) {
-    await runSectionSave(
-      "certifications",
-      async () => {
-        const existing = await adminPortfolioApi.getCertificationAchievements();
-        await Promise.all(
-          existing
-            .filter((entry) => entry.id != null)
-            .map((entry) =>
-              adminPortfolioApi.deleteCertificationAchievement(entry.id!)
-            )
-        );
-
-        for (const item of data.certificationAchievements ?? []) {
-          if (!hasText(item.title)) {
-            continue;
-          }
-          await adminPortfolioApi.createCertificationAchievement(
-            buildCertificationPayload(item)
-          );
-        }
-      },
-      result
-    );
-  }
-
-  if (selected.has("skills")) {
-    await runSectionSave(
-      "skills",
-      async () => {
-        const existing = await adminPortfolioApi.getSkills();
-        await Promise.all(
-          existing
-            .filter((entry) => entry.id != null)
-            .map((entry) => adminPortfolioApi.deleteSkill(entry.id!))
-        );
-
-        for (const payload of buildSkillPayloads(data)) {
-          await adminPortfolioApi.createSkill(payload);
-        }
-      },
-      result
-    );
   }
 
   return result;

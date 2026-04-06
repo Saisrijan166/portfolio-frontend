@@ -18,6 +18,9 @@ import type {
   FeedbackSubmitPayload,
   FeedbackSubmissionResponse,
   AdminFeedbackDashboardDto,
+  ResumeAiBulkDeletePayload,
+  ResumeAiBulkInsertPayload,
+  ResumeAiBulkMutationResponse,
   ResumeParseResponse,
 } from "@/lib/portfolio.types";
 
@@ -346,4 +349,14 @@ export const adminResumeAiApi = {
     apiClient
       .post<ApiEnvelope<ResumeParseResponse>>("/api/me/resume/parse", payload, { signal })
       .then((response) => unwrap(response.data)),
+  bulkDeleteSections: (payload: ResumeAiBulkDeletePayload) =>
+    apiPost<ResumeAiBulkMutationResponse, ResumeAiBulkDeletePayload>(
+      "/api/me/resume/bulk-delete",
+      payload
+    ),
+  bulkInsertSections: (payload: ResumeAiBulkInsertPayload) =>
+    apiPost<ResumeAiBulkMutationResponse, ResumeAiBulkInsertPayload>(
+      "/api/me/resume/bulk-insert",
+      payload
+    ),
 };

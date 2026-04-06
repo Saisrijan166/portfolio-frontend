@@ -488,7 +488,7 @@ export default function ProfileAdminApp() {
                                                     : ""}`}
                                                 placeholder="Label"
                                             />
-                                            <AdminCharacterCount value={link.label} max={ADMIN_LIMITS.shared.shortText} />
+                                            <AdminCharacterCount value={link.label} max={ADMIN_LIMITS.shared.shortText} className="mt-1" />
                                         </div>
                                         <div>
                                             <input
@@ -500,7 +500,7 @@ export default function ProfileAdminApp() {
                                                     : ""}`}
                                                 placeholder="https://..."
                                             />
-                                            <AdminCharacterCount value={link.url} max={ADMIN_LIMITS.shared.url} />
+                                            <AdminCharacterCount value={link.url} max={ADMIN_LIMITS.shared.url} className="mt-1" />
                                         </div>
                                         <button
                                             onClick={() => removeLink("professional", index)}

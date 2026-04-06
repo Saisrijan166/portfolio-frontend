@@ -50,8 +50,8 @@ export function getAdminPromptInsights(
   const hasProfile = Boolean(
     portfolio?.profile?.name || portfolio?.about?.name || portfolio?.about?.roleTitle
   );
-  const hasProjects = (portfolio?.projects?.length ?? portfolio?.projectCount ?? 0) > 0;
-  const hasExperience = (portfolio?.experiences?.length ?? portfolio?.experienceCount ?? 0) > 0;
+  const hasProjects = (portfolio?.projectCount ?? 0) > 0;
+  const hasExperience = (portfolio?.experienceCount ?? 0) > 0;
   const widgetCount =
     (portfolio?.widgets?.bottomLeftPrimary?.length ?? 0) +
     (portfolio?.widgets?.bottomLeftSecondary?.length ?? 0) +

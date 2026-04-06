@@ -55,7 +55,7 @@ function OptionSection({
               onClick={() =>
                 onChange(active ? values.filter((value) => value !== option) : uniq([...values, option]))
               }
-              className={`rounded-full border px-3 py-1 text-xs font-medium transition ${active
+              className={`rounded-full border px-3 py-1 text-[15px] font-medium transition ${active
                 ? "border-orange-500/80 bg-orange-500 text-black"
                 : "border-[var(--os-border)] bg-[var(--os-bg)]/55 text-[var(--os-text)]/75 hover:bg-[var(--os-hover)]/55"
                 }`}
@@ -98,7 +98,7 @@ function OptionSection({
               key={value}
               type="button"
               onClick={() => onChange(values.filter((item) => item !== value))}
-              className="rounded-full border border-[var(--os-border)] bg-[var(--os-bg)]/65 px-3 py-1 text-xs text-[var(--os-text)]/82"
+              className="rounded-full border border-[var(--os-border)] bg-[var(--os-bg)]/65 px-3 py-1 text-[13px] text-[var(--os-text)]/82"
             >
               {value}
             </button>

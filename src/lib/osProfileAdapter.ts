@@ -1,6 +1,6 @@
 import { Github, Globe, Instagram, Linkedin, Mail, Twitter, Youtube, type LucideIcon } from "lucide-react";
 import type { ContactLinkDto, ProfileDto } from "@/lib/portfolio.types";
-import { OS_PROFILE_DEFAULTS } from "@/lib/osProfile.defaults";
+import { getOsProfileDefaults } from "@/lib/osProfile.defaults";
 
 const ICON_MAP: Record<string, LucideIcon> = {
   linkedin: Linkedin,
@@ -40,27 +40,30 @@ function mapContacts(profile?: ProfileDto | null) {
 }
 
 export function buildOsProfile(
-  profile?: ProfileDto | null
+  profile?: ProfileDto | null,
+  username?: string | null
 ) {
+  const defaults = getOsProfileDefaults(username);
+
   return {
-    ...OS_PROFILE_DEFAULTS,
+    ...defaults,
     identity: {
-      ...OS_PROFILE_DEFAULTS.identity,
-      name: profile?.name || OS_PROFILE_DEFAULTS.identity.name,
-      osName: profile?.osName || OS_PROFILE_DEFAULTS.identity.osName,
-      accountType: profile?.accountType || OS_PROFILE_DEFAULTS.identity.accountType,
+      ...defaults.identity,
+      name: profile?.name || defaults.identity.name,
+      osName: profile?.osName || defaults.identity.osName,
+      accountType: profile?.accountType || defaults.identity.accountType,
     },
     role: {
-      ...OS_PROFILE_DEFAULTS.role,
-      title: profile?.roleTitle || profile?.roleDescription || OS_PROFILE_DEFAULTS.role.title,
-      description: profile?.roleDescription || OS_PROFILE_DEFAULTS.role.description,
-      access: profile?.access || OS_PROFILE_DEFAULTS.role.access,
+      ...defaults.role,
+      title: profile?.roleTitle || profile?.roleDescription || defaults.role.title,
+      description: profile?.roleDescription || defaults.role.description,
+      access: profile?.access || defaults.role.access,
     },
     presence: {
-      ...OS_PROFILE_DEFAULTS.presence,
-      location: profile?.location || OS_PROFILE_DEFAULTS.presence.location,
-      availability: profile?.availability || OS_PROFILE_DEFAULTS.presence.availability,
+      ...defaults.presence,
+      location: profile?.location || defaults.presence.location,
+      availability: profile?.availability || defaults.presence.availability,
     },
-    contacts: profile ? mapContacts(profile) : OS_PROFILE_DEFAULTS.contacts,
+    contacts: profile ? mapContacts(profile) : defaults.contacts,
   };
 }

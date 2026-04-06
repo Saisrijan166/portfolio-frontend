@@ -2,29 +2,23 @@
 
 import {
   adminAboutApi,
-  adminPortfolioApi,
   adminProfileApi,
   adminResumeAiApi,
   getApiErrorMessage,
+  adminPortfolioApi,
 } from "@/lib/api";
 import type {
   AboutDto,
-  CertificationAchievementDto,
   ContactDto,
   ContactLinkDto,
-  EducationDto,
-  ExperienceDto,
   ParsedCertificationAchievement,
   ParsedEducation,
   ParsedExperience,
-  ParsedProject,
   ProfileDto,
-  ProjectDto,
   ResumeAiBulkInsertPayload,
   ResumeAiBulkMutationResponse,
   ResumeAiBulkSectionId,
   ResumeParseResponse,
-  SkillDto,
 } from "@/lib/portfolio.types";
 import {
   getResumeAiSectionDefinition,
@@ -396,72 +390,33 @@ export async function saveResumeAiSections(
 
   const bulkSections = BULK_SECTION_IDS.filter((id) => selected.has(id));
   if (bulkSections.length > 0) {
-    let sectionsReadyForInsert: ResumeAiBulkSectionId[] = [];
-
     try {
-      const deleteResponse = await adminResumeAiApi.bulkDeleteSections({
-        sections: bulkSections,
-      });
-      const deleteResults = getBulkResultMap(deleteResponse);
+      const replaceResponse = await adminResumeAiApi.bulkReplaceSections(
+        buildBulkInsertPayload(data, bulkSections)
+      );
+      const replaceResults = getBulkResultMap(replaceResponse);
 
       for (const id of bulkSections) {
-        const sectionResult = deleteResults.get(id);
+        const sectionResult = replaceResults.get(id);
         if (sectionResult?.success) {
-          sectionsReadyForInsert.push(id);
+          result.savedSectionIds.push(id);
           continue;
         }
 
         result.failedSections.push({
           id,
           label: getResumeAiSectionDefinition(id).label,
-          message: sectionResult?.message || "Failed to delete existing section data.",
+          message: sectionResult?.message || "Failed to replace section data.",
         });
       }
     } catch (error) {
-      const message = getApiErrorMessage(
-        error,
-        "Failed to delete existing section data."
-      );
-
+      const message = getApiErrorMessage(error, "Failed to replace section data.");
       for (const id of bulkSections) {
         result.failedSections.push({
           id,
           label: getResumeAiSectionDefinition(id).label,
           message,
         });
-      }
-      sectionsReadyForInsert = [];
-    }
-
-    if (sectionsReadyForInsert.length > 0) {
-      try {
-        const insertResponse = await adminResumeAiApi.bulkInsertSections(
-          buildBulkInsertPayload(data, sectionsReadyForInsert)
-        );
-        const insertResults = getBulkResultMap(insertResponse);
-
-        for (const id of sectionsReadyForInsert) {
-          const sectionResult = insertResults.get(id);
-          if (sectionResult?.success) {
-            result.savedSectionIds.push(id);
-            continue;
-          }
-
-          result.failedSections.push({
-            id,
-            label: getResumeAiSectionDefinition(id).label,
-            message: sectionResult?.message || "Failed to save section data.",
-          });
-        }
-      } catch (error) {
-        const message = getApiErrorMessage(error, "Failed to save section data.");
-        for (const id of sectionsReadyForInsert) {
-          result.failedSections.push({
-            id,
-            label: getResumeAiSectionDefinition(id).label,
-            message,
-          });
-        }
       }
     }
   }

@@ -359,4 +359,9 @@ export const adminResumeAiApi = {
       "/api/me/resume/bulk-insert",
       payload
     ),
+  bulkReplaceSections: (payload: ResumeAiBulkInsertPayload) =>
+    apiPost<ResumeAiBulkMutationResponse, ResumeAiBulkInsertPayload>(
+      "/api/me/resume/bulk-replace",
+      payload
+    ),
 };

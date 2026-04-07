@@ -77,7 +77,7 @@ export function buildChatContext(): ChatSupportContext {
 
   const suggestions =
     userType === "admin"
-      ? ["Refine Profile Identity", "Audit Contact Links", "Open Resume AI", "Review Visitor Feedback", "Tune Dashboard Appearance"]
+      ? ["Refine Profile Identity", "Contact", "Open Resume AI", "Review Visitor Feedback", "Change or Set Appearance"]
       : ["Explore Featured Projects", "Resume Preview", "Technical Skills", "How This Portfolio Works", "Feedback", "Open Activities", `Tell me about ${profileName}`];
 
   const registry = userType === "admin" ? adminAppRegistry : publicAppRegistry;

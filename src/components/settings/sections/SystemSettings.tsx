@@ -2,54 +2,67 @@
 
 "use client";
 
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import { getSystemMeta, getSystemInfoSections } from "@/data/systemInfo";
+import SkeletonWrapper from "@/components/system/SkeletonWrapper";
+import SystemSkeleton from "./SystemSkeleton";
 
 export default function SystemSettings() {
     const SYSTEM_META = getSystemMeta();
     const SYSTEM_INFO_SECTIONS = getSystemInfoSections();
+
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const timer = setTimeout(() => setLoading(false), 1500);
+        return () => clearTimeout(timer);
+    }, []);
+
     return (
-        <div className="w-full max-w-xl mx-auto space-y-6 mb-4">
+        <SkeletonWrapper isLoading={loading} skeleton={<SystemSkeleton />}>
+            <div className="w-full max-w-xl mx-auto space-y-6 mb-4">
 
-            {/* LOGO */}
-            <div className="flex justify-center pt-4">
-                <div className="rounded-2xl flex items-center justify-center">
-                    <Image
-                        src={SYSTEM_META.logo.src}
-                        alt="System Logo"
-                        width={SYSTEM_META.logo.width}
-                        height={SYSTEM_META.logo.height}
-                        priority
-                    />
+                {/* LOGO */}
+                <div className="flex justify-center pt-4">
+                    <div className="rounded-2xl flex items-center justify-center">
+                        <Image
+                            src={SYSTEM_META.logo.src}
+                            alt="System Logo"
+                            width={SYSTEM_META.logo.width}
+                            height={SYSTEM_META.logo.height}
+                            priority
+                        />
+                    </div>
                 </div>
-            </div>
 
-            {/* TITLE */}
-            <div className="text-center space-y-1">
-                <h2 className="text-xl font-semibold tracking-wide">
-                    {SYSTEM_META.name}
-                </h2>
-                <p className="text-sm opacity-70">
-                    {SYSTEM_META.subtitle}
-                </p>
-            </div>
+                {/* TITLE */}
+                <div className="text-center space-y-1">
+                    <h2 className="text-xl font-semibold tracking-wide">
+                        {SYSTEM_META.name}
+                    </h2>
+                    <p className="text-sm opacity-70">
+                        {SYSTEM_META.subtitle}
+                    </p>
+                </div>
 
-            {/* INFO SECTIONS */}
-            <div className="space-y-5">
-                {SYSTEM_INFO_SECTIONS.map(section => (
-                    <InfoCard key={section.id} title={section.title}>
-                        {section.rows.map(row => (
-                            <InfoRow
-                                key={row.label}
-                                label={row.label}
-                                value={row.value}
-                            />
-                        ))}
-                    </InfoCard>
-                ))}
-            </div>
+                {/* INFO SECTIONS */}
+                <div className="space-y-5">
+                    {SYSTEM_INFO_SECTIONS.map(section => (
+                        <InfoCard key={section.id} title={section.title}>
+                            {section.rows.map(row => (
+                                <InfoRow
+                                    key={row.label}
+                                    label={row.label}
+                                    value={row.value}
+                                />
+                            ))}
+                        </InfoCard>
+                    ))}
+                </div>
 
-        </div>
+            </div>
+        </SkeletonWrapper>
     );
 }
 

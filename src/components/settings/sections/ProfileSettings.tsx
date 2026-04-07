@@ -30,6 +30,7 @@ export default function ProfileSettings() {
     }
 
     async function loadProfile() {
+      const startTime = Date.now();
       try {
         setLoading(true);
         setError(null);
@@ -54,7 +55,9 @@ export default function ProfileSettings() {
         setError(getApiErrorMessage(err, "Failed to load profile"));
       } finally {
         if (active) {
-          setLoading(false);
+          const elapsedTime = Date.now() - startTime;
+          const remainingTime = Math.max(0, 1500 - elapsedTime);
+          setTimeout(() => setLoading(false), remainingTime);
         }
       }
     }

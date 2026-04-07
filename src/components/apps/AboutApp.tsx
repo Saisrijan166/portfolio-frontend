@@ -36,7 +36,7 @@ const itemVariants = {
   visible: {
     y: 0,
     opacity: 1,
-    transition: { type: "spring", stiffness: 300, damping: 24 }
+    transition: { type: "spring" as const, stiffness: 300, damping: 24 }
   },
 };
 
@@ -245,43 +245,75 @@ export default function AboutApp() {
 // ─── About Public Skeleton ─────────────────────────────────────────────────────
 function AboutAppSkeleton({ isMaximized, isMobile }: { isMaximized: boolean; isMobile: boolean }) {
   return (
-    <div className="h-full px-4 lg:px-6 pt-4 w-full overflow-y-auto no-scrollbar bg-[var(--os-bg)] text-[var(--os-text)] pointer-events-none select-none">
-      <div className={`px-3 py-6 sm:px-6 lg:px-10 ${isMaximized && !isMobile ? "space-y-15" : "space-y-10"}`}>
-        <section className="flex flex-col gap-6 sm:flex-row sm:items-center">
-          <Skeleton className="h-32 w-32 shrink-0 rounded-xl" />
-          <div className="space-y-3 flex-1">
-            <Skeleton className="h-8 w-48" />
-            <Skeleton className="h-6 w-64" />
-            <Skeleton className="h-4 w-full" />
+    <div className="h-full px-4 lg:px-8 pt-4 w-full overflow-y-auto no-scrollbar bg-[var(--os-bg)] text-[var(--os-text)] pointer-events-none select-none">
+      <div className={`px-3 py-6 sm:px-6 lg:px-10 animate-pulse ${isMaximized && !isMobile ? "max-w-6xl mx-auto space-y-16" : "space-y-12"}`}>
+        {/* HEADER SKELETON */}
+        <section className="flex flex-col gap-8 sm:flex-row sm:items-center relative">
+          <Skeleton className="h-36 w-36 sm:h-40 sm:w-40 shrink-0 rounded-[2rem]" />
+          <div className="space-y-4 flex-1">
+            <Skeleton className="h-10 w-3/4 max-w-sm" />
+            <Skeleton className="h-6 w-1/2 max-w-xs" />
+            <div className="space-y-2 mt-2">
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-5/6" />
+              <Skeleton className="h-4 w-3/4" />
+            </div>
           </div>
         </section>
 
-        <section className={`grid grid-cols-1 gap-5 ${isMaximized ? "lg:grid-cols-4 lg:gap-8" : "sm:grid-cols-2 lg:gap-5"}`}>
+        {/* INFO ROWS SKELETON */}
+        <section className={`grid grid-cols-1 gap-4 ${isMaximized ? "lg:grid-cols-3 lg:gap-6" : "sm:grid-cols-2 lg:gap-5"}`}>
           {[1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-[44px] w-full rounded-xl" />
+            <div key={i} className="flex items-center justify-between rounded-2xl border border-[var(--os-border)]/30 px-4 py-3">
+              <div className="flex items-center gap-3">
+                <Skeleton className="h-8 w-8 rounded-xl" />
+                <Skeleton className="h-4 w-20" />
+              </div>
+              <Skeleton className="h-4 w-16" />
+            </div>
           ))}
         </section>
 
-        <section className="space-y-4 border-t-3 border-[var(--os-border)] pt-8 border-dashed">
-          <Skeleton className="h-6 w-32" />
-          <div className="space-y-2">
+        {/* ABOUT TEXT SKELETON */}
+        <section className="space-y-6">
+          <div className="flex items-center gap-4">
+            <Skeleton className="h-6 w-32" />
+            <div className="h-px w-full bg-[var(--os-border)]/30" />
+          </div>
+          <div className="space-y-4">
             <Skeleton className="h-4 w-full" />
             <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="h-4 w-11/12" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-4/5" />
           </div>
         </section>
 
-        <section className="space-y-4 pt-4">
-          <Skeleton className="h-6 w-32" />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {/* PRINCIPLES SKELETON */}
+        <section className="space-y-6">
+          <div className="flex items-center gap-4">
+            <Skeleton className="h-6 w-32" />
+            <div className="h-px w-full bg-[var(--os-border)]/30" />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="rounded-2xl border border-[var(--os-border)]/80 bg-[var(--os-bg)]/5 p-4 space-y-2">
-                <Skeleton className="h-4 w-24" />
-                <Skeleton className="h-3 w-full" />
+              <div key={i} className="rounded-[1.5rem] border border-[var(--os-border)]/30 p-6 space-y-4">
+                <Skeleton className="h-5 w-1/2" />
+                <div className="space-y-2">
+                  <Skeleton className="h-3 w-full" />
+                  <Skeleton className="h-3 w-full" />
+                  <Skeleton className="h-3 w-5/6" />
+                </div>
               </div>
             ))}
           </div>
         </section>
+
+        {/* ACTIONS SKELETON */}
+        <div className="pt-8 pb-12 flex gap-4">
+          <Skeleton className="h-10 w-32 rounded-full" />
+          <Skeleton className="h-10 w-32 rounded-full" />
+        </div>
       </div>
     </div>
   );

@@ -40,7 +40,7 @@ const itemVariants = {
   visible: {
     y: 0,
     opacity: 1,
-    transition: { type: "spring", stiffness: 300, damping: 24 }
+    transition: { type: "spring" as const, stiffness: 300, damping: 24 }
   },
 };
 
@@ -214,26 +214,60 @@ function SkillsApp() {
 // ─── Skills Public Skeleton ──────────────────────────────────────────────────
 function SkillsAppSkeleton() {
   return (
-    <div className="h-full w-full p-4 mt-3 lg:pl-14 lg:pt-6 lg:p-0 p-6 bg-[var(--os-bg)] text-[var(--os-text)] pointer-events-none select-none">
-      <header className="space-y-2 pb-7">
-        <Skeleton className="h-6 w-48" />
-        <Skeleton className="h-4 w-72" />
-      </header>
+    <div className="h-full w-full p-4 mt-3 lg:pl-14 lg:pt-8 lg:p-0 p-6 bg-[var(--os-bg)] text-[var(--os-text)] pointer-events-none select-none overflow-y-auto no-scrollbar">
+      <div className="lg:max-w-5xl animate-pulse">
+        <header className="space-y-2 pb-10">
+          <Skeleton className="h-6 w-48" />
+          <Skeleton className="h-4 w-72" />
+        </header>
 
-      <div className="space-y-10">
-        {[1, 2].map((i) => (
-          <section key={i} className="space-y-4">
-            <Skeleton className="h-5 w-32" />
-            <div className="grid grid-cols-2 gap-4">
-              {[1, 2, 3, 4].map((j) => (
-                <div key={j} className="contents">
-                  <Skeleton className="h-4 w-24" />
-                  <Skeleton className="h-4 w-20" />
+        <div className="space-y-12">
+          {[1, 2].map((i) => (
+            <section key={i} className="space-y-6">
+              <div className="flex items-center gap-4">
+                <Skeleton className="h-6 w-32" />
+                <div className="h-[2px] w-full bg-[var(--os-border)]/30" />
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {[1, 2, 3].map((j) => (
+                  <div key={j} className="rounded-[1.2rem] border border-[var(--os-border)]/30 p-5 space-y-4">
+                    <div className="flex justify-between items-center">
+                      <Skeleton className="h-4 w-24" />
+                      <Skeleton className="h-5 w-16" />
+                    </div>
+                    {/* varied progress widths for natural look */}
+                    <Skeleton className={`h-1.5 rounded-full ${j % 3 === 0 ? "w-3/4" : j % 3 === 1 ? "w-1/2" : "w-full"}`} />
+                  </div>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+
+        <section className="mt-16 space-y-6">
+          <div className="flex items-center gap-4">
+            <Skeleton className="h-6 w-32" />
+            <div className="h-[2px] w-full bg-[var(--os-border)]/30" />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {[1, 2].map((i) => (
+              <div key={i} className="rounded-[1.5rem] border border-[var(--os-border)]/30 p-6 space-y-4">
+                <Skeleton className="h-5 w-40" />
+                <div className="space-y-2">
+                  <Skeleton className="h-3 w-full" />
+                  <Skeleton className="h-3 w-5/6" />
+                  <Skeleton className="h-3 w-full" />
                 </div>
-              ))}
-            </div>
-          </section>
-        ))}
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ACTIONS SKELETON */}
+        <div className="pt-12 pb-12 flex gap-4">
+          <Skeleton className="h-10 w-32 rounded-full" />
+          <Skeleton className="h-10 w-32 rounded-full" />
+        </div>
       </div>
     </div>
   );

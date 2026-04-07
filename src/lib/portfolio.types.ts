@@ -281,7 +281,7 @@ export interface ResumeParseResponse {
     about: string[] | null;
     availability: string | null;
     experienceYears: string | null;
-    skills: string[] | null;
+    skills: ParsedSkill[] | null;
     experience: ParsedExperience[] | null;
     education: ParsedEducation[] | null;
     projects: ParsedProject[] | null;
@@ -319,6 +319,13 @@ export interface ParsedEducation {
     duration: string | null;
     startYear: number | null;
     endYear: number | null;
+}
+
+export interface ParsedSkill {
+    name: string | null;
+    domain: string | null;
+    metaSkill: boolean;
+    metaDescription: string | null;
 }
 
 export interface ParsedProject {

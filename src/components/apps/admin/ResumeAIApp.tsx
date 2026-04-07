@@ -22,7 +22,7 @@ import { getExtractedResumeAiSections, getResumeAiSectionDefinition, type Resume
 import { saveResumeAiSections } from "@/lib/resumeAiSave";
 import type {
     ResumeParseResponse, ParsedExperience, ParsedEducation,
-    ParsedProject, ParsedLink, ParsedPrinciple, ParsedCertificationAchievement,
+    ParsedProject, ParsedLink, ParsedPrinciple, ParsedCertificationAchievement, ParsedSkill
 } from "@/lib/portfolio.types";
 
 // ─── Constants ──────────────────────────────────────────────────────────────
@@ -208,9 +208,10 @@ export default function ResumeAIApp() {
     };
 
     // Skills
-    const updateSkill = (idx: number, value: string) => {
+    const updateSkill = (idx: number, key: keyof ParsedSkill, value: string | boolean) => {
         if (!data?.skills) return;
-        const arr = [...data.skills]; arr[idx] = value;
+        const arr = [...data.skills];
+        arr[idx] = { ...arr[idx], [key]: value };
         updateField("skills", arr);
     };
     const removeSkill = (idx: number) => {
@@ -571,7 +572,7 @@ export default function ResumeAIApp() {
                                 <div>
                                     <p className="text-blue-400 font-semibold">Review your extracted data</p>
                                     <p className="text-[var(--os-text)] mt-0.5">
-                                        Edit the fields below, remove anything incorrect, then click &quot;Save Resume Data&quot; to choose exactly which sections should be updated.
+                                        Edit the fields below, remove anything incorrect, then click &quot;Save Resume Data&quot; to choose exactly which sections should be updated. AI can make mistakes, so please check the data correctly.
                                     </p>
                                 </div>
                             </div>
@@ -638,17 +639,33 @@ export default function ResumeAIApp() {
                             {showSkillsSection && (
                                 <CollapsibleSection title={`Skills (${data.skills?.length ?? 0})`} icon={<Code className="w-4 h-4" />}
                                     collapsed={collapsed["skills"]} onToggle={() => toggle("skills")}>
-                                    <div className="flex flex-wrap gap-2">
+                                    <div className="space-y-3">
                                         {(data.skills ?? []).map((skill, i) => (
-                                            <span key={i} className={tagCls}>
-                                                <input className="bg-transparent outline-none w-auto min-w-[40px] text-xs"
-                                                    style={{ width: `${Math.max(40, (skill?.length ?? 0) * 7 + 10)}px` }}
-                                                    placeholder="Skill"
-                                                    value={skill ?? ""} onChange={(e) => updateSkill(i, e.target.value)} />
-                                                <button onClick={() => removeSkill(i)} data-tooltip="ADMIN_COMMON_REMOVE" className="cursor-pointer hover:text-red-400 transition-colors">
-                                                    <X className="w-3 h-3" />
-                                                </button>
-                                            </span>
+                                            <div key={i} className="p-4 rounded-xl border border-[var(--os-border)] bg-[var(--os-hover)]/20 space-y-3">
+                                                <div className="flex items-center justify-between">
+                                                    <span className="text-xs font-semibold text-[var(--os-text)]">Skill {i + 1}</span>
+                                                    <button onClick={() => removeSkill(i)} data-tooltip="ADMIN_COMMON_DELETE" className={delBtnCls}><Trash2 className="cursor-pointer w-3.5 h-3.5" /></button>
+                                                </div>
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                    <Field label="Skill Name">
+                                                        <input className={inputCls} placeholder="e.g. React" value={skill.name ?? ""} onChange={(e) => updateSkill(i, "name", e.target.value)} />
+                                                    </Field>
+                                                    <Field label="Domain">
+                                                        <input className={inputCls} placeholder="e.g. Frontend" value={skill.domain ?? ""} onChange={(e) => updateSkill(i, "domain", e.target.value)} />
+                                                    </Field>
+                                                </div>
+                                                <div className="flex items-center justify-start gap-4 flex-wrap sm:flex-nowrap">
+                                                    <label className="flex items-center gap-2 text-xs shrink-0 cursor-pointer">
+                                                        <input type="checkbox" checked={skill.metaSkill ?? false}
+                                                            onChange={(e) => updateSkill(i, "metaSkill", e.target.checked)}
+                                                            className="rounded border-[var(--os-border)] cursor-pointer" />
+                                                        Is Meta Skill
+                                                    </label>
+                                                    {skill.metaSkill && (
+                                                        <input className={`${inputCls} flex-1`} placeholder="Meta description" value={skill.metaDescription ?? ""} onChange={(e) => updateSkill(i, "metaDescription", e.target.value)} />
+                                                    )}
+                                                </div>
+                                            </div>
                                         ))}
                                     </div>
                                 </CollapsibleSection>
@@ -944,14 +961,12 @@ export default function ResumeAIApp() {
                             )}
 
                             {saveResult && (
-                                <div className={`rounded-2xl border px-4 py-4 text-sm ${
-                                    saveResult.ok
+                                <div className={`rounded-2xl border px-4 py-4 text-sm ${saveResult.ok
                                         ? "border-emerald-500/25 bg-emerald-500/10"
                                         : "border-amber-500/25 bg-amber-500/10"
-                                }`}>
-                                    <p className={`font-semibold ${
-                                        saveResult.ok ? "text-emerald-300" : "text-amber-300"
                                     }`}>
+                                    <p className={`font-semibold ${saveResult.ok ? "text-emerald-300" : "text-amber-300"
+                                        }`}>
                                         {saveResult.msg}
                                     </p>
                                     {saveResult.details && saveResult.details.length > 0 && (
@@ -1139,11 +1154,10 @@ function ResumeSectionSelectionModal({
                                         return (
                                             <label
                                                 key={section.id}
-                                                className={`flex cursor-pointer items-start gap-3 rounded-2xl border px-4 py-3 transition ${
-                                                    checked
+                                                className={`flex cursor-pointer items-start gap-3 rounded-2xl border px-4 py-3 transition ${checked
                                                         ? "border-orange-500/40 bg-orange-500/10"
                                                         : "border-[var(--os-border)] bg-[var(--os-hover)]/12 hover:bg-[var(--os-hover)]/24"
-                                                }`}
+                                                    }`}
                                             >
                                                 <input
                                                     type="checkbox"
@@ -1154,11 +1168,10 @@ function ResumeSectionSelectionModal({
                                                 <div className="min-w-0 flex-1">
                                                     <div className="flex flex-wrap items-center gap-2">
                                                         <p className="text-sm font-semibold">{section.label}</p>
-                                                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] ${
-                                                            section.mode === "replace"
+                                                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] ${section.mode === "replace"
                                                                 ? "bg-red-500/12 text-red-300"
                                                                 : "bg-emerald-500/12 text-emerald-300"
-                                                        }`}>
+                                                            }`}>
                                                             {section.mode === "replace" ? "Replace" : "Merge"}
                                                         </span>
                                                     </div>

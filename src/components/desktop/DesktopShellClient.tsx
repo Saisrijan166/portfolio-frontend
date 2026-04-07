@@ -29,6 +29,7 @@ const DesktopAppsLayer = dynamic(() => import('./DesktopAppsLayer'), { ssr: fals
 const ActivitiesOverlay = dynamic(() => import("./activities/ActivitiesOverlay"), { ssr: false });
 const DesktopWidgetLayer = dynamic(() => import("./widgets/DesktopWidgetLayer"), { ssr: false });
 const QuickFeedbackPopup = dynamic(() => import("./popups/QuickFeedbackPopup"), { ssr: false });
+import { DesktopTour } from '../spotlight/DesktopTour';
 
 export default function DesktopShellClient() {
   const { isMobile } = useDeviceType();
@@ -53,6 +54,7 @@ export default function DesktopShellClient() {
       <TipEngine />
       <TipActivityListener />
       <PortfolioPromptEngine />
+      <DesktopTour />
 
       {/* LOADER OVERLAY */}
       <DesktopLoader />
@@ -76,6 +78,7 @@ export default function DesktopShellClient() {
 
       {/* Desktop content area  */}
       <main
+        data-spotlight-id="desktop-main"
         className="absolute inset-0 z-[20] pointer-events-auto"
         style={{
           marginLeft: isMobile ? "" : DOCK_WIDTH,

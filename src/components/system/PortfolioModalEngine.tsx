@@ -12,6 +12,7 @@ import {
   type PortfolioPromptTrigger,
 } from "@/lib/portfolioModal";
 import { usePortfolioPromptStore } from "@/store/usePortfolioModalStore";
+import { useSpotlightStore } from "@/store/useSpotlightStore";
 
 const PROMPT_RETRY_DELAY_MS = 3000;
 
@@ -25,11 +26,15 @@ export default function PortfolioPromptEngine() {
   const shownRef = useRef(false);
   const trackedAppsRef = useRef<Set<string>>(new Set());
   const retryTimerRef = useRef<number | null>(null);
+  const pendingAfterSpotlightRef = useRef<PortfolioPromptTrigger | null>(null);
+  const spotlightWasActiveRef = useRef(false);
 
   useEffect(() => {
     closePrompt();
     shownRef.current = false;
     trackedAppsRef.current = new Set();
+    pendingAfterSpotlightRef.current = null;
+    spotlightWasActiveRef.current = useSpotlightStore.getState().isActive;
 
     if (retryTimerRef.current) {
       window.clearTimeout(retryTimerRef.current);
@@ -50,20 +55,12 @@ export default function PortfolioPromptEngine() {
       return;
     }
 
-    const isBlocked = () => {
-      if (useConfirmationDialogStore.getState().current) {
-        return true;
-      }
-
-      if (useActivitiesStore.getState().open) {
-        return true;
-      }
-
-      if (usePortfolioPromptStore.getState().activePrompt) {
-        return true;
-      }
-
-      return false;
+    const getBlockType = () => {
+      if (useConfirmationDialogStore.getState().current) return "other";
+      if (useActivitiesStore.getState().open) return "other";
+      if (usePortfolioPromptStore.getState().activePrompt) return "other";
+      if (useSpotlightStore.getState().isActive) return "spotlight";
+      return null;
     };
 
     const scheduleRetry = (trigger: PortfolioPromptTrigger) => {
@@ -82,7 +79,13 @@ export default function PortfolioPromptEngine() {
         return;
       }
 
-      if (isBlocked()) {
+      const block = getBlockType();
+      if (block === "spotlight") {
+        pendingAfterSpotlightRef.current = trigger;
+        return;
+      }
+
+      if (block === "other") {
         scheduleRetry(trigger);
         return;
       }
@@ -112,8 +115,22 @@ export default function PortfolioPromptEngine() {
     const unsubscribe = useWindowManager.subscribe(handleWindowState);
     handleWindowState(useWindowManager.getState());
 
+    const unsubscribeSpotlight = useSpotlightStore.subscribe((state) => {
+      if (spotlightWasActiveRef.current && !state.isActive) {
+        if (pendingAfterSpotlightRef.current) {
+          const trigger = pendingAfterSpotlightRef.current;
+          pendingAfterSpotlightRef.current = null;
+          window.setTimeout(() => {
+            maybeOpenPrompt(trigger);
+          }, 10000);
+        }
+      }
+      spotlightWasActiveRef.current = state.isActive;
+    });
+
     return () => {
       unsubscribe();
+      unsubscribeSpotlight();
       window.clearTimeout(timeTrigger);
 
       if (retryTimerRef.current) {

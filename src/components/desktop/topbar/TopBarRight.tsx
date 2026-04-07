@@ -16,7 +16,8 @@ import {
     ExternalLink,
     Plane,
     Copy,
-    Check
+    Check,
+    HelpCircle
 } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 import { useDeviceType } from "@/hooks";
@@ -26,6 +27,9 @@ import { useWindowManager } from "@/lib/windowManager";
 import { usePathname } from "next/navigation";
 import { buildLandingPageUrl } from "@/lib/publicUrls";
 import { notify, useGlobalNotifyStore } from "@/store/useGlobalNotifyStore";
+import { useSpotlight } from "@/hooks/useSpotlight";
+import { PUBLIC_TOUR_STEPS, ADMIN_TOUR_STEPS } from "@/data/spotlightTours";
+import { usePortfolio } from "@/context/PortfolioContext";
 
 const SystemControlPopup = lazy(
     () => import("../popups/SystemControlPopup")
@@ -40,6 +44,13 @@ const TopBarRight = () => {
     const pathname = usePathname();
     const authUser = useAuthStore(s => s.user);
     const openWindow = useWindowManager(s => s.open);
+    const { showSpotlight } = useSpotlight();
+    const { mode } = usePortfolio();
+
+    const handleStartTour = () => {
+        const steps = mode === 'admin' ? ADMIN_TOUR_STEPS : PUBLIC_TOUR_STEPS;
+        showSpotlight({ steps });
+    };
 
     const wifi = useSystemControlsStore(s => s.wifi);
     const toggleWifi = useSystemControlsStore(s => s.toggleWifi);
@@ -88,6 +99,7 @@ const TopBarRight = () => {
                                 onClick={() => window.open(landingPageUrl, "_blank", "noopener,noreferrer")}
                                 className="group relative inline-flex cursor-pointer items-center gap-1 overflow-hidden rounded-full px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.15em] text-black transition-all duration-300 -ml-12"
                                 data-tooltip="OPEN_LIVE_PORTFOLIO"
+                                data-spotlight-id="live-portfolio-btn"
                             >
                                 {/* Animated Background Glow */}
                                 <span className="absolute inset-0 bg-gradient-to-r from-orange-500 via-orange-400 to-orange-500 opacity-100 blur-[6px] group-hover:blur-[10px] transition-all duration-300"></span>
@@ -120,6 +132,7 @@ const TopBarRight = () => {
                                 onClick={handleCopy}
                                 className="inline-flex cursor-pointer items-center justify-center rounded-full border border-[var(--os-border)] bg-[var(--os-hover)]/30 p-1 transition hover:bg-[var(--os-hover)]/55"
                                 data-tooltip="COPY_PORTFOLIO_LINK"
+                                data-spotlight-id="copy-link-btn"
                             >
                                 {copied ? <Check size={12} /> : <Copy size={12} />}
                             </button>
@@ -129,14 +142,25 @@ const TopBarRight = () => {
                                 onClick={() => openWindow("account")}
                                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--os-border)] bg-[var(--os-hover)]/30 px-2 py-0 text-[11.5px] font-semibold uppercase tracking-[0.1em] transition hover:bg-[var(--os-hover)]/55"
                                 data-tooltip="OPEN_ACCOUNT"
+                                data-spotlight-id="account-btn"
                             >
                                 <CircleUserRound size={13} />
                                 Account
                             </button>
+
                         </div>
                     )}
 
                     <div className="flex items-center gap-3 pr-2 px-2 py-0.5">
+
+                        {/* Take a tour button */}
+                        <button
+                            className="cursor-pointer hover:opacity-90 text-[var(--os-text)] -ml-1 rounded-full transition-all"
+                            data-tooltip="TAKE_TOUR"
+                            onClick={handleStartTour}
+                        >
+                            <HelpCircle size={16} />
+                        </button>
 
                         {/* Airplane Mode */}
                         {isAirPlaneMode && (
@@ -235,6 +259,7 @@ const TopBarRight = () => {
             <button
                 className="cursor-pointer hover:opacity-90 bg-orange-500 rounded-full px-3 py-0.5 ml-1 -mr-1.5"
                 data-tooltip="SYSTEM_CONTROLS"
+                data-spotlight-id="system-controls-btn"
                 onClick={() => setSystemPopupOpen(v => !v)}
             >
                 <Settings2 size={15} />

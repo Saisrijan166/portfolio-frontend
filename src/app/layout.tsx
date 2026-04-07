@@ -9,6 +9,7 @@ import ConfirmationDialogHost from "@/components/system/ConfirmationDialogHost";
 import AuthBootstrap from "@/components/system/AuthBootstrap";
 import GlobalNotifierHost from "@/components/system/GlobalNotifierHost";
 import { ModalProvider } from "@/components/system/modal/ModalProvider";
+import SpotlightProvider from "@/components/spotlight/SpotlightProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -40,7 +41,9 @@ export default function RootLayout({
             <AuthBootstrap />
             <GlobalNotifierHost />
             <TooltipProvider>
-              {children}
+              <SpotlightProvider>
+                {children}
+              </SpotlightProvider>
               <ConfirmationDialogHost />
             </TooltipProvider>
           </SystemThemeProvider>

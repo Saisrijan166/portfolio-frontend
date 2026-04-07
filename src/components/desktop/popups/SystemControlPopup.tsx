@@ -20,7 +20,8 @@ import {
     BatteryLow,
     BatteryCharging,
     Copy,
-    Check
+    Check,
+    HelpCircle
 } from "lucide-react";
 import { useRef, useState } from "react";
 import { useOutsideClick } from "@/hooks";
@@ -35,6 +36,9 @@ import { useAuthStore } from "@/store/useAuthStore";
 import { buildLandingPageUrl } from "@/lib/publicUrls";
 import { useGlobalNotifyStore } from "@/store/useGlobalNotifyStore";
 import { getUsername } from "@/lib/username";
+import { useSpotlight } from "@/hooks/useSpotlight";
+import { PUBLIC_TOUR_STEPS, ADMIN_TOUR_STEPS } from "@/data/spotlightTours";
+import { usePortfolio } from "@/context/PortfolioContext";
 
 export default function SystemControlPopup({
     onClose,
@@ -87,7 +91,15 @@ export default function SystemControlPopup({
     const authUser = useAuthStore(s => s.user);
 
     const isAdminView = isMobile && !!authUser;
-    const showCopyButton = isAdminView && runningCount === 0;
+    const showCopyButton = isAdminView;
+
+    const { showSpotlight } = useSpotlight();
+    const { mode } = usePortfolio();
+
+    const handleStartTour = () => {
+        const steps = mode === 'admin' ? ADMIN_TOUR_STEPS : PUBLIC_TOUR_STEPS;
+        showSpotlight({ steps });
+    };
 
     return (
         <motion.div
@@ -167,6 +179,17 @@ export default function SystemControlPopup({
                     )}
 
                     {/* <Lock size={16} /> */}
+
+
+                    {/* Take a tour button */}
+                    <button
+                        className="cursor-pointer px-2 py-2 rounded-full bg-[var(--os-border)] hover:bg-[var(--os-text)]/30"
+                        data-tooltip="TAKE_TOUR"
+                        onClick={handleStartTour}
+                    >
+                        <HelpCircle size={17} />
+                    </button>
+
                     <button
                         className="cursor-pointer px-2 py-2 rounded-full bg-[var(--os-border)] hover:bg-[var(--os-text)]/30"
                         data-tooltip="SETTINGS"

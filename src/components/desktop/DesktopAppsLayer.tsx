@@ -15,6 +15,7 @@ import { useWindowManager } from "@/lib/windowManager";
 import { TOPBAR_HEIGHT, M_TOPBAR_HEIGHT, DOCK_WIDTH } from "@/lib/constants";
 import { buildLandingPageUrl, buildLoginUrl, buildPortfolioPageUrl } from "@/lib/publicUrls";
 import SharePortfolioButton from "@/components/system/SharePortfolioButton";
+import { useSpotlight } from "@/hooks/useSpotlight";
 
 // ─── Desktop App Definition ─────────────────────────────────────────────────
 export type DesktopAppItem = {
@@ -87,9 +88,11 @@ function DesktopAppIcon({ app }: { app: DesktopAppItem }) {
     const textColorClass = isLightWP ? "text-[var(--os-text)]" : (theme === "light" ? "text-[var(--os-bg)]/90" : "text-[var(--os-text)]");
     const iconColorClass = isLightWP ? "text-[var(--os-text)]" : (theme === "light" ? "text-[var(--os-bg)]/75" : "text-[var(--os-text)]");
 
+    const { isActive: isSpotlightActive } = useSpotlight();
+
     if (app.shareProps) {
         return (
-            <div className={`ml-0 mt-10 lg:-ml-12 lg:mt-2 ${textColorClass}`}>
+            <div className={`${textColorClass} ${isSpotlightActive ? 'pointer-events-none' : ''}`}>
                 <SharePortfolioButton
                     variant={app.shareProps.variant}
                     portfolioUrl={app.shareProps.portfolioUrl}
@@ -104,9 +107,12 @@ function DesktopAppIcon({ app }: { app: DesktopAppItem }) {
 
     return (
         <button
-            onClick={app.onClick}
+            onClick={() => {
+                if (isSpotlightActive) return;
+                app.onClick();
+            }}
             data-tooltip={app.tooltipKey}
-            className="ml-0 mt-10 lg:-ml-12 lg:mt-2
+            className="
         group flex flex-col items-center gap-1.5
         cursor-pointer select-none
         transition-transform duration-150
@@ -154,7 +160,8 @@ function DesktopAppsLayer() {
 
     return (
         <div
-            className="absolute z-[25] pointer-events-auto flex flex-col lg:gap-3 gap-0"
+            data-spotlight-id="desktop-apps"
+            className="ml-0 mt-10 lg:-ml-12 lg:mt-2 absolute z-[25] pointer-events-auto flex flex-col lg:gap-6 gap-3"
             style={{
                 top: topOffset,
                 left: leftOffset,

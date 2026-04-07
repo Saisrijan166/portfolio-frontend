@@ -32,6 +32,7 @@ const TopBarLeft = () => {
             <button
                 onClick={toggleActivities}
                 data-tooltip="ACTIVITIES"
+                data-spotlight-id="activities-btn"
                 className="
                     flex items-center gap-1
                     px-0.5

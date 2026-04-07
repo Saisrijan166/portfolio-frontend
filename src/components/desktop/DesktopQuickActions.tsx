@@ -50,6 +50,7 @@ export default function DesktopQuickActions() {
         <button
           onClick={() => setShowWallpaper(v => !v)}
           data-tooltip="WALLPAPER"
+          data-spotlight-id="wallpaper-action"
           className="group fixed top-[58%] 
             right-0 z-50 
             -translate-y-1/2
@@ -90,6 +91,7 @@ export default function DesktopQuickActions() {
         <button
           onClick={() => setShowTheme(true)}
           data-tooltip="THEMES"
+          data-spotlight-id="theme-action"
           className="top-[70%]
           group
           fixed  right-0 z-50
@@ -132,6 +134,7 @@ export default function DesktopQuickActions() {
         <button
           onClick={() => setShowChat(v => !v)}
           data-tooltip="CHAT"
+          data-spotlight-id="chat-action"
           className=" top-[82%]
           group
           fixed  right-0 z-50

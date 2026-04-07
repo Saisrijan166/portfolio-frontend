@@ -137,13 +137,15 @@ const Dock: React.FC = () => {
 
 
   return (
-    <aside className={`
+    <aside
+      data-spotlight-id="desktop-dock"
+      className={`
         h-full flex flex-col items-center py-4  gap-3 
         ${isMobile ? "rounded-r-2xl" : ""}
         ${LIGHT_THEME.includes(theme)
-        ? "bg-gradient-to-b from-black/75 to-black/25"
-        : ""
-      }
+          ? "bg-gradient-to-b from-black/75 to-black/25"
+          : ""
+        }
       `}
       style={{
         backdropFilter: "blur(12px)",
@@ -182,6 +184,7 @@ const Dock: React.FC = () => {
         <DockIcon
           appId={dockShowApps.id}
           key={dockShowApps.id}
+          data-spotlight-id="show-apps"
           title={dockShowApps.title}
           icon={dockShowApps.icon}
           running={isAppRunning(dockShowApps.id)}
@@ -203,7 +206,8 @@ const DockIcon: React.FC<{
   running?: boolean;
   focused?: boolean;
   onClick?: () => void;
-}> = ({ appId, title, icon, running, focused, onClick }) => {
+  'data-spotlight-id'?: string;
+}> = ({ appId, title, icon, running, focused, onClick, 'data-spotlight-id': spotlightId }) => {
 
   const previewsEnabled = useSettingsStore(
     s => s.dockWindowPreviews
@@ -212,6 +216,7 @@ const DockIcon: React.FC<{
   return (
     <motion.button
       onClick={onClick}
+      data-spotlight-id={spotlightId}
       data-tooltip="DOCK_ITEM"
       data-tooltip-preview={previewsEnabled && running ? appId : undefined}
       data-tooltip-title={title}

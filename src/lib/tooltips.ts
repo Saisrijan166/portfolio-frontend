@@ -340,6 +340,8 @@ export const ADMIN_TOOLTIP = {
     MODAL_CTA_GET_STARTED: "Start creating your unique profile",
 
     SAVE_APPEARANCE: "Save your appearance settings",
+
+    TAKE_TOUR: "Take a tour of the OS",
 } as const;
 
 

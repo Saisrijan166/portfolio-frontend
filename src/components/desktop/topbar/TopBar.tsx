@@ -18,6 +18,7 @@ const TopBar = () => {
       initial={{ y: -10, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.35 }}
+      data-spotlight-id="desktop-topbar"
       className={`
         w-full h-full bg-[var(--os-bg)] flex items-center text-[var(--os-text)]
         px-4

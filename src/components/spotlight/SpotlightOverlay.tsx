@@ -4,10 +4,13 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSpotlightStore } from '@/store/useSpotlightStore';
 import SpotlightTooltip from './SpotlightTooltip';
+import { useDeviceType } from "@/hooks";
 
 const SpotlightOverlay: React.FC = () => {
-    const { isActive, currentStepIndex, steps, stopSpotlight, isTransitioning, setTransitioning } = useSpotlightStore();
+    const { isActive, currentStepIndex, steps, stopSpotlight, isTransitioning, setTransitioning, nextStep } = useSpotlightStore();
     const [targetRect, setTargetRect] = useState<DOMRect | null>(null);
+    const [isNotFound, setIsNotFound] = useState(false);
+    const { isMobile } = useDeviceType();
 
     const currentStep = steps[currentStepIndex];
 
@@ -26,6 +29,7 @@ const SpotlightOverlay: React.FC = () => {
         }
 
         if (targetElement) {
+            setIsNotFound(false);
             const rect = targetElement.getBoundingClientRect();
             // Only update if the rect has changed significantly to avoid jitter
             setTargetRect(prev => {
@@ -41,8 +45,23 @@ const SpotlightOverlay: React.FC = () => {
             setTransitioning(false);
         } else {
             setTargetRect(null);
+            setIsNotFound(true);
         }
     }, [currentStep, setTransitioning]);
+
+    useEffect(() => {
+        if (isActive && isNotFound && !isTransitioning) {
+            // Target not found on this device/viewport, skip it after a tiny delay
+            // to avoid state updates during render issues
+            const timer = setTimeout(() => {
+                if (isActive && isNotFound && !isTransitioning) {
+                    console.log(`Spotlight target not found: ${currentStep?.target}, skipping...`);
+                    nextStep();
+                }
+            }, 100);
+            return () => clearTimeout(timer);
+        }
+    }, [isActive, isNotFound, isTransitioning, nextStep, currentStep]);
 
     useEffect(() => {
         if (isActive) {
@@ -103,7 +122,7 @@ const SpotlightOverlay: React.FC = () => {
                             fill="rgba(0, 0, 0, 0.6)"
                             mask="url(#spotlight-mask)"
                             className="backdrop-blur-[2px]"
-                            onClick={stopSpotlight}
+                            onClick={isMobile ? stopSpotlight : undefined}
                         />
                     </svg>
                 </motion.div>

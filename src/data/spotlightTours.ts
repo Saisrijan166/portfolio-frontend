@@ -14,6 +14,12 @@ export const PUBLIC_TOUR_STEPS: SpotlightStep[] = [
         placement: "right"
     },
     {
+        target: "desktop-apps",
+        title: "Quick Tools",
+        message: "Know more about this portfolio and share it with others.",
+        placement: "right"
+    },
+    {
         target: "system-controls-btn",
         title: "System Controls",
         message: "Quick access to system-wide settings and the advanced control panel for Portfolio OS.",
@@ -98,6 +104,108 @@ export const ADMIN_TOUR_STEPS: SpotlightStep[] = [
         target: "show-apps",
         title: "Show Other Apps",
         message: "Find all the other apps that are available and make changes to your portfolio.",
+        placement: "top"
+    }
+];
+
+export const ADMIN_MOBILE_TOUR_STEPS: SpotlightStep[] = [
+    {
+        target: "live-portfolio-btn",
+        title: "Your Live Portfolio",
+        message: "The ultimate goal! Click here at any time to see how your portfolio looks to the public and potential recruiters after making changes.",
+        placement: "bottom"
+    },
+    {
+        target: "system-controls-btn",
+        title: "System Controls",
+        message: "Quick access to system-wide settings and the advanced control panel for your dashboard.",
+        placement: "bottom"
+    },
+    {
+        target: "desktop-apps",
+        title: "Quick Tools",
+        message: "Direct access to powerful tools like Resume AI and more right from your desktop.",
+        placement: "bottom"
+    },
+    {
+        target: "mobile-dock",
+        title: "Mobile Dock",
+        message: "This is your primary navigation and status area. It houses system-wide controls and accessibility features.",
+        placement: "top"
+    },
+    {
+        target: "mobile-activities-btn",
+        title: "Activities",
+        message: "View all your open recent apps and switch between them.",
+        placement: "top"
+    },
+    {
+        target: "account-btn",
+        title: "Account Settings",
+        message: "Manage your professional profile, branding, and credentials from this centralized hub.",
+        placement: "top"
+    },
+    {
+        target: "show-apps",
+        title: "Menu",
+        message: "This is where you can find all the apps that are available in the OS.",
+        placement: "top"
+    },
+];
+
+export const PUBLIC_MOBILE_TOUR_STEPS: SpotlightStep[] = [
+    {
+        target: "desktop-topbar",
+        title: "OS TopBar",
+        message: "This is your primary navigation and status area. It houses system-wide controls and accessibility features.",
+        placement: "bottom"
+    },
+    {
+        target: "system-controls-btn",
+        title: "System Controls",
+        message: "Quick access to system-wide settings and the advanced control panel for Portfolio OS.",
+        placement: "bottom"
+    },
+    {
+        target: "desktop-apps",
+        title: "Quick Tools",
+        message: "Know more about this portfolio and share it with others.",
+        placement: "bottom"
+    },
+    {
+        target: "wallpaper-action",
+        title: "Personalization",
+        message: "Not a fan of the current look? Click here to choose from a variety of curated high-quality wallpapers to make this workspace your own.",
+        placement: "top"
+    },
+    {
+        target: "theme-action",
+        title: "Dynamic Themes",
+        message: "Experience the portfolio in different vibes. Switch between themes for a completely different visual story.",
+        placement: "top"
+    },
+    {
+        target: "chat-action",
+        title: "Chat Assistant",
+        message: "The built-in chat agent is here to help you navigate to apps or ask anything.",
+        placement: "top"
+    },
+    {
+        target: "mobile-dock",
+        title: "Mobile Dock",
+        message: "This is your primary navigation and status area. It houses system-wide controls and accessibility features.",
+        placement: "top"
+    },
+    {
+        target: "mobile-activities-btn",
+        title: "Activities",
+        message: "View all your open recent apps and switch between them.",
+        placement: "top"
+    },
+    {
+        target: "show-apps",
+        title: "Menu",
+        message: "This is where you can find all the apps that are available in the OS.",
         placement: "top"
     }
 ];

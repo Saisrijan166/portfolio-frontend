@@ -37,7 +37,12 @@ import { buildLandingPageUrl } from "@/lib/publicUrls";
 import { useGlobalNotifyStore } from "@/store/useGlobalNotifyStore";
 import { getUsername } from "@/lib/username";
 import { useSpotlight } from "@/hooks/useSpotlight";
-import { PUBLIC_TOUR_STEPS, ADMIN_TOUR_STEPS } from "@/data/spotlightTours";
+import {
+    PUBLIC_TOUR_STEPS,
+    ADMIN_TOUR_STEPS,
+    PUBLIC_MOBILE_TOUR_STEPS,
+    ADMIN_MOBILE_TOUR_STEPS
+} from "@/data/spotlightTours";
 import { usePortfolio } from "@/context/PortfolioContext";
 
 export default function SystemControlPopup({
@@ -97,7 +102,10 @@ export default function SystemControlPopup({
     const { mode } = usePortfolio();
 
     const handleStartTour = () => {
-        const steps = mode === 'admin' ? ADMIN_TOUR_STEPS : PUBLIC_TOUR_STEPS;
+        let steps = mode === 'admin' ? ADMIN_TOUR_STEPS : PUBLIC_TOUR_STEPS;
+        if (isMobile) {
+            steps = mode === 'admin' ? ADMIN_MOBILE_TOUR_STEPS : PUBLIC_MOBILE_TOUR_STEPS;
+        }
         showSpotlight({ steps });
     };
 
@@ -185,7 +193,7 @@ export default function SystemControlPopup({
                     <button
                         className="cursor-pointer px-2 py-2 rounded-full bg-[var(--os-border)] hover:bg-[var(--os-text)]/30"
                         data-tooltip="TAKE_TOUR"
-                        onClick={handleStartTour}
+                        onClick={() => { onClose(); handleStartTour(); }}
                     >
                         <HelpCircle size={17} />
                     </button>

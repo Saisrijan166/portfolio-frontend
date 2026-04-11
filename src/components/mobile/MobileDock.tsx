@@ -24,7 +24,7 @@ export default function MobileDock() {
   const closeActivities = useActivitiesStore((s) => s.closeActivities);
 
   const [menuOpen, setMenuOpen] = useState(false);
-  
+
   const systemFocus = useSystemFocus(menuOpen);
   const isAdminMobile = pathname.startsWith("/dashboard/") && !!authUser;
 
@@ -42,6 +42,7 @@ export default function MobileDock() {
         rounded-t-2xl
         px-4
       "
+      data-spotlight-id="mobile-dock"
     >
 
       {/* LEFT RECENTS */}
@@ -52,6 +53,7 @@ export default function MobileDock() {
         height={52}
         iconSize={45}
         focused={systemFocus === "activities"}
+        data-spotlight-id="mobile-activities-btn"
         onClick={() => {
           toggleActivities();
         }}
@@ -85,6 +87,7 @@ export default function MobileDock() {
         height={52}
         iconSize={38}
         focused={systemFocus === "menu"}
+        data-spotlight-id="show-apps"
         onClick={() => {
           setMenuOpen(true);
           closeActivities();
@@ -103,6 +106,7 @@ export default function MobileDock() {
           height={52}
           iconSize={40}
           focused={systemFocus === "account"}
+          data-spotlight-id="account-btn"
           onClick={() => {
             openWindow("account");
             closeActivities();
@@ -122,6 +126,7 @@ function DockBtn({
   height = 48,
   iconSize = 50,
   focused,
+  'data-spotlight-id': spotlightId,
 }: {
   title: string;
   icon?: string;
@@ -131,10 +136,12 @@ function DockBtn({
   height?: number;
   iconSize?: number;
   focused?: boolean;
+  'data-spotlight-id'?: string;
 }) {
   return (
     <motion.button
       title={title}
+      data-spotlight-id={spotlightId}
       whileHover={{ scale: 1.06 }}
       whileTap={{ scale: 0.92 }}
       onClick={onClick}

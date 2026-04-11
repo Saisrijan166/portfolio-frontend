@@ -415,7 +415,7 @@ export default function PortfolioPromptModal() {
                           <div className="grid gap-5 lg:grid-cols-[1.18fr_0.82fr]">
                             <section className="space-y-5">
                               <div>
-                                <h2 className="max-w-3xl text-2xl font-semibold leading-tight sm:text-[1.7rem] uppercase">
+                                                                <h2 className="max-w-3xl text-2xl font-semibold leading-tight sm:text-[1.7rem] uppercase">
                                   {publicContent.title}
                                 </h2>
                                 <p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--os-text)]/72 sm:text-[15px]">
@@ -539,23 +539,23 @@ export default function PortfolioPromptModal() {
 
                         <div className="shrink-0 border-t border-[var(--os-border)] px-5 py-5 sm:px-6">
                           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                            <button
-                              type="button"
-                              onClick={handlePublicPrimary}
-                              data-tooltip="MODAL_CTA_CREATE"
-                              className="cursor-pointer inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--os-text)] px-5 py-3 text-sm font-semibold text-[var(--os-bg)] transition hover:opacity-92"
-                            >
-                              {publicContent.ctas.primary}
-                              <ArrowRight size={16} />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={handlePublicSecondary}
-                              data-tooltip="MODAL_CTA_GET_STARTED"
-                              className="cursor-pointer inline-flex items-center justify-center rounded-2xl border border-[var(--os-border)] bg-[var(--os-hover)]/16 px-5 py-3 text-sm font-medium transition hover:bg-[var(--os-hover)]/30"
-                            >
-                              {publicContent.ctas.secondary}
-                            </button>
+                                <button
+                                  type="button"
+                                  onClick={handlePublicPrimary}
+                                  data-tooltip="MODAL_CTA_CREATE"
+                                  className="cursor-pointer inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--os-text)] px-5 py-3 text-sm font-semibold text-[var(--os-bg)] transition hover:opacity-92"
+                                >
+                                  {publicContent.ctas.primary}
+                                  <ArrowRight size={16} />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={handlePublicSecondary}
+                                  data-tooltip="MODAL_CTA_GET_STARTED"
+                                  className="cursor-pointer inline-flex items-center justify-center rounded-2xl border border-[var(--os-border)] bg-[var(--os-hover)]/16 px-5 py-3 text-sm font-medium transition hover:bg-[var(--os-hover)]/30"
+                                >
+                                  {publicContent.ctas.secondary}
+                                </button>
                             <button
                               type="button"
                               onClick={closePrompt}

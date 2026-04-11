@@ -8,6 +8,10 @@ import { motion } from "framer-motion";
 import AuthLayout from "@/components/system/AuthLayout";
 import GlobalLoader from "@/components/system/GlobalLoader";
 import OAuthProviderButtons, { type OAuthProvider } from "@/components/system/OAuthProviderButtons";
+import PortfolioOSBranding from "@/components/system/PortfolioOSBranding";
+import WhyChooseToggle from "@/components/system/WhyChooseToggle";
+import WhyChoosePanel from "@/components/system/WhyChoosePanel";
+import { whyChooseContent } from "@/data/whyChooseContent";
 import { Eye, EyeOff, UserPlus, Mail, Lock, User } from "lucide-react";
 import { normalizeEmail, validateEmail, validatePassword } from "@/lib/authValidation";
 import { getUsernameValidationMessage, normalizeUsernameInput } from "@/lib/username";
@@ -20,6 +24,7 @@ export default function RegisterPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [showWhyChoose, setShowWhyChoose] = useState(false);
 
   const setAuth = useAuthStore((state) => state.setAuth);
   const hasHydrated = useAuthStore((state) => state.hasHydrated);
@@ -85,13 +90,19 @@ export default function RegisterPage() {
 
   return (
     <AuthLayout>
-      <div className="flex w-full max-w-[92vw] flex-col items-center gap-2 rounded-[26px] border border-white/10 bg-white/5 px-4 py-5 shadow-2xl backdrop-blur-2xl sm:max-w-[460px] sm:gap-3 sm:px-6 sm:py-6 md:max-w-[480px] lg:max-w-[440px] lg:px-6 lg:py-6">
+      <div className="relative flex w-full max-w-[92vw] flex-col items-center gap-2 rounded-[26px] border border-white/10 bg-white/5 px-4 py-5 shadow-2xl backdrop-blur-2xl sm:max-w-[460px] sm:gap-3 sm:px-6 sm:py-6 md:max-w-[480px] lg:max-w-[440px] lg:px-6 lg:py-6">
+        <WhyChooseToggle active={showWhyChoose} onClick={() => setShowWhyChoose((current) => !current)} />
+        <PortfolioOSBranding />
         <div className="flex flex-col items-center gap-1">
           <div className="flex h-14 w-14 items-center justify-center rounded-full border border-white/20 bg-white/10 sm:h-20 sm:w-20">
-            <UserPlus size={36} className="text-white/60" />
+            {showWhyChoose ? <User size={36} className="text-white/60" /> : <UserPlus size={36} className="text-white/60" />}
           </div>
-          <h1 className="mt-0 text-lg font-semibold sm:text-xl">Create Account</h1>
-          <p className="max-w-sm text-center text-[11px] opacity-50 sm:text-xs">Reserve your tenant username and create your portfolio workspace.</p>
+          <h1 className="mt-0 text-lg font-semibold sm:text-xl">{showWhyChoose ? whyChooseContent.register.title : "Create Account"}</h1>
+          <p className="max-w-sm text-center text-[11px] opacity-50 sm:text-xs">
+            {showWhyChoose
+              ? whyChooseContent.register.description
+              : "Reserve your portfolio username and create your portfolio workspace."}
+          </p>
         </div>
 
         {error && (
@@ -100,90 +111,96 @@ export default function RegisterPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="flex w-full flex-col gap-3">
-          <div className="group relative w-full">
-            <div className="absolute left-3 top-1/2 -translate-y-1/2 opacity-40 transition-opacity group-focus-within:opacity-100">
-              <User size={18} />
+        {showWhyChoose ? (
+          <WhyChoosePanel content={whyChooseContent.register} />
+        ) : (
+          <>
+            <form onSubmit={handleSubmit} className="flex w-full flex-col gap-3">
+              <div className="group relative w-full">
+                <div className="absolute left-3 top-1/2 -translate-y-1/2 opacity-40 transition-opacity group-focus-within:opacity-100">
+                  <User size={18} />
+                </div>
+                <input
+                  type="text"
+                  placeholder="Username"
+                  data-tooltip="AUTH_REG_USERNAME"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  maxLength={31}
+                  required
+                  className="w-full rounded-xl border border-white/20 bg-white/10 py-2 pl-10 pr-3 text-base outline-none transition-all placeholder:text-white/20 focus:border-white/40"
+                />
+              </div>
+
+              <div className="group relative w-full">
+                <div className="absolute left-3 top-1/2 -translate-y-1/2 opacity-40 transition-opacity group-focus-within:opacity-100">
+                  <Mail size={18} />
+                </div>
+                <input
+                  type="email"
+                  placeholder="Email Address"
+                  data-tooltip="AUTH_REG_EMAIL"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  maxLength={255}
+                  required
+                  className="w-full rounded-xl border border-white/20 bg-white/10 py-2 pl-10 pr-3 text-base outline-none transition-all placeholder:text-white/20 focus:border-white/40"
+                />
+              </div>
+
+              <div className="group relative w-full">
+                <div className="absolute left-3 top-1/2 -translate-y-1/2 opacity-40 transition-opacity group-focus-within:opacity-100">
+                  <Lock size={18} />
+                </div>
+                <input
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Password"
+                  data-tooltip="AUTH_REG_PASSWORD"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  maxLength={72}
+                  required
+                  className="w-full rounded-xl border border-white/20 bg-white/10 py-2 pl-10 pr-12 text-base outline-none transition-all placeholder:text-white/20 focus:border-white/40"
+                />
+                <button
+                  type="button"
+                  data-tooltip={showPassword ? "HIDE_PASSWORD" : "SHOW_PASSWORD"}
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="cursor-pointer absolute right-3 top-1/2 -translate-y-1/2 opacity-40 transition-opacity hover:opacity-100"
+                >
+                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                </button>
+              </div>
+
+              <motion.button
+                whileTap={{ scale: 0.98 }}
+                disabled={loading}
+                className="cursor-pointer mt-1 w-full rounded-xl bg-white py-2 text-base font-semibold text-black transition-colors hover:bg-gray-200 disabled:opacity-50"
+              >
+                {loading ? "Creating Account..." : "Sign Up"}
+              </motion.button>
+            </form>
+
+            <div className="flex w-full items-center gap-3 text-[10px] uppercase tracking-[0.18em] text-white/35">
+              <div className="h-px flex-1 bg-white/10" />
+              or continue with
+              <div className="h-px flex-1 bg-white/10" />
             </div>
-            <input
-              type="text"
-              placeholder="Username"
-              data-tooltip="AUTH_REG_USERNAME"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              maxLength={31}
-              required
-              className="w-full rounded-xl border border-white/20 bg-white/10 py-2 pl-10 pr-3 text-base outline-none transition-all placeholder:text-white/20 focus:border-white/40"
-            />
-          </div>
 
-          <div className="group relative w-full">
-            <div className="absolute left-3 top-1/2 -translate-y-1/2 opacity-40 transition-opacity group-focus-within:opacity-100">
-              <Mail size={18} />
+            <OAuthProviderButtons onSelect={handleOAuth} />
+
+            <div className="flex w-full flex-col items-center gap-2 border-t border-white/10 pt-3">
+              <p className="text-center text-sm opacity-50">Already have an account?</p>
+              <button
+                onClick={() => router.push("/login")}
+                data-tooltip="AUTH_BACK_LOGIN"
+                className="cursor-pointer w-full rounded-xl border border-white/10 bg-white/5 py-2 text-base transition-colors hover:bg-white/10"
+              >
+                Back to Login
+              </button>
             </div>
-            <input
-              type="email"
-              placeholder="Email Address"
-              data-tooltip="AUTH_REG_EMAIL"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              maxLength={255}
-              required
-              className="w-full rounded-xl border border-white/20 bg-white/10 py-2 pl-10 pr-3 text-base outline-none transition-all placeholder:text-white/20 focus:border-white/40"
-            />
-          </div>
-
-          <div className="group relative w-full">
-            <div className="absolute left-3 top-1/2 -translate-y-1/2 opacity-40 transition-opacity group-focus-within:opacity-100">
-              <Lock size={18} />
-            </div>
-            <input
-              type={showPassword ? "text" : "password"}
-              placeholder="Password"
-              data-tooltip="AUTH_REG_PASSWORD"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              maxLength={72}
-              required
-              className="w-full rounded-xl border border-white/20 bg-white/10 py-2 pl-10 pr-12 text-base outline-none transition-all placeholder:text-white/20 focus:border-white/40"
-            />
-            <button
-              type="button"
-              data-tooltip={showPassword ? "HIDE_PASSWORD" : "SHOW_PASSWORD"}
-              onClick={() => setShowPassword(!showPassword)}
-              className="cursor-pointer absolute right-3 top-1/2 -translate-y-1/2 opacity-40 transition-opacity hover:opacity-100"
-            >
-              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-            </button>
-          </div>
-
-          <motion.button
-            whileTap={{ scale: 0.98 }}
-            disabled={loading}
-            className="cursor-pointer mt-1 w-full rounded-xl bg-white py-2 text-base font-semibold text-black transition-colors hover:bg-gray-200 disabled:opacity-50"
-          >
-            {loading ? "Creating Account..." : "Sign Up"}
-          </motion.button>
-        </form>
-
-        <div className="flex w-full items-center gap-3 text-[10px] uppercase tracking-[0.18em] text-white/35">
-          <div className="h-px flex-1 bg-white/10" />
-          or continue with
-          <div className="h-px flex-1 bg-white/10" />
-        </div>
-
-        <OAuthProviderButtons onSelect={handleOAuth} />
-
-        <div className="flex w-full flex-col items-center gap-2 border-t border-white/10 pt-3">
-          <p className="text-center text-sm opacity-50">Already have an account?</p>
-          <button
-            onClick={() => router.push("/login")}
-            data-tooltip="AUTH_BACK_LOGIN"
-            className="cursor-pointer w-full rounded-xl border border-white/10 bg-white/5 py-2 text-base transition-colors hover:bg-white/10"
-          >
-            Back to Login
-          </button>
-        </div>
+          </>
+        )}
       </div>
     </AuthLayout>
   );

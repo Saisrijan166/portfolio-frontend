@@ -8,6 +8,10 @@ import { motion } from "framer-motion";
 import AuthLayout from "@/components/system/AuthLayout";
 import GlobalLoader from "@/components/system/GlobalLoader";
 import OAuthProviderButtons, { type OAuthProvider } from "@/components/system/OAuthProviderButtons";
+import PortfolioOSBranding from "@/components/system/PortfolioOSBranding";
+import WhyChooseToggle from "@/components/system/WhyChooseToggle";
+import WhyChoosePanel from "@/components/system/WhyChoosePanel";
+import { whyChooseContent } from "@/data/whyChooseContent";
 import { Eye, EyeOff, User, Lock, Mail, KeyRound, LoaderCircle } from "lucide-react";
 import { notify } from "@/store/useGlobalNotifyStore";
 import {
@@ -52,6 +56,7 @@ export default function LoginPage() {
   const [resetError, setResetError] = useState("");
   const [resetInfo, setResetInfo] = useState("");
   const [oauthLoadingProvider, setOauthLoadingProvider] = useState<OAuthProvider | null>(null);
+  const [showWhyChoose, setShowWhyChoose] = useState(false);
 
   const setAuth = useAuthStore((state) => state.setAuth);
   const router = useRouter();
@@ -292,6 +297,8 @@ export default function LoginPage() {
   return (
     <AuthLayout>
       <div className="relative flex w-full max-w-[92vw] flex-col items-center gap-2 rounded-[26px] border border-white/10 bg-white/5 px-4 py-5 shadow-2xl backdrop-blur-2xl sm:max-w-[460px] sm:gap-3 sm:px-6 sm:py-6 md:max-w-[480px] lg:max-w-[440px] lg:px-6 lg:py-6">
+        <WhyChooseToggle active={showWhyChoose} onClick={() => setShowWhyChoose((current) => !current)} />
+        <PortfolioOSBranding />
         {oauthLoadingProvider && (
           <div className="absolute inset-0 z-20 flex items-center justify-center rounded-[26px] bg-[#0c1017]/88 backdrop-blur-md">
             <GlobalLoader
@@ -301,36 +308,48 @@ export default function LoginPage() {
         )}
         <div className="flex flex-col items-center gap-1">
           <div className="flex h-14 w-14 items-center justify-center rounded-full border border-white/20 bg-white/10 sm:h-20 sm:w-20">
-            {mode === "password" ? <User size={36} className="text-white/60" /> : <Mail size={36} className="text-white/60" />}
+            {showWhyChoose ? (
+              <LoaderCircle size={36} className="text-white/60" />
+            ) : mode === "password" ? (
+              <User size={36} className="text-white/60" />
+            ) : (
+              <Mail size={36} className="text-white/60" />
+            )}
           </div>
-          <h1 className="mt-0 text-lg font-semibold sm:text-xl">Sign In</h1>
-          <p className="max-w-sm text-[11px] opacity-50 sm:text-xs">Use your username, email, OAuth provider, or one-time email code.</p>
+          <h1 className="mt-0 text-lg font-semibold sm:text-xl">{showWhyChoose ? whyChooseContent.login.title : "Sign In"}</h1>
+          <p className="max-w-sm text-center text-[11px] opacity-50 sm:text-xs">
+            {showWhyChoose
+              ? whyChooseContent.login.description
+              : "Use your username, email, OAuth provider, or one-time email code."}
+          </p>
         </div>
 
-        <div className="grid w-full grid-cols-2 rounded-2xl border border-white/10 bg-black/20 p-1 text-[11px] sm:text-sm">
-          <button
-            type="button"
-            onClick={() => {
-              setMode("password");
-              setError("");
-              setInfo("");
-            }}
-            className={`cursor-pointer rounded-xl px-4 py-2 transition ${mode === "password" ? "bg-white text-black" : "text-white/70"}`}
-          >
-            Password
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMode("otp");
-              setError("");
-              setInfo("");
-            }}
-            className={`cursor-pointer rounded-xl px-4 py-2 transition ${mode === "otp" ? "bg-white text-black" : "text-white/70"}`}
-          >
-            Email OTP
-          </button>
-        </div>
+        {!showWhyChoose && (
+          <div className="grid w-full grid-cols-2 rounded-2xl border border-white/10 bg-black/20 p-1 text-[11px] sm:text-sm">
+            <button
+              type="button"
+              onClick={() => {
+                setMode("password");
+                setError("");
+                setInfo("");
+              }}
+              className={`cursor-pointer rounded-xl px-4 py-2 transition ${mode === "password" ? "bg-white text-black" : "text-white/70"}`}
+            >
+              Password
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode("otp");
+                setError("");
+                setInfo("");
+              }}
+              className={`cursor-pointer rounded-xl px-4 py-2 transition ${mode === "otp" ? "bg-white text-black" : "text-white/70"}`}
+            >
+              Email OTP
+            </button>
+          </div>
+        )}
 
         {error && (
           <div className="w-full rounded-full border border-red-500/20 bg-red-500/20 px-3 py-1 text-center text-xs text-red-400">
@@ -344,7 +363,9 @@ export default function LoginPage() {
           </div>
         )}
 
-        {mode === "password" ? (
+        {showWhyChoose ? (
+          <WhyChoosePanel content={whyChooseContent.login} />
+        ) : mode === "password" ? (
           <form onSubmit={handlePasswordLogin} className="flex w-full flex-col gap-3">
             <div className="group relative w-full">
               <div className="absolute left-3 top-1/2 -translate-y-1/2 opacity-40 transition-opacity group-focus-within:opacity-100">
@@ -467,24 +488,28 @@ export default function LoginPage() {
           </form>
         )}
 
-        <div className="flex w-full items-center gap-3 text-[10px] uppercase tracking-[0.18em] text-white/35">
-          <div className="h-px flex-1 bg-white/10" />
-          or continue with
-          <div className="h-px flex-1 bg-white/10" />
-        </div>
+        {!showWhyChoose && (
+          <>
+            <div className="flex w-full items-center gap-3 text-[10px] uppercase tracking-[0.18em] text-white/35">
+              <div className="h-px flex-1 bg-white/10" />
+              or continue with
+              <div className="h-px flex-1 bg-white/10" />
+            </div>
 
-        <OAuthProviderButtons onSelect={handleOAuth} disabled={oauthLoadingProvider !== null} />
+            <OAuthProviderButtons onSelect={handleOAuth} disabled={oauthLoadingProvider !== null} />
 
-        <div className="flex w-full flex-col items-center gap-2 border-t border-white/10 pt-2">
-          <p className="text-center text-sm opacity-50">Don&apos;t have an account?</p>
-          <button
-            onClick={() => router.push("/register")}
-            data-tooltip="CREATE_ACCOUNT"
-            className="cursor-pointer w-full rounded-xl border border-white/10 bg-white/5 py-2 text-base transition-colors hover:bg-white/10"
-          >
-            Create Account
-          </button>
-        </div>
+            <div className="flex w-full flex-col items-center gap-2 border-t border-white/10 pt-2">
+              <p className="text-center text-sm opacity-50">Don&apos;t have an account?</p>
+              <button
+                onClick={() => router.push("/register")}
+                data-tooltip="CREATE_ACCOUNT"
+                className="cursor-pointer w-full rounded-xl border border-white/10 bg-white/5 py-2 text-base transition-colors hover:bg-white/10"
+              >
+                Create Account
+              </button>
+            </div>
+          </>
+        )}
       </div>
       <ForgotPasswordModal
         open={showForgotPassword}

@@ -2,7 +2,7 @@
 
 import React, { useMemo, useRef, useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { SpotlightStep } from '@/store/useSpotlightStore';
+import { SpotlightStep, SpotlightPlacement } from '@/store/useSpotlightStore';
 import { useSpotlightStore } from '@/store/useSpotlightStore';
 import { ChevronRight, ChevronLeft } from 'lucide-react';
 
@@ -95,10 +95,10 @@ const SpotlightTooltip: React.FC<SpotlightTooltipProps> = ({ targetRect, step })
         };
 
         // On mobile, strongly prefer bottom or top to avoid left/right overflow
-        const mobileFallbackOrder = ['bottom', 'top'];
-        const desktopFallbackOrder = ['bottom', 'top', 'right', 'left'];
+        const mobileFallbackOrder: SpotlightPlacement[] = ['bottom', 'top'];
+        const desktopFallbackOrder: SpotlightPlacement[] = ['bottom', 'top', 'right', 'left'];
 
-        let chosen = placement;
+        let chosen: SpotlightPlacement = placement;
         if (!fits(placement)) {
             const order = isMobileViewport ? mobileFallbackOrder : desktopFallbackOrder;
             const alt = order.find(fits);
@@ -129,7 +129,7 @@ const SpotlightTooltip: React.FC<SpotlightTooltipProps> = ({ targetRect, step })
                     <motion.div
                         className="h-full bg-[var(--os-text)]"
                         initial={{ width: 0 }}
-                        animate={{ width: `${((currentStepIndex + 1) / steps.length) * 100}%` }}
+                        animate={{ width: `${steps.length > 0 ? ((currentStepIndex + 1) / steps.length) * 100 : 0}%` }}
                     />
                 </div>
 

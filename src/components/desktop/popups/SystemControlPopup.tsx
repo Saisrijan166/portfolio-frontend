@@ -190,6 +190,7 @@ export default function SystemControlPopup({
 
 
                     {/* Take a tour button */}
+                    {isMobile &&
                     <button
                         className="cursor-pointer px-2 py-2 rounded-full bg-[var(--os-border)] hover:bg-[var(--os-text)]/30"
                         data-tooltip="TAKE_TOUR"
@@ -197,6 +198,7 @@ export default function SystemControlPopup({
                     >
                         <HelpCircle size={17} />
                     </button>
+                    }
 
                     <button
                         className="cursor-pointer px-2 py-2 rounded-full bg-[var(--os-border)] hover:bg-[var(--os-text)]/30"

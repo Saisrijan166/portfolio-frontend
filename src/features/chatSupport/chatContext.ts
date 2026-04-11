@@ -1,7 +1,9 @@
 "use client";
 
 import { aboutContent } from "@/data/portfolioContent/aboutContent";
+import { experienceContent } from "@/data/portfolioContent/experienceContent";
 import { projectsContent } from "@/data/portfolioContent/projectsContent";
+import { resumeContent } from "@/data/portfolioContent/resumeContent";
 import { skillsContent } from "@/data/portfolioContent/skillsContent";
 import { adminAppRegistry, publicAppRegistry } from "@/lib/appRegistry";
 import { buildOsProfile } from "@/lib/osProfileAdapter";
@@ -15,7 +17,7 @@ function resolveUserType(): ChatUserType {
   const route =
     typeof window !== "undefined" ? window.location.pathname : "";
 
-  const isDashboardRoute = route.startsWith("/dashboard/");
+  const isDashboardRoute = route === "/dashboard" || route.startsWith("/dashboard/");
 
   if (bootstrap.mode === "admin" || isDashboardRoute) {
     return "admin";
@@ -35,16 +37,16 @@ export function buildChatContext(): ChatSupportContext {
   const activeProfile = profileStore.hydrated
     ? profileStore.profile
     : buildOsProfile(
-        bootstrap.data?.profile
-          ? {
-              name: bootstrap.data.profile.name,
-              roleTitle: bootstrap.data.profile.roleTitle ?? null,
-              location: null,
-              availability: null,
-            }
-          : undefined,
-        username
-      );
+      bootstrap.data?.profile
+        ? {
+          name: bootstrap.data.profile.name,
+          roleTitle: bootstrap.data.profile.roleTitle ?? null,
+          location: null,
+          availability: null,
+        }
+        : undefined,
+      username
+    );
   const hasHydratedProfile = profileStore.hydrated;
 
   const aboutName =
@@ -66,9 +68,9 @@ export function buildChatContext(): ChatSupportContext {
 
   const contactLinks = hasHydratedProfile
     ? activeProfile.contacts.map((link) => ({
-        label: link.label,
-        url: link.href,
-      }))
+      label: link.label,
+      url: link.href,
+    }))
     : [];
 
   const contactEmail = hasHydratedProfile
@@ -272,12 +274,14 @@ export function buildChatContext(): ChatSupportContext {
       highlightedSkills: skillsContent.coreSkillDomains.flatMap((item) =>
         item.skills.slice(0, 2).map((skill) => skill.name)
       ),
-      experienceCount: bootstrap.data?.experienceCount ?? 0,
+      experienceCount:
+        bootstrap.data?.experienceCount ??
+        experienceContent.experiences.length,
       contactEmail,
       contactLinks,
       resumeLabel:
         userType === "admin" ? "Resume dashboard" : "Resume preview",
-      resumeAvailable: true,
+      resumeAvailable: !!resumeContent.resume.resumeUrl || bootstrap.mode === "admin",
       sections,
     },
   };

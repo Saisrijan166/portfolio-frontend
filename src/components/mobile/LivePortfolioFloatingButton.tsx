@@ -20,6 +20,7 @@ export default function LivePortfolioFloatingButton({
   return (
     <button
       type="button"
+      data-spotlight-id="live-portfolio-btn"
       onClick={() => window.open(landingPageUrl, "_blank", "noopener,noreferrer")}
       className={`group absolute  z-40 inline-flex cursor-pointer items-center gap-1 overflow-hidden rounded-full px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-black transition-all duration-300 ${alignmentClass} ${className}`}
     >

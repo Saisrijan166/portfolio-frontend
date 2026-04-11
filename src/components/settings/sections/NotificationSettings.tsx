@@ -41,7 +41,7 @@ export default function NotificationSettings() {
       >
         {/* HEADER */}
         <header className="space-y-1">
-          <h2 className="text-base lg:text-[18px] font-semibold font-semibold tracking-wide opacity-80">
+          <h2 className="text-base lg:text-[18px] font-semibold tracking-wide opacity-80">
             Notifications
           </h2>
           <p className="text-xs lg:text-sm text-[var(--os-text)]/60">

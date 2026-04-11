@@ -35,7 +35,7 @@ export default function DesktopWidgetsSettings() {
                 {/* HEADER */}
 
                 <header className="space-y-1">
-                    <h2 className="text-base lg:text-[18px] font-semibold font-semibold tracking-wide opacity-80">Desktop Widgets</h2>
+                    <h2 className="text-base lg:text-[18px] font-semibold tracking-wide opacity-80">Desktop Widgets</h2>
                     <p className="text-xs lg:text-sm text-[var(--os-text)]/60">
                         Control which widgets appear on the desktop
                     </p>

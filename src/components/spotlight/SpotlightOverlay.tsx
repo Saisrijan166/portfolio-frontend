@@ -85,8 +85,8 @@ const SpotlightOverlay: React.FC = () => {
     const hole = targetRect ? {
         x: targetRect.left - padding,
         y: targetRect.top - padding,
-        width: targetRect.width + padding,
-        height: targetRect.height + padding,
+        width: targetRect.width + padding * 2,
+        height: targetRect.height + padding * 2,
     } : null;
 
     return (
@@ -115,7 +115,7 @@ const SpotlightOverlay: React.FC = () => {
                             </mask>
                         </defs>
                         <rect
-                            x=""
+                            x="0"
                             y="0"
                             width="100%"
                             height="100%"
@@ -146,8 +146,6 @@ const SpotlightOverlay: React.FC = () => {
                         style={{
                             top: targetRect.top - padding,
                             left: targetRect.left - padding,
-                            right: targetRect.right - padding,
-                            bottom: targetRect.bottom - padding,
                             width: targetRect.width + padding * 2,
                             height: targetRect.height + padding * 2,
                         }}

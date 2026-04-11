@@ -11,6 +11,11 @@ interface SpotlightProviderProps {
 
 const SpotlightProvider: React.FC<SpotlightProviderProps> = ({ children }) => {
     const { isActive, stopSpotlight } = useSpotlightStore();
+    const [mounted, setMounted] = React.useState(false);
+
+    React.useEffect(() => {
+        setMounted(true);
+    }, []);
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
@@ -26,8 +31,7 @@ const SpotlightProvider: React.FC<SpotlightProviderProps> = ({ children }) => {
     return (
         <>
             {children}
-            {typeof document !== 'undefined' &&
-                createPortal(<SpotlightOverlay />, document.body)}
+            {mounted && createPortal(<SpotlightOverlay />, document.body)}
         </>
     );
 };

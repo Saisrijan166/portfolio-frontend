@@ -26,7 +26,7 @@ export default function ExperienceTimelineGraph({ experiences }: { experiences: 
   const totalSpan = maxYear - minYear || 1;
 
   const years = Array.from(
-    { length: maxYear - minYear + 2 },
+    { length: maxYear - minYear + 1 },
     (_, i) => minYear + i
   );
 

@@ -572,7 +572,7 @@ export default function ResumeAIApp() {
                                 <div>
                                     <p className="text-blue-400 font-semibold">Review your extracted data</p>
                                     <p className="text-[var(--os-text)] mt-0.5">
-                                        Edit the fields below, remove anything incorrect, then click &quot;Save Resume Data&quot; to choose exactly which sections should be updated. AI can make mistakes, so please check the data correctly.
+                                        Edit the fields below, remove anything incorrect, then click &quot;Save Resume Data&quot; to choose exactly which sections should be updated. AI can make mistakes, so please check the data carefully.
                                     </p>
                                 </div>
                             </div>
@@ -962,8 +962,8 @@ export default function ResumeAIApp() {
 
                             {saveResult && (
                                 <div className={`rounded-2xl border px-4 py-4 text-sm ${saveResult.ok
-                                        ? "border-emerald-500/25 bg-emerald-500/10"
-                                        : "border-amber-500/25 bg-amber-500/10"
+                                    ? "border-emerald-500/25 bg-emerald-500/10"
+                                    : "border-amber-500/25 bg-amber-500/10"
                                     }`}>
                                     <p className={`font-semibold ${saveResult.ok ? "text-emerald-300" : "text-amber-300"
                                         }`}>
@@ -1155,8 +1155,8 @@ function ResumeSectionSelectionModal({
                                             <label
                                                 key={section.id}
                                                 className={`flex cursor-pointer items-start gap-3 rounded-2xl border px-4 py-3 transition ${checked
-                                                        ? "border-orange-500/40 bg-orange-500/10"
-                                                        : "border-[var(--os-border)] bg-[var(--os-hover)]/12 hover:bg-[var(--os-hover)]/24"
+                                                    ? "border-orange-500/40 bg-orange-500/10"
+                                                    : "border-[var(--os-border)] bg-[var(--os-hover)]/12 hover:bg-[var(--os-hover)]/24"
                                                     }`}
                                             >
                                                 <input
@@ -1169,8 +1169,8 @@ function ResumeSectionSelectionModal({
                                                     <div className="flex flex-wrap items-center gap-2">
                                                         <p className="text-sm font-semibold">{section.label}</p>
                                                         <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] ${section.mode === "replace"
-                                                                ? "bg-red-500/12 text-red-300"
-                                                                : "bg-emerald-500/12 text-emerald-300"
+                                                            ? "bg-red-500/12 text-red-300"
+                                                            : "bg-emerald-500/12 text-emerald-300"
                                                             }`}>
                                                             {section.mode === "replace" ? "Replace" : "Merge"}
                                                         </span>

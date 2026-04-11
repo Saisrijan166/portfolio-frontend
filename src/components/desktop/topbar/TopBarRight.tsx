@@ -97,7 +97,7 @@ const TopBarRight = () => {
                             <button
                                 type="button"
                                 onClick={() => window.open(landingPageUrl, "_blank", "noopener,noreferrer")}
-                                className="group relative inline-flex cursor-pointer items-center gap-1 overflow-hidden rounded-full px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.15em] text-black transition-all duration-300 -ml-12"
+                                className="group relative inline-flex cursor-pointer items-center gap-1 overflow-hidden rounded-full px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.15em] text-black transition-all duration-300 -ml-22"
                                 data-tooltip="OPEN_LIVE_PORTFOLIO"
                                 data-spotlight-id="live-portfolio-btn"
                             >
@@ -155,7 +155,8 @@ const TopBarRight = () => {
 
                         {/* Take a tour button */}
                         <button
-                            className="cursor-pointer hover:opacity-90 text-[var(--os-text)] -ml-1 rounded-full transition-all"
+                            type="button"
+                            className="p-1.5 cursor-pointer hover:opacity-90 text-[var(--os-text)] -ml-1 rounded-full transition-all"
                             data-tooltip="TAKE_TOUR"
                             onClick={handleStartTour}
                         >
@@ -257,6 +258,7 @@ const TopBarRight = () => {
 
             {/* System controls button */}
             <button
+                type="button"
                 className="cursor-pointer hover:opacity-90 bg-orange-500 rounded-full px-3 py-0.5 ml-1 -mr-1.5"
                 data-tooltip="SYSTEM_CONTROLS"
                 data-spotlight-id="system-controls-btn"

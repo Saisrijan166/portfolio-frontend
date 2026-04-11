@@ -21,19 +21,8 @@ function ChatSidebar({
     }, []);
 
     return (
-        <>
-            {open && (
-                <div
-                    className="
-                    fixed inset-0
-                    bg-transparent
-                    pointer-events-none
-                    "
-                />
-            )}
-
-            <div
-                className={`
+        <div
+            className={`
                     fixed z-90
                     transition-transform duration-300 ease-[cubic-bezier(.4,0,.2,1)]
                     bg-[var(--os-bg)]
@@ -41,27 +30,26 @@ function ChatSidebar({
                     backdrop-blur-xl
 
             ${isMobile
-                        ? "left-0 right-0 bottom-0 border-t border-[var(--os-border)]"
-                        : "right-0 border-l border-[var(--os-border)]"
-                    }
+                    ? "left-0 right-0 bottom-0 border-t border-[var(--os-border)]"
+                    : "right-0 border-l border-[var(--os-border)]"
+                }
 
             ${open
-                        ? "translate-x-0 translate-y-0"
-                        : "translate-x-full"
-                    }
+                    ? "translate-x-0 translate-y-0"
+                    : "translate-x-full"
+                }
             `}
-                style={{
-                    top: isMobile ? M_TOPBAR_HEIGHT : TOPBAR_HEIGHT,
-                    paddingBottom: isMobile ? M_DOCK_HEIGHT + 18 : undefined,
-                    height: isMobile
-                        ? `calc(100vh - ${M_TOPBAR_HEIGHT}px - ${M_DOCK_HEIGHT}px)`
-                        : `calc(100vh - ${TOPBAR_HEIGHT}px)`,
-                    width: isMobile ? "100%" : "400px",
-                }}
-            >
-                <MemoChatPopup onClose={onClose} />
-            </div>
-        </>
+            style={{
+                top: isMobile ? M_TOPBAR_HEIGHT : TOPBAR_HEIGHT,
+                paddingBottom: isMobile ? M_DOCK_HEIGHT + 18 : undefined,
+                height: isMobile
+                    ? `calc(100vh - ${M_TOPBAR_HEIGHT}px - ${M_DOCK_HEIGHT}px)`
+                    : `calc(100vh - ${TOPBAR_HEIGHT}px)`,
+                width: isMobile ? "100%" : "400px",
+            }}
+        >
+            <MemoChatPopup onClose={onClose} />
+        </div>
     );
 }
 

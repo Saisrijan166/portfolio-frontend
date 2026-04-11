@@ -94,7 +94,7 @@ function SkillsApp() {
 
   return (
     <SkeletonWrapper isLoading={loading} skeleton={<SkillsAppSkeleton />}>
-      <div className="h-full w-full p-4 mt-3 lg:pl-14 lg:pt-8 lg:p-0 p-6 bg-[var(--os-bg)] text-[var(--os-text)] overflow-y-auto no-scrollbar">
+      <div className="h-full w-full p-6 mt-3 lg:pl-14 lg:pt-8 lg:p-0 bg-[var(--os-bg)] text-[var(--os-text)] overflow-y-auto no-scrollbar">
         <motion.div
           variants={containerVariants}
           initial="hidden"
@@ -103,7 +103,7 @@ function SkillsApp() {
         >
           {/* Header */}
           <header className="space-y-1 pb-10">
-            <h2 className="text-base lg:text-[18px] font-semibold font-semibold tracking-wide opacity-80">{skillsContent.header.title}</h2>
+            <h2 className="text-base lg:text-[18px] font-semibold tracking-wide opacity-80">{skillsContent.header.title}</h2>
 
             <p className="text-xs lg:text-sm text-[var(--os-text)]/60">
               {skillsContent.header.subtitle}
@@ -214,7 +214,7 @@ function SkillsApp() {
 // ─── Skills Public Skeleton ──────────────────────────────────────────────────
 function SkillsAppSkeleton() {
   return (
-    <div className="h-full w-full p-4 mt-3 lg:pl-14 lg:pt-8 lg:p-0 p-6 bg-[var(--os-bg)] text-[var(--os-text)] pointer-events-none select-none overflow-y-auto no-scrollbar">
+    <div className="h-full w-full p-6 mt-3 lg:pl-14 lg:pt-8 lg:p-0 bg-[var(--os-bg)] text-[var(--os-text)] pointer-events-none select-none overflow-y-auto no-scrollbar">
       <div className="lg:max-w-5xl animate-pulse">
         <header className="space-y-2 pb-10">
           <Skeleton className="h-6 w-48" />

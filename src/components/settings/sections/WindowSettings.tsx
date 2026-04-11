@@ -37,7 +37,7 @@ export default function WindowSettings() {
                 {/* HEADER */}
                 <header className="space-y-1">
                     <DeviceRestriction hideOn={"mobile"}>
-                        <h2 className="text-base lg:text-[18px] font-semibold font-semibold tracking-wide opacity-80">Window Management</h2>
+                        <h2 className="text-base lg:text-[18px] font-semibold tracking-wide opacity-80">Window Management</h2>
                     </DeviceRestriction>
 
                     <p className="text-xs lg:text-sm text-[var(--os-text)]/60">

@@ -75,15 +75,35 @@ export const useChatStore = create<ChatStoreState>((set, get) => ({
       window.setTimeout(resolve, 220);
     });
 
-    const result = await generateChatReply(trimmed, executor);
+    try {
+      const result = await generateChatReply(trimmed, executor);
 
-    set({
-      messages: [...nextMessages, toAssistantMessage(result.reply, result.context.userType)],
-      isTyping: false,
-      mode: result.context.userType,
-      suggestions: result.reply.suggestions ?? result.context.suggestions,
-      initializedFor: `${result.context.userType}:${result.context.username}:${result.context.route}`,
-    });
+      set({
+        messages: [
+          ...nextMessages,
+          toAssistantMessage(result.reply, result.context.userType),
+        ],
+        isTyping: false,
+        mode: result.context.userType,
+        suggestions: result.reply.suggestions ?? result.context.suggestions,
+        initializedFor: `${result.context.userType}:${result.context.username}:${result.context.route}`,
+      });
+    } catch (error) {
+      console.error("Chat Error:", error);
+      set({
+        isTyping: false,
+        messages: [
+          ...nextMessages,
+          {
+            id: `err-${Date.now()}`,
+            role: "assistant",
+            text: "I encountered an error while processing your request. Please try again later.",
+            createdAt: Date.now(),
+            mode: context.userType,
+          },
+        ],
+      });
+    }
   },
 
   applyAssistantReply: (text) => {

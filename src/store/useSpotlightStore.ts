@@ -23,6 +23,7 @@ interface SpotlightState {
     steps: SpotlightStep[];
     currentStepIndex: number;
     isTransitioning: boolean;
+    onComplete: (() => void) | null;
 
     // Actions
     startSpotlight: (options: SpotlightOptions) => void;
@@ -37,6 +38,7 @@ export const useSpotlightStore = create<SpotlightState>((set, get) => ({
     steps: [],
     currentStepIndex: 0,
     isTransitioning: false,
+    onComplete: null,
 
     startSpotlight: (options) => {
         set({
@@ -44,6 +46,7 @@ export const useSpotlightStore = create<SpotlightState>((set, get) => ({
             steps: options.steps,
             currentStepIndex: 0,
             isTransitioning: false,
+            onComplete: options.onComplete ?? null,
         });
     },
 
@@ -55,11 +58,11 @@ export const useSpotlightStore = create<SpotlightState>((set, get) => ({
             currentStep.onFinish();
         }
 
-        set({ isActive: false, steps: [], currentStepIndex: 0 });
+        set({ isActive: false, steps: [], currentStepIndex: 0, isTransitioning: false, onComplete: null });
     },
 
     nextStep: () => {
-        const { currentStepIndex, steps, stopSpotlight } = get();
+        const { currentStepIndex, steps, stopSpotlight, onComplete } = get();
         const currentStep = steps[currentStepIndex];
 
         if (currentStep?.onNext) {
@@ -69,7 +72,9 @@ export const useSpotlightStore = create<SpotlightState>((set, get) => ({
         if (currentStepIndex < steps.length - 1) {
             set({ currentStepIndex: currentStepIndex + 1, isTransitioning: true });
         } else {
+            const cb = onComplete;
             stopSpotlight();
+            cb?.();
         }
     },
 

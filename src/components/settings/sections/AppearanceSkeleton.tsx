@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 
 export default function AppearanceSkeleton() {
     return (
-        <div className="mx-auto max-w-5xl space-y-9 p-2 animate-pulse">
+        <div className="mx-auto max-w-5xl space-y-9 p-2 animate-pulse" role="status" aria-live="polite" aria-busy="true">
             {/* HEADER SKELETON */}
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="space-y-2">

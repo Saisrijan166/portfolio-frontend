@@ -72,8 +72,8 @@ export default function ChatMessages() {
 
           {entry.bullets && entry.bullets.length > 0 && (
             <div className="mt-3 space-y-2">
-              {entry.bullets.map((bullet) => (
-                <div key={bullet} className="rounded-xl bg-[var(--os-bg)]/60 px-3 py-2 text-[12px] opacity-85">
+              {entry.bullets.map((bullet, idx) => (
+                <div key={idx} className="rounded-xl bg-[var(--os-bg)]/60 px-3 py-2 text-[12px] opacity-85">
                   {bullet}
                 </div>
               ))}

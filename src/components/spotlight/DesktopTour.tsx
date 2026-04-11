@@ -10,17 +10,24 @@ export function DesktopTour() {
     const { mode } = usePortfolio();
 
     useEffect(() => {
-        // Auto-trigger tour if it's the first time
         const tourKey = `has_seen_tour_${mode}`;
-        const hasSeenTour = localStorage.getItem(tourKey);
+        let hasSeenTour = false;
+        try {
+            hasSeenTour = localStorage.getItem(tourKey) === 'true';
+        } catch (e) {
+            console.error('Failed to access localStorage:', e);
+        }
 
         if (!hasSeenTour && !isActive) {
             const steps = mode === 'admin' ? ADMIN_TOUR_STEPS : PUBLIC_TOUR_STEPS;
 
-            // Short delay to ensure desktop is fully loaded
             const timer = setTimeout(() => {
                 showSpotlight({ steps });
-                localStorage.setItem(tourKey, 'true');
+                try {
+                    localStorage.setItem(tourKey, 'true');
+                } catch (e) {
+                    console.error('Failed to set localStorage:', e);
+                }
             }, 10000);
 
             return () => clearTimeout(timer);

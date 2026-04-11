@@ -57,7 +57,9 @@ export default function ProfileSettings() {
         if (active) {
           const elapsedTime = Date.now() - startTime;
           const remainingTime = Math.max(0, 1500 - elapsedTime);
-          setTimeout(() => setLoading(false), remainingTime);
+          setTimeout(() => {
+            if (active) setLoading(false);
+          }, remainingTime);
         }
       }
     }

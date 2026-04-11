@@ -195,7 +195,7 @@ export function buildWelcomeReply(context: ChatSupportContext): ChatReply {
   }
 
   return {
-    message: `Hi\nI’m the portfolio guide for ${context.knowledge.profileName}. \nI can help you explore complete portfolio .`,
+    message: `Hi\nI’m the portfolio guide for ${context.knowledge.profileName}. \nI can help you explore the full portfolio experience.`,
     bullets: [
       "Ask for a summary, open a portfolio section, or request the best way to get in touch.",
       "I adapt what I show based on the portfolio data already available in this session.",
@@ -214,7 +214,7 @@ export function buildUnknownReply(context: ChatSupportContext): ChatReply {
     message: `I couldn’t confidently map that request yet, but I can still help with ${modeText}.`,
     bullets: [
       `Try one of these: ${context.suggestions.slice(0, 7).join(" || ")}.`,
-      "Ask like “open projects” or a question like “how do I update my profile?” or try with any keywords (e.g. projects, settings, etc)",
+      "Ask like “open projects” or a question like “how do I update my profile?” or try with any keywords (e.g. projects, settings, etc.)",
     ],
     suggestions: context.suggestions,
   };

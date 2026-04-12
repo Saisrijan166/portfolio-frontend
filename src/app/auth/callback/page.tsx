@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuthStore } from "@/store/useAuthStore";
 import GlobalLoader from "@/components/system/GlobalLoader";
 
-export default function AuthCallbackPage() {
+function AuthCallback() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const setAuth = useAuthStore((state) => state.setAuth);
@@ -41,5 +41,17 @@ export default function AuthCallbackPage() {
     <div className="flex h-screen w-screen items-center justify-center bg-black">
       <GlobalLoader label="Completing sign-in . . ." />
     </div>
+  );
+}
+
+export default function AuthCallbackPage() {
+  return (
+    <Suspense fallback={
+      <div className="flex h-screen w-screen items-center justify-center bg-black">
+        <GlobalLoader label="Completing sign-in . . ." />
+      </div>
+    }>
+      <AuthCallback />
+    </Suspense>
   );
 }

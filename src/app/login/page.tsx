@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, Suspense } from "react";
 import { useAuthStore } from "@/store/useAuthStore";
 import { authApi, getApiErrorMessage } from "@/lib/api";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -26,7 +26,7 @@ import {
 
 type LoginMode = "password" | "otp";
 
-export default function LoginPage() {
+function LoginContent() {
   const authUser = useAuthStore((state) => state.user);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const hasHydrated = useAuthStore((state) => state.hasHydrated);
@@ -536,6 +536,20 @@ export default function LoginPage() {
         onResetPassword={handleResetPassword}
       />
     </AuthLayout>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={
+      <AuthLayout>
+        <div className="relative flex min-h-[400px] w-full max-w-[92vw] flex-col items-center justify-center gap-2 rounded-[26px] border border-white/10 bg-white/5 px-4 py-5 shadow-2xl backdrop-blur-2xl sm:max-w-[460px] sm:gap-3 sm:px-6 sm:py-6 md:max-w-[480px] lg:max-w-[440px] lg:px-6 lg:py-6">
+          <GlobalLoader label="Securing authentication..." />
+        </div>
+      </AuthLayout>
+    }>
+      <LoginContent />
+    </Suspense>
   );
 }
 

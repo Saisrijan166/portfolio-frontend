@@ -16,6 +16,9 @@ import { getUsername } from "@/lib/username";
 import type { AboutDto } from "@/lib/portfolio.types";
 import SkeletonWrapper from "@/components/system/SkeletonWrapper";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { useStreamedSummary } from "@/hooks/useStreamedSummary";
+import { buildAboutSummaryContent } from "@/lib/sectionSummaryContent";
+import { SectionSummaryPanel } from "@/components/system/SectionSummaryPanel";
 
 const ICONS = {
   MapPin: <MapPin size={16} />,
@@ -76,6 +79,11 @@ export default function AboutApp() {
       setLoading(false);
     }
   }
+
+  const aboutSummary = useStreamedSummary({
+    sectionType: "about",
+    content: () => buildAboutSummaryContent(aboutData),
+  });
 
   if (error)
     return (
@@ -187,21 +195,37 @@ export default function AboutApp() {
             </motion.section>
           )}
 
+          <div className="w-full space-y-6">
+            <SectionSummaryPanel
+              sectionLabel="About"
+              summary={aboutSummary.summary}
+              loading={aboutSummary.loading}
+              streaming={aboutSummary.streaming}
+              error={aboutSummary.error}
+              copied={aboutSummary.copied}
+              onSummarize={aboutSummary.summarize}
+              onRetry={aboutSummary.retry}
+              onCopy={aboutSummary.copySummary}
+            />
+          </div>
+
           {/* ABOUT TEXT */}
           {aboutParagraphs.length > 0 && (
             <motion.section variants={itemVariants} className="space-y-6 relative">
-              <div className="flex items-center gap-4">
+
+
+              <div className="flex w-full items-center gap-4">
                 <h2 className="text-xl font-semibold tracking-wide flex-shrink-0">
                   About Me
                 </h2>
                 <div className="h-px w-full bg-gradient-to-r from-[var(--os-border)] to-transparent" />
               </div>
 
-              <div className="space-y-5">
+              <div className="space-y-5 w-full">
                 {aboutParagraphs.map((text, i) => (
                   <p
                     key={i}
-                    className="text-[15px] lg:text-[16px] leading-relaxed text-[var(--os-text)]/70"
+                    className="text-[15px] px-1 lg:text-[16px] leading-relaxed text-[var(--os-text)]/70"
                   >
                     {text}
                   </p>

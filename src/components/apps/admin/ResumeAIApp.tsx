@@ -173,7 +173,7 @@ export default function ResumeAIApp() {
 
             let result = await adminResumeAiApi.getParseJob(job.jobId);
             while ((result.status === "PENDING" || result.status === "PROCESSING") && !controller.signal.aborted) {
-                await new Promise((resolve) => window.setTimeout(resolve, 1500));
+                await new Promise((resolve) => window.setTimeout(resolve, 5000));
                 result = await adminResumeAiApi.getParseJob(job.jobId);
             }
 
@@ -576,14 +576,7 @@ export default function ResumeAIApp() {
                             </span>
                         </h1>
                         <p className="mt-1 text-[12px] text-[var(--os-text)] sm:text-[13px] lg:text-[13.5px]">{subtitle}</p>
-                        {state === "preview" && resumeScore && (
-                            <div className="mt-2 inline-flex flex-col gap-1 rounded-xl border border-orange-500/20 bg-orange-500/8 px-3 py-2 text-xs">
-                                <span className="font-semibold text-orange-400">Resume score: {resumeScore.score}/100</span>
-                                {resumeScore.suggestions.length > 0 && (
-                                    <span className="text-[var(--os-text)]/75">{resumeScore.suggestions.slice(0, 2).join(" • ")}</span>
-                                )}
-                            </div>
-                        )}
+
                     </div>
                     {(state === "preview" || state === "processing" || state === "success") && (
                         <div className="flex flex-wrap items-center gap-2 sm:justify-end -mt-2 mb-1 lg:mt-0 lg:pt-1">
@@ -635,6 +628,15 @@ export default function ResumeAIApp() {
                                     </p>
                                 </div>
                             </div>
+
+                            {state === "preview" && resumeScore && (
+                                <div className="inline-flex flex-col gap-1 rounded-xl border border-orange-500/20 bg-orange-500/8 px-3 py-2">
+                                    <span className="font-semibold text-orange-400 text-base">Resume score: {resumeScore.score} / 100</span>
+                                    {resumeScore.suggestions.length > 0 && (
+                                        <span className="text-sm text-[var(--os-text)]/75">Suggestions: <br /> ### {resumeScore.suggestions.slice(0, 2).join(". ### ")}.</span>
+                                    )}
+                                </div>
+                            )}
 
                             {/* Validation errors banner */}
                             {Object.keys(validationErrors).length > 0 && (
@@ -1074,37 +1076,37 @@ export default function ResumeAIApp() {
             {state === "preview" && data && (
                 <div className="sticky bottom-0 px-3 py-3 sm:px-4 lg:px-10.5 lg:py-4 border-t border-[var(--os-border)] bg-[var(--os-bg)]/90 backdrop-blur-xl">
                     <div className="flex flex-col gap-3 sm:flex-row">
-                    <button onClick={handleRegenerate} disabled={regenerating || saving || selectionModalOpen}
-                        className="cursor-pointer w-full flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-[var(--os-border)] text-[var(--os-text)] font-semibold text-base sm:text-lg transition-all hover:border-orange-400/50 hover:text-orange-300 disabled:opacity-50">
-                        {regenerating ? (
-                            <>
-                                <Loader2 className="w-4 h-4 animate-spin" />
-                                Regenerating...
-                            </>
-                        ) : (
-                            <>
-                                <Sparkles className="w-4 h-4" />
-                                Regenerate Sections
-                            </>
-                        )}
-                    </button>
-                    <button onClick={handleSave} data-tooltip="ADMIN_RESUME_AI_SAVE_ALL" disabled={saving || selectionModalOpen || regenerating}
-                        className="cursor-pointer w-full flex items-center justify-center gap-2 px-6 py-3 rounded-xl
+                        <button onClick={handleRegenerate} disabled={regenerating || saving || selectionModalOpen}
+                            className="cursor-pointer w-full flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-[var(--os-border)] text-[var(--os-text)] font-semibold text-base sm:text-lg transition-all hover:border-orange-400/50 hover:text-orange-300 disabled:opacity-50">
+                            {regenerating ? (
+                                <>
+                                    <Loader2 className="w-4 h-4 animate-spin" />
+                                    Regenerating...
+                                </>
+                            ) : (
+                                <>
+                                    <Sparkles className="w-4 h-4" />
+                                    Regenerate Sections
+                                </>
+                            )}
+                        </button>
+                        <button onClick={handleSave} data-tooltip="ADMIN_RESUME_AI_SAVE_ALL" disabled={saving || selectionModalOpen || regenerating}
+                            className="cursor-pointer w-full flex items-center justify-center gap-2 px-6 py-3 rounded-xl
                                    bg-gradient-to-r from-orange-500 to-amber-500 text-white font-semibold text-base sm:text-lg
                                    hover:from-orange-600 hover:to-amber-600 disabled:opacity-50 
                                    transition-all shadow-lg shadow-orange-500/20">
-                        {saving ? (
-                            <>
-                                <Loader2 className="w-4 h-4 animate-spin" />
-                                Saving...
-                            </>
-                        ) : (
-                            <>
-                                <Save className="w-4 h-4" />
-                                Save Resume Data
-                            </>
-                        )}
-                    </button>
+                            {saving ? (
+                                <>
+                                    <Loader2 className="w-4 h-4 animate-spin" />
+                                    Saving...
+                                </>
+                            ) : (
+                                <>
+                                    <Save className="w-4 h-4" />
+                                    Save Resume Data
+                                </>
+                            )}
+                        </button>
                     </div>
                 </div>
             )}

@@ -14,6 +14,9 @@ import { calculateTotalDuration } from "@/lib/experienceDuration";
 import type { ExperienceDto } from "@/lib/portfolio.types";
 import SkeletonWrapper from "@/components/system/SkeletonWrapper";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { useStreamedSummary } from "@/hooks/useStreamedSummary";
+import { buildExperienceSummaryContent } from "@/lib/sectionSummaryContent";
+import { SectionSummaryPanel } from "@/components/system/SectionSummaryPanel";
 
 export default function ExperienceApp() {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
@@ -23,6 +26,11 @@ export default function ExperienceApp() {
   const fetchedRef = useRef<string | null>(null);
 
   const APP_ID = "experience";
+
+  const expSummary = useStreamedSummary({
+    sectionType: "experience",
+    content: () => buildExperienceSummaryContent(experiences),
+  });
 
   const toggleExpand = (index: number) =>
     setExpandedIndex(expandedIndex === index ? null : index);
@@ -73,6 +81,18 @@ export default function ExperienceApp() {
             {experienceContent.header.profExpSubtitle}
           </p>
         </header>
+
+        <SectionSummaryPanel
+          sectionLabel="Experience"
+          summary={expSummary.summary}
+          loading={expSummary.loading}
+          streaming={expSummary.streaming}
+          error={expSummary.error}
+          copied={expSummary.copied}
+          onSummarize={expSummary.summarize}
+          onRetry={expSummary.retry}
+          onCopy={expSummary.copySummary}
+        />
 
         <ul className="space-y-5">
           {sortedExperiences.map((entry, index) => (

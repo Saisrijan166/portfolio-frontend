@@ -16,6 +16,9 @@ import { getUsername } from "@/lib/username";
 import { ProjectDto } from "@/lib/portfolio.types";
 import SkeletonWrapper from "@/components/system/SkeletonWrapper";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { useStreamedSummary } from "@/hooks/useStreamedSummary";
+import { buildProjectsSummaryContent } from "@/lib/sectionSummaryContent";
+import { SectionSummaryPanel } from "@/components/system/SectionSummaryPanel";
 
 
 export default function ProjectsApp() {
@@ -88,6 +91,10 @@ export default function ProjectsApp() {
 
   const projects = data.filter((p) => !p.research);
   const research = data.filter((p) => p.research);
+  const projectSummary = useStreamedSummary({
+    sectionType: "projects",
+    content: buildProjectsSummaryContent(data),
+  });
 
   return (
     <SkeletonWrapper isLoading={loading} skeleton={<ProjectsAppSkeleton isMobile={isMobile} />}>
@@ -160,7 +167,20 @@ export default function ProjectsApp() {
 
 
           {/* Detail Panel */}
-          <div className="flex-1 overflow-hidden">
+          <div className="flex-1 overflow-y-auto no-scrollbar flex flex-col pt-3 lg:pt-4">
+            <div className="px-4 lg:px-7">
+              <SectionSummaryPanel
+                sectionLabel="Projects"
+                summary={projectSummary.summary}
+                loading={projectSummary.loading}
+                streaming={projectSummary.streaming}
+                error={projectSummary.error}
+                copied={projectSummary.copied}
+                onSummarize={projectSummary.summarize}
+                onRetry={projectSummary.retry}
+                onCopy={projectSummary.copySummary}
+              />
+            </div>
             <ProjectDetailPanel item={selected?.item ?? null} />
           </div>
 

@@ -38,7 +38,7 @@ export function ProjectDetailPanel({ item }: Props) {
     );
 
   return (
-    <div className="p-4 lg:p-8 space-y-6 lg:space-y-8 overflow-y-auto no-scrollbar h-full">
+    <div className="p-4 lg:p-8 space-y-6 lg:space-y-8">
 
       <div>
         <h2 className="text-lg font-semibold opacity-80">{item.name}</h2>

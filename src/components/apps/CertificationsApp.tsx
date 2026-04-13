@@ -9,6 +9,9 @@ import type { CertificationAchievementDto } from "@/lib/portfolio.types";
 import SkeletonWrapper from "@/components/system/SkeletonWrapper";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Award, ExternalLink, ImageIcon, Trophy } from "lucide-react";
+import { useStreamedSummary } from "@/hooks/useStreamedSummary";
+import { buildCertificationsSummaryContent } from "@/lib/sectionSummaryContent";
+import { SectionSummaryPanel } from "@/components/system/SectionSummaryPanel";
 
 function CertificationsApp() {
     const APP_ID = "certifications";
@@ -16,6 +19,11 @@ function CertificationsApp() {
     const [entries, setEntries] = useState<CertificationAchievementDto[]>([]);
     const [loading, setLoading] = useState(true);
     const fetchedRef = useRef<string | null>(null);
+
+    const certSummary = useStreamedSummary({
+        sectionType: "certifications",
+        content: () => buildCertificationsSummaryContent(entries),
+    });
 
     useEffect(() => {
         const username = getUsername();
@@ -51,6 +59,18 @@ function CertificationsApp() {
                         Verified learning, recognitions, and milestones that support the portfolio journey.
                     </p>
                 </header>
+
+                <SectionSummaryPanel
+                    sectionLabel="Certifications"
+                    summary={certSummary.summary}
+                    loading={certSummary.loading}
+                    streaming={certSummary.streaming}
+                    error={certSummary.error}
+                    copied={certSummary.copied}
+                    onSummarize={certSummary.summarize}
+                    onRetry={certSummary.retry}
+                    onCopy={certSummary.copySummary}
+                />
 
                 <Section
                     title="Certifications"

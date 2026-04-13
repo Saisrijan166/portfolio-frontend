@@ -12,6 +12,9 @@ import { getUsername } from "@/lib/username";
 import { SkillDto } from "@/lib/portfolio.types";
 import SkeletonWrapper from "@/components/system/SkeletonWrapper";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { useStreamedSummary } from "@/hooks/useStreamedSummary";
+import { buildSkillsSummaryContent } from "@/lib/sectionSummaryContent";
+import { SectionSummaryPanel } from "@/components/system/SectionSummaryPanel";
 
 const LEVEL_MAP: Record<number, string> = {
   1: "Beginner",
@@ -91,6 +94,10 @@ function SkillsApp() {
       percent: PERCENT_MAP[s.level] || 0,
     })),
   }));
+  const skillsSummary = useStreamedSummary({
+    sectionType: "skills",
+    content: buildSkillsSummaryContent(skills),
+  });
 
   return (
     <SkeletonWrapper isLoading={loading} skeleton={<SkillsAppSkeleton />}>
@@ -109,6 +116,19 @@ function SkillsApp() {
               {skillsContent.header.subtitle}
             </p>
           </header>
+
+          <SectionSummaryPanel
+            sectionLabel="Skills"
+            summary={skillsSummary.summary}
+            loading={skillsSummary.loading}
+            streaming={skillsSummary.streaming}
+            error={skillsSummary.error}
+            copied={skillsSummary.copied}
+            onSummarize={skillsSummary.summarize}
+            onRetry={skillsSummary.retry}
+            onCopy={skillsSummary.copySummary}
+            className="mb-10"
+          />
 
           {/* CORE SKILLS */}
           <div className="space-y-12">

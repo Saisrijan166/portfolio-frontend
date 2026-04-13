@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { adminPortfolioApi, getApiErrorMessage } from "@/lib/api";
+import { DriveLinkHelper } from "@/components/apps/admin/DriveLinkHelper";
 import {
     ADMIN_LIMITS,
     collectErrorFields,
@@ -253,6 +254,7 @@ export default function ResumeAdminApp() {
                             >
                                 URL / Path
                                 <span className={`opacity-100 ${errorFields.has("resumeUrl") ? "text-red-500" : "text-red-600"}`}>*</span>
+                                <DriveLinkHelper />
                             </label>
 
                             <input

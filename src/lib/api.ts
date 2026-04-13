@@ -22,6 +22,8 @@ import type {
   ResumeAiBulkInsertPayload,
   ResumeAiBulkMutationResponse,
   ResumeParseResponse,
+  ResumeJobResponse,
+  ResumeScore,
 } from "@/lib/portfolio.types";
 
 export interface ApiSuccessResponse<T> {
@@ -364,4 +366,18 @@ export const adminResumeAiApi = {
       "/api/me/resume/bulk-replace",
       payload
     ),
+  createParseJob: (payload: { fileBase64: string; fileType: string; fileName: string }) =>
+    apiPost<ResumeJobResponse, { fileBase64: string; fileType: string; fileName: string }>(
+      "/api/me/resume/parse/jobs",
+      payload
+    ),
+  getParseJob: (jobId: number) =>
+    apiGet<ResumeJobResponse>(`/api/me/resume/job/${jobId}`),
+  regenerateSections: (payload: { existingResume: ResumeParseResponse; sections: string[] }) =>
+    apiPost<ResumeParseResponse, { existingResume: ResumeParseResponse; sections: string[] }>(
+      "/api/me/resume/regenerate",
+      payload
+    ),
+  scoreResume: (payload: ResumeParseResponse) =>
+    apiPost<ResumeScore, ResumeParseResponse>("/api/me/resume/score", payload),
 };

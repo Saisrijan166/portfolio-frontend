@@ -294,6 +294,21 @@ export interface ResumeParseResponse {
     provider: string;
 }
 
+export interface ResumeScore {
+    score: number;
+    suggestions: string[];
+    provider: string;
+}
+
+export interface ResumeJobResponse {
+    jobId: number;
+    status: "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED" | string;
+    result: ResumeParseResponse | null;
+    score: ResumeScore | null;
+    error: string | null;
+    cached: boolean;
+}
+
 export interface ParsedExperience {
     company: string | null;
     roleTitle: string | null;

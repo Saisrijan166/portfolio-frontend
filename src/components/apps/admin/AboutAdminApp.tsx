@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 
 import { adminAboutApi, getApiErrorMessage } from "@/lib/api";
+import { DriveLinkHelper } from "@/components/apps/admin/DriveLinkHelper";
 import {
     ADMIN_LIMITS,
     collectErrorFields,
@@ -279,7 +280,7 @@ export default function AboutAdminApp() {
                             <AdminCharacterCount value={aboutData.bio} max={ADMIN_LIMITS.about.shortBio} />
                         </Field>
 
-                        <Field label="Profile Image URL" icon={<ImageIcon size={16} />} className="md:col-span-2">
+                        <Field label={<span className="flex items-center gap-2">Profile Image URL <DriveLinkHelper /></span>} icon={<ImageIcon size={16} />} className="md:col-span-2">
                             <input
                                 data-tooltip="ADMIN_ABOUT_IMAGE"
                                 value={aboutData.image}
@@ -446,7 +447,7 @@ function Field({
     className,
     children,
 }: {
-    label: string;
+    label: React.ReactNode;
     icon?: React.ReactNode;
     hint?: string;
     required?: boolean;

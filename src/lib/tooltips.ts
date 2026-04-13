@@ -342,6 +342,7 @@ export const ADMIN_TOOLTIP = {
     SAVE_APPEARANCE: "Save your appearance settings",
 
     TAKE_TOUR: "Take a tour of the OS",
+    NEED_TO_UPLOAD_A_FILE: "Need help to upload a file URL? Click here",
 } as const;
 
 

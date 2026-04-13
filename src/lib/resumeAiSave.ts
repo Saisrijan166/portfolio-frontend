@@ -9,16 +9,22 @@ import {
 } from "@/lib/api";
 import type {
   AboutDto,
+  CertificationAchievementDto,
   ContactDto,
   ContactLinkDto,
+  EducationDto,
+  ExperienceDto,
   ParsedCertificationAchievement,
   ParsedEducation,
   ParsedExperience,
+  ParsedProject,
   ProfileDto,
+  ProjectDto,
   ResumeAiBulkInsertPayload,
   ResumeAiBulkMutationResponse,
   ResumeAiBulkSectionId,
   ResumeParseResponse,
+  SkillDto,
 } from "@/lib/portfolio.types";
 import {
   getResumeAiSectionDefinition,
@@ -253,10 +259,15 @@ function buildSkillPayloads(data: ResumeParseResponse): SkillDto[] {
   const seen = new Set<string>();
 
   return (data.skills ?? [])
-    .map((skill) => skill.trim())
-    .filter((skill) => skill.length > 0)
+    .map((skill) => ({
+      name: skill.name?.trim() ?? "",
+      domain: skill.domain?.trim() || "General",
+      metaSkill: skill.metaSkill ?? false,
+      metaDescription: hasText(skill.metaDescription) ? skill.metaDescription.trim() : null,
+    }))
+    .filter((skill) => skill.name.length > 0)
     .filter((skill) => {
-      const key = skill.toLowerCase();
+      const key = skill.name.toLowerCase();
       if (seen.has(key)) {
         return false;
       }
@@ -264,10 +275,11 @@ function buildSkillPayloads(data: ResumeParseResponse): SkillDto[] {
       return true;
     })
     .map((skill) => ({
-      domain: "General",
-      name: skill,
+      domain: skill.domain,
+      name: skill.name,
       level: 0,
-      metaSkill: false,
+      metaSkill: skill.metaSkill,
+      metaDescription: skill.metaDescription,
     }));
 }
 

@@ -119,7 +119,7 @@ const resumeAiSectionRegistry: ResumeAiSectionDefinition[] = [
     label: "Skills",
     mode: "replace",
     summary: "Existing skill entries will be replaced.",
-    isExtracted: (data) => hasArrayItems(data.skills, hasText),
+    isExtracted: (data) => hasArrayItems(data.skills, (item) => hasText(item?.name)),
   },
 ];
 

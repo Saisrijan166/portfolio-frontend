@@ -1,13 +1,13 @@
 "use client";
 
 import { useDesktopUIStore } from "@/store/useDesktopUIStore";
-import { useRef } from "react";
+import { useRef, useState, useEffect } from "react";
 import { useFrame } from "@react-three/fiber";
 
 import * as THREE from "three";
 import ScreenEyes from "./ScreenEyes";
 import CameraController from "./CameraController";
-import { RoundedBox } from "@react-three/drei";
+import { RoundedBox, Html, Float } from "@react-three/drei";
 
 interface PCMonitorProps {
   zoomed: boolean;
@@ -16,6 +16,7 @@ interface PCMonitorProps {
 
 export default function PCMonitor({ zoomed, setZoomed }: PCMonitorProps) {
   const monitorRef = useRef<THREE.Group | null>(null);
+  const msg = "Hi 👋";
 
   const defaultPos = new THREE.Vector3(0.16, 1.6, 0.16);
   const zoomedPos = new THREE.Vector3(0, 1.6, 0.06);
@@ -120,6 +121,30 @@ export default function PCMonitor({ zoomed, setZoomed }: PCMonitorProps) {
       >
         <meshStandardMaterial color="#00d0ff" />
       </RoundedBox>
+
+      {/* FLOATING MESSAGE OVER BLUE ROD */}
+      {!zoomed && (
+        <Float speed={2} rotationIntensity={0.1} floatIntensity={0.5}>
+          <group position={[-0.7, 1.5, 0.2]}>
+            <Html center zIndexRange={[100, 0]} style={{ pointerEvents: 'none' }}>
+              <div style={{
+                background: 'var(--os-bg, rgba(255,255,255,0.95))',
+                padding: '4px 10px',
+                borderRadius: '16px',
+                border: '1px solid var(--os-border, #ddd)',
+                boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+                fontSize: '11px',
+                fontWeight: '600',
+                color: 'var(--os-text, #333)',
+                whiteSpace: 'nowrap',
+                transition: 'all 0.3s ease',
+              }}>
+                {msg}
+              </div>
+            </Html>
+          </group>
+        </Float>
+      )}
 
       <RoundedBox
         position={[0.6, -0.82, 0.5]}

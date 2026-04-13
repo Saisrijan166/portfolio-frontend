@@ -22,7 +22,7 @@ import { getExtractedResumeAiSections, getResumeAiSectionDefinition, type Resume
 import { saveResumeAiSections } from "@/lib/resumeAiSave";
 import type {
     ResumeParseResponse, ParsedExperience, ParsedEducation,
-    ParsedProject, ParsedLink, ParsedPrinciple, ParsedCertificationAchievement, ParsedSkill
+    ParsedProject, ParsedLink, ParsedPrinciple, ParsedCertificationAchievement, ParsedSkill, ResumeScore
 } from "@/lib/portfolio.types";
 
 // ─── Constants ──────────────────────────────────────────────────────────────
@@ -45,6 +45,7 @@ const delBtnCls =
     "p-1 rounded-lg hover:bg-red-500/10 hover:text-red-400 text-[var(--os-text)] transition-colors";
 
 type AppState = "upload" | "processing" | "preview" | "success";
+type SelectionMode = "save" | "regenerate";
 
 // ─── Main ───────────────────────────────────────────────────────────────────
 export default function ResumeAIApp() {
@@ -56,6 +57,8 @@ export default function ResumeAIApp() {
     const [file, setFile] = useState<File | null>(null);
     const [data, setData] = useState<ResumeParseResponse | null>(null);
     const [saving, setSaving] = useState(false);
+    const [regenerating, setRegenerating] = useState(false);
+    const [resumeScore, setResumeScore] = useState<ResumeScore | null>(null);
     const [saveResult, setSaveResult] = useState<{
         ok: boolean;
         msg: string;
@@ -66,6 +69,7 @@ export default function ResumeAIApp() {
     const [reopenFilePicker, setReopenFilePicker] = useState(false);
     const [selectionModalOpen, setSelectionModalOpen] = useState(false);
     const [selectedSectionIds, setSelectedSectionIds] = useState<ResumeAiSectionId[]>([]);
+    const [selectionMode, setSelectionMode] = useState<SelectionMode>("save");
     const fileInputRef = useRef<HTMLInputElement>(null);
     const parseAbortRef = useRef<AbortController | null>(null);
     const activeRequestIdRef = useRef(0);
@@ -82,11 +86,13 @@ export default function ResumeAIApp() {
         setState("upload");
         setFile(null);
         setData(null);
+        setResumeScore(null);
         setError(null);
         setSaveResult(null);
         setValidationErrors({});
         setSelectionModalOpen(false);
         setSelectedSectionIds([]);
+        setSelectionMode("save");
         if (fileInputRef.current) fileInputRef.current.value = "";
     }, [cancelActiveParse]);
 
@@ -161,9 +167,15 @@ export default function ResumeAIApp() {
             const base64 = await toBase64(selectedFile);
             if (activeRequestIdRef.current !== requestId || controller.signal.aborted) return;
             const fileType = ACCEPTED_TYPES[selectedFile.type] || "pdf";
-            const result = await adminResumeAiApi.parseResume({
+            const job = await adminResumeAiApi.createParseJob({
                 fileBase64: base64, fileType, fileName: selectedFile.name,
-            }, controller.signal);
+            });
+
+            let result = await adminResumeAiApi.getParseJob(job.jobId);
+            while ((result.status === "PENDING" || result.status === "PROCESSING") && !controller.signal.aborted) {
+                await new Promise((resolve) => window.setTimeout(resolve, 1500));
+                result = await adminResumeAiApi.getParseJob(job.jobId);
+            }
 
             const remainingProcessingTime = MIN_PROCESSING_MS - (Date.now() - processingStartedAt);
             if (remainingProcessingTime > 0) {
@@ -171,7 +183,11 @@ export default function ResumeAIApp() {
             }
 
             if (activeRequestIdRef.current !== requestId || controller.signal.aborted) return;
-            setData(result);
+            if (result.status === "FAILED" || !result.result) {
+                throw new Error(result.error || "Failed to parse resume. Please try again.");
+            }
+            setData(result.result);
+            setResumeScore(result.score);
             setState("preview");
         } catch (e) {
             if ((e as { code?: string })?.code === "ERR_CANCELED") {
@@ -357,6 +373,10 @@ export default function ResumeAIApp() {
         () => (data ? getExtractedResumeAiSections(data) : []),
         [data]
     );
+    const regeneratableSections = useMemo(
+        () => extractedSections.filter((section) => !["profile", "contact"].includes(section.id)),
+        [extractedSections]
+    );
 
     useEffect(() => {
         if (!selectionModalOpen) {
@@ -382,7 +402,20 @@ export default function ResumeAIApp() {
             return;
         }
 
+        setSelectionMode("save");
         setSelectedSectionIds(extractedSections.map((section) => section.id));
+        setSelectionModalOpen(true);
+    };
+
+    const handleRegenerate = async () => {
+        if (!data) return;
+        if (regeneratableSections.length === 0) {
+            notify.warning("No extracted sections are available to regenerate.");
+            return;
+        }
+
+        setSelectionMode("regenerate");
+        setSelectedSectionIds(regeneratableSections.map((section) => section.id));
         setSelectionModalOpen(true);
     };
 
@@ -405,6 +438,24 @@ export default function ResumeAIApp() {
 
         setSelectionModalOpen(false);
         await new Promise((resolve) => window.setTimeout(resolve, 0));
+
+        if (selectionMode === "regenerate") {
+            setRegenerating(true);
+            try {
+                const regenerated = await adminResumeAiApi.regenerateSections({
+                    existingResume: data,
+                    sections: selectedSectionIds,
+                });
+                setData(regenerated);
+                setResumeScore(await adminResumeAiApi.scoreResume(regenerated));
+                notify.success(`Regenerated: ${selectedLabels}.`);
+            } catch (e) {
+                notify.error(getApiErrorMessage(e, "Failed to regenerate selected sections."));
+            } finally {
+                setRegenerating(false);
+            }
+            return;
+        }
 
         const confirmed = await confirm({
             title: "Confirm Resume Update",
@@ -525,6 +576,14 @@ export default function ResumeAIApp() {
                             </span>
                         </h1>
                         <p className="mt-1 text-[12px] text-[var(--os-text)] sm:text-[13px] lg:text-[13.5px]">{subtitle}</p>
+                        {state === "preview" && resumeScore && (
+                            <div className="mt-2 inline-flex flex-col gap-1 rounded-xl border border-orange-500/20 bg-orange-500/8 px-3 py-2 text-xs">
+                                <span className="font-semibold text-orange-400">Resume score: {resumeScore.score}/100</span>
+                                {resumeScore.suggestions.length > 0 && (
+                                    <span className="text-[var(--os-text)]/75">{resumeScore.suggestions.slice(0, 2).join(" • ")}</span>
+                                )}
+                            </div>
+                        )}
                     </div>
                     {(state === "preview" || state === "processing" || state === "success") && (
                         <div className="flex flex-wrap items-center gap-2 sm:justify-end -mt-2 mb-1 lg:mt-0 lg:pt-1">
@@ -1014,7 +1073,22 @@ export default function ResumeAIApp() {
             {/* Bottom bar (preview mode) */}
             {state === "preview" && data && (
                 <div className="sticky bottom-0 px-3 py-3 sm:px-4 lg:px-10.5 lg:py-4 border-t border-[var(--os-border)] bg-[var(--os-bg)]/90 backdrop-blur-xl">
-                    <button onClick={handleSave} data-tooltip="ADMIN_RESUME_AI_SAVE_ALL" disabled={saving || selectionModalOpen}
+                    <div className="flex flex-col gap-3 sm:flex-row">
+                    <button onClick={handleRegenerate} disabled={regenerating || saving || selectionModalOpen}
+                        className="cursor-pointer w-full flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-[var(--os-border)] text-[var(--os-text)] font-semibold text-base sm:text-lg transition-all hover:border-orange-400/50 hover:text-orange-300 disabled:opacity-50">
+                        {regenerating ? (
+                            <>
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                                Regenerating...
+                            </>
+                        ) : (
+                            <>
+                                <Sparkles className="w-4 h-4" />
+                                Regenerate Sections
+                            </>
+                        )}
+                    </button>
+                    <button onClick={handleSave} data-tooltip="ADMIN_RESUME_AI_SAVE_ALL" disabled={saving || selectionModalOpen || regenerating}
                         className="cursor-pointer w-full flex items-center justify-center gap-2 px-6 py-3 rounded-xl
                                    bg-gradient-to-r from-orange-500 to-amber-500 text-white font-semibold text-base sm:text-lg
                                    hover:from-orange-600 hover:to-amber-600 disabled:opacity-50 
@@ -1031,14 +1105,20 @@ export default function ResumeAIApp() {
                             </>
                         )}
                     </button>
+                    </div>
                 </div>
             )}
 
             {state === "preview" && data && (
                 <ResumeSectionSelectionModal
                     open={selectionModalOpen}
-                    sections={extractedSections}
+                    sections={selectionMode === "regenerate" ? regeneratableSections : extractedSections}
                     selectedSectionIds={selectedSectionIds}
+                    title={selectionMode === "regenerate" ? "Select Sections To Regenerate" : "Select Sections To Update"}
+                    subtitle={selectionMode === "regenerate"
+                        ? "Only the selected sections will be re-generated and merged into the preview."
+                        : "Only sections extracted from the AI response are shown here."}
+                    confirmLabel={selectionMode === "regenerate" ? "Regenerate" : "Confirm"}
                     onClose={() => setSelectionModalOpen(false)}
                     onToggleSection={(id) =>
                         setSelectedSectionIds((prev) =>
@@ -1049,7 +1129,9 @@ export default function ResumeAIApp() {
                     }
                     onToggleAll={(checked) =>
                         setSelectedSectionIds(
-                            checked ? extractedSections.map((section) => section.id) : []
+                            checked
+                                ? (selectionMode === "regenerate" ? regeneratableSections : extractedSections).map((section) => section.id)
+                                : []
                         )
                     }
                     onConfirm={() => {
@@ -1065,6 +1147,9 @@ function ResumeSectionSelectionModal({
     open,
     sections,
     selectedSectionIds,
+    title,
+    subtitle,
+    confirmLabel,
     onClose,
     onToggleSection,
     onToggleAll,
@@ -1073,6 +1158,9 @@ function ResumeSectionSelectionModal({
     open: boolean;
     sections: ResumeAiSectionDefinition[];
     selectedSectionIds: ResumeAiSectionId[];
+    title: string;
+    subtitle: string;
+    confirmLabel: string;
     onClose: () => void;
     onToggleSection: (id: ResumeAiSectionId) => void;
     onToggleAll: (checked: boolean) => void;
@@ -1109,10 +1197,10 @@ function ResumeSectionSelectionModal({
                                             Resume Update
                                         </p>
                                         <h2 id="resume-section-selection-title" className="mt-1 text-lg font-semibold">
-                                            Select Sections To Update
+                                            {title}
                                         </h2>
                                         <p className="mt-1 text-sm text-[var(--os-text)]/75">
-                                            Only sections extracted from the AI response are shown here.
+                                            {subtitle}
                                         </p>
                                     </div>
                                     <button
@@ -1199,7 +1287,7 @@ function ResumeSectionSelectionModal({
                                     disabled={selectedSectionIds.length === 0}
                                     className="cursor-pointer rounded-full bg-orange-500 px-4 py-2 text-sm font-semibold text-black transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-50"
                                 >
-                                    Confirm
+                                    {confirmLabel}
                                 </button>
                             </div>
                         </motion.div>

@@ -27,10 +27,12 @@ export default function ScreenEyes() {
     return () => clearInterval(blink);
   }, []);
 
+  const EXPRS = ["smile", "frown", "surprised", "neutral"];
+
   // Expression interval
   useEffect(() => {
     const expr = setInterval(() => {
-      setExpression(Math.random() > 0.5 ? "smile" : "frown");
+      setExpression(EXPRS[Math.floor(Math.random() * EXPRS.length)]);
     }, 5000 + Math.random() * 5000);
 
     return () => clearInterval(expr);
@@ -119,14 +121,30 @@ export default function ScreenEyes() {
       </group>
 
       {/* MOUTH */}
-      {expression === "smile" ? (
+      {expression === "smile" && (
         <mesh position={[0, -0.065, 0]}>
           <torusGeometry args={[0.055, 0.015, 30, 100, Math.PI]} />
           <meshStandardMaterial color={mouthColor} emissive={mouthColor} />
         </mesh>
-      ) : (
+      )}
+
+      {expression === "frown" && (
         <mesh position={[0, -0.01, 0]} rotation={[Math.PI, 0, 0]}>
           <torusGeometry args={[0.055, 0.015, 30, 100, Math.PI]} />
+          <meshStandardMaterial color={mouthColor} emissive={mouthColor} />
+        </mesh>
+      )}
+
+      {expression === "surprised" && (
+        <mesh position={[0, -0.04, 0]}>
+          <torusGeometry args={[0.035, 0.011, 50, 100]} />
+          <meshStandardMaterial color={mouthColor} emissive={mouthColor} />
+        </mesh>
+      )}
+
+      {expression === "neutral" && (
+        <mesh position={[0, -0.04, 0]} rotation={[0, 0, Math.PI / 2]}>
+          <capsuleGeometry args={[0.015, 0.09, 10, 10]} />
           <meshStandardMaterial color={mouthColor} emissive={mouthColor} />
         </mesh>
       )}

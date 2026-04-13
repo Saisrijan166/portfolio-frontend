@@ -33,6 +33,7 @@ import {
     validateRequired,
     type ValidationIssue,
 } from "@/lib/adminValidation";
+import { DriveLinkHelper } from "@/components/apps/admin/DriveLinkHelper";
 import { ProjectDto } from "@/lib/portfolio.types";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
@@ -568,7 +569,7 @@ export default function ProjectsAdminApp() {
                                         <AdminCharacterCount value={form.liveLink} max={ADMIN_LIMITS.shared.url} />
                                     </Field>
 
-                                    <Field label="PDF / Document URL" icon={<FileText size={14} />}>
+                                    <Field label={<span className="flex items-center gap-2">PDF / Document URL <DriveLinkHelper /></span>} icon={<FileText size={14} />}>
                                         <input
                                             data-tooltip="ADMIN_PROJ_PDF"
                                             value={form.pdfLink || ""}
@@ -583,7 +584,7 @@ export default function ProjectsAdminApp() {
                                         <AdminCharacterCount value={form.pdfLink} max={ADMIN_LIMITS.shared.url} />
                                     </Field>
 
-                                    <Field label="Demo Video URL" icon={<Video size={14} />}>
+                                    <Field label={<span className="flex items-center gap-2">Demo Video URL <DriveLinkHelper /></span>} icon={<Video size={14} />}>
                                         <input
                                             data-tooltip="ADMIN_PROJ_VIDEO"
                                             value={form.mediaVideo || ""}
@@ -601,7 +602,7 @@ export default function ProjectsAdminApp() {
 
                                 {/* Screenshots */}
                                 <Field
-                                    label="Screenshot URLs"
+                                    label={<span className="flex items-center gap-2">Screenshot URLs <DriveLinkHelper /></span>}
                                     hint="One URL per entry. Press Enter or click Add."
                                 >
                                     <div className="space-y-2">
@@ -970,7 +971,7 @@ function ProjectCard({
 function Field({
     label, icon, hint, required, error, children,
 }: {
-    label: string; icon?: React.ReactNode; hint?: string;
+    label: React.ReactNode; icon?: React.ReactNode; hint?: string;
     required?: boolean; error?: boolean; children: React.ReactNode;
 }) {
     return (

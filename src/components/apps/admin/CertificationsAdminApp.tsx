@@ -6,6 +6,7 @@ import { Award, Edit2, ExternalLink, ImageIcon, Plus, Save, Sparkles, Trash2, Tr
 
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { adminPortfolioApi, getApiErrorMessage } from "@/lib/api";
+import { DriveLinkHelper } from "@/components/apps/admin/DriveLinkHelper";
 import {
     ADMIN_LIMITS,
     collectErrorFields,
@@ -238,11 +239,10 @@ export default function CertificationsAdminApp() {
                                             type="button"
                                             data-tooltip="ADMIN_CERTS_TYPE"
                                             onClick={() => setForm((prev) => ({ ...prev, type }))}
-                                            className={`cursor-pointer inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm border transition-colors ${
-                                                form.type === type
-                                                    ? "border-orange-500 bg-orange-500/10 text-orange-400"
-                                                    : "border-[var(--os-border)] bg-[var(--os-hover)]/20 text-[var(--os-text)]"
-                                            }`}
+                                            className={`cursor-pointer inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm border transition-colors ${form.type === type
+                                                ? "border-orange-500 bg-orange-500/10 text-orange-400"
+                                                : "border-[var(--os-border)] bg-[var(--os-hover)]/20 text-[var(--os-text)]"
+                                                }`}
                                         >
                                             {type === "certification" ? <Award size={16} /> : <Trophy size={16} />}
                                             {type === "certification" ? "Certification" : "Achievement"}
@@ -250,6 +250,7 @@ export default function CertificationsAdminApp() {
                                     ))}
                                 </div>
 
+                                {/* Links */}
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <Field label="Title" required error={errorFields.has("title")}>
                                         <input
@@ -287,7 +288,7 @@ export default function CertificationsAdminApp() {
                                         <AdminCharacterCount value={form.issuedOn} max={ADMIN_LIMITS.certificationAchievements.text} />
                                     </Field>
 
-                                    <Field label="Reference Link" error={errorFields.has("referenceUrl")}>
+                                    <Field label={<span className="flex items-center gap-2">Reference Link <DriveLinkHelper /></span>} error={errorFields.has("referenceUrl")}>
                                         <input
                                             data-tooltip="ADMIN_CERTS_REFERENCE"
                                             className={`${inputCls} ${errorFields.has("referenceUrl") ? "border-red-500/60 ring-1 ring-red-500/20" : ""}`}
@@ -299,7 +300,7 @@ export default function CertificationsAdminApp() {
                                         <AdminCharacterCount value={form.referenceUrl} max={ADMIN_LIMITS.shared.url} />
                                     </Field>
 
-                                    <Field label="Image Link" error={errorFields.has("imageUrl")}>
+                                    <Field label={<span className="flex items-center gap-2">Image Link <DriveLinkHelper /></span>} error={errorFields.has("imageUrl")}>
                                         <input
                                             data-tooltip="ADMIN_CERTS_IMAGE"
                                             className={`${inputCls} ${errorFields.has("imageUrl") ? "border-red-500/60 ring-1 ring-red-500/20" : ""}`}
@@ -477,7 +478,7 @@ function Field({
     error = false,
     children,
 }: {
-    label: string;
+    label: React.ReactNode;
     required?: boolean;
     error?: boolean;
     children: React.ReactNode;

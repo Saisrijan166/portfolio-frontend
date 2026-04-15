@@ -26,7 +26,7 @@ export function DriveLinkHelper() {
                 data-tooltip="NEED_TO_UPLOAD_A_FILE"
             >
                 <HelpCircle size={14} />
-                <span>Upload a file URL ?</span>
+                <span>Upload a file URL?</span>
             </button>
 
             {mounted && createPortal(
@@ -40,6 +40,9 @@ export function DriveLinkHelper() {
                             className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
                         >
                             <motion.div
+                                role="dialog"
+                                aria-modal="true"
+                                aria-labelledby="modal-title"
                                 initial={{ scale: 0.95, y: 20 }}
                                 animate={{ scale: 1, y: 0 }}
                                 exit={{ scale: 0.95, y: 20 }}
@@ -49,9 +52,10 @@ export function DriveLinkHelper() {
                                 <div className="flex items-center justify-between shrink-0 border-b border-[var(--os-border)] p-4 bg-[var(--os-hover)]/10">
                                     <div className="flex items-center gap-2">
                                         <Cloud size={20} className="text-orange-400" />
-                                        <h3 className="font-semibold text-lg text-[var(--os-text)]">Steps For Links</h3>
+                                        <h3 id="modal-title" className="font-semibold text-lg text-[var(--os-text)]">Steps For Links</h3>
                                     </div>
                                     <button
+                                        aria-label="Close modal"
                                         onClick={() => setIsOpen(false)}
                                         className="rounded-lg p-1.5 text-[var(--os-text)]/50 hover:bg-[var(--os-hover)] hover:text-[var(--os-text)] transition cursor-pointer"
                                     >

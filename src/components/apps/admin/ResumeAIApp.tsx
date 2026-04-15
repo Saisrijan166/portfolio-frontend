@@ -172,9 +172,15 @@ export default function ResumeAIApp() {
             });
 
             let result = await adminResumeAiApi.getParseJob(job.jobId);
+            let pollAttempts = 0;
+            const MAX_POLLS = 12; // 60 seconds max waiting
             while ((result.status === "PENDING" || result.status === "PROCESSING") && !controller.signal.aborted) {
+                if (pollAttempts >= MAX_POLLS) {
+                    throw new Error("Parsing is taking too long. Please try again later.");
+                }
                 await new Promise((resolve) => window.setTimeout(resolve, 5000));
                 result = await adminResumeAiApi.getParseJob(job.jobId);
+                pollAttempts++;
             }
 
             const remainingProcessingTime = MIN_PROCESSING_MS - (Date.now() - processingStartedAt);
@@ -447,7 +453,13 @@ export default function ResumeAIApp() {
                     sections: selectedSectionIds,
                 });
                 setData(regenerated);
-                setResumeScore(await adminResumeAiApi.scoreResume(regenerated));
+                try {
+                    setResumeScore(await adminResumeAiApi.scoreResume(regenerated));
+                } catch (scoreError) {
+                    console.error("Failed to score regenerated resume:", scoreError);
+                    notify.warning(`Regenerated: ${selectedLabels}, but scoring failed.`);
+                    return; // Skip the success notify below since we showed a warning
+                }
                 notify.success(`Regenerated: ${selectedLabels}.`);
             } catch (e) {
                 notify.error(getApiErrorMessage(e, "Failed to regenerate selected sections."));
@@ -633,7 +645,13 @@ export default function ResumeAIApp() {
                                 <div className="inline-flex flex-col gap-1 rounded-xl border border-orange-500/20 bg-orange-500/8 px-3 py-2">
                                     <span className="font-semibold text-orange-400 text-base">Resume score: {resumeScore.score} / 100</span>
                                     {resumeScore.suggestions.length > 0 && (
-                                        <span className="text-sm text-[var(--os-text)]/75">Suggestions: <br /> ### {resumeScore.suggestions.slice(0, 2).join(". ### ")}.</span>
+                                        <span className="text-sm text-[var(--os-text)]/75 whitespace-pre-wrap">
+                                            Suggestions:
+                                            <br />
+                                            {resumeScore.suggestions.slice(0, 2).map((suggestion, idx) => (
+                                                <span key={idx} className="block mt-1">• {suggestion}</span>
+                                            ))}
+                                        </span>
                                     )}
                                 </div>
                             )}

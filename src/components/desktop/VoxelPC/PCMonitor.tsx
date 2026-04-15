@@ -1,7 +1,7 @@
 "use client";
 
 import { useDesktopUIStore } from "@/store/useDesktopUIStore";
-import { useRef, useState, useEffect } from "react";
+import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 
 import * as THREE from "three";

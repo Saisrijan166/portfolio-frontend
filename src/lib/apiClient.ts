@@ -7,6 +7,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
+  timeout: 30000,
   headers: {
     "Content-Type": "application/json",
   },
@@ -101,12 +102,12 @@ apiClient.interceptors.response.use(
           refreshed.accessToken,
           refreshed.username && refreshed.userId
             ? {
-                id: refreshed.userId,
-                username: refreshed.username,
-                email: refreshed.email ?? existingUser?.email ?? null,
-                emailVerified: refreshed.emailVerified ?? existingUser?.emailVerified,
-                tenantKey: refreshed.tenantKey ?? existingUser?.tenantKey ?? null,
-              }
+              id: refreshed.userId,
+              username: refreshed.username,
+              email: refreshed.email ?? existingUser?.email ?? null,
+              emailVerified: refreshed.emailVerified ?? existingUser?.emailVerified,
+              tenantKey: refreshed.tenantKey ?? existingUser?.tenantKey ?? null,
+            }
             : existingUser
         );
 

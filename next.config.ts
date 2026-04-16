@@ -19,6 +19,7 @@ if (assetBaseUrl) {
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
 
   typescript: {
     // Local: strict

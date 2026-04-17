@@ -47,7 +47,6 @@ async function performColdStartWakeUp(): Promise<boolean> {
 
         if (success) {
             useGlobalNotifyStore.getState().show({
-                variant: "success",
                 message: "✅ Server is ready!",
                 duration: 5000,
             });
@@ -65,7 +64,6 @@ async function performColdStartWakeUp(): Promise<boolean> {
 
         if (!retry) {
             useGlobalNotifyStore.getState().show({
-                variant: "error",
                 message: "⚠️ Server wake-up cancelled. Please try again later.",
                 duration: 5000,
             });

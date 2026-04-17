@@ -44,7 +44,7 @@ export default function DesktopShellClient() {
 
   return (
     <div
-      className="w-screen relative overflow-hidden select-none"
+      className="w-screen relative overflow-hidden"
       style={{
         height: isMobile ? '100dvh' : '100vh',
       }}

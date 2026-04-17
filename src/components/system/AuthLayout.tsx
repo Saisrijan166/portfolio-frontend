@@ -14,7 +14,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
     const lc = getLockScreenContent();
 
     return (
-        <div className="relative h-dvh w-screen overflow-hidden text-white select-none">
+        <div className="relative h-dvh w-screen overflow-hidden text-white">
             {/* Wallpaper */}
             <div
                 className="absolute inset-0 bg-cover bg-center"

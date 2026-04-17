@@ -10,6 +10,7 @@ import AuthBootstrap from "@/components/system/AuthBootstrap";
 import GlobalNotifierHost from "@/components/system/GlobalNotifierHost";
 import { ModalProvider } from "@/components/system/modal/ModalProvider";
 import SpotlightProvider from "@/components/spotlight/SpotlightProvider";
+import ColdStartOverlay from "@/components/system/ColdStartOverlay";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -77,6 +78,7 @@ export default function RootLayout({
                 {children}
               </SpotlightProvider>
               <ConfirmationDialogHost />
+              <ColdStartOverlay />
             </TooltipProvider>
           </SystemThemeProvider>
         </ModalProvider>

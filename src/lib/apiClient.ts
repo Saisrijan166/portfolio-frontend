@@ -1,6 +1,7 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
 import { useAuthStore } from "@/store/useAuthStore";
 import { logoutAndRedirect } from "@/lib/session";
+import { handleColdStartIfTimeout } from "@/lib/coldStartHandler";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -57,7 +58,13 @@ apiClient.interceptors.response.use(
   async (error: AxiosError) => {
     const originalRequest = error.config as InternalAxiosRequestConfig & {
       _retry?: boolean;
+      _retryColdStart?: boolean;
     };
+
+    const coldStartResult = handleColdStartIfTimeout(originalRequest, error, apiClient);
+    if (coldStartResult.handled) {
+      return coldStartResult.promise;
+    }
 
     if (!error.response) {
       return Promise.reject(error);

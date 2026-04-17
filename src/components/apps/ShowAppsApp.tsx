@@ -1,3 +1,5 @@
+"use client";
+
 import { memo } from "react";
 import AppGrid from "@/components/system/AppGrid";
 

@@ -1,6 +1,7 @@
+import { memo } from "react";
 import AppearanceSettings from "@/components/settings/sections/AppearanceSettings";
 
-export default function AppearanceApp() {
+const AppearanceApp = memo(function AppearanceApp() {
     return (
         <div
             className="p-4 lg:p-9 overflow-auto opacity-100"
@@ -8,4 +9,6 @@ export default function AppearanceApp() {
             <AppearanceSettings />
         </div>
     );
-}
+});
+
+export default AppearanceApp;

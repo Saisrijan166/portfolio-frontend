@@ -1,7 +1,7 @@
 // src/components/apps/admin/AboutAdminApp.tsx
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import React, { memo, useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import {
     Save,
@@ -53,7 +53,7 @@ interface AboutState {
     principles: Principle[];
 }
 
-export default function AboutAdminApp() {
+const AboutAdminApp = memo(function AboutAdminApp() {
     const { patchAbout, refresh } = usePortfolio();
     const [aboutData, setAboutData] = useState<AboutState>({
         name: "",
@@ -433,7 +433,9 @@ export default function AboutAdminApp() {
             </div>
         </SkeletonWrapper>
     );
-}
+});
+
+export default AboutAdminApp;
 
 const inputCls =
     "w-full bg-[var(--os-hover)]/30 border border-[var(--os-border)] rounded-xl px-4 py-2.5 outline-none focus:border-orange-500 transition-all text-sm";

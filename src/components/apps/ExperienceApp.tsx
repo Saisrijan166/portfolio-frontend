@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { AppActions } from "@/components/system/AppActions";
 import { experienceContent } from "@/data/portfolioContent/experienceContent";
@@ -18,7 +18,7 @@ import { useStreamedSummary } from "@/hooks/useStreamedSummary";
 import { buildExperienceSummaryContent } from "@/lib/sectionSummaryContent";
 import { SectionSummaryPanel } from "@/components/system/SectionSummaryPanel";
 
-export default function ExperienceApp() {
+const ExperienceApp = memo(function ExperienceApp() {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
   const [experiences, setExperiences] = useState<ExperienceDto[]>([]);
   const [loading, setLoading] = useState(true);
@@ -177,7 +177,9 @@ export default function ExperienceApp() {
       </div>
     </SkeletonWrapper>
   );
-}
+});
+
+export default ExperienceApp;
 
 // ─── Experience Public Skeleton ───────────────────────────────────────────────
 function ExperienceAppSkeleton() {

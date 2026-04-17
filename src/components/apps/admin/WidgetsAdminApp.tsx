@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import React, { memo, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { LayoutGrid, Save, Sparkles } from "lucide-react";
 import { adminWidgetApi, getApiErrorMessage } from "@/lib/api";
@@ -114,7 +114,7 @@ function OptionSection({
   );
 }
 
-export default function WidgetsAdminApp() {
+const WidgetsAdminApp = memo(function WidgetsAdminApp() {
   const { patchWidgets, refresh } = usePortfolio();
   const activeTab = useWidgetAdminStore((state) => state.activeTab);
   const setActiveTab = useWidgetAdminStore((state) => state.setActiveTab);
@@ -276,7 +276,9 @@ export default function WidgetsAdminApp() {
       </div>
     </SkeletonWrapper>
   );
-}
+});
+
+export default WidgetsAdminApp;
 
 // ─── Widgets Skeleton ──────────────────────────────────────────────────────────
 function WidgetsAdminSkeleton() {

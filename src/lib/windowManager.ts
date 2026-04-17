@@ -27,8 +27,8 @@ export const useWindowManager = create<Store>((set, get) => ({
       const entry = windowRegistry[appId];
 
       if (s.windows[id]) {
-        s.windows[id].minimized = false;
-        get().focus(id);
+        const z = s.topZ + 1;
+
         useGlobalNotifyStore.getState().show({
           message: `Switching to ${entry?.title ?? appId}`,
           type: "system",
@@ -39,7 +39,13 @@ export const useWindowManager = create<Store>((set, get) => ({
           { duration: 2000, delay: 3000 }
         );
 
-        return { windows: { ...s.windows } };
+        return {
+          topZ: z,
+          windows: {
+            ...s.windows,
+            [id]: { ...s.windows[id], minimized: false, zIndex: z },
+          },
+        };
       }
 
       const z = s.topZ + 1;
@@ -90,10 +96,8 @@ export const useWindowManager = create<Store>((set, get) => ({
 
   minimize: (id) =>
     set((s) => {
-      const w = { ...s.windows };
-      if (!w[id]) return s;
-
-      w[id].minimized = true;
+      const win = s.windows[id];
+      if (!win) return s;
 
       useGlobalNotifyStore.getState().show({
         message: "Window minimized to dock",
@@ -106,20 +110,18 @@ export const useWindowManager = create<Store>((set, get) => ({
         { duration: 3000, delay: 3000 }
       );
 
-      return { windows: w };
+      return {
+        windows: {
+          ...s.windows,
+          [id]: { ...win, minimized: true },
+        },
+      };
     }),
 
   maximize: (id) =>
     set((s) => {
-      const w = { ...s.windows };
-      const win = w[id];
+      const win = s.windows[id];
       if (!win) return s;
-
-      win.maximized = true;
-      win.minimized = false;
-
-      win.x = DOCK_WIDTH;
-      win.y = TOPBAR_HEIGHT;
 
       showFirstTimeTip(
         "shortcuts-res",
@@ -127,26 +129,41 @@ export const useWindowManager = create<Store>((set, get) => ({
         { duration: 2000, delay: 3000 }
       );
 
-      return { windows: w };
+      return {
+        windows: {
+          ...s.windows,
+          [id]: {
+            ...win,
+            maximized: true,
+            minimized: false,
+            x: DOCK_WIDTH,
+            y: TOPBAR_HEIGHT,
+          },
+        },
+      };
     }),
 
   restoreDown: (id: string) =>
     set((s) => {
       if (typeof window === "undefined") return s;
 
-      const w = { ...s.windows };
-      const win = w[id];
+      const win = s.windows[id];
       if (!win) return s;
 
       const vw = window.innerWidth;
       const vh = window.innerHeight;
 
-      win.maximized = false;
-
-      win.x = (vw - win.width) / 3;
-      win.y = (vh - win.height) / 2;
-
-      return { windows: w };
+      return {
+        windows: {
+          ...s.windows,
+          [id]: {
+            ...win,
+            maximized: false,
+            x: (vw - win.width) / 3,
+            y: (vh - win.height) / 2,
+          },
+        },
+      };
     }),
 
   close: (id) =>
@@ -189,18 +206,25 @@ export const useWindowManager = create<Store>((set, get) => ({
       const win = s.windows[id];
       if (!win) return s;
 
-      const z = s.topZ + 1;
-      win.zIndex = z;
+      // Skip if already the top window — avoids unnecessary re-renders
+      if (win.zIndex === s.topZ) return s;
 
-      return { windows: { ...s.windows }, topZ: z };
+      const z = s.topZ + 1;
+
+      return {
+        topZ: z,
+        windows: {
+          ...s.windows,
+          [id]: { ...win, zIndex: z },
+        },
+      };
     }),
 
   move: (id, x, y) =>
     set((s) => {
       if (typeof window === "undefined") return s;
 
-      const w = { ...s.windows };
-      const win = w[id];
+      const win = s.windows[id];
       if (!win || win.maximized) return s;
 
       const leftOffset = DOCK_WIDTH;
@@ -209,10 +233,16 @@ export const useWindowManager = create<Store>((set, get) => ({
       const maxX = window.innerWidth - win.width;
       const maxY = window.innerHeight - win.height;
 
-      win.x = clamp(x, leftOffset, maxX);
-      win.y = clamp(y, topOffset, maxY);
-
-      return { windows: w };
+      return {
+        windows: {
+          ...s.windows,
+          [id]: {
+            ...win,
+            x: clamp(x, leftOffset, maxX),
+            y: clamp(y, topOffset, maxY),
+          },
+        },
+      };
     }),
 
   getRunningApps: () => {
@@ -226,13 +256,11 @@ export const useWindowManager = create<Store>((set, get) => ({
 
   minimizeAll: () =>
     set((s) => {
-      const w = { ...s.windows };
-
-      Object.values(w).forEach((win) => {
-        win.minimized = true;
-      });
-
-      return { windows: w };
+      const updated: Record<string, typeof s.windows[string]> = {};
+      for (const [id, win] of Object.entries(s.windows)) {
+        updated[id] = win.minimized ? win : { ...win, minimized: true };
+      }
+      return { windows: updated };
     }),
 
   closeAll: () =>

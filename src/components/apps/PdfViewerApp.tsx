@@ -2,14 +2,14 @@
 
 "use client";
 
-import { useRef } from "react";
+import { memo, useRef } from "react";
 import { motion } from "framer-motion";
 import { PDFViewer } from "@/components/system/PDFViewer";
 import { useDocumentViewerStore } from "@/store/useDocumentViewerStore";
 import { useConfirmationDialogStore } from "@/store/useConfirmationDialogStore";
 import { ChevronLeft } from "lucide-react";
 
-export default function DocumentViewerApp() {
+const DocumentViewerApp = memo(function DocumentViewerApp() {
     const inputRef = useRef<HTMLInputElement>(null);
     const alertDialog = useConfirmationDialogStore((state) => state.alert);
 
@@ -46,7 +46,7 @@ export default function DocumentViewerApp() {
                         No document opened
                     </div>
 
-                   
+
 
                     <button
                         onClick={() => inputRef.current?.click()}
@@ -65,7 +65,7 @@ export default function DocumentViewerApp() {
                     >
                         Open Document
                     </button>
-                     {/* <div className="text-sm opacity-60">
+                    {/* <div className="text-sm opacity-60">
                         Select a file to view
                     </div> */}
 
@@ -115,5 +115,6 @@ export default function DocumentViewerApp() {
 
         </div>
     );
+});
 
-}
+export default DocumentViewerApp;

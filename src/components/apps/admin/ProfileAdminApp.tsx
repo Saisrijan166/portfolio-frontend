@@ -1,7 +1,7 @@
 // src/components/apps/admin/ProfileAdminApp.tsx
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
     Save,
@@ -48,7 +48,7 @@ const inputCls =
     "w-full bg-[var(--os-hover)]/30 border border-[var(--os-border)] rounded-xl px-4 py-2.5 outline-none focus:border-orange-500 transition-all text-sm";
 
 // ─── Main ──────────────────────────────────────────────────────────────────────
-export default function ProfileAdminApp() {
+const ProfileAdminApp = memo(function ProfileAdminApp() {
     const { patchProfile, refresh } = usePortfolio();
     const profile = useProfileStore((state) => state.profile);
     const setProfile = useProfileStore((state) => state.setProfile);
@@ -532,7 +532,9 @@ export default function ProfileAdminApp() {
             </div>
         </SkeletonWrapper>
     );
-}
+});
+
+export default ProfileAdminApp;
 
 // ─── Profile Skeleton ──────────────────────────────────────────────────────────
 function ProfileAdminSkeleton() {

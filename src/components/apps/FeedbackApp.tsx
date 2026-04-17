@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { LoaderCircle, MessageSquareText, Send } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { getUsername } from "@/lib/username";
@@ -21,7 +21,7 @@ import { feedbackContent } from "@/data/portfolioContent/feedbackContent";
 const tabClass = "rounded-full border px-4 py-2 text-sm font-medium transition";
 const SAVE_DEBOUNCE_MS = 1200;
 
-export default function FeedbackApp() {
+const FeedbackApp = memo(function FeedbackApp() {
   const portfolio = usePortfolio();
   const username = portfolio.username ?? getUsername();
 
@@ -30,7 +30,9 @@ export default function FeedbackApp() {
   }
 
   return <PublicFeedbackWorkspace username={username} />;
-}
+});
+
+export default FeedbackApp;
 
 function PublicFeedbackWorkspace({ username }: { username: string }) {
   const visitorToken = useMemo(() => getVisitorFeedbackToken(), []);
@@ -171,22 +173,20 @@ function PublicFeedbackWorkspace({ username }: { username: string }) {
             <button
               type="button"
               onClick={() => setTarget("portfolio")}
-              className={`${tabClass} ${
-                target === "portfolio"
-                  ? "border-[var(--os-text)] bg-[var(--os-text)] text-[var(--os-bg)]"
-                  : "border-transparent bg-transparent text-[var(--os-text)]/65"
-              }`}
+              className={`${tabClass} ${target === "portfolio"
+                ? "border-[var(--os-text)] bg-[var(--os-text)] text-[var(--os-bg)]"
+                : "border-transparent bg-transparent text-[var(--os-text)]/65"
+                }`}
             >
               {feedbackContent.publicView.targets.portfolio.label}
             </button>
             <button
               type="button"
               onClick={() => setTarget("platform")}
-              className={`${tabClass} ${
-                target === "platform"
-                  ? "border-[var(--os-text)] bg-[var(--os-text)] text-[var(--os-bg)]"
-                  : "border-transparent bg-transparent text-[var(--os-text)]/65"
-              }`}
+              className={`${tabClass} ${target === "platform"
+                ? "border-[var(--os-text)] bg-[var(--os-text)] text-[var(--os-bg)]"
+                : "border-transparent bg-transparent text-[var(--os-text)]/65"
+                }`}
             >
               {feedbackContent.publicView.targets.platform.label}
             </button>

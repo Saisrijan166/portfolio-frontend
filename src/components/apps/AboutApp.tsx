@@ -43,7 +43,7 @@ const itemVariants = {
   },
 };
 
-export default function AboutApp() {
+const AboutApp = memo(function AboutApp() {
   const APP_ID = "about";
 
   const isMaximized = useWindowManager(
@@ -264,7 +264,9 @@ export default function AboutApp() {
       </div>
     </SkeletonWrapper>
   );
-}
+});
+
+export default AboutApp;
 
 // ─── About Public Skeleton ─────────────────────────────────────────────────────
 function AboutAppSkeleton({ isMaximized, isMobile }: { isMaximized: boolean; isMobile: boolean }) {

@@ -1,7 +1,7 @@
 // src/components/apps/admin/SkillsAdminApp.tsx
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import React, { memo, useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
     Plus,
@@ -59,7 +59,7 @@ const inputCls =
     "w-full bg-[var(--os-hover)]/30 border border-[var(--os-border)] rounded-xl px-4 py-2.5 outline-none focus:border-orange-500 transition-all text-sm";
 
 // ─── Main ──────────────────────────────────────────────────────────────────────
-export default function SkillsAdminApp() {
+const SkillsAdminApp = memo(function SkillsAdminApp() {
     const { refresh } = usePortfolio();
     const confirm = useConfirmationDialogStore((state) => state.confirm);
     const [skills, setSkills] = useState<SkillDto[]>([]);
@@ -497,7 +497,9 @@ export default function SkillsAdminApp() {
             </div>
         </SkeletonWrapper>
     );
-}
+});
+
+export default SkillsAdminApp;
 
 // ─── Section Label ─────────────────────────────────────────────────────────────
 function SectionLabel({

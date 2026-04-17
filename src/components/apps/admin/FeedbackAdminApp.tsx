@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { memo, useEffect, useRef, useState, useCallback } from "react";
 import { LoaderCircle, MessageSquareText, RefreshCw, Send, Star as StarIcon } from "lucide-react";
 import { adminFeedbackApi, getApiErrorMessage } from "@/lib/api";
 import type { AdminFeedbackDashboardDto, FeedbackSubmissionResponse, ReceivedFeedbackPageDto } from "@/lib/portfolio.types";
@@ -16,7 +16,7 @@ type AdminTab = "received" | "send";
 const tabButtonClass = "rounded-full border px-4 py-2 text-sm font-medium transition";
 const SAVE_DEBOUNCE_MS = 1200;
 
-export default function FeedbackAdminApp() {
+const FeedbackAdminApp = memo(function FeedbackAdminApp() {
   const initKeyRef = useRef<number | null>(null);
   const ratingTimerRef = useRef<number | null>(null);
 
@@ -308,7 +308,9 @@ export default function FeedbackAdminApp() {
       </div>
     </SkeletonWrapper>
   );
-}
+});
+
+export default FeedbackAdminApp;
 
 function formatFeedbackDate(value: string) {
   return new Intl.DateTimeFormat(undefined, {

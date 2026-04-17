@@ -1,7 +1,8 @@
+import { memo } from "react";
 import HelpSettings from "@/components/settings/sections/HelpSettings";
 import { usePortfolio } from "@/context/PortfolioContext";
 
-export default function HelpApp() {
+const HelpApp = memo(function HelpApp() {
     const { mode } = usePortfolio();
     const isAdmin = mode === "admin";
 
@@ -12,4 +13,6 @@ export default function HelpApp() {
             <HelpSettings mode={isAdmin ? "admin" : "viewer"} />
         </div>
     );
-}
+});
+
+export default HelpApp;

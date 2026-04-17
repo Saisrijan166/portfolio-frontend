@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { PDFViewer } from "@/components/system/PDFViewer";
 import { resumeContent } from "@/data/portfolioContent/resumeContent";
@@ -29,7 +29,7 @@ function formatResumeDate(value: string): string {
   }
 }
 
-export default function ResumeApp() {
+const ResumeApp = memo(function ResumeApp() {
   const { open } = useWindowManager.getState();
 
   const [resumeUrl, setResumeUrl] = useState<string | null>(null);
@@ -167,7 +167,9 @@ export default function ResumeApp() {
       </div>
     </SkeletonWrapper>
   );
-}
+});
+
+export default ResumeApp;
 
 // ─── Resume Public Skeleton ──────────────────────────────────────────────────
 function ResumeAppSkeleton() {

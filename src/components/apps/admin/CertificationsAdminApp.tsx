@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Award, Edit2, ExternalLink, ImageIcon, Plus, Save, Sparkles, Trash2, Trophy, X } from "lucide-react";
 
@@ -40,7 +40,7 @@ const emptyEntry = (): CertificationAchievementDto => ({
     imageUrl: "",
 });
 
-export default function CertificationsAdminApp() {
+const CertificationsAdminApp = memo(function CertificationsAdminApp() {
     const { refresh } = usePortfolio();
     const confirm = useConfirmationDialogStore((state) => state.confirm);
     const [entries, setEntries] = useState<CertificationAchievementDto[]>([]);
@@ -370,7 +370,9 @@ export default function CertificationsAdminApp() {
             </div>
         </SkeletonWrapper>
     );
-}
+});
+
+export default CertificationsAdminApp;
 
 function EntrySection({
     title,

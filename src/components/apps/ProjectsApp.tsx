@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { ProjectItem } from "@/data/portfolioContent/projectsContent";
 import { ProjectSidebar } from "@/components/apps/projects/ProjectSidebar";
 import { ProjectDetailPanel } from "@/components/apps/projects/ProjectDetailPanel";
@@ -21,7 +21,7 @@ import { buildProjectsSummaryContent } from "@/lib/sectionSummaryContent";
 import { SectionSummaryPanel } from "@/components/system/SectionSummaryPanel";
 
 
-export default function ProjectsApp() {
+const ProjectsApp = memo(function ProjectsApp() {
   const { isMobile } = useDeviceType();
 
   const [selected, setSelected] = useState<{
@@ -188,7 +188,9 @@ export default function ProjectsApp() {
       </div>
     </SkeletonWrapper>
   );
-}
+});
+
+export default ProjectsApp;
 
 // ─── Projects Public Skeleton ────────────────────────────────────────────────
 function ProjectsAppSkeleton({ isMobile }: { isMobile: boolean }) {

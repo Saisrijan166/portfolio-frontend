@@ -1,7 +1,6 @@
 "use client";
 
-import type React from "react";
-import { useEffect, useMemo, useState } from "react";
+import React, { memo, useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
   AtSign,
@@ -79,7 +78,7 @@ async function getInitialAccountData(): Promise<AccountDto> {
   return accountBootstrapPromise;
 }
 
-export default function AccountAdminApp() {
+const AccountAdminApp = memo(function AccountAdminApp() {
   const authUser = useAuthStore((state) => state.user);
   const confirm = useConfirmationDialogStore((state) => state.confirm);
 
@@ -646,13 +645,13 @@ export default function AccountAdminApp() {
                       <ExternalLink size={15} />
                       Open Landing Page
                     </button>
-                    
+
                     <SharePortfolioButton
                       variant="admin"
                       portfolioUrl={portfolioUrl}
                       adminLoginUrl={loginUrl}
                     />
-                    
+
                   </div>
                 </div>
               </div>
@@ -806,7 +805,9 @@ export default function AccountAdminApp() {
       />
     </SkeletonWrapper>
   );
-}
+});
+
+export default AccountAdminApp;
 
 function VerifyEmailModal({
   open,

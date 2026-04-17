@@ -1,7 +1,7 @@
 // src/components/apps/admin/ResumeAdminApp.tsx
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { memo, useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import {
     Save,
@@ -53,7 +53,7 @@ function formatSavedDate(iso: string): string {
 }
 
 // ─── Main ──────────────────────────────────────────────────────────────────────
-export default function ResumeAdminApp() {
+const ResumeAdminApp = memo(function ResumeAdminApp() {
     const { refresh } = usePortfolio();
     const [resumeUrl, setResumeUrl] = useState("");
     const [lastSaved, setLastSaved] = useState(""); // ISO string set by backend or on save
@@ -319,7 +319,9 @@ export default function ResumeAdminApp() {
             </div>
         </SkeletonWrapper>
     );
-}
+});
+
+export default ResumeAdminApp;
 
 // ─── Section Label ─────────────────────────────────────────────────────────────
 function SectionLabel({ label }: { label: string }) {

@@ -1,7 +1,7 @@
 // src/components/apps/admin/ExperienceAdminApp.tsx
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import React, { memo, useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
     Plus,
@@ -119,7 +119,7 @@ const inputCls =
 type Tab = "professional" | "academic";
 
 // ─── Main ──────────────────────────────────────────────────────────────────────
-export default function ExperienceAdminApp() {
+const ExperienceAdminApp = memo(function ExperienceAdminApp() {
     const { refresh } = usePortfolio();
     const confirm = useConfirmationDialogStore((state) => state.confirm);
     const [activeTab, setActiveTab] = useState<Tab>("professional");
@@ -1006,7 +1006,9 @@ export default function ExperienceAdminApp() {
             </div>
         </SkeletonWrapper>
     );
-}
+});
+
+export default ExperienceAdminApp;
 
 // ─── Tab Button ────────────────────────────────────────────────────────────────
 function TabBtn({

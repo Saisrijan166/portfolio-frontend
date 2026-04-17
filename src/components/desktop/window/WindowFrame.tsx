@@ -20,7 +20,7 @@ interface Props {
     win: WindowInstance;
 }
 
-export default function WindowFrame({ win }: Props) {
+const WindowFrame = React.memo(function WindowFrame({ win }: Props) {
     const { registry } = useAppRegistry();
     const { close, focus, minimize, maximize, restoreDown } = useWindowManager.getState();
     const { isMobile } = useDeviceType();
@@ -166,4 +166,6 @@ export default function WindowFrame({ win }: Props) {
             </div>
         </motion.div>
     );
-}
+});
+
+export default WindowFrame;

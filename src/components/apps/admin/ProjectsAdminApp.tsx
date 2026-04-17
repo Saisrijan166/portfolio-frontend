@@ -1,7 +1,7 @@
 // src/components/apps/admin/ProjectsAdminApp.tsx
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { memo, useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
     Plus,
@@ -66,7 +66,7 @@ const TYPE_OPTIONS = ["Web App", "Mobile App", "CLI Tool", "Library", "API", "Re
 const STATUS_OPTIONS = ["Production", "WIP", "Archived", "Prototype"];
 
 // ─── Main ──────────────────────────────────────────────────────────────────────
-export default function ProjectsAdminApp() {
+const ProjectsAdminApp = memo(function ProjectsAdminApp() {
     const { refresh } = usePortfolio();
     const confirm = useConfirmationDialogStore((state) => state.confirm);
     const [projects, setProjects] = useState<ProjectDto[]>([]);
@@ -728,7 +728,9 @@ export default function ProjectsAdminApp() {
             </div>
         </SkeletonWrapper>
     );
-}
+});
+
+export default ProjectsAdminApp;
 
 // ─── Projects Skeleton ─────────────────────────────────────────────────────────
 function ProjectsAdminSkeleton() {

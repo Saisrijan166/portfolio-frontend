@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ShieldCheck, X } from "lucide-react";
 import type { UsernameConsentContent } from "@/lib/usernameConsentContent";
@@ -14,7 +15,7 @@ type UsernameConsentModalProps = {
   onConfirm: () => void;
 };
 
-export default function UsernameConsentModal({
+export default memo(function UsernameConsentModal({
   open,
   checked,
   saving,
@@ -122,4 +123,4 @@ export default function UsernameConsentModal({
       )}
     </AnimatePresence>
   );
-}
+});

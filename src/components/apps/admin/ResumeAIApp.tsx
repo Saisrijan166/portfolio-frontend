@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
     Upload, FileText, CheckCircle, AlertCircle, X, RotateCcw,
@@ -48,7 +48,7 @@ type AppState = "upload" | "processing" | "preview" | "success";
 type SelectionMode = "save" | "regenerate";
 
 // ─── Main ───────────────────────────────────────────────────────────────────
-export default function ResumeAIApp() {
+const ResumeAIApp = memo(function ResumeAIApp() {
     const { title, subtitle } = ADMIN_HEADERS.RESUME_AI;
     const { patchProfile, patchAbout, refresh } = usePortfolio();
 
@@ -1161,7 +1161,9 @@ export default function ResumeAIApp() {
             )}
         </div>
     );
-}
+});
+
+export default ResumeAIApp;
 
 function ResumeSectionSelectionModal({
     open,

@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { useActivitiesStore } from "@/store/useActivitiesStore";
@@ -11,7 +11,7 @@ import { Search } from "lucide-react";
 import { useAppRegistry } from "@/context/AppRegistryContext";
 import { resolveAssetUrl } from "@/lib/publicUrls";
 
-export default function ShowAppsPanel({
+const ShowAppsPanel = memo(function ShowAppsPanel({
     onAppOpen,
 }: {
     onAppOpen?: () => void;
@@ -193,4 +193,6 @@ export default function ShowAppsPanel({
             </div>
         </div>
     );
-}
+});
+
+export default ShowAppsPanel;

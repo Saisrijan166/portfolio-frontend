@@ -1,7 +1,7 @@
 // src/components/apps/admin/ContactAdminApp.tsx
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { memo, useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import {
     Save,
@@ -56,7 +56,7 @@ const inputCls =
     "w-full bg-[var(--os-hover)]/30 border border-[var(--os-border)] rounded-xl px-4 py-2.5 outline-none focus:border-orange-500 transition-all text-sm";
 
 // ─── Main ──────────────────────────────────────────────────────────────────────
-export default function ContactAdminApp() {
+const ContactAdminApp = memo(function ContactAdminApp() {
     const { refresh } = usePortfolio();
     const [primaryEmail, setPrimaryEmail] = useState("");
     const [professional, setProfessional] = useState<ContactLinkDto[]>([]);
@@ -332,7 +332,9 @@ export default function ContactAdminApp() {
             </div>
         </SkeletonWrapper>
     );
-}
+});
+
+export default ContactAdminApp;
 
 // ─── Link Row ──────────────────────────────────────────────────────────────────
 function LinkRow({

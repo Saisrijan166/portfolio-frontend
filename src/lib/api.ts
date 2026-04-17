@@ -117,11 +117,15 @@ function unwrap<T>(payload: ApiEnvelope<T> | T): T {
 
 export function getApiErrorMessage(error: unknown, fallback: string): string {
   const axiosError = error as AxiosError<ApiErrorResponse>;
-  return (
+  const rawMessage =
     axiosError.response?.data?.error?.message ??
     axiosError.message ??
-    fallback
-  );
+    fallback;
+
+  const isTimeout = axiosError.code === "ECONNABORTED" ||
+    rawMessage.toLowerCase().includes("timeout");
+
+  return isTimeout ? `${rawMessage} - please try again` : rawMessage;
 }
 
 function shouldFallback(error: unknown): boolean {

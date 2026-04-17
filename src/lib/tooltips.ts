@@ -290,6 +290,7 @@ export const ADMIN_TOOLTIP = {
     RESET_PASSWORD: "Verify the reset code and save your new password.",
 
     OAUTH_GITHUB: "Sign in with GitHub",
+    OAUTH_GOOGLE: "Sign in with Google",
     // Resume AI Admin App
     ADMIN_RESUME_AI_TITLE_INFO: "Resume AI analyzes your PDF/DOCX resume and automatically fills your portfolio in one click",
     ADMIN_RESUME_AI_NAME: "Your display name across the portfolio",

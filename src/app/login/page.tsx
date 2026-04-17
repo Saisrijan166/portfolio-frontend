@@ -89,6 +89,20 @@ function LoginContent() {
     return () => window.clearTimeout(timer);
   }, [resetCountdown]);
 
+  // Clear OAuth loader on mount or when coming back to this page (e.g. browser Back button)
+  useEffect(() => {
+    setOauthLoadingProvider(null);
+
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        setOauthLoadingProvider(null);
+      }
+    };
+
+    window.addEventListener("pageshow", handlePageShow);
+    return () => window.removeEventListener("pageshow", handlePageShow);
+  }, []);
+
   const identifierPlaceholder = useMemo(
     () => "Email or username",
     []

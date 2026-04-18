@@ -32,6 +32,10 @@ export type PublicPromptContent = {
     cards: PromptFeatureCard[];
   };
   whyUse: PromptSection;
+  aiFeatures: {
+    title: string;
+    items: string[];
+  };
   bridge: {
     title: string;
     description: string;
@@ -63,6 +67,10 @@ export type AdminPromptContent = {
   howItWorks: {
     title: string;
     description: string;
+  };
+  aiFeatures: {
+    title: string;
+    items: string[];
   };
   whereToUse: {
     title: string;
@@ -142,6 +150,13 @@ const publicPromptContent: PublicPromptContent = {
       "Grows with your career — add new projects, experiences, skills as you evolve professionally.",
     ],
   },
+  aiFeatures: {
+    title: "AI features built for your speed",
+    items: [
+      "Resume AI: Create account and transform your PDF/DOCX resume into a complete, structured portfolio in a single click — no more manual data entry.",
+      "Summarize AI: Automatically generates professional, impact-driven summaries for your portfolio sections.",
+    ],
+  },
   bridge: {
     title: "How it helps you get hired ?",
     description:
@@ -207,6 +222,13 @@ export function getAdminPromptContent(insights: AdminPromptInsights): AdminPromp
     title: insights.headline,
     description: insights.description,
     purpose: getAdminPurposeSection(),
+    aiFeatures: {
+      title: "AI features to help you build faster",
+      items: [
+        "Resume AI: Upload your resume and let AI automatically fill your entire portfolio with projects, skills, and experience.",
+        "Summarize AI: Use AI to craft compelling overviews and descriptions for your portfolio sections, saving you hours of writing.",
+      ],
+    },
     howItWorks: getAdminHowItWorks(),
     whereToUse: getWhereToUse(),
     recommendationTitle: "What to do next",

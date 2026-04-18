@@ -61,6 +61,8 @@ export const TOOLTIP = {
     MORE_DETAILS: "Click for more details",
 
     BACK: "Go back",
+    WHY_CHOOSE: "Learn why you should choose this portfolio",
+    WHY_CHOOSE_BACK: "Go back to login screen",
     OPEN_DOCUMENT: "Select a PDF file to view it here",
 
     LIVE_PROJECT: "View live project",

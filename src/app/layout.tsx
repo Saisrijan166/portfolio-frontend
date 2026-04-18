@@ -34,18 +34,29 @@ export const metadata: Metadata = {
     description: "Create, manage, and share your professional portfolio seamlessly with PortfolioOS completely free without any coding, and management along with integrated AI.",
     type: "website",
     siteName: "PortfolioOS",
+    images: [
+      {
+        url: "/logos/logo_portfolioos.png",
+        width: 1200,
+        height: 630,
+        alt: "PortfolioOS Logo",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "PortfolioOS - Your Professional Portfolio",
     description: "Create, manage, and share your professional portfolio seamlessly with PortfolioOS completely free without any coding, and management along with integrated AI.",
+    images: ["/logos/logo_portfolioos.png"],
   },
   robots: {
     index: true,
     follow: true,
   },
   icons: {
-    icon: "/favicon.ico",
+    icon: "/logos/logo_portfolioos.png",
+    shortcut: "/logos/logo_portfolioos.png",
+    apple: "/logos/logo_portfolioos.png",
   },
 };
 export default function RootLayout({

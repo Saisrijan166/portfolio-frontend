@@ -8,7 +8,7 @@ export const getSystemMeta = () => ({
   name: getOsName(),
   subtitle: "Portfolio System Environment",
   logo: {
-    src: resolveAssetUrl("/gif/themes_popup.gif"),
+    src: resolveAssetUrl("/logos/logo_portfolioos.png"),
     width: 120,
     height: 100,
   },

@@ -32,6 +32,7 @@ export default function SystemSettings() {
                             width={SYSTEM_META.logo.width}
                             height={SYSTEM_META.logo.height}
                             priority
+                            className="w-full h-full rounded-3xl object-contain"
                         />
                     </div>
                 </div>

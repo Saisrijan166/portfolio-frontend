@@ -30,6 +30,7 @@ const RESERVED_ROUTES = new Set(
     "wallpapers",
     "gif",
     "static",
+    "logos",
     "assets",
     "admin",
     "www",
@@ -40,7 +41,7 @@ const TENANT_PATTERN = /^[a-z0-9][a-z0-9-]{2,30}$/;
 
 export const config = {
   matcher: [
-    "/((?!_next/|_static/|_vercel|api/|favicon\\.ico|robots\\.txt|sitemap\\.xml|icons/|images/|wallpapers/|gif/).*)",
+    "/((?!_next/|_static/|_vercel|api/|favicon\\.ico|robots\\.txt|sitemap\\.xml|icons/|images/|logos/|wallpapers/|gif/).*)",
   ],
 };
 

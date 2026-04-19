@@ -157,7 +157,7 @@ function PublicFeedbackWorkspace({ username }: { username: string }) {
   }
 
   return (
-    <div className="p-6 lg:p-7 lg:mt-1 max-w-5xl space-y-8 mx-auto mt-3 bg-[var(--os-bg)] text-[var(--os-text)]">
+    <div className="p-2 lg:p-7 lg:mt-1 max-w-5xl space-y-8 mx-auto mt-3 bg-[var(--os-bg)] text-[var(--os-text)]">
       <header className="space-y-1">
         <h2 className="text-base lg:text-[18px] font-semibold tracking-wide opacity-80">
           {feedbackContent.publicView.header.title}

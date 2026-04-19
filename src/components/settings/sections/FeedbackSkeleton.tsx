@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 
 export default function FeedbackSkeleton() {
     return (
-        <div className="p-6 lg:p-7 lg:mt-1 max-w-5xl space-y-8 mx-auto mt-3 animate-pulse" role="status" aria-live="polite" aria-busy="true">
+        <div className="p-2 lg:p-7 lg:mt-1 max-w-5xl space-y-8 mx-auto mt-3 animate-pulse" role="status" aria-live="polite" aria-busy="true">
             <header className="space-y-2">
                 <Skeleton className="h-6 w-48" />
                 <Skeleton className="h-4 w-72" />

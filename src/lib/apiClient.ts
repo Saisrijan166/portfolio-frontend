@@ -11,6 +11,7 @@ export const apiClient = axios.create({
   timeout: 30000,
   headers: {
     "Content-Type": "application/json",
+    "X-Requested-With": "XMLHttpRequest",
   },
 });
 
@@ -74,22 +75,29 @@ apiClient.interceptors.response.use(
       return Promise.reject(error);
     }
 
+    const MAX_REFRESH_RETRIES = 1;
+
     if (
       (error.response.status === 401 || error.response.status === 403) &&
-      !originalRequest?._retry
+      ((originalRequest as any)?._retryCount || 0) < MAX_REFRESH_RETRIES
     ) {
+      if (originalRequest) {
+        (originalRequest as any)._retryCount = ((originalRequest as any)._retryCount || 0) + 1;
+      }
       if (isRefreshing) {
         return new Promise<string>((resolve, reject) => {
           failedQueue.push({ resolve, reject });
         })
           .then((token) => {
-            originalRequest.headers.Authorization = `Bearer ${token}`;
-            return apiClient(originalRequest);
+            if (originalRequest) {
+              originalRequest.headers.Authorization = `Bearer ${token}`;
+              return apiClient(originalRequest);
+            }
+            return Promise.reject(error);
           })
           .catch((refreshError) => Promise.reject(refreshError));
       }
 
-      originalRequest._retry = true;
       isRefreshing = true;
 
       try {
@@ -100,6 +108,7 @@ apiClient.interceptors.response.use(
             withCredentials: true,
             headers: {
               "Content-Type": "application/json",
+              "X-Requested-With": "XMLHttpRequest",
             },
           }
         );

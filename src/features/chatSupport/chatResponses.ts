@@ -65,6 +65,7 @@ export interface ChatKnowledgeSummary {
   skillDomains: string[];
   highlightedSkills: string[];
   experienceCount: number;
+  certificationCount: number;
   contactEmail: string | null;
   contactLinks: Array<{ label: string; url: string }>;
   resumeLabel: string;

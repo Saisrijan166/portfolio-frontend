@@ -22,7 +22,7 @@ export default function LivePortfolioFloatingButton({
       type="button"
       data-spotlight-id="live-portfolio-btn"
       onClick={() => window.open(landingPageUrl, "_blank", "noopener,noreferrer")}
-      className={`group absolute  z-40 inline-flex cursor-pointer items-center gap-1 overflow-hidden rounded-full px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-black transition-all duration-300 ${alignmentClass} ${className}`}
+      className={`group absolute  z-10 inline-flex cursor-pointer items-center gap-1 overflow-hidden rounded-full px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-black transition-all duration-300 ${alignmentClass} ${className}`}
     >
       <span className="absolute inset-0 bg-gradient-to-r from-orange-500 via-orange-400 to-orange-500 opacity-100 blur-[6px] group-hover:blur-[10px] transition-all duration-300" />
 

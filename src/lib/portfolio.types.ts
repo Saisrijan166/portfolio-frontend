@@ -11,6 +11,7 @@ export interface PortfolioResponse {
     lastUpdated?: string | null;
     projectCount?: number;
     experienceCount?: number;
+    certificationCount?: number;
 }
 
 export interface PortfolioIdentityDto {

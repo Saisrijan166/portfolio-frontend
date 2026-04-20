@@ -15,7 +15,7 @@ const ENTITY_KEYWORDS: Array<{ entity: ChatEntity; keywords: string[] }> = [
   { entity: "appearance", keywords: ["appearance", "theme", "wallpaper", "look", "visual", "design", "ui", "customize", "customise"] },
   { entity: "widgets", keywords: ["widget", "widgets", "desktop widget", "dashboard widget"] },
   { entity: "feedback", keywords: ["feedback", "rating", "review", "testimonial"] },
-  { entity: "certifications", keywords: ["certification", "certifications", "achievement", "achievements", "award", "badge"] },
+  { entity: "certifications", keywords: ["certification", "certifications", "achievement", "achievements", "award", "badge", "certificate", "certificates", "credential", "credentials", "recognition", "recognitions", "milestone", "milestones", "verified learning"] },
   { entity: "github", keywords: ["github", "repo", "repositories", "source link", "source code"] },
   { entity: "resume_ai", keywords: ["resume ai", "parse resume", "resume parser", "bulk insert", "extract resume"] },
   { entity: "help", keywords: ["help", "guide", "support", "assist", "how this works", "instructions", "manual"] },

@@ -248,7 +248,13 @@ function buildPublicReply(
       };
     case "certifications":
       return {
-        message: "Certifications and achievements are grouped in their own section of the portfolio.",
+        message:
+          knowledge.certificationCount > 0
+            ? `${knowledge.profileName} has earned ${knowledge.certificationCount} verified certifications and achievements.`
+            : "Certifications and achievements are grouped in their own section of the portfolio.",
+        bullets: [
+          "Open the Certifications window to see full details, issuers, and verified reference links.",
+        ],
         actions: [createNavigateAction("Open Certifications", "certifications")],
         suggestions: ["Review Related Skills", "Open Experience", "Open Contact"],
       };
@@ -396,17 +402,17 @@ function buildAdminReply(
       };
     case "skills":
       {
-      const action = createNavigateAction("Open Skills Manager", "skills");
-      return {
-        message: "Skills are managed in the Skills dashboard.",
-        bullets: [
-          "Add technical skills by domain and meta skills with descriptions.",
-          "Keeping those entries current improves how the assistant summarizes your expertise.",
-        ],
-        actions: [action],
-        autoAction: parsed.intent === "navigation" ? action : null,
-        suggestions: ["Refine Skill Domains", "Upload Resume", "Update Profile"],
-      };
+        const action = createNavigateAction("Open Skills Manager", "skills");
+        return {
+          message: "Skills are managed in the Skills dashboard.",
+          bullets: [
+            "Add technical skills by domain and meta skills with descriptions.",
+            "Keeping those entries current improves how the assistant summarizes your expertise.",
+          ],
+          actions: [action],
+          autoAction: parsed.intent === "navigation" ? action : null,
+          suggestions: ["Refine Skill Domains", "Upload Resume", "Update Profile"],
+        };
       }
     case "activities":
       return {
@@ -477,6 +483,16 @@ function buildAdminReply(
           "I can still help you navigate the current dashboard apps and troubleshoot portfolio content modules.",
         ],
         suggestions: ["Edit Projects", "Open Settings", "Upload Resume"],
+      };
+    case "certifications":
+      return {
+        message: "Add and manage your certifications and achievements from the Certifications dashboard.",
+        bullets: [
+          "Use it to showcase verified learning, awards, and milestones.",
+          "Fill in issuer, title, date, and optionally an image or reference link.",
+        ],
+        actions: [createNavigateAction("Open Certifications Manager", "certifications")],
+        suggestions: ["Audit Professional History", "Update Profile", "Open Resume AI"],
       };
     default:
       if (overview && parsed.intent !== "greeting") {

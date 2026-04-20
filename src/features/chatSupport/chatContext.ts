@@ -277,6 +277,8 @@ export function buildChatContext(): ChatSupportContext {
       experienceCount:
         bootstrap.data?.experienceCount ??
         experienceContent.experiences.length,
+      certificationCount:
+        bootstrap.data?.certificationCount ?? 0,
       contactEmail,
       contactLinks,
       resumeLabel:

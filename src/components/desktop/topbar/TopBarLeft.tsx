@@ -26,7 +26,7 @@ const TopBarLeft = () => {
         <div
             className={`
         flex items-center 
-        ${isMobile ? "text-[13px] gap-2" : "gap-4 text-[16px] w-1/3"}
+        ${isMobile ? "text-[13px] gap-0" : "gap-4 text-[16px] w-1/3"}
       `}
         >
             <button

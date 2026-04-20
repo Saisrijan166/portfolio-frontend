@@ -32,6 +32,8 @@ import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
 import { usePortfolio } from "@/context/PortfolioContext";
 import SkeletonWrapper from "@/components/system/SkeletonWrapper";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { useSpotlight } from "@/hooks/useSpotlight";
+import { ADMIN_EMPTY_SKILLS_STEP } from "@/data/spotlightTours";
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
 const LEVELS = ["Beginner", "Intermediate", "Advanced", "Expert"] as const;
@@ -73,6 +75,7 @@ const SkillsAdminApp = memo(function SkillsAdminApp() {
     const [saving, setSaving] = useState(false);
     const [errorFields, setErrorFields] = useState<Set<string>>(new Set());
     const fetchedRef = useRef(false);
+    const { showSpotlight, hideSpotlight } = useSpotlight();
 
     useEffect(() => {
         if (fetchedRef.current) {
@@ -93,6 +96,18 @@ const SkillsAdminApp = memo(function SkillsAdminApp() {
             setLoading(false);
         }
     }
+
+    // Empty state spotlight
+    const spotlightShownRef = useRef(false);
+    useEffect(() => {
+        if (!loading && fetchedRef.current && skills.length === 0 && !showForm && !spotlightShownRef.current) {
+            spotlightShownRef.current = true;
+            const timer = setTimeout(() => {
+                showSpotlight(ADMIN_EMPTY_SKILLS_STEP);
+            }, 3000);
+            return () => clearTimeout(timer);
+        }
+    }, [loading, skills.length, showForm]);
 
     async function handleSave() {
         const payload: SkillDto = {
@@ -160,6 +175,7 @@ const SkillsAdminApp = memo(function SkillsAdminApp() {
 
     // ── Form helpers ───────────────────────────────────────────────────────────
     function openCreate() {
+        hideSpotlight();
         setForm(emptySkill());
         setErrorFields(new Set());
         setShowForm(true);
@@ -216,6 +232,7 @@ const SkillsAdminApp = memo(function SkillsAdminApp() {
                         {!showForm && (
                             <motion.button
                                 data-tooltip="ADMIN_SKILLS_ADD"
+                                data-spotlight-id="admin-add-skill-btn"
                                 whileTap={{ scale: 0.95 }}
                                 onClick={openCreate}
                                 className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] text-sm font-semibold cursor-pointer shrink-0 self-start sm:self-auto"

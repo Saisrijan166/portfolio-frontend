@@ -47,6 +47,8 @@ import { usePortfolio } from "@/context/PortfolioContext";
 import { useConfirmationDialogStore } from "@/store/useConfirmationDialogStore";
 import SkeletonWrapper from "@/components/system/SkeletonWrapper";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { useSpotlight } from "@/hooks/useSpotlight";
+import { ADMIN_EMPTY_EXPERIENCE_STEP } from "@/data/spotlightTours";
 
 // ─── Extended types ────────────────────────────────────────────────────────────
 // Academic entries carry extra fields the professional form doesn't need.
@@ -141,6 +143,7 @@ const ExperienceAdminApp = memo(function ExperienceAdminApp() {
     const [responsibilityInput, setResponsibilityInput] = useState("");
     const [achievementInput, setAchievementInput] = useState("");
     const fetchedRef = useRef(false);
+    const { showSpotlight, hideSpotlight } = useSpotlight();
 
     useEffect(() => {
         if (fetchedRef.current) {
@@ -158,6 +161,18 @@ const ExperienceAdminApp = memo(function ExperienceAdminApp() {
             }
         })();
     }, []);
+
+    // Empty state spotlight
+    const spotlightShownRef = useRef(false);
+    useEffect(() => {
+        if (!loading && fetchedRef.current && entries.length === 0 && !showForm && !spotlightShownRef.current) {
+            spotlightShownRef.current = true;
+            const timer = setTimeout(() => {
+                showSpotlight(ADMIN_EMPTY_EXPERIENCE_STEP);
+            }, 3000);
+            return () => clearTimeout(timer);
+        }
+    }, [loading, entries.length, showForm]);
 
     async function handleSave() {
         const duration = formatExperienceDuration({
@@ -292,6 +307,7 @@ const ExperienceAdminApp = memo(function ExperienceAdminApp() {
 
     // ── Form helpers ───────────────────────────────────────────────────────────
     function openCreate() {
+        hideSpotlight();
         const blank = activeTab === "academic" ? emptyAcademic() : emptyProfessional();
         setForm(blank);
         setLevelIsCustom(false);
@@ -530,6 +546,7 @@ const ExperienceAdminApp = memo(function ExperienceAdminApp() {
                         {!showForm && (
                             <motion.button
                                 data-tooltip="ADMIN_EXP_ADD"
+                                data-spotlight-id="admin-add-experience-btn"
                                 whileTap={{ scale: 0.95 }}
                                 onClick={openCreate}
                                 className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] text-sm font-semibold cursor-pointer shrink-0 self-start sm:self-auto"

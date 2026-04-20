@@ -42,6 +42,8 @@ import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
 import { usePortfolio } from "@/context/PortfolioContext";
 import SkeletonWrapper from "@/components/system/SkeletonWrapper";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { useSpotlight } from "@/hooks/useSpotlight";
+import { ADMIN_EMPTY_PROJECTS_STEP } from "@/data/spotlightTours";
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
 const emptyProject = (): ProjectDto => ({
@@ -100,6 +102,7 @@ const ProjectsAdminApp = memo(function ProjectsAdminApp() {
     // list inputs
     const [tagInput, setTagInput] = useState("");
     const [screenshotInput, setScreenshotInput] = useState("");
+    const { showSpotlight, hideSpotlight } = useSpotlight();
 
     useEffect(() => {
         if (fetchedRef.current) {
@@ -120,6 +123,18 @@ const ProjectsAdminApp = memo(function ProjectsAdminApp() {
             setLoading(false);
         }
     }
+
+    // Empty state spotlight
+    const spotlightShownRef = useRef(false);
+    useEffect(() => {
+        if (!loading && fetchedRef.current && projects.length === 0 && !showForm && !spotlightShownRef.current) {
+            spotlightShownRef.current = true;
+            const timer = setTimeout(() => {
+                showSpotlight(ADMIN_EMPTY_PROJECTS_STEP);
+            }, 3000);
+            return () => clearTimeout(timer);
+        }
+    }, [loading, projects.length, showForm]);
 
     async function handleSave() {
         const payload: ProjectDto = {
@@ -210,6 +225,7 @@ const ProjectsAdminApp = memo(function ProjectsAdminApp() {
 
     // ── Form helpers ───────────────────────────────────────────────────────────
     function openCreate() {
+        hideSpotlight();
         setForm(emptyProject());
         resetInputs();
         setErrorFields(new Set());
@@ -322,6 +338,7 @@ const ProjectsAdminApp = memo(function ProjectsAdminApp() {
                         {!showForm && (
                             <motion.button
                                 data-tooltip="ADMIN_PROJ_ADD"
+                                data-spotlight-id="admin-add-project-btn"
                                 whileTap={{ scale: 0.95 }}
                                 onClick={openCreate}
                                 className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] text-sm font-semibold cursor-pointer shrink-0 self-start sm:self-auto"

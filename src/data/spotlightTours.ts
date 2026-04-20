@@ -209,3 +209,31 @@ export const PUBLIC_MOBILE_TOUR_STEPS: SpotlightStep[] = [
         placement: "top"
     }
 ];
+
+export const ADMIN_EMPTY_EXPERIENCE_STEP: SpotlightStep = {
+    target: "admin-add-experience-btn",
+    title: "No Experience Added Yet",
+    message: "Click here to add your first professional or academic experience. Start building your career timeline!",
+    placement: "bottom"
+};
+
+export const ADMIN_EMPTY_PROJECTS_STEP: SpotlightStep = {
+    target: "admin-add-project-btn",
+    title: "No Projects Added Yet",
+    message: "Click here to add your first project. Showcase your work and impress visitors today!",
+    placement: "bottom"
+};
+
+export const ADMIN_EMPTY_SKILLS_STEP: SpotlightStep = {
+    target: "admin-add-skill-btn",
+    title: "No Skills Added Yet",
+    message: "Click here to highlight your core competencies. This helps visitors quickly understand your expertise.",
+    placement: "bottom"
+};
+
+export const ADMIN_EMPTY_CERTIFICATIONS_STEP: SpotlightStep = {
+    target: "admin-add-certification-btn",
+    title: "No Certifications Added Yet",
+    message: "Click here to show off your hard-earned certifications and achievements.",
+    placement: "bottom"
+};

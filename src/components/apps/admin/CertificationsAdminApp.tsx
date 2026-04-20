@@ -26,6 +26,8 @@ import SkeletonWrapper from "@/components/system/SkeletonWrapper";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { notify } from "@/store/useGlobalNotifyStore";
 import { useConfirmationDialogStore } from "@/store/useConfirmationDialogStore";
+import { useSpotlight } from "@/hooks/useSpotlight";
+import { ADMIN_EMPTY_CERTIFICATIONS_STEP } from "@/data/spotlightTours";
 
 const inputCls =
     "w-full bg-[var(--os-hover)]/30 border border-[var(--os-border)] rounded-xl px-4 py-2.5 outline-none focus:border-orange-500 transition-all text-sm";
@@ -50,6 +52,7 @@ const CertificationsAdminApp = memo(function CertificationsAdminApp() {
     const [saving, setSaving] = useState(false);
     const [errorFields, setErrorFields] = useState<Set<string>>(new Set());
     const fetchedRef = useRef(false);
+    const { showSpotlight, hideSpotlight } = useSpotlight();
 
     useEffect(() => {
         if (fetchedRef.current) {
@@ -69,6 +72,18 @@ const CertificationsAdminApp = memo(function CertificationsAdminApp() {
             setLoading(false);
         }
     }
+
+    // Empty state spotlight
+    const spotlightShownRef = useRef(false);
+    useEffect(() => {
+        if (!loading && fetchedRef.current && entries.length === 0 && !showForm && !spotlightShownRef.current) {
+            spotlightShownRef.current = true;
+            const timer = setTimeout(() => {
+                showSpotlight(ADMIN_EMPTY_CERTIFICATIONS_STEP);
+            }, 3000);
+            return () => clearTimeout(timer);
+        }
+    }, [loading, entries.length, showForm]);
 
     async function handleSave() {
         const payload: CertificationAchievementDto = {
@@ -154,6 +169,7 @@ const CertificationsAdminApp = memo(function CertificationsAdminApp() {
     }
 
     function openCreate() {
+        hideSpotlight();
         setForm(emptyEntry());
         setErrorFields(new Set());
         setShowForm(true);
@@ -198,6 +214,7 @@ const CertificationsAdminApp = memo(function CertificationsAdminApp() {
                         {!showForm && (
                             <motion.button
                                 data-tooltip="ADMIN_CERTS_ADD"
+                                data-spotlight-id="admin-add-certification-btn"
                                 whileTap={{ scale: 0.95 }}
                                 onClick={openCreate}
                                 className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--os-text)] text-[var(--os-bg)] text-sm font-semibold cursor-pointer shrink-0 self-start sm:self-auto"

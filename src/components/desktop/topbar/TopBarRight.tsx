@@ -24,6 +24,7 @@ import { useDeviceType } from "@/hooks";
 import { useSystemControlsStore } from "@/store/useSystemControlsStore";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useWindowManager } from "@/lib/windowManager";
+import { useActivitiesStore } from "@/store/useActivitiesStore";
 import { usePathname } from "next/navigation";
 import { buildLandingPageUrl } from "@/lib/publicUrls";
 import { notify, useGlobalNotifyStore } from "@/store/useGlobalNotifyStore";
@@ -44,10 +45,14 @@ const TopBarRight = () => {
     const pathname = usePathname();
     const authUser = useAuthStore(s => s.user);
     const openWindow = useWindowManager(s => s.open);
+    const minimizeAll = useWindowManager(s => s.minimizeAll);
+    const closeActivities = useActivitiesStore(s => s.closeActivities);
     const { showSpotlight } = useSpotlight();
     const { mode } = usePortfolio();
 
     const handleStartTour = () => {
+        minimizeAll();
+        closeActivities();
         const steps = mode === 'admin' ? ADMIN_TOUR_STEPS : PUBLIC_TOUR_STEPS;
         showSpotlight({ steps });
     };

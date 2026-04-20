@@ -34,6 +34,7 @@ export interface DesktopWidgetsDto {
 export interface AppearanceSettingsDto {
     theme: SystemTheme | null;
     wallpaper: WallpaperSettingsDto | null;
+    mobileWallpaper: WallpaperSettingsDto | null;
 }
 
 export interface WallpaperSettingsDto {

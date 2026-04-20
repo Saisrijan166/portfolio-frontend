@@ -46,7 +46,7 @@ export const projectsContent = {
       media: {
         video: resolveAssetUrl("/media/demo.mp4"),
         screenshots: [
-          resolveAssetUrl("/wallpapers/desktop/lockscreen_wallpaper.jpg"),
+          resolveAssetUrl("/wallpapers/lockscreen_wallpaper.jpg"),
           resolveAssetUrl("/media/2.png"),
         ],
       },

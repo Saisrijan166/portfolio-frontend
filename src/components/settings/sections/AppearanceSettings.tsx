@@ -19,7 +19,8 @@ import AppearanceSkeleton from "./AppearanceSkeleton";
 export default function AppearanceSettings() {
     const { mode, patchAppearance, refresh } = usePortfolio();
     const { theme } = useSystemTheme();
-    const wallpaper = useSettingsStore((state) => state.wallpaper);
+    const desktopWallpaper = useSettingsStore((state) => state.desktopWallpaper);
+    const mobileWallpaper = useSettingsStore((state) => state.mobileWallpaper);
     const [saving, setSaving] = useState(false);
     const [loading, setLoading] = useState(true);
 
@@ -32,7 +33,7 @@ export default function AppearanceSettings() {
         try {
             setSaving(true);
             const saved = await adminAppearanceApi.updateAppearance(
-                buildAppearancePayload(theme, wallpaper)
+                buildAppearancePayload(theme, desktopWallpaper, mobileWallpaper)
             );
             patchAppearance(saved);
             await refresh();

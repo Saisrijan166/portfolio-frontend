@@ -44,23 +44,33 @@ export function normalizeWallpaperSettings(
   };
 }
 
+function wallpaperToDto(wallpaper: WallpaperType): {
+  kind: string;
+  src?: string;
+  id?: string;
+  isLight: boolean;
+} {
+  return wallpaper.kind === "image"
+    ? {
+      kind: "image",
+      src: wallpaper.src,
+      isLight: wallpaper.isLight ?? false,
+    }
+    : {
+      kind: "3d",
+      id: wallpaper.id,
+      isLight: wallpaper.isLight ?? false,
+    };
+}
+
 export function buildAppearancePayload(
   theme: SystemTheme,
-  wallpaper: WallpaperType
+  desktopWallpaper: WallpaperType,
+  mobileWallpaper: WallpaperType
 ): AppearanceSettingsDto {
   return {
     theme,
-    wallpaper:
-      wallpaper.kind === "image"
-        ? {
-            kind: "image",
-            src: wallpaper.src,
-            isLight: wallpaper.isLight ?? false,
-          }
-        : {
-            kind: "3d",
-            id: wallpaper.id,
-            isLight: wallpaper.isLight ?? false,
-          },
+    wallpaper: wallpaperToDto(desktopWallpaper) as AppearanceSettingsDto["wallpaper"],
+    mobileWallpaper: wallpaperToDto(mobileWallpaper) as AppearanceSettingsDto["mobileWallpaper"],
   };
 }

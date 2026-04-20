@@ -10,8 +10,8 @@ export const getLockScreenContent = () => ({
   },
 
   wallpaper: {
-    desktop: resolveAssetUrl("/wallpapers/desktop/lockscreen_wallpaper.jpg"),
-    mobile: resolveAssetUrl("/wallpapers/desktop/lockscreen_wallpaper.jpg"),
+    desktop: resolveAssetUrl("/wallpapers/lockscreen_wallpaper.jpg"),
+    mobile: resolveAssetUrl("/wallpapers/lockscreen_wallpaper.jpg"),
   },
 
   system: {

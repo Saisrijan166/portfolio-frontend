@@ -31,8 +31,13 @@ type SettingsState = {
     toggleNotifications: () => void;
     toggleDockPreviews: () => void,
 
+    /** Active wallpaper for the current device (derived from desktop/mobile). */
     wallpaper: WallpaperType;
-    setWallpaper: (wp: WallpaperType) => void;
+    desktopWallpaper: WallpaperType;
+    mobileWallpaper: WallpaperType;
+    setWallpaper: (wp: WallpaperType, device: "desktop" | "mobile") => void;
+    hydrateWallpapers: (desktop: WallpaperType, mobile: WallpaperType) => void;
+    /** @deprecated – kept for backward compat; prefer hydrateWallpapers */
     hydrateWallpaper: (wp: WallpaperType) => void;
 
     doNotDisturb: boolean;
@@ -48,6 +53,12 @@ type SettingsState = {
     togglePersonalStatusWidget: () => void;
     togglelastUpdateWidget: () => void;
     toggleActivitieseWidget: () => void;
+};
+
+const DEFAULT_WALLPAPER: WallpaperType = {
+    kind: "3d",
+    id: "default",
+    isLight: false,
 };
 
 export const useSettingsStore = create<SettingsState>((set) => ({
@@ -132,26 +143,36 @@ export const useSettingsStore = create<SettingsState>((set) => ({
             };
         }),
 
-    wallpaper: {
-        kind: "3d",
-        id: "default",
-        isLight: false,
-    },
+    wallpaper: DEFAULT_WALLPAPER,
+    desktopWallpaper: DEFAULT_WALLPAPER,
+    mobileWallpaper: DEFAULT_WALLPAPER,
 
-    setWallpaper: (wp: WallpaperType) =>
+    setWallpaper: (wp: WallpaperType, device: "desktop" | "mobile") =>
         set(() => {
             useGlobalNotifyStore.getState().show({
                 message: "Wallpaper updated",
                 type: "system",
             });
 
-            return {
-                wallpaper: normalizeWallpaper(wp),
-            };
+            const normalized = normalizeWallpaper(wp);
+
+            if (device === "mobile") {
+                return { mobileWallpaper: normalized };
+            }
+
+            return { desktopWallpaper: normalized };
         }),
+
+    hydrateWallpapers: (desktop: WallpaperType, mobile: WallpaperType) =>
+        set(() => ({
+            desktopWallpaper: normalizeWallpaper(desktop),
+            mobileWallpaper: normalizeWallpaper(mobile),
+            // wallpaper will be set by the sync component based on device type
+        })),
 
     hydrateWallpaper: (wp: WallpaperType) =>
         set(() => ({
+            desktopWallpaper: normalizeWallpaper(wp),
             wallpaper: normalizeWallpaper(wp),
         })),
 
@@ -251,7 +272,7 @@ export const useSettingsStore = create<SettingsState>((set) => ({
         set((s) => {
             const next = !s.systemActivityNotifier;
 
-            if(next) {
+            if (next) {
                 useGlobalNotifyStore.getState().show({
                     message: "System activity notifications will now appears",
                     type: "show",
@@ -266,7 +287,7 @@ export const useSettingsStore = create<SettingsState>((set) => ({
         set((s) => {
             const next = !s.tipsEnabled;
 
-            if(next) {
+            if (next) {
                 useGlobalNotifyStore.getState().show({
                     message: "Helpful tips will appear across the system",
                     type: "show",

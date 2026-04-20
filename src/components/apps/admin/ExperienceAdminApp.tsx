@@ -64,12 +64,15 @@ type FormState = AcademicEntry;
 
 // ─── Preset options ────────────────────────────────────────────────────────────
 const LEVEL_OPTIONS = [
-    "Graduation",
-    "Post Graduation",
-    "Intermediate",
-    "School",
+    "High School",
+    "Associate Degree",
+    "Bachelor's Degree",
+    "Master's Degree",
+    "Doctorate (PhD)",
     "Diploma",
     "Certification",
+    "Bootcamp",
+    "Postdoctoral",
     "Other",
 ];
 

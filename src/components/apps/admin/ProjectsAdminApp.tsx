@@ -62,8 +62,28 @@ const emptyProject = (): ProjectDto => ({
 const inputCls =
     "w-full bg-[var(--os-hover)]/30 border border-[var(--os-border)] rounded-xl px-4 py-2.5 outline-none focus:border-orange-500 transition-all text-sm";
 
-const TYPE_OPTIONS = ["Web App", "Mobile App", "CLI Tool", "Library", "API", "Research"];
-const STATUS_OPTIONS = ["Production", "WIP", "Archived", "Prototype"];
+const TYPE_OPTIONS = [
+    "Frontend Development",
+    "Backend Development",
+    "Full-Stack Development",
+    "Mobile Development",
+    "DevOps & CI/CD",
+    "Microservices",
+    "Database Management",
+    "Machine Learning",
+    "Data Engineering",
+    "Cybersecurity",
+    "Test Automation",
+    "UI/UX Design",
+    "Product Management",
+    "Software Architecture",
+    "Cloud Computing",
+];
+
+const STATUS_OPTIONS = [
+    "Active", "In Progress", "Completed", "On Hold",
+    "Archived", "Cancelled", "Planning", "Testing"
+];
 
 // ─── Main ──────────────────────────────────────────────────────────────────────
 const ProjectsAdminApp = memo(function ProjectsAdminApp() {

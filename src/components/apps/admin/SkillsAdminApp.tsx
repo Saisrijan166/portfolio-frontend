@@ -39,11 +39,15 @@ const LEVELS = ["Beginner", "Intermediate", "Advanced", "Expert"] as const;
 const DOMAIN_SUGGESTIONS = [
     "Frontend",
     "Backend",
-    "DevOps",
+    "Full-Stack",
+    "DevOps & Cloud",
     "Database",
-    "Mobile",
-    "AI / ML",
-    "Tools",
+    "Mobile Development",
+    "AI / Machine Learning",
+    "Data Science",
+    "Cybersecurity",
+    "Testing / QA",
+    "Tools & Infrastructure",
     "Languages",
 ];
 

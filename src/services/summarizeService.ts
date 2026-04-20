@@ -76,6 +76,7 @@ export async function streamSectionSummary(
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
+      "X-Requested-With": "XMLHttpRequest",
     },
     body: bodyString,
     signal: options.signal,

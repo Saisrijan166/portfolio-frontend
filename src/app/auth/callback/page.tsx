@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, Suspense } from "react";
+import { Suspense, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuthStore } from "@/store/useAuthStore";
 import GlobalLoader from "@/components/system/GlobalLoader";
+import { authApi } from "@/lib/api";
 
 function AuthCallback() {
   const searchParams = useSearchParams();
@@ -11,30 +12,32 @@ function AuthCallback() {
   const setAuth = useAuthStore((state) => state.setAuth);
 
   useEffect(() => {
-    const accessToken = searchParams.get("accessToken");
-    const username = searchParams.get("username");
-    const userId = searchParams.get("userId");
-    const email = searchParams.get("email");
-    const emailVerified = searchParams.get("emailVerified");
-    const tenantKey = searchParams.get("tenantKey");
+    const success = searchParams.get("success") === "true";
 
-    if (!accessToken || !username || !userId) {
-      router.replace("/login?authError=OAuth%20login%20failed");
+    if (success) {
+      void (async () => {
+        try {
+          const refreshed = await authApi.refresh();
+          setAuth(
+            {
+              id: refreshed.userId,
+              username: refreshed.username,
+              email: refreshed.email,
+              emailVerified: refreshed.emailVerified,
+              tenantKey: refreshed.tenantKey,
+            },
+            refreshed.accessToken
+          );
+          router.replace(`/dashboard/${refreshed.username}`);
+        } catch (error) {
+          console.error("OAuth session recovery failed:", error);
+          router.replace("/login?authError=OAuth%20session%20recovery%20failed");
+        }
+      })();
       return;
     }
 
-    setAuth(
-      {
-        id: Number(userId),
-        username,
-        email,
-        emailVerified: emailVerified === "true",
-        tenantKey,
-      },
-      accessToken
-    );
-
-    router.replace(`/dashboard/${username}`);
+    router.replace("/login?authError=OAuth%20login%20failed");
   }, [router, searchParams, setAuth]);
 
   return (
@@ -46,11 +49,13 @@ function AuthCallback() {
 
 export default function AuthCallbackPage() {
   return (
-    <Suspense fallback={
-      <div className="flex h-screen w-screen items-center justify-center bg-black">
-        <GlobalLoader label="Completing sign-in . . ." />
-      </div>
-    }>
+    <Suspense
+      fallback={
+        <div className="flex h-screen w-screen items-center justify-center bg-black">
+          <GlobalLoader label="Completing sign-in . . ." />
+        </div>
+      }
+    >
       <AuthCallback />
     </Suspense>
   );

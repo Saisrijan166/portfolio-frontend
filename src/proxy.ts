@@ -33,6 +33,7 @@ const RESERVED_ROUTES = new Set(
     "logos",
     "assets",
     "admin",
+    "auth",
     "www",
   ].map((route) => route.toLowerCase())
 );

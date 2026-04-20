@@ -1,4 +1,5 @@
 import type { AxiosError } from "axios";
+import axios from "axios";
 import { apiClient } from "@/lib/apiClient";
 import type {
   AppearanceSettingsDto,
@@ -42,7 +43,6 @@ export interface ApiErrorResponse {
 
 export interface AuthPayload {
   accessToken: string;
-  refreshToken: string;
   username: string;
   userId: number;
   email?: string | null;
@@ -62,7 +62,6 @@ export interface RegisterPayload extends LoginPayload {
 
 export interface RefreshPayload {
   accessToken: string;
-  refreshToken: string;
   username: string;
   userId: number;
   email?: string | null;
@@ -117,13 +116,13 @@ function unwrap<T>(payload: ApiEnvelope<T> | T): T {
 
 export function getApiErrorMessage(error: unknown, fallback: string): string {
   const axiosError = error as AxiosError<ApiErrorResponse>;
-  const rawMessage =
-    axiosError.response?.data?.error?.message ??
-    axiosError.message ??
-    fallback;
+  const errorMessage =
+    axiosError.response?.data?.error?.message ?? axiosError.message;
+  const rawMessage = errorMessage ?? fallback;
 
-  const isTimeout = axiosError.code === "ECONNABORTED" ||
-    rawMessage.toLowerCase().includes("timeout");
+  const isTimeout =
+    axiosError.code === "ECONNABORTED" ||
+    (errorMessage && errorMessage.toLowerCase().includes("timeout"));
 
   return isTimeout ? `${rawMessage} - please try again` : rawMessage;
 }
@@ -161,6 +160,18 @@ export async function apiGetWithHeaders<T>(
 
 export async function apiPost<T, B>(url: string, body: B): Promise<T> {
   const response = await apiClient.post<ApiEnvelope<T>>(url, body);
+  return unwrap(response.data);
+}
+
+async function authPost<T, B>(url: string, body: B): Promise<T> {
+  const response = await axios.post<ApiEnvelope<T>>(url, body, {
+    withCredentials: true,
+    timeout: 30000,
+    headers: {
+      "Content-Type": "application/json",
+      "X-Requested-With": "XMLHttpRequest",
+    },
+  });
   return unwrap(response.data);
 }
 
@@ -206,22 +217,22 @@ export async function apiDelete(url: string): Promise<void> {
 }
 
 export const authApi = {
-  login: (payload: LoginPayload) => apiPost<AuthPayload, LoginPayload>("/api/auth/login", payload),
+  login: (payload: LoginPayload) => authPost<AuthPayload, LoginPayload>("/api/auth/login", payload),
   register: (payload: RegisterPayload) =>
-    apiPost<AuthPayload, RegisterPayload>("/api/auth/register", payload),
-  refresh: (refreshToken?: string | null) =>
-    apiPost<RefreshPayload, { refreshToken?: string }>("/api/auth/refresh", refreshToken ? { refreshToken } : {}),
-  logout: (refreshToken?: string | null) =>
-    apiPost<null, { refreshToken?: string }>("/api/auth/logout", refreshToken ? { refreshToken } : {}),
+    authPost<AuthPayload, RegisterPayload>("/api/auth/register", payload),
+  refresh: () =>
+    authPost<RefreshPayload, Record<string, never>>("/api/auth/refresh", {}),
+  logout: () =>
+    authPost<null, Record<string, never>>("/api/auth/logout", {}),
   logoutAll: () => apiPost<null, Record<string, never>>("/api/auth/logout-all", {}),
   requestOtp: (payload: OtpRequestPayload) => apiPost<null, OtpRequestPayload>("/api/auth/otp/request", payload),
-  verifyOtp: (payload: OtpVerifyPayload) => apiPost<AuthPayload, OtpVerifyPayload>("/api/auth/otp/verify", payload),
+  verifyOtp: (payload: OtpVerifyPayload) => authPost<AuthPayload, OtpVerifyPayload>("/api/auth/otp/verify", payload),
   requestPasswordReset: (payload: PasswordResetRequestPayload) =>
     apiPost<null, PasswordResetRequestPayload>("/api/auth/password/forgot", payload),
   resetPassword: (payload: PasswordResetConfirmPayload) =>
     apiPost<null, PasswordResetConfirmPayload>("/api/auth/password/reset", payload),
   oauthUrl: (provider: OAuthProvider) =>
-    `${process.env.NEXT_PUBLIC_API_URL}/api/auth/oauth/${provider}`,
+    `/api/auth/oauth/${provider}`,
 };
 
 export const publicPortfolioApi = {

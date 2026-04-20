@@ -70,7 +70,7 @@ function OptionSection({
         <input
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
-          maxLength={80}
+          maxLength={60}
           placeholder="Add custom text"
           className="w-full rounded-xl border border-[var(--os-border)] bg-[var(--os-bg)]/55 px-3 py-2 text-sm outline-none focus:border-orange-500"
         />
@@ -89,7 +89,7 @@ function OptionSection({
         </button>
       </div>
 
-      <AdminCharacterCount value={draft} max={80} className="-mt-3 mr-17" />
+      <AdminCharacterCount value={draft} max={60} className="-mt-3 mr-17" />
 
       {values.length > 0 && (
         <div className="flex flex-wrap gap-2">

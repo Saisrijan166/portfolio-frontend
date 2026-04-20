@@ -222,13 +222,13 @@ const ExperienceAdminApp = memo(function ExperienceAdminApp() {
         }
         validateMaxLength(issues, "company", payload.company, ADMIN_LIMITS.shared.shortText, "Company name");
         validateMaxLength(issues, "roleTitle", payload.roleTitle, ADMIN_LIMITS.shared.shortText, "Role title");
-        validateMaxLength(issues, "duration", payload.duration, ADMIN_LIMITS.shared.shortText, "Duration");
-        validateMaxLength(issues, "level", payload.level, ADMIN_LIMITS.shared.shortText, "Academic level");
+        validateMaxLength(issues, "duration", payload.duration, 25, "Duration");
+        validateMaxLength(issues, "level", payload.level, ADMIN_LIMITS.about.shortTags, "Academic level");
         validateMaxLength(issues, "institute", payload.institute, ADMIN_LIMITS.shared.shortText, "Institution name");
         validateMaxLength(issues, "location", payload.location, ADMIN_LIMITS.shared.shortText, "Location");
         validateMaxLength(issues, "degree", payload.degree, ADMIN_LIMITS.shared.shortText, "Degree / program");
-        validateMaxLength(issues, "scoreLabel", payload.scoreLabel, ADMIN_LIMITS.shared.shortText, "Score label");
-        validateMaxLength(issues, "scoreValue", payload.scoreValue, ADMIN_LIMITS.shared.shortText, "Score value");
+        validateMaxLength(issues, "scoreLabel", payload.scoreLabel, ADMIN_LIMITS.about.shortTags, "Score label");
+        validateMaxLength(issues, "scoreValue", payload.scoreValue, ADMIN_LIMITS.about.shortTags, "Score value");
         validateListCount(issues, "responsibilities", payload.responsibilities, ADMIN_LIMITS.experience.maxResponsibilities, "Responsibilities");
         validateListCount(issues, "achievements", payload.achievements || [], ADMIN_LIMITS.experience.maxAchievements, "Achievements");
         validateListCount(issues, "skills", payload.skills, ADMIN_LIMITS.experience.maxSkills, "Skills");
@@ -251,7 +251,7 @@ const ExperienceAdminApp = memo(function ExperienceAdminApp() {
             validateMaxLength(issues, `achievements.${index}`, item, ADMIN_LIMITS.shared.listItem, `Achievement ${index + 1}`)
         );
         payload.skills.forEach((item, index) =>
-            validateMaxLength(issues, `skills.${index}`, item, ADMIN_LIMITS.shared.listItem, `Skill ${index + 1}`)
+            validateMaxLength(issues, `skills.${index}`, item, ADMIN_LIMITS.about.shortTags, `Skill ${index + 1}`)
         );
 
         if (issues.length > 0) {
@@ -442,8 +442,8 @@ const ExperienceAdminApp = memo(function ExperienceAdminApp() {
     function addSkill() {
         const t = skillInput.trim();
         if (!t) return;
-        if (t.length > ADMIN_LIMITS.shared.listItem) {
-            notify.warning(`Skill exceeds ${ADMIN_LIMITS.shared.listItem} characters.`);
+        if (t.length > ADMIN_LIMITS.about.shortTags) {
+            notify.warning(`Skill exceeds ${ADMIN_LIMITS.about.shortTags} characters.`);
             return;
         }
         if (form.skills.length >= ADMIN_LIMITS.experience.maxSkills) {
@@ -662,7 +662,7 @@ const ExperienceAdminApp = memo(function ExperienceAdminApp() {
                                                     setPeriodField={setPeriodField}
                                                     errorFields={errorFields}
                                                 />
-                                                <AdminCharacterCount value={form.duration} max={ADMIN_LIMITS.shared.shortText} />
+                                                <AdminCharacterCount value={form.duration} max={25} />
                                             </Field>
 
                                             <div className="flex items-end pb-5">
@@ -792,11 +792,11 @@ const ExperienceAdminApp = memo(function ExperienceAdminApp() {
                                                             value={skillInput}
                                                             onChange={(e) => setSkillInput(e.target.value)}
                                                             onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addSkill())}
-                                                            maxLength={ADMIN_LIMITS.shared.listItem}
+                                                            maxLength={ADMIN_LIMITS.about.shortTags}
                                                             className={inputCls}
                                                             placeholder="e.g. React, Spring Boot, PostgreSQL"
                                                         />
-                                                        <AdminCharacterCount value={skillInput} max={ADMIN_LIMITS.shared.listItem} className="mt-1" />
+                                                        <AdminCharacterCount value={skillInput} max={ADMIN_LIMITS.about.shortTags} className="mt-1" />
                                                     </div>
                                                     <button
                                                         data-tooltip="ADMIN_COMMON_ADD"
@@ -851,13 +851,14 @@ const ExperienceAdminApp = memo(function ExperienceAdminApp() {
                                                             setForm((f) => ({ ...f, level: e.target.value }));
                                                             clearError("level");
                                                         }}
-                                                        maxLength={ADMIN_LIMITS.shared.shortText}
+                                                        maxLength={ADMIN_LIMITS.about.shortTags}
                                                         className={`${inputCls} capitalize ${errorFields.has("level") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
                                                         placeholder="Enter your academic level . . ."
                                                         autoFocus
                                                     />
                                                 )}
                                             </div>
+                                            <AdminCharacterCount value={form.level} max={ADMIN_LIMITS.about.shortTags} />
                                         </Field>
 
                                         {/* Institution + Location */}
@@ -919,7 +920,7 @@ const ExperienceAdminApp = memo(function ExperienceAdminApp() {
                                                 setPeriodField={setPeriodField}
                                                 errorFields={errorFields}
                                             />
-                                            <AdminCharacterCount value={form.duration} max={ADMIN_LIMITS.shared.shortText} />
+                                            <AdminCharacterCount value={form.duration} max={25} />
                                         </Field>
 
                                         {/* Score label + value */}
@@ -949,11 +950,11 @@ const ExperienceAdminApp = memo(function ExperienceAdminApp() {
                                                         data-tooltip="ADMIN_EXP_SCORE_LABEL_CUSTOM"
                                                         value={form.scoreLabel || ""}
                                                         onChange={(e) => setForm((f) => ({ ...f, scoreLabel: e.target.value }))}
-                                                        maxLength={ADMIN_LIMITS.shared.shortText}
+                                                        maxLength={ADMIN_LIMITS.about.shortTags}
                                                         className={inputCls}
                                                         placeholder="Or type custom label..."
                                                     />
-                                                    <AdminCharacterCount value={form.scoreLabel} max={ADMIN_LIMITS.shared.shortText} />
+                                                    <AdminCharacterCount value={form.scoreLabel} max={ADMIN_LIMITS.about.shortTags} />
                                                 </div>
                                             </Field>
 
@@ -962,11 +963,11 @@ const ExperienceAdminApp = memo(function ExperienceAdminApp() {
                                                     data-tooltip="ADMIN_EXP_SCORE_VALUE"
                                                     value={form.scoreValue || ""}
                                                     onChange={(e) => setForm((f) => ({ ...f, scoreValue: e.target.value }))}
-                                                    maxLength={ADMIN_LIMITS.shared.shortText}
+                                                    maxLength={ADMIN_LIMITS.about.shortTags}
                                                     className={inputCls}
                                                     placeholder="8.3 / 10, 94%, A+"
                                                 />
-                                                <AdminCharacterCount value={form.scoreValue} max={ADMIN_LIMITS.shared.shortText} />
+                                                <AdminCharacterCount value={form.scoreValue} max={ADMIN_LIMITS.about.shortTags} />
                                             </Field>
                                         </div>
                                     </>

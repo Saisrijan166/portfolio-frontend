@@ -120,8 +120,8 @@ const SkillsAdminApp = memo(function SkillsAdminApp() {
         const issues: ValidationIssue[] = [];
 
         validateRequired(issues, "name", payload.name, "Skill name");
-        validateMaxLength(issues, "name", payload.name, ADMIN_LIMITS.shared.shortText, "Skill name");
-        validateMaxLength(issues, "domain", payload.domain, ADMIN_LIMITS.shared.shortText, "Domain");
+        validateMaxLength(issues, "name", payload.name, ADMIN_LIMITS.skills.shortTags, "Skill name");
+        validateMaxLength(issues, "domain", payload.domain, ADMIN_LIMITS.skills.shortTags, "Domain");
         validateMaxLength(issues, "metaDescription", payload.metaDescription, ADMIN_LIMITS.skills.metaDescription, "Meta description");
 
         if (issues.length > 0) {
@@ -285,11 +285,11 @@ const SkillsAdminApp = memo(function SkillsAdminApp() {
                                                     setForm((f) => ({ ...f, name: e.target.value }));
                                                     clearNameError();
                                                 }}
-                                                maxLength={ADMIN_LIMITS.shared.shortText}
+                                                maxLength={ADMIN_LIMITS.skills.shortTags}
                                                 className={`${inputCls} capitalize ${errorFields.has("name") ? "ring-1 ring-red-500/50 border-red-500/70" : ""}`}
                                                 placeholder="React, Java, Docker..."
                                             />
-                                            <AdminCharacterCount value={form.name} max={ADMIN_LIMITS.shared.shortText} />
+                                            <AdminCharacterCount value={form.name} max={ADMIN_LIMITS.skills.shortTags} />
                                         </Field>
 
                                         {/* Domain — pill suggestions + free input */}
@@ -327,11 +327,11 @@ const SkillsAdminApp = memo(function SkillsAdminApp() {
                                                         onChange={(e) =>
                                                             setForm((f) => ({ ...f, domain: e.target.value }))
                                                         }
-                                                        maxLength={ADMIN_LIMITS.shared.shortText}
+                                                        maxLength={ADMIN_LIMITS.skills.shortTags}
                                                         className={`${inputCls} capitalize`}
                                                         placeholder="Or type custom domain..."
                                                     />
-                                                    <AdminCharacterCount value={form.domain} max={ADMIN_LIMITS.shared.shortText} />
+                                                    <AdminCharacterCount value={form.domain} max={ADMIN_LIMITS.skills.shortTags} />
                                                 </div>
                                             </Field>
                                         )}

@@ -157,7 +157,7 @@ const ProjectsAdminApp = memo(function ProjectsAdminApp() {
         validateRequired(issues, "overview", payload.overview, "Project description");
         validateMaxLength(issues, "name", payload.name, ADMIN_LIMITS.shared.shortText, "Project title");
         validateMaxLength(issues, "type", payload.type, ADMIN_LIMITS.shared.shortText, "Type");
-        validateMaxLength(issues, "status", payload.status, ADMIN_LIMITS.shared.shortText, "Status");
+        validateMaxLength(issues, "status", payload.status, ADMIN_LIMITS.about.shortTags, "Status");
         validateMaxLength(issues, "year", payload.year, ADMIN_LIMITS.shared.shortText, "Year");
         validateMaxLength(issues, "overview", payload.overview, ADMIN_LIMITS.shared.longText, "Project description");
         validateHttpUrl(issues, "sourceLink", payload.sourceLink, "Repository URL");
@@ -168,7 +168,7 @@ const ProjectsAdminApp = memo(function ProjectsAdminApp() {
         validateListCount(issues, "screenshots", payload.screenshots || [], ADMIN_LIMITS.projects.maxScreenshots, "Screenshots");
 
         payload.techStack.forEach((item, index) =>
-            validateMaxLength(issues, `techStack.${index}`, item, ADMIN_LIMITS.shared.listItem, `Tech stack item ${index + 1}`)
+            validateMaxLength(issues, `techStack.${index}`, item, ADMIN_LIMITS.about.shortTags, `Tech stack item ${index + 1}`)
         );
         (payload.screenshots || []).forEach((item, index) =>
             validateMaxLength(issues, `screenshots.${index}`, item, ADMIN_LIMITS.shared.url, `Screenshot ${index + 1}`)
@@ -263,8 +263,8 @@ const ProjectsAdminApp = memo(function ProjectsAdminApp() {
     function addTag() {
         const t = tagInput.trim();
         if (!t) return;
-        if (t.length > ADMIN_LIMITS.shared.listItem) {
-            notify.warning(`Tech stack item exceeds ${ADMIN_LIMITS.shared.listItem} characters.`);
+        if (t.length > ADMIN_LIMITS.about.shortTags) {
+            notify.warning(`Tech stack item exceeds ${ADMIN_LIMITS.about.shortTags} characters.`);
             return;
         }
         if (form.techStack.length >= ADMIN_LIMITS.projects.maxTechStack) {
@@ -485,11 +485,11 @@ const ProjectsAdminApp = memo(function ProjectsAdminApp() {
                                                 data-tooltip="ADMIN_PROJ_STATUS"
                                                 value={form.status}
                                                 onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
-                                                maxLength={ADMIN_LIMITS.shared.shortText}
+                                                maxLength={ADMIN_LIMITS.about.shortTags}
                                                 className={inputCls}
                                                 placeholder="Or type custom..."
                                             />
-                                            <AdminCharacterCount value={form.status} max={ADMIN_LIMITS.shared.shortText} />
+                                            <AdminCharacterCount value={form.status} max={ADMIN_LIMITS.about.shortTags} />
                                         </div>
                                     </Field>
 
@@ -557,11 +557,11 @@ const ProjectsAdminApp = memo(function ProjectsAdminApp() {
                                                     value={tagInput}
                                                     onChange={(e) => setTagInput(e.target.value)}
                                                     onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTag())}
-                                                    maxLength={ADMIN_LIMITS.shared.listItem}
+                                                    maxLength={ADMIN_LIMITS.about.shortTags}
                                                     className={inputCls}
                                                     placeholder="e.g. Next.js, Spring Boot, PostgreSQL"
                                                 />
-                                                <AdminCharacterCount value={tagInput} max={ADMIN_LIMITS.shared.listItem} className="mt-1" />
+                                                <AdminCharacterCount value={tagInput} max={ADMIN_LIMITS.about.shortTags} className="mt-1" />
                                             </div>
                                             <button
                                                 data-tooltip="ADMIN_COMMON_ADD"

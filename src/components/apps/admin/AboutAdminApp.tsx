@@ -160,7 +160,7 @@ const AboutAdminApp = memo(function AboutAdminApp() {
         validateMaxLength(issues, "bio", aboutData.bio, ADMIN_LIMITS.about.shortBio, "Short bio");
         validateMaxLength(issues, "image", aboutData.image, ADMIN_LIMITS.shared.url, "Profile image URL");
         validateMaxLength(issues, "location", aboutData.location, ADMIN_LIMITS.shared.shortText, "Location");
-        validateMaxLength(issues, "availability", aboutData.availability, ADMIN_LIMITS.shared.shortText, "Availability");
+        validateMaxLength(issues, "availability", aboutData.availability, 30, "Availability");
         validateMaxLength(issues, "experienceYears", aboutData.experienceYears, ADMIN_LIMITS.shared.shortText, "Experience");
         validateListCount(issues, "aboutText", aboutParagraphs, ADMIN_LIMITS.about.maxParagraphs, "About paragraphs");
         validateListCount(issues, "principles", principles, ADMIN_LIMITS.about.maxPrinciples, "Principles");
@@ -321,11 +321,11 @@ const AboutAdminApp = memo(function AboutAdminApp() {
                                 data-tooltip="ADMIN_ABOUT_AVAILABILITY"
                                 value={aboutData.availability}
                                 onChange={setField("availability")}
-                                maxLength={ADMIN_LIMITS.about.shortTags}
+                                maxLength={30}
                                 className={`${inputCls} capitalize`}
                                 placeholder="Open to opportunities"
                             />
-                            <AdminCharacterCount value={aboutData.availability} max={ADMIN_LIMITS.about.shortTags} />
+                            <AdminCharacterCount value={aboutData.availability} max={30} />
                         </Field>
                     </section>
 

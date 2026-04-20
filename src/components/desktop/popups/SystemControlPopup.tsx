@@ -85,7 +85,6 @@ export default function SystemControlPopup({
     const router = useRouter();
     const openSettings = useWindowManager(s => s.open);
     const closeAll = useWindowManager((s) => s.closeAll);
-    const runningCount = useWindowManager(s => s.runningCount);
     const [isShuttingDown, setIsShuttingDown] = useState(false);
     const [copied, setCopied] = useState(false);
     const closeActivities = useActivitiesStore(s => s.closeActivities);
@@ -191,13 +190,13 @@ export default function SystemControlPopup({
 
                     {/* Take a tour button */}
                     {isMobile &&
-                    <button
-                        className="cursor-pointer px-2 py-2 rounded-full bg-[var(--os-border)] hover:bg-[var(--os-text)]/30"
-                        data-tooltip="TAKE_TOUR"
-                        onClick={() => { onClose(); handleStartTour(); }}
-                    >
-                        <HelpCircle size={17} />
-                    </button>
+                        <button
+                            className="cursor-pointer px-2 py-2 rounded-full bg-[var(--os-border)] hover:bg-[var(--os-text)]/30"
+                            data-tooltip="TAKE_TOUR"
+                            onClick={() => { onClose(); handleStartTour(); }}
+                        >
+                            <HelpCircle size={17} />
+                        </button>
                     }
 
                     <button

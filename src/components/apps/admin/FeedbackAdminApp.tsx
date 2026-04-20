@@ -72,7 +72,7 @@ const FeedbackAdminApp = memo(function FeedbackAdminApp() {
     setRating(data.platform?.rating ?? null);
   }
 
-  async function submitPlatformFeedback(payload: { rating?: number; message?: string }): Promise<FeedbackSubmissionResponse | null> {
+  async function submitPlatformFeedback(payload: { rating?: number; message?: string; name?: string }): Promise<FeedbackSubmissionResponse | null> {
     try {
       return await adminFeedbackApi.submitPlatformFeedback(payload);
     } catch (error: unknown) {

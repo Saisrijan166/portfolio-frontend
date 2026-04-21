@@ -310,7 +310,7 @@ function LoginContent() {
 
   return (
     <AuthLayout>
-      <div className="relative flex w-full max-w-[92vw] flex-col items-center gap-2 rounded-[26px] border border-white/10 bg-white/5 px-4 py-5 shadow-2xl backdrop-blur-2xl sm:max-w-[460px] sm:gap-3 sm:px-6 sm:py-6 md:max-w-[480px] lg:max-w-[440px] lg:px-6 lg:py-6">
+      <div className="relative flex w-full max-w-[92vw] flex-col items-center gap-1.5 rounded-[26px] border border-white/10 bg-white/5 px-4 py-4 shadow-2xl backdrop-blur-2xl sm:max-w-[460px] sm:gap-2 sm:px-6 sm:py-6 md:max-w-[480px] lg:max-w-[440px] lg:px-6 lg:py-6">
         <WhyChooseToggle active={showWhyChoose} onClick={() => setShowWhyChoose((current) => !current)} />
         <PortfolioOSBranding />
         {oauthLoadingProvider && (
@@ -320,8 +320,8 @@ function LoginContent() {
             />
           </div>
         )}
-        <div className="flex flex-col items-center gap-1">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full border border-white/20 bg-white/10 sm:h-20 sm:w-20">
+        <div className="flex flex-col items-center gap-0.5 sm:gap-1">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-white/10 sm:h-20 sm:w-20">
             {showWhyChoose ? (
               <LoaderCircle size={36} className="text-white/60" />
             ) : mode === "password" ? (
@@ -504,7 +504,7 @@ function LoginContent() {
 
         {!showWhyChoose && (
           <>
-            <div className="flex w-full items-center gap-3 text-[10px] uppercase tracking-[0.18em] text-white/35">
+            <div className="flex w-full items-center gap-2 text-[10px] uppercase tracking-[0.18em] text-white/35">
               <div className="h-px flex-1 bg-white/10" />
               or continue with
               <div className="h-px flex-1 bg-white/10" />
@@ -512,8 +512,8 @@ function LoginContent() {
 
             <OAuthProviderButtons onSelect={handleOAuth} disabled={oauthLoadingProvider !== null} />
 
-            <div className="flex w-full flex-col items-center gap-2 border-t border-white/10 pt-2">
-              <p className="text-center text-sm opacity-50">Don&apos;t have an account?</p>
+            <div className="flex w-full flex-col items-center gap-1.5 border-t border-white/10 pt-2">
+              <p className="text-center text-xs opacity-50">Don&apos;t have an account?</p>
               <button
                 onClick={() => router.push("/register")}
                 data-tooltip="CREATE_ACCOUNT"

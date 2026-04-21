@@ -46,7 +46,7 @@ const TopBarCenter = () => {
         className={`
           hover:bg-[var(--os-hover)] rounded-full flex
           ${isMobile
-            ? "bg-[var(--os-bg)] border border-[var(--os-text)]/50 px-1 gap-0 -ml-2 -mr-4"
+            ? "bg-[var(--os-bg)] border border-[var(--os-text)]/50 px-1 gap-0 -ml-2 -mr-4 whitespace-nowrap"
             : "px-3 gap-3"}
         `}
       >

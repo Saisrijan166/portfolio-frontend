@@ -20,7 +20,7 @@ const TopBarLeft = () => {
     const { data, mode } = usePortfolio();
     const displayName = (getProfileDisplayName(data) || "Portfolio").toUpperCase();
     const suffix = mode === "admin" ? "DASHBOARD OS" : "OS";
-    const isLongName = displayName.length > 16;
+    const isLongName = displayName.length > 7;
 
     return (
         <div
@@ -48,10 +48,12 @@ const TopBarLeft = () => {
                     cursor-pointer
                 "
             >
-                <span className={`font-medium ${isMobile ? "text-[10px]" : "text-[12px]"}`}>
-                    Activities
-                </span>
-                <span className={`${isMobile ? "text-[10px]" : "text-[12px]"} font-semibold opacity-80`}>
+                {!isMobile && (
+                    <span className="font-medium text-[12px]">
+                        Activities
+                    </span>
+                )}
+                <span className={`${isMobile ? "text-[10px] px-0.5" : "text-[12px]"} font-semibold opacity-80`}>
                     {runningCount || "0"}
                 </span>
             </button>
@@ -77,7 +79,7 @@ const TopBarLeft = () => {
                         </span>
                     )}
                 </div>
-                <span className="font-semibold  text-orange-500/90">
+                <span className="font-semibold text-orange-500/90 whitespace-nowrap">
                     {suffix}
                 </span>
             </button>

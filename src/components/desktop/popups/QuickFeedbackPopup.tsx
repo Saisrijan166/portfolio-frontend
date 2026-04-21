@@ -12,12 +12,14 @@ import {
 } from "@/lib/feedback";
 import { notify } from "@/store/useGlobalNotifyStore";
 import { feedbackContent } from "@/data/portfolioContent/feedbackContent";
+import { useDeviceType } from "@/hooks";
 
 type QuickFeedbackPopupProps = {
   username: string;
 };
 
 export default function QuickFeedbackPopup({ username }: QuickFeedbackPopupProps) {
+  const { isMobile } = useDeviceType();
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -62,7 +64,7 @@ export default function QuickFeedbackPopup({ username }: QuickFeedbackPopupProps
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 20, scale: 0.98 }}
           transition={{ duration: 0.18 }}
-          className="absolute bottom-5 right-5 z-[85] w-[min(92vw,380px)] rounded-3xl border border-[var(--os-border)] bg-[var(--os-bg)]/95 p-5 shadow-2xl backdrop-blur-xl"
+          className={`absolute ${isMobile ? "bottom-[80px]" : "bottom-5"} right-5 z-[85] w-[min(92vw,380px)] rounded-3xl border border-[var(--os-border)] bg-[var(--os-bg)]/95 p-5 shadow-2xl backdrop-blur-xl`}
         >
           <div className="flex items-start justify-between gap-3">
             <div>

@@ -128,7 +128,7 @@ const TopBarRight = () => {
 
                                     <ExternalLink size={13} className="transition-transform group-hover:scale-110" />
 
-                                    <span>Your Live Portfolio</span>
+                                    <span className="whitespace-nowrap">Your Live Portfolio</span>
                                 </span>
                             </button>
 
@@ -149,8 +149,8 @@ const TopBarRight = () => {
                                 data-tooltip="OPEN_ACCOUNT"
                                 data-spotlight-id="account-btn"
                             >
-                                <CircleUserRound size={13} />
-                                Account
+                                <CircleUserRound size={13} className="shrink-0" />
+                                <span className="whitespace-nowrap">Account</span>
                             </button>
 
                         </div>

@@ -77,7 +77,7 @@ export default function AppearanceSettings() {
                     ) : null}
                 </div>
 
-                <WallpaperSection />
+                <WallpaperSection showInfo={true} />
                 <ThemeSection />
             </div>
         </SkeletonWrapper>

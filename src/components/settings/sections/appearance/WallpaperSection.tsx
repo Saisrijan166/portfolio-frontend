@@ -7,7 +7,7 @@ import { D_IMAGE_WALLPAPERS, M_IMAGE_WALLPAPERS, getThreeDWallpapers } from "@/l
 import { useDeviceType } from "@/hooks";
 import { Info } from "lucide-react";
 
-export default function WallpaperSection() {
+export default function WallpaperSection({ showInfo = true }: { showInfo?: boolean }) {
     const { desktopWallpaper, mobileWallpaper, setWallpaper } = useSettingsStore();
     const { isMobile } = useDeviceType();
     const IMAGE_WALLPAPERS = isMobile ? M_IMAGE_WALLPAPERS : D_IMAGE_WALLPAPERS;
@@ -93,14 +93,16 @@ export default function WallpaperSection() {
                     })}
                 </div>
 
-                <div className="flex items-start gap-2 rounded-xl border border-[var(--os-border)] bg-[var(--os-text)]/5 px-3 py-2 lg:px-4 lg:py-3 mt-2">
-                    <Info size={isMobile ? 16 : 20} className="mt-0.5 shrink-0 text-[var(--os-text)]/60" />
-                    <p className="text-[13px] lg:text-[15px] leading-relaxed text-[var(--os-text)]/60">
-                        {isMobile
-                            ? "You're viewing mobile wallpapers. To set a desktop wallpaper, open Appearance Settings on a desktop device."
-                            : "You're viewing desktop wallpapers. To set a mobile wallpaper, open Appearance Settings on a mobile device."}
-                    </p>
-                </div>
+                {showInfo && (
+                    <div className="flex items-start gap-2 rounded-xl border border-[var(--os-border)] bg-[var(--os-text)]/5 px-3 py-2 lg:px-4 lg:py-3 mt-2">
+                        <Info size={isMobile ? 16 : 20} className="mt-0.5 shrink-0 text-[var(--os-text)]/60" />
+                        <p className="text-[13px] lg:text-[15px] leading-relaxed text-[var(--os-text)]/60">
+                            {isMobile
+                                ? "You're viewing mobile wallpapers. To set a desktop wallpaper, open Appearance Settings on a desktop device."
+                                : "You're viewing desktop wallpapers. To set a mobile wallpaper, open Appearance Settings on a mobile device."}
+                        </p>
+                    </div>
+                )}
             </section>
 
         </section>

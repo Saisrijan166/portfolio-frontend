@@ -1,0 +1,56 @@
+"use client";
+
+import React from "react";
+import { motion } from "framer-motion";
+import { ArrowRight, Play } from "lucide-react";
+import Link from "next/link";
+
+export default function HeroSection() {
+    return (
+        <section className="relative flex min-h-[80vh] flex-col items-center justify-center px-4 pt-20 text-center md:pt-32">
+            <div className="absolute inset-0 -z-10 overflow-hidden">
+                <div className="absolute left-1/2 top-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--os-hover)] opacity-20 blur-[120px]" />
+            </div>
+
+            <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, ease: "easeOut" }}
+                className="max-w-4xl"
+            >
+                <h1 className="mb-6 text-3xl font-extrabold tracking-tight lg:text-6xl">
+                    The Ultimate
+                    <span className="block my-2 bg-gradient-to-r from-orange-500 to-amber-500 bg-clip-text text-transparent">
+                        Professional Portfolio
+                    </span>
+                    Builder
+                </h1>
+                <p className="mx-auto mb-10 max-w-2xl text-lg text-[var(--os-text)]/70 sm:text-2xl leading-relaxed">
+                    Create, manage, and showcase your professional journey with a stunning interactive experience.
+                    Your career deserves a presence that leaves a lasting impression.
+                </p>
+
+                <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
+                    <Link
+                        href="/login"
+                        className="group relative flex h-14 items-center justify-center gap-2 overflow-hidden rounded-full bg-orange-600 px-8 py-3 text-lg font-semibold text-white transition-all hover:bg-orange-700 hover:shadow-lg active:scale-95"
+                    >
+                        Create Your Portfolio
+                        <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+                    </Link>
+                    <Link
+                        href="/home"
+                        className="flex h-14 items-center justify-center gap-2 rounded-full border border-[var(--os-border)] bg-[var(--os-bg)] px-8 py-3 text-lg font-semibold transition-all hover:bg-[var(--os-hover)] active:scale-95"
+                    >
+                        <Play className="h-5 w-5 fill-current" />
+                        View Live Demo
+                    </Link>
+                </div>
+
+                <p className="mt-12 text-sm font-medium opacity-40 uppercase tracking-widest">
+                    Reimagined as an interactive experience
+                </p>
+            </motion.div>
+        </section>
+    );
+}

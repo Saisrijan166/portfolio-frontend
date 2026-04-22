@@ -25,16 +25,16 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://portfoliooss.vercel.app'),
   title: {
-    template: "%s | PortfolioOS",
-    default: "PortfolioOS - Your Professional Portfolio",
+    template: "%s | Portfolio OS",
+    default: "Portfolio OS - Your Portfolio as an Operating System",
   },
-  description: "Create, manage, and share your professional portfolio seamlessly with PortfolioOS completely free without any coding, and management along with integrated AI.",
+  description: "Build and manage your professional portfolio with an interactive desktop OS experience. Free, customizable, and AI-powered.",
   verification: {
     google: "l6kA3lR7AvNwxbd5wCQUyofcV15Zu49Y27Rz6qpHmtY",
   },
   openGraph: {
-    title: "PortfolioOS - Your Professional Portfolio",
-    description: "Create, manage, and share your professional portfolio seamlessly with PortfolioOS completely free without any coding, and management along with integrated AI.",
+    title: "Portfolio OS - Your Portfolio as an Operating System",
+    description: "Build and manage your professional portfolio with an interactive desktop OS experience. Free, customizable, and AI-powered.",
     type: "website",
     siteName: "PortfolioOS",
     images: [
@@ -48,8 +48,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "PortfolioOS - Your Professional Portfolio",
-    description: "Create, manage, and share your professional portfolio seamlessly with PortfolioOS completely free without any coding, and management along with integrated AI.",
+    title: "Portfolio OS - Your Portfolio as an Operating System",
+    description: "Build and manage your professional portfolio with an interactive desktop OS experience. Free, customizable, and AI-powered.",
     images: ["/logos/logo_portfolioos.png"],
   },
   robots: {

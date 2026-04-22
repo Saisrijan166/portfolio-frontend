@@ -15,6 +15,8 @@ const RESERVED_ROUTES = new Set(
     "",
     "login",
     "register",
+    "privacy-policy",
+    "terms-of-service",
     "dashboard",
     "home",
     "api",

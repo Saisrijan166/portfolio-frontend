@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useAuthStore } from "@/store/useAuthStore";
 import { authApi, getApiErrorMessage } from "@/lib/api";
@@ -198,6 +199,25 @@ export default function RegisterPage() {
               >
                 Back to Login
               </button>
+              <div className="flex -mb-4 items-center gap-2 text-[11px] text-white/50">
+                <Link
+                  href="/privacy-policy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="transition hover:text-white"
+                >
+                  Privacy Policy
+                </Link>
+                <span aria-hidden="true">|</span>
+                <Link
+                  href="/terms-of-service"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="transition hover:text-white"
+                >
+                  Terms of Service
+                </Link>
+              </div>
             </div>
           </>
         )}

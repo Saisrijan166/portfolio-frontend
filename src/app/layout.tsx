@@ -29,6 +29,9 @@ export const metadata: Metadata = {
     default: "PortfolioOS - Your Professional Portfolio",
   },
   description: "Create, manage, and share your professional portfolio seamlessly with PortfolioOS completely free without any coding, and management along with integrated AI.",
+  verification: {
+    google: "l6kA3lR7AvNwxbd5wCQUyofcV15Zu49Y27Rz6qpHmtY",
+  },
   openGraph: {
     title: "PortfolioOS - Your Professional Portfolio",
     description: "Create, manage, and share your professional portfolio seamlessly with PortfolioOS completely free without any coding, and management along with integrated AI.",

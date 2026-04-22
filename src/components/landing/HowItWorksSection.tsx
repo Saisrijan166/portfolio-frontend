@@ -8,22 +8,22 @@ const steps = [
     {
         icon: UserPlus,
         title: "Step 1: Sign Up",
-        description: "Create your free account in seconds and get immediate access to your command center."
+        description: "Create your free account in seconds and get immediate access to your Portfolio dashboard."
     },
     {
         icon: LayoutDashboard,
         title: "Step 2: Add Content",
-        description: "Use our intuitive dashboard to add your work history, projects, and skills."
+        description: "Use our intuitive dashboard to add your work history, projects, skills, and more."
     },
     {
         icon: Palette,
         title: "Step 3: Customize",
-        description: "Pick a theme, set a wallpaper, and arrange widgets to make the OS uniquely yours."
+        description: "Pick a theme, set a wallpaper, and arrange widgets to make the Portfolio uniquely yours, customize it the way you want."
     },
     {
         icon: Share2,
         title: "Step 4: Go Public",
-        description: "Share your unique URL with the world and start making lasting impressions."
+        description: "Share your unique Portfolio URL with the world and start making lasting impressions."
     }
 ];
 

@@ -7,7 +7,7 @@ import { Heart } from "lucide-react";
 
 export default function LandingFooter() {
     return (
-        <footer className="border-t border-[var(--os-border)] bg-[var(--os-bg)] px-4 py-12 md:py-16">
+        <footer className="border-t border-[var(--os-border)] bg-[var(--os-bg)] px-4 py-8 md:py-12">
             <div className="mx-auto max-w-7xl">
                 <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-4">
                     <div className="col-span-1 lg:col-span-2">
@@ -55,7 +55,7 @@ export default function LandingFooter() {
                     </div>
                 </div>
 
-                <div className="mt-16 flex flex-col items-center justify-between border-t border-[var(--os-border)] pt-8 text-sm text-[var(--os-text)]/40 sm:flex-row">
+                <div className="mt-10 flex flex-col items-center justify-between pt-8 text-sm text-[var(--os-text)]/40 sm:flex-row">
                     <p>© 2026 Portfolio OS. All rights reserved.</p>
                     <div className="mt-4 flex items-center gap-1 sm:mt-0">
                         <span>Crafted with</span>

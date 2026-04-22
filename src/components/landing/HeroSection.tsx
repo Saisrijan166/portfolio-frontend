@@ -18,7 +18,7 @@ export default function HeroSection() {
                 transition={{ duration: 0.8, ease: "easeOut" }}
                 className="max-w-4xl"
             >
-                <h1 className="mb-6 text-3xl font-extrabold tracking-tight lg:text-6xl">
+                <h1 className="mb-6 text-3xl font-extrabold tracking-tight lg:text-6xl uppercase">
                     The Ultimate
                     <span className="block my-2 bg-gradient-to-r from-orange-500 to-amber-500 bg-clip-text text-transparent">
                         Professional Portfolio

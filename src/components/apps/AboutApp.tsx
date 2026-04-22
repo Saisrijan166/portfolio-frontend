@@ -2,7 +2,6 @@
 
 "use client";
 
-import Image from "next/image";
 import { memo, useEffect, useRef, useState } from "react";
 import { MapPin, Briefcase, Calendar } from "lucide-react";
 import { motion } from "framer-motion";
@@ -19,6 +18,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { useStreamedSummary } from "@/hooks/useStreamedSummary";
 import { buildAboutSummaryContent } from "@/lib/sectionSummaryContent";
 import { SectionSummaryPanel } from "@/components/system/SectionSummaryPanel";
+import { getDirectImageUrl } from "@/lib/utils";
 
 const ICONS = {
   MapPin: <MapPin size={16} />,
@@ -143,12 +143,10 @@ const AboutApp = memo(function AboutApp() {
                 whileHover={{ scale: 1.02, rotate: -1 }}
                 className="relative h-36 w-36 sm:h-40 sm:w-40 shrink-0 rounded-[2rem] overflow-hidden shadow-2xl border-4 border-[var(--os-bg)] bg-[var(--os-bg)]/20 backdrop-blur-md ring-1 ring-[var(--os-border)]"
               >
-                <Image
-                  src={p?.image || ""}
+                <img
+                  src={getDirectImageUrl(p?.image)}
                   alt="Profile"
-                  fill
-                  className="object-cover"
-                  priority
+                  className="w-full h-full object-cover"
                 />
               </motion.div>
             )}

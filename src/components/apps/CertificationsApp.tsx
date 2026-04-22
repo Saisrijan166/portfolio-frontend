@@ -12,6 +12,7 @@ import { Award, ExternalLink, ImageIcon, Trophy } from "lucide-react";
 import { useStreamedSummary } from "@/hooks/useStreamedSummary";
 import { buildCertificationsSummaryContent } from "@/lib/sectionSummaryContent";
 import { SectionSummaryPanel } from "@/components/system/SectionSummaryPanel";
+import { getDirectImageUrl } from "@/lib/utils";
 
 function CertificationsApp() {
     const APP_ID = "certifications";
@@ -136,7 +137,7 @@ function Section({
                             {entry.imageUrl ? (
                                 <div className="h-44 bg-[var(--os-hover)]/20 overflow-hidden">
                                     <img
-                                        src={entry.imageUrl}
+                                        src={getDirectImageUrl(entry.imageUrl)}
                                         alt={entry.title}
                                         className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
                                     />

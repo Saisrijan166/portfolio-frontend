@@ -3,13 +3,13 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import dynamic from "next/dynamic";
 import { projectsContent, ProjectItem } from "@/data/portfolioContent/projectsContent";
 import { useWindowManager } from "@/lib/windowManager";
 import { useDocumentViewerStore } from "@/store/useDocumentViewerStore";
 import { AppActions } from "@/components/system/AppActions";
 import GlobalLoader from "@/components/system/GlobalLoader";
+import { getDirectImageUrl } from "@/lib/utils";
 
 const ImageModal = dynamic(
   () => import("./ImageModal").then((mod) => mod.ImageModal),
@@ -140,16 +140,12 @@ export function ProjectDetailPanel({ item }: Props) {
                   </div>
                 )}
 
-                <Image
-                  src={img}
+                <img
+                  src={getDirectImageUrl(img)}
                   alt={`Screenshot of ${item.name}`}
-                  fill
-                  sizes="(max-width: 640px) 100vw,
-                 (max-width: 1024px) 50vw,
-                 33vw"
-                  className={`object-cover transition-opacity duration-300 ${isLoaded ? "opacity-100" : "opacity-0"
+                  className={`w-full h-full object-cover transition-opacity duration-300 ${isLoaded ? "opacity-100" : "opacity-0"
                     }`}
-                  onLoadingComplete={() =>
+                  onLoad={() =>
                     setLoadedImages((prev) => ({ ...prev, [img]: true }))
                   }
                 />
@@ -162,7 +158,7 @@ export function ProjectDetailPanel({ item }: Props) {
 
       {previewIndex !== null && (
         <ImageModal
-          images={item.media?.screenshots ?? []}
+          images={(item.media?.screenshots ?? []).map(getDirectImageUrl)}
           currentIndex={previewIndex}
           onClose={() => setPreviewIndex(null)}
           onChange={(index) => setPreviewIndex(index)}

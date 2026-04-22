@@ -72,9 +72,7 @@ export default function PrivacyPolicyPage() {
               date.
             </p>
             <p>
-              For privacy-related questions, please contact the PortfolioOS
-              team using the contact details provided through the service or
-              your official support channel.
+              For privacy-related questions, For privacy-related questions, please contact at portfolioos.app@gmail.com or through our contact form.
             </p>
           </section>
         </article>

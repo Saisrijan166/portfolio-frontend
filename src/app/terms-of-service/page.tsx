@@ -73,6 +73,7 @@ export default function TermsOfServicePage() {
               If you have questions about these terms, please contact the
               PortfolioOS team through the official support channel associated
               with the service.
+              Contact at portfolioos.app@gmail.com or through our contact form.
             </p>
           </section>
         </article>

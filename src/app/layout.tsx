@@ -23,53 +23,87 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://portfoliooss.vercel.app'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://portfoliooss.vercel.app"),
   title: {
     template: "%s | Portfolio OS",
-    default: "Portfolioos - Your Professional Portfolio",
+    default: "Portfolioos | Your Professional Portfolio",
   },
-  description: "Create, manage, and share your professional portfolio seamlessly with PortfolioOS completely free without any coding, and management along with integrated AI.",
+  description:
+    "Portfolio OS is a living portfolio builder that helps you create and maintain a professional portfolio without coding. Update projects, skills, experience, and certifications anytime from a simple admin dashboard with instant live changes.",
+  applicationName: "Portfolio OS",
+  category: "portfolio builder",
   alternates: {
     canonical: "/",
   },
   keywords: [
-    "AI portfolio builder",
-    "developer portfolio generator",
+    "portfoliooss",
+    "portfolio os",
+    "portfoliooss.com",
+    "portfoliooss.vercel.app",
+    "living portfolio",
+    "portfolio website",
+    "living portfolio builder",
+    "portfolio builder",
+    "portfolio website builder",
+    "professional portfolio builder",
+    "online portfolio builder",
     "interactive portfolio",
-    "career OS",
-    "portfolio management system",
-    "professional presence",
-    "software engineer portfolio",
-    "designer portfolio",
-    "interactive CV",
-    "dynamic resume"
+    "dynamic portfolio website",
+    "update portfolio without coding",
+    "portfolio update without redeploy",
+    "portfolio admin dashboard",
+    "developer portfolio builder",
+    "designer portfolio builder",
+    "personal portfolio website",
+    "resume portfolio builder",
+    "portfolio like resume",
+    "always updated portfolio",
+    "no code portfolio builder",
+    "AI portfolio builder",
+    "career portfolio platform"
   ],
   verification: {
     google: "l6kA3lR7AvNwxbd5wCQUyofcV15Zu49Y27Rz6qpHmtY",
   },
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
   openGraph: {
-    title: "Portfolio OS - Your Portfolio as an Operating System",
-    description: "Build and manage your professional portfolio with an interactive desktop OS experience. Free, customizable, and AI-powered.",
+    title: "Portfolio OS | Portfolio Builder to Keep Your Portfolio Updated",
+    description:
+      "Build a portfolio you will actually keep updated. Portfolio OS lets you edit projects, skills, experience, and more anytime from an admin dashboard with no coding, no rebuilding, and no redeploying.",
     type: "website",
-    siteName: "PortfolioOS",
+    url: "/",
+    siteName: "Portfolio OS",
+    locale: "en_US",
     images: [
       {
         url: "/logos/logo_portfolioos.png",
         width: 1200,
         height: 630,
-        alt: "PortfolioOS Logo",
+        alt: "Portfoliooss portfolio builder",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Portfolio OS - Your Portfolio as an Operating System",
-    description: "Build and manage your professional portfolio with an interactive desktop OS experience. Free, customizable, and AI-powered.",
+    title: "Portfolio OS | Build Once, Update Forever",
+    description:
+      "Create a living portfolio that stays current with your career. Update your portfolio like your resume without touching code.",
     images: ["/logos/logo_portfolioos.png"],
   },
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
   icons: {
     icon: "/logos/logo_portfolioos.png",
@@ -94,43 +128,40 @@ export default function RootLayout({
               {
                 "@context": "https://schema.org",
                 "@type": "WebSite",
-                "name": "PortfolioOS",
+                "name": "Portfolio OS",
                 "url": process.env.NEXT_PUBLIC_APP_URL || "https://portfoliooss.vercel.app",
-                "potentialAction": {
-                  "@type": "SearchAction",
-                  "target": {
-                    "@type": "EntryPoint",
-                    "urlTemplate": `${process.env.NEXT_PUBLIC_APP_URL || "https://portfoliooss.vercel.app"}/search?q={search_term_string}`
-                  },
-                  "query-input": "required name=search_term_string"
-                }
+                "description": "Portfolio OS is a living portfolio builder that helps professionals keep their portfolio current without coding.",
               },
               {
                 "@context": "https://schema.org",
                 "@type": "Organization",
-                "name": "PortfolioOS",
+                "name": "Portfolio OS",
                 "url": process.env.NEXT_PUBLIC_APP_URL || "https://portfoliooss.vercel.app",
                 "logo": `${process.env.NEXT_PUBLIC_APP_URL || "https://portfoliooss.vercel.app"}/logos/logo_portfolioos.png`,
-                "sameAs": [
-                  "https://twitter.com/portfolioos",
-                  "https://github.com/portfolioos"
-                ]
               },
               {
                 "@context": "https://schema.org",
-                "@type": "Product",
-                "name": "PortfolioOS",
-                "description": "Interactive desktop-style portfolio builder for developers and designers.",
-                "brand": {
-                  "@type": "Brand",
-                  "name": "PortfolioOS"
-                },
+                "@type": "SoftwareApplication",
+                "name": "Portfolio OS",
+                "applicationCategory": "BusinessApplication",
+                "operatingSystem": "Web",
+                "url": process.env.NEXT_PUBLIC_APP_URL || "https://portfoliooss.vercel.app",
+                "description": "A living portfolio platform for building and maintaining a professional portfolio that stays current with your career.",
                 "offers": {
                   "@type": "Offer",
-                  "url": process.env.NEXT_PUBLIC_APP_URL || "https://portfoliooss.vercel.app",
                   "price": "0",
-                  "priceCurrency": "USD",
-                  "availability": "https://schema.org/InStock"
+                  "priceCurrency": "USD"
+                },
+                "featureList": [
+                  "Living portfolio updates",
+                  "No-code admin dashboard",
+                  "Instant live changes",
+                  "Interactive desktop-style portfolio",
+                  "AI-assisted portfolio setup"
+                ],
+                "creator": {
+                  "@type": "Organization",
+                  "name": "Portfolio OS"
                 }
               }
             ])

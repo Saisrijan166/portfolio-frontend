@@ -18,12 +18,18 @@ export default function Navbar() {
         return () => window.removeEventListener("scroll", handleScroll);
     }, []);
 
-    const scrollToFeatures = (e: React.MouseEvent) => {
+    const scrollToSection = (sectionId: string) => (e: React.MouseEvent) => {
         e.preventDefault();
         setIsMobileMenuOpen(false);
-        const element = document.getElementById("features");
+        const element = document.getElementById(sectionId);
         if (element) {
-            element.scrollIntoView({ behavior: "smooth" });
+            const navbarOffset = 96;
+            const targetTop = element.getBoundingClientRect().top + window.scrollY - navbarOffset;
+
+            window.scrollTo({
+                top: Math.max(targetTop, 0),
+                behavior: "smooth"
+            });
         }
     };
 
@@ -52,10 +58,34 @@ export default function Navbar() {
                 {/* Desktop Nav */}
                 <div className="hidden items-center gap-8 md:flex">
                     <button
-                        onClick={scrollToFeatures}
+                        onClick={scrollToSection("features")}
                         className="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity"
                     >
                         Features
+                    </button>
+                    <button
+                        onClick={scrollToSection("ai-features")}
+                        className="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity"
+                    >
+                        AI Features
+                    </button>
+                    <button
+                        onClick={scrollToSection("stay-current")}
+                        className="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity"
+                    >
+                        Stay Current
+                    </button>
+                    <button
+                        onClick={scrollToSection("how-it-works")}
+                        className="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity"
+                    >
+                        How It Works
+                    </button>
+                    <button
+                        onClick={scrollToSection("faq")}
+                        className="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity"
+                    >
+                        FAQ
                     </button>
                     <Link
                         href="/home"
@@ -102,7 +132,11 @@ export default function Navbar() {
                         className="border-b border-[var(--os-border)] bg-[var(--os-bg)] md:hidden"
                     >
                         <div className="flex flex-col gap-4 p-6">
-                            <button onClick={scrollToFeatures} className="text-left text-lg font-medium">Features</button>
+                            <button onClick={scrollToSection("features")} className="text-left text-lg font-medium">Features</button>
+                            <button onClick={scrollToSection("ai-features")} className="text-left text-lg font-medium">AI Features</button>
+                            <button onClick={scrollToSection("stay-current")} className="text-left text-lg font-medium">Stay Current</button>
+                            <button onClick={scrollToSection("how-it-works")} className="text-left text-lg font-medium">How It Works</button>
+                            <button onClick={scrollToSection("faq")} className="text-left text-lg font-medium">FAQ</button>
                             <Link
                                 href="/home"
                                 aria-label="View live demo"

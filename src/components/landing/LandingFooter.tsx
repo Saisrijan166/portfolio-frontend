@@ -25,7 +25,7 @@ export default function LandingFooter() {
                             </span>
                         </Link>
                         <p className="mt-4 max-w-xs text-[var(--os-text)]/60">
-                            Empowering professionals to build a stunning online presence without the complexity of coding.
+                            Helping professionals maintain a living portfolio that stays current with their career, without the complexity of coding.
                         </p>
                     </div>
 
@@ -36,7 +36,7 @@ export default function LandingFooter() {
                             <li>
                                 <button
                                     onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })}
-                                    aria-label="Scroll to features section"
+                                    aria-label="Scroll to not your typical portfolio builder section"
                                     className="hover:text-orange-500 transition-colors"
                                 >
                                     Features

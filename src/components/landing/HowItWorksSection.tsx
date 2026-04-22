@@ -7,40 +7,50 @@ import { UserPlus, LayoutDashboard, Pencil, Share2 } from "lucide-react";
 const steps = [
     {
         icon: UserPlus,
-        title: "Step 1: Sign Up",
-        description: "Create your free account in seconds and get immediate access to your Portfolio dashboard."
+        title: "Step 1: Set Up Once",
+        description: "Sign up, open your admin dashboard, and either fill in guided fields or use Resume AI to turn your PDF or DOCX resume into a structured portfolio in one click."
     },
     {
         icon: LayoutDashboard,
-        title: "Step 2: Add Content",
-        description: "Use our intuitive dashboard to add your work history, projects, skills, and more."
+        title: "Step 2: Update Anytime",
+        description: "Add projects, skills, certifications, and experience as your career evolves. Summarize AI can also generate professional, impact-driven section summaries for you."
     },
     {
         icon: Share2,
-        title: "Step 3: Go Public",
-        description: "Share your unique Portfolio URL with the world and start making lasting impressions."
+        title: "Step 3: Go Live Instantly",
+        description: "Everything you edit in the admin dashboard is connected directly to your public portfolio. Hit save and the live site updates immediately with no rebuild, deploy, or waiting."
     },
     {
         icon: Pencil,
-        title: "Step 4: Edit & Update",
-        description: "Edit your portfolio in dashboard anytime and see the changes instantly on your shared portfolio."
+        title: "Step 4: Stay Current",
+        description: "Share your unique URL and keep it fresh for years. Treat your portfolio like your resume, something you refine as you grow."
     },
 ];
 
 export default function HowItWorksSection() {
     return (
-        <section className="bg-[var(--os-hover)]/10 px-4 py-16 md:py-20">
+        <section id="how-it-works" className="bg-[var(--os-hover)]/10 px-4 py-6 mt-5 md:mt-14">
             <div className="mx-auto max-w-7xl">
                 <div className="mb-20 text-center">
                     <motion.h2
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        className="mb-4 text-3xl font-bold sm:text-4xl"
+                        className="mb-4 text-3xl font-bold sm:text-4xl uppercase"
                     >
                         How It Works
                     </motion.h2>
+                    <p className="mx-auto mt-5 max-w-3xl text-lg leading-relaxed text-[var(--os-text)]/70">
+                        Portfolio OS is designed for ongoing updates, not one-time launches. Set it up once, then keep your story current whenever your career moves forward.
+                    </p>
                     <div className="mx-auto h-1.5 w-20 rounded-full bg-orange-500" />
+                </div>
+
+                <div className="mx-auto mb-12 max-w-5xl rounded-3xl border border-[var(--os-border)] bg-[var(--os-bg)] px-6 py-5 shadow-lg">
+                    <p className="text-center text-sm leading-7 text-[var(--os-text)]/72 md:text-base">
+                        Think of it like this: the <span className="font-semibold text-orange-500">admin dashboard</span> is your private editing space, and the
+                        <span className="font-semibold text-orange-500"> public portfolio</span> is what recruiters and clients see. When you update content in the dashboard and click save, the public portfolio reflects that update automatically.
+                    </p>
                 </div>
 
                 <div className="relative">

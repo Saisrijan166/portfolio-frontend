@@ -21,15 +21,18 @@ const techs = [
 
 export default function TechStackSection() {
     return (
-        <section className="bg-[var(--os-bg)] px-4 py-12 md:py-16">
+        <section className="bg-[var(--os-bg)] px-4 pb-12 pt-0 md:pb-16 md:pt-0">
             <div className="mx-auto max-w-7xl">
                 <div className="mb-12 text-center">
                     <p className="text-sm font-semibold uppercase tracking-widest text-orange-500">
-                        Powered by Modern Tech
+                        Powerful Under The Hood
                     </p>
                     <h2 className="mt-2 text-2xl font-bold sm:text-3xl">
-                        Built with Enterprise-Grade Technologies
+                        Modern technology supporting a simple editing experience
                     </h2>
+                    <p className="mx-auto mt-4 max-w-2xl text-[var(--os-text)]/65">
+                        You get the polish of a high-performance app without needing to think like a developer every time you want to keep your portfolio fresh.
+                    </p>
                 </div>
 
                 <div className="flex flex-wrap items-center justify-center gap-8 opacity-60 grayscale transition-all hover:opacity-100 hover:grayscale-0 md:gap-16">

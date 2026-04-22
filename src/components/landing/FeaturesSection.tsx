@@ -2,98 +2,94 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import {
-    Layout,
-    Cpu,
-    Sparkles,
-    Palette,
-    Globe,
-    Mail
-} from "lucide-react";
 
-const features = [
+const aiBlocks = [
     {
-        icon: Layout,
-        title: "Interactive Desktop UI",
-        description: "Transform your portfolio into a fully functional desktop operating system with windows, widgets, and a taskbar.",
-        color: "text-blue-500"
+        label: "Resume AI",
+        title: "Turn your RESUME into a PORTFOLIO in one click",
+        description: "Upload your PDF or DOCX resume and Portfolio OS extracts the important details into structured portfolio sections automatically.",
+        useCase: "Best for getting your first version live fast without filling every field manually. No need to fill each field manually. Just update latest resume and upload it to Dashboard. Done."
     },
     {
-        icon: Cpu,
-        title: "Powerful Admin Dashboard",
-        description: "Complete CMS to manage your projects, skills, experience, and certifications without touching code.",
-        color: "text-purple-500"
-    },
-    {
-        icon: Sparkles,
-        title: "AI-Powered Features",
-        description: "Built-in AI chat assistant, resume auto-fill, and real-time field suggestions to help you stand out.",
-        color: "text-amber-500"
-    },
-    {
-        icon: Palette,
-        title: "Total Customization",
-        description: "Personalize your space with custom themes, wallpapers, and widgets that reflect your brand.",
-        color: "text-emerald-500"
-    },
-    {
-        icon: Globe,
-        title: "Public Shareable URLs",
-        description: "Get a clean, professional link like portfoliooss.vercel.app/johndoe to share with recruiters.",
-        color: "text-rose-500"
-    },
-    {
-        icon: Mail,
-        title: "Weekly Engagement",
-        description: "Stay top-of-mind with automated weekly engagement emails sent to your portfolio subscribers.",
-        color: "text-indigo-500"
+        label: "Summarize AI",
+        title: "Write better summaries without staring at a blank box",
+        description: "Generate professional, impact-driven summaries for each portfolio sections like profile, experience, projects, achievements etc.",
+        useCase: "Best for turning raw points into cleaner portfolio copy that sounds polished and clear."
     }
+];
+
+const useCases = [
+    "New user with an existing resume: upload once and get a usable portfolio structure in seconds.",
+    "Busy professional updating later: paste fresh details and let AI help rewrite them into stronger summaries.",
+    "Job search sprint: refresh your portfolio copy quickly before sharing it with recruiters or clients.",
+    "Ongoing maintenance: use AI as a helper whenever you add projects, roles, skills, or achievements."
 ];
 
 export default function FeaturesSection() {
     return (
-        <section id="features" className="bg-[var(--os-bg)] px-4 py-16 md:pt-10 md:pb-20">
+        <section id="ai-features" className="bg-[var(--os-bg)] px-4  mt-10 md:mt-20">
             <div className="mx-auto max-w-7xl">
-                <div className="mb-20 text-center">
+                <div className="mb-14 text-center">
                     <motion.h2
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        className="mb-4 text-3xl font-bold sm:text-5xl"
+                        className="mb-4 text-2xl font-bold sm:text-4xl uppercase"
                     >
-                        Everything You Need to <span className="text-orange-500">Impress</span>
+                        AI Features Built For <span className="text-orange-500">Your Speed</span>
                     </motion.h2>
                     <motion.p
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
                         transition={{ delay: 0.1 }}
-                        className="mx-auto max-w-2xl text-lg text-[var(--os-text)]/70"
+                        className="mx-auto max-w-3xl text-lg text-[var(--os-text)]/70"
                     >
-                        Portfolio OS is the ultimate AI portfolio builder. It's a comprehensive platform for building a professional presence that sticks with recruiters and hiring managers.
+                        The AI tools in Portfolio OS are here to save time and reduce friction. They help you set up faster, write better, and keep your portfolio updated with less manual effort.
                     </motion.p>
                 </div>
 
-                <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-                    {features.map((feature, index) => (
+                <div className="grid gap-6 lg:grid-cols-2">
+                    {aiBlocks.map((block, index) => (
                         <motion.div
-                            key={index}
-                            initial={{ opacity: 0, y: 30 }}
+                            key={block.label}
+                            initial={{ opacity: 0, y: 24 }}
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
-                            transition={{ delay: index * 0.1 }}
-                            className="group rounded-2xl border border-[var(--os-border)] bg-[var(--os-bg)] p-8 transition-all hover:border-orange-500/50 hover:shadow-xl"
+                            transition={{ delay: index * 0.08 }}
+                            className="rounded-3xl border border-[var(--os-border)] bg-[var(--os-bg)] p-7 shadow-xl"
                         >
-                            <div className={`mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-[var(--os-hover)] ${feature.color}`}>
-                                <feature.icon className="h-7 w-7" aria-hidden="true" />
-                            </div>
-                            <h3 className="mb-3 text-xl font-bold">{feature.title}</h3>
-                            <p className="text-[var(--os-text)]/60 leading-relaxed">
-                                {feature.description}
+                            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange-500">{block.label}</p>
+                            <h3 className="mt-4 text-2xl font-bold">{block.title}</h3>
+                            <p className="mt-4 text-sm leading-7 text-[var(--os-text)]/70 md:text-base">
+                                {block.description}
                             </p>
+                            <div className="mt-5 rounded-2xl border border-orange-500/15 bg-orange-500/5 p-4">
+                                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-orange-500">How it helps</p>
+                                <p className="mt-2 text-sm leading-6 text-[var(--os-text)]/72">
+                                    {block.useCase}
+                                </p>
+                            </div>
                         </motion.div>
                     ))}
                 </div>
+
+                <motion.div
+                    initial={{ opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: 0.12 }}
+                    className="mt-8 rounded-3xl border border-[var(--os-border)] bg-[var(--os-hover)]/20 p-6 md:p-8"
+                >
+                    <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange-500">Simple use cases</p>
+                    <div className="mt-5 grid gap-4 md:grid-cols-2">
+                        {useCases.map((item) => (
+                            <div key={item} className="rounded-2xl border border-[var(--os-border)] bg-[var(--os-bg)] p-4">
+                                <p className="text-sm leading-6 text-[var(--os-text)]/72">{item}</p>
+                            </div>
+                        ))}
+                    </div>
+                </motion.div>
             </div>
         </section>
     );

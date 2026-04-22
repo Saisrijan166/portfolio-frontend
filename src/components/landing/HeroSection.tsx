@@ -16,27 +16,37 @@ export default function HeroSection() {
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, ease: "easeOut" }}
-                className="max-w-4xl"
+                className="max-w-6xl"
             >
-                <h1 className="mb-6 text-3xl font-extrabold tracking-tight lg:text-6xl uppercase">
-                    The Ultimate
-                    <span className="block my-2 bg-gradient-to-r from-orange-500 to-amber-500 bg-clip-text text-transparent">
-                        Professional Portfolio
-                    </span>
-                    Builder
-                </h1>
-                <p className="mx-auto mb-10 max-w-2xl text-lg text-[var(--os-text)]/70 sm:text-2xl leading-relaxed">
-                    Create, manage, and showcase your professional journey with a stunning interactive experience.
-                    Your career deserves a presence that leaves a lasting impression.
+                <p className="mb-5 text-sm font-semibold uppercase tracking-[0.3em] text-orange-500">
+                    Living Portfolio Platform
                 </p>
+                <h1 className="mb-6 text-3xl font-extrabold tracking-tight lg:text-6xl uppercase">
+                    Your Career Changes.
+                    <span className="block my-2 bg-gradient-to-r from-orange-500 to-amber-500 bg-clip-text text-transparent">
+                        Your Portfolio Should Too.
+                    </span>
+                    Build once, update forever.
+                </h1>
+                <p className="mx-auto mb-8 max-w-3xl text-lg text-[var(--os-text)]/70 sm:text-2xl leading-relaxed">
+                    The only portfolio builder designed to stay current.
+                    <br />Update your projects, skills, experience, and other details anytime from an admin dashboard, just like updating your resume.
+                    <br />No coding, no rebuilding, no hassle.
+                </p>
+
+                <div className="mb-10 flex flex-wrap items-center justify-center gap-3 text-sm font-medium text-[var(--os-text)]/60">
+                    <span className="rounded-full border border-[var(--os-border)] bg-[var(--os-bg)]/80 px-4 py-2">📝 Edit anytime</span>
+                    <span className="rounded-full border border-[var(--os-border)] bg-[var(--os-bg)]/80 px-4 py-2">⚡ Changes go live instantly</span>
+                    <span className="rounded-full border border-[var(--os-border)] bg-[var(--os-bg)]/80 px-4 py-2">🔄 Always current like your resume</span>
+                </div>
 
                 <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
                     <Link
                         href="/login"
-                        aria-label="Start creating your professional portfolio"
+                        aria-label="Start your living portfolio for free"
                         className="group relative flex h-14 items-center justify-center gap-2 overflow-hidden rounded-full bg-orange-600 px-8 py-3 text-lg font-semibold text-white transition-all hover:bg-orange-700 hover:shadow-lg active:scale-95"
                     >
-                        Create Your Portfolio
+                        Create Your Living Portfolio
                         <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                     </Link>
                     <Link
@@ -50,7 +60,7 @@ export default function HeroSection() {
                 </div>
 
                 <p className="mt-12 text-sm font-medium opacity-40 uppercase tracking-widest">
-                    Reimagined as an interactive experience
+                    An engaging desktop-style portfolio you can actually keep updated
                 </p>
             </motion.div>
         </section>

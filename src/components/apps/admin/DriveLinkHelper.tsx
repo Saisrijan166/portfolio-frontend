@@ -65,7 +65,7 @@ export function DriveLinkHelper() {
 
                                 <div className="p-5 sm:p-6 space-y-6 text-sm text-[var(--os-text)]/90 overflow-y-auto no-scrollbar">
                                     <p className="leading-relaxed opacity-80">
-                                        <span className="font-semibold text-orange-400">You can use platforms (fast and organized) like Cloudinary, Dropbox, GitHub, Google Drive, AWS S3, GCP, etc.</span> <br />
+                                        <span className="font-semibold text-orange-400">You can use platforms (fast and organized) like Cloudinary, Google Photos (easiest for images), Google Drive, Dropbox, GitHub, AWS S3, GCP, etc.</span> <br />
                                         Recommended example steps to host media (images, PDFs, videos) on Google Drive which is simple and easy.
                                         <br />Follow these steps to generate a public link in Google Drive:
                                     </p>

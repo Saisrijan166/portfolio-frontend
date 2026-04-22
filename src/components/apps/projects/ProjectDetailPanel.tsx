@@ -9,7 +9,7 @@ import { useWindowManager } from "@/lib/windowManager";
 import { useDocumentViewerStore } from "@/store/useDocumentViewerStore";
 import { AppActions } from "@/components/system/AppActions";
 import GlobalLoader from "@/components/system/GlobalLoader";
-import { getDirectImageUrl } from "@/lib/utils";
+import { getDirectImageUrl, getDirectVideoUrl } from "@/lib/utils";
 
 const ImageModal = dynamic(
   () => import("./ImageModal").then((mod) => mod.ImageModal),
@@ -109,15 +109,32 @@ export function ProjectDetailPanel({ item }: Props) {
       )}
 
       {/* VIDEO */}
-      {item.media?.video && (
-        <video
-          controls
-          preload="none"
-          className="w-full rounded border border-[var(--os-border)]"
-        >
-          <source src={item.media.video} />
-        </video>
-      )}
+      {item.media?.video && (() => {
+        const video = getDirectVideoUrl(item.media.video);
+        if (video.type === "iframe") {
+          return (
+            <div className="relative w-full aspect-video rounded overflow-hidden border border-[var(--os-border)] bg-black/10">
+              <iframe
+                src={video.url}
+                className="absolute inset-0 w-full h-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+                title={`Video for ${item.name}`}
+              />
+            </div>
+          );
+        }
+        return (
+          <video
+            controls
+            preload="metadata"
+            className="w-full rounded border border-[var(--os-border)] bg-black/10"
+          >
+            <source src={video.url} />
+            Your browser does not support.
+          </video>
+        );
+      })()}
 
       {/* IMAGES */}
       {(item.media?.screenshots?.length ?? 0) > 0 && (

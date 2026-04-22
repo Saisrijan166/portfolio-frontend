@@ -30,8 +30,8 @@ export default function Navbar() {
     return (
         <nav
             className={`fixed top-0 z-50 w-full transition-all duration-300 ${isScrolled
-                    ? "border-b border-[var(--os-border)] bg-[var(--os-bg)]/80 backdrop-blur-lg py-3"
-                    : "bg-transparent py-5"
+                ? "border-b border-[var(--os-border)] bg-[var(--os-bg)]/80 backdrop-blur-lg py-3"
+                : "bg-transparent py-5"
                 }`}
         >
             <div className="mx-auto flex max-w-7xl items-center justify-between px-4">
@@ -57,10 +57,26 @@ export default function Navbar() {
                     >
                         Features
                     </button>
-                    <Link href="/home" className="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity">Demo</Link>
-                    <Link href="/login" className="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity">Sign In</Link>
+                    <Link
+                        href="/home"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity"
+                    >
+                        Demo
+                    </Link>
                     <Link
                         href="/login"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity"
+                    >
+                        Sign in to existing account
+                    </Link>
+                    <Link
+                        href="/login"
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="flex items-center gap-2 rounded-full bg-orange-600 px-5 py-2.5 text-sm font-bold text-white transition-all hover:bg-orange-700 active:scale-95 shadow-md"
                     >
                         Get Started
@@ -88,14 +104,32 @@ export default function Navbar() {
                     >
                         <div className="flex flex-col gap-4 p-6">
                             <button onClick={scrollToFeatures} className="text-left text-lg font-medium">Features</button>
-                            <Link href="/home" onClick={() => setIsMobileMenuOpen(false)} className="text-lg font-medium">Demo</Link>
-                            <Link href="/login" onClick={() => setIsMobileMenuOpen(false)} className="text-lg font-medium">Sign In</Link>
+                            <Link
+                                href="/home"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() => setIsMobileMenuOpen(false)}
+                                className="text-lg font-medium"
+                            >
+                                Demo
+                            </Link>
                             <Link
                                 href="/login"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() => setIsMobileMenuOpen(false)}
+                                className="text-lg font-medium"
+                            >
+                                Sign in to existing account
+                            </Link>
+                            <Link
+                                href="/login"
+                                target="_blank"
+                                rel="noopener noreferrer"
                                 onClick={() => setIsMobileMenuOpen(false)}
                                 className="flex items-center justify-center gap-2 rounded-xl bg-orange-600 py-4 text-lg font-bold text-white"
                             >
-                                Get Started
+                                Get Started Free
                                 <ArrowRight className="h-5 w-5" />
                             </Link>
                         </div>

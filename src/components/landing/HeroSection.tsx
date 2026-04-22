@@ -33,6 +33,8 @@ export default function HeroSection() {
                 <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
                     <Link
                         href="/login"
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="group relative flex h-14 items-center justify-center gap-2 overflow-hidden rounded-full bg-orange-600 px-8 py-3 text-lg font-semibold text-white transition-all hover:bg-orange-700 hover:shadow-lg active:scale-95"
                     >
                         Create Your Portfolio
@@ -40,6 +42,8 @@ export default function HeroSection() {
                     </Link>
                     <Link
                         href="/home"
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="flex h-14 items-center justify-center gap-2 rounded-full border border-[var(--os-border)] bg-[var(--os-bg)] px-8 py-3 text-lg font-semibold transition-all hover:bg-[var(--os-hover)] active:scale-95"
                     >
                         <Play className="h-5 w-5 fill-current" />

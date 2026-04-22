@@ -24,6 +24,8 @@ export default function CTASection() {
                 <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
                     <Link
                         href="/login"
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="group flex h-14 items-center justify-center gap-2 rounded-full bg-white px-8 py-3 text-lg font-bold text-orange-600 transition-all hover:scale-105 active:scale-95 shadow-xl"
                     >
                         Get Started Free
@@ -31,6 +33,8 @@ export default function CTASection() {
                     </Link>
                     <Link
                         href="/login"
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="text-lg font-semibold text-white/90 hover:text-white transition-colors border-b-2 border-transparent hover:border-white/30"
                     >
                         Sign in to existing account

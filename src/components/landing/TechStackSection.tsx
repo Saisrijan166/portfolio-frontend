@@ -1,14 +1,22 @@
 "use client";
 
 import { motion } from "framer-motion";
+import {
+    NextJsIcon,
+    ReactIcon,
+    TailwindIcon,
+    SpringBootIcon,
+    PostgreSqlIcon,
+    FramerMotionIcon
+} from "./TechIcons";
 
 const techs = [
-    { name: "Next.js", logo: "https://cdn.worldvectorlogo.com/logos/next-js.svg" },
-    { name: "React", logo: "https://cdn.worldvectorlogo.com/logos/react-2.svg" },
-    { name: "Tailwind CSS", logo: "https://cdn.worldvectorlogo.com/logos/tailwind-css-2.svg" },
-    { name: "Spring Boot", logo: "https://cdn.worldvectorlogo.com/logos/spring-3.svg" },
-    { name: "PostgreSQL", logo: "https://cdn.worldvectorlogo.com/logos/postgresql.svg" },
-    { name: "Framer Motion", logo: "https://cdn.worldvectorlogo.com/logos/framer-motion.svg" },
+    { name: "Next.js", icon: NextJsIcon },
+    { name: "React", icon: ReactIcon },
+    { name: "Tailwind CSS", icon: TailwindIcon },
+    { name: "Spring Boot", icon: SpringBootIcon },
+    { name: "PostgreSQL", icon: PostgreSqlIcon },
+    { name: "Framer Motion", icon: FramerMotionIcon }
 ];
 
 export default function TechStackSection() {
@@ -37,12 +45,8 @@ export default function TechStackSection() {
                             transition={{ delay: index * 0.1 }}
                             className="flex flex-col items-center gap-2"
                         >
-                            <div className="relative h-12 w-12 sm:h-16 sm:w-16">
-                                <img
-                                    src={tech.logo}
-                                    alt={tech.name}
-                                    className="h-full w-full object-contain"
-                                />
+                            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-xl bg-[var(--os-bg)] p-3 shadow-lg border border-[var(--os-border)]">
+                                <tech.icon />
                             </div>
                             <span className="text-xs font-medium">{tech.name}</span>
                         </motion.div>

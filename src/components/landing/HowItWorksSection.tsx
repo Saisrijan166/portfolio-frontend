@@ -2,7 +2,7 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import { UserPlus, LayoutDashboard, Palette, Share2 } from "lucide-react";
+import { UserPlus, LayoutDashboard, Pencil, Share2 } from "lucide-react";
 
 const steps = [
     {
@@ -16,20 +16,20 @@ const steps = [
         description: "Use our intuitive dashboard to add your work history, projects, skills, and more."
     },
     {
-        icon: Palette,
-        title: "Step 3: Customize",
-        description: "Pick a theme, set a wallpaper, and arrange widgets to make the Portfolio uniquely yours, customize it the way you want."
+        icon: Share2,
+        title: "Step 3: Go Public",
+        description: "Share your unique Portfolio URL with the world and start making lasting impressions."
     },
     {
-        icon: Share2,
-        title: "Step 4: Go Public",
-        description: "Share your unique Portfolio URL with the world and start making lasting impressions."
-    }
+        icon: Pencil,
+        title: "Step 4: Edit & Update",
+        description: "Edit your portfolio in dashboard anytime and see the changes instantly on your shared portfolio."
+    },
 ];
 
 export default function HowItWorksSection() {
     return (
-        <section className="bg-[var(--os-hover)]/10 px-4 py-24 md:py-32">
+        <section className="bg-[var(--os-hover)]/10 px-4 py-16 md:py-20">
             <div className="mx-auto max-w-7xl">
                 <div className="mb-20 text-center">
                     <motion.h2

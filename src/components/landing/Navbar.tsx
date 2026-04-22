@@ -59,28 +59,25 @@ export default function Navbar() {
                     </button>
                     <Link
                         href="/home"
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        aria-label="View live demo of Portfolio OS"
                         className="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity"
                     >
                         Demo
                     </Link>
                     <Link
                         href="/login"
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        aria-label="Sign in to your account"
                         className="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity"
                     >
-                        Sign in to existing account
+                        Sign In
                     </Link>
                     <Link
                         href="/login"
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        aria-label="Get started with Portfolio OS"
                         className="flex items-center gap-2 rounded-full bg-orange-600 px-5 py-2.5 text-sm font-bold text-white transition-all hover:bg-orange-700 active:scale-95 shadow-md"
                     >
                         Get Started
-                        <ArrowRight className="h-4 w-4" />
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </Link>
                 </div>
 
@@ -88,6 +85,8 @@ export default function Navbar() {
                 <button
                     className="block md:hidden"
                     onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                    aria-expanded={isMobileMenuOpen}
+                    aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
                 >
                     {isMobileMenuOpen ? <X /> : <Menu />}
                 </button>
@@ -106,8 +105,7 @@ export default function Navbar() {
                             <button onClick={scrollToFeatures} className="text-left text-lg font-medium">Features</button>
                             <Link
                                 href="/home"
-                                target="_blank"
-                                rel="noopener noreferrer"
+                                aria-label="View live demo"
                                 onClick={() => setIsMobileMenuOpen(false)}
                                 className="text-lg font-medium"
                             >
@@ -115,22 +113,20 @@ export default function Navbar() {
                             </Link>
                             <Link
                                 href="/login"
-                                target="_blank"
-                                rel="noopener noreferrer"
+                                aria-label="Sign in"
                                 onClick={() => setIsMobileMenuOpen(false)}
                                 className="text-lg font-medium"
                             >
-                                Sign in to existing account
+                                Sign In
                             </Link>
                             <Link
                                 href="/login"
-                                target="_blank"
-                                rel="noopener noreferrer"
+                                aria-label="Get started free"
                                 onClick={() => setIsMobileMenuOpen(false)}
                                 className="flex items-center justify-center gap-2 rounded-xl bg-orange-600 py-4 text-lg font-bold text-white"
                             >
                                 Get Started Free
-                                <ArrowRight className="h-5 w-5" />
+                                <ArrowRight className="h-5 w-5" aria-hidden="true" />
                             </Link>
                         </div>
                     </motion.div>

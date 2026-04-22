@@ -26,9 +26,24 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://portfoliooss.vercel.app'),
   title: {
     template: "%s | Portfolio OS",
-    default: "Portfolio OS - Your Portfolio as an Operating System",
+    default: "Portfolioos - Your Professional Portfolio",
   },
-  description: "Build and manage your professional portfolio with an interactive desktop OS experience. Free, customizable, and AI-powered.",
+  description: "Create, manage, and share your professional portfolio seamlessly with PortfolioOS completely free without any coding, and management along with integrated AI.",
+  alternates: {
+    canonical: "/",
+  },
+  keywords: [
+    "AI portfolio builder",
+    "developer portfolio generator",
+    "interactive portfolio",
+    "career OS",
+    "portfolio management system",
+    "professional presence",
+    "software engineer portfolio",
+    "designer portfolio",
+    "interactive CV",
+    "dynamic resume"
+  ],
   verification: {
     google: "l6kA3lR7AvNwxbd5wCQUyofcV15Zu49Y27Rz6qpHmtY",
   },
@@ -75,12 +90,50 @@ export default function RootLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "WebSite",
-              "name": "PortfolioOS",
-              "url": process.env.NEXT_PUBLIC_APP_URL || "https://portfoliooss.vercel.app",
-            })
+            __html: JSON.stringify([
+              {
+                "@context": "https://schema.org",
+                "@type": "WebSite",
+                "name": "PortfolioOS",
+                "url": process.env.NEXT_PUBLIC_APP_URL || "https://portfoliooss.vercel.app",
+                "potentialAction": {
+                  "@type": "SearchAction",
+                  "target": {
+                    "@type": "EntryPoint",
+                    "urlTemplate": `${process.env.NEXT_PUBLIC_APP_URL || "https://portfoliooss.vercel.app"}/search?q={search_term_string}`
+                  },
+                  "query-input": "required name=search_term_string"
+                }
+              },
+              {
+                "@context": "https://schema.org",
+                "@type": "Organization",
+                "name": "PortfolioOS",
+                "url": process.env.NEXT_PUBLIC_APP_URL || "https://portfoliooss.vercel.app",
+                "logo": `${process.env.NEXT_PUBLIC_APP_URL || "https://portfoliooss.vercel.app"}/logos/logo_portfolioos.png`,
+                "sameAs": [
+                  "https://twitter.com/portfolioos",
+                  "https://github.com/portfolioos"
+                ]
+              },
+              {
+                "@context": "https://schema.org",
+                "@type": "Product",
+                "name": "PortfolioOS",
+                "description": "Interactive desktop-style portfolio builder for developers and designers.",
+                "brand": {
+                  "@type": "Brand",
+                  "name": "PortfolioOS"
+                },
+                "offers": {
+                  "@type": "Offer",
+                  "url": process.env.NEXT_PUBLIC_APP_URL || "https://portfoliooss.vercel.app",
+                  "price": "0",
+                  "priceCurrency": "USD",
+                  "availability": "https://schema.org/InStock"
+                }
+              }
+            ])
           }}
         />
         <ModalProvider>

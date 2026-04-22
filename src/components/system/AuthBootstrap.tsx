@@ -13,14 +13,15 @@ export default function AuthBootstrap() {
 
   useEffect(() => {
     let active = true;
-    const isPublicPortfolioPath =
-      pathname
+    const isPublicPath =
+      pathname === "/" ||
+      (pathname
         ? /^\/[a-z0-9][a-z0-9-]{2,30}$/i.test(pathname) ||
-          pathname.startsWith("/sites/") ||
-          pathname.startsWith("/portfolio/")
-        : false;
+        pathname.startsWith("/sites/") ||
+        pathname.startsWith("/portfolio/")
+        : false);
 
-    if (isPublicPortfolioPath) {
+    if (isPublicPath) {
       setHasHydrated(true);
       return () => {
         active = false;

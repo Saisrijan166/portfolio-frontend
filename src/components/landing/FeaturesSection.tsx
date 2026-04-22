@@ -52,7 +52,7 @@ const features = [
 
 export default function FeaturesSection() {
     return (
-        <section id="features" className="bg-[var(--os-bg)] px-4 py-24 md:py-32">
+        <section id="features" className="bg-[var(--os-bg)] px-4 py-16 md:pt-10 md:pb-20">
             <div className="mx-auto max-w-7xl">
                 <div className="mb-20 text-center">
                     <motion.h2
@@ -70,7 +70,7 @@ export default function FeaturesSection() {
                         transition={{ delay: 0.1 }}
                         className="mx-auto max-w-2xl text-lg text-[var(--os-text)]/70"
                     >
-                        Portfolio OS is more than just a template. It's a comprehensive platform for building a professional presence that sticks.
+                        Portfolio OS is the ultimate AI portfolio builder. It's a comprehensive platform for building a professional presence that sticks with recruiters and hiring managers.
                     </motion.p>
                 </div>
 
@@ -85,7 +85,7 @@ export default function FeaturesSection() {
                             className="group rounded-2xl border border-[var(--os-border)] bg-[var(--os-bg)] p-8 transition-all hover:border-orange-500/50 hover:shadow-xl"
                         >
                             <div className={`mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-[var(--os-hover)] ${feature.color}`}>
-                                <feature.icon className="h-7 w-7" />
+                                <feature.icon className="h-7 w-7" aria-hidden="true" />
                             </div>
                             <h3 className="mb-3 text-xl font-bold">{feature.title}</h3>
                             <p className="text-[var(--os-text)]/60 leading-relaxed">

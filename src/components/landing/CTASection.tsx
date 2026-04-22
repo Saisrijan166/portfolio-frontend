@@ -7,7 +7,7 @@ import { ArrowRight } from "lucide-react";
 
 export default function CTASection() {
     return (
-        <section className="px-4 py-24 md:py-32">
+        <section className="px-4 py-16 md:pb-20 md:pt-0">
             <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 whileInView={{ opacity: 1, scale: 1 }}
@@ -18,23 +18,21 @@ export default function CTASection() {
                     Ready to build your <span className="italic">extraordinary</span> portfolio?
                 </h2>
                 <p className="mx-auto mt-6 max-w-xl text-lg text-white/80 md:text-xl">
-                    Join hundreds of developers and designers who are already showcasing their work in a memory-making way.
+                    Join the developers and designers who are already showcasing their work in a memory-making way.
                 </p>
 
                 <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
                     <Link
                         href="/login"
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        aria-label="Get started for free and build your portfolio"
                         className="group flex h-14 items-center justify-center gap-2 rounded-full bg-white px-8 py-3 text-lg font-bold text-orange-600 transition-all hover:scale-105 active:scale-95 shadow-xl"
                     >
                         Get Started Free
-                        <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+                        <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                     </Link>
                     <Link
                         href="/login"
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        aria-label="Sign in to your existing account"
                         className="text-lg font-semibold text-white/90 hover:text-white transition-colors border-b-2 border-transparent hover:border-white/30"
                     >
                         Sign in to existing account

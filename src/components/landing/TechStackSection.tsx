@@ -21,7 +21,7 @@ const techs = [
 
 export default function TechStackSection() {
     return (
-        <section className="bg-[var(--os-bg)] px-4 py-16 md:py-24">
+        <section className="bg-[var(--os-bg)] px-4 py-12 md:py-16">
             <div className="mx-auto max-w-7xl">
                 <div className="mb-12 text-center">
                     <p className="text-sm font-semibold uppercase tracking-widest text-orange-500">
@@ -30,9 +30,6 @@ export default function TechStackSection() {
                     <h2 className="mt-2 text-2xl font-bold sm:text-3xl">
                         Built with Enterprise-Grade Technologies
                     </h2>
-                    <p className="mt-4 text-[var(--os-text)]/60">
-                        Deployable on 100% free tiers including Vercel, Render, and Neon.
-                    </p>
                 </div>
 
                 <div className="flex flex-wrap items-center justify-center gap-8 opacity-60 grayscale transition-all hover:opacity-100 hover:grayscale-0 md:gap-16">
@@ -44,6 +41,7 @@ export default function TechStackSection() {
                             viewport={{ once: true }}
                             transition={{ delay: index * 0.1 }}
                             className="flex flex-col items-center gap-2"
+                            aria-label={`Built with ${tech.name}`}
                         >
                             <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-xl bg-[var(--os-bg)] p-3 shadow-lg border border-[var(--os-border)]">
                                 <tech.icon />

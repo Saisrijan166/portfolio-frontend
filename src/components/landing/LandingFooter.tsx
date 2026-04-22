@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Heart } from "lucide-react";
+import { Heart, Mail } from "lucide-react";
 
 export default function LandingFooter() {
     return (
@@ -27,6 +27,10 @@ export default function LandingFooter() {
                         <p className="mt-4 max-w-xs text-[var(--os-text)]/60">
                             Helping professionals maintain a living portfolio that stays current with their career, without the complexity of coding.
                         </p>
+                        <div className="mt-4 inline-flex items-center rounded-full border border-orange-500/20 bg-orange-500/8 px-4 py-2 text-sm font-medium text-orange-500">
+                            <Mail size={16} className="mr-2" />
+                            portfolioos.app@gmail.com
+                        </div>
                     </div>
 
                     <div>

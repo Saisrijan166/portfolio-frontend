@@ -7,7 +7,7 @@ import { ArrowRight } from "lucide-react";
 
 export default function CTASection() {
     return (
-        <section className="px-4 pb-12 pt-0 md:pb-20 md:pt-0">
+        <section className="px-4 pb-12 pt-4 md:pb-20 md:pt-4">
             <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 whileInView={{ opacity: 1, scale: 1 }}

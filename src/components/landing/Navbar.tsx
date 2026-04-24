@@ -20,16 +20,42 @@ export default function Navbar() {
 
     const scrollToSection = (sectionId: string) => (e: React.MouseEvent) => {
         e.preventDefault();
-        setIsMobileMenuOpen(false);
-        const element = document.getElementById(sectionId);
-        if (element) {
-            const navbarOffset = 96;
-            const targetTop = element.getBoundingClientRect().top + window.scrollY - navbarOffset;
 
-            window.scrollTo({
-                top: Math.max(targetTop, 0),
-                behavior: "smooth"
-            });
+        // If mobile menu is open, close it first
+        if (isMobileMenuOpen) {
+            setIsMobileMenuOpen(false);
+
+            // On mobile, we wait a tiny bit for the menu closing to start/complete 
+            // so the layout is stable for scrolling
+            setTimeout(() => {
+                const element = document.getElementById(sectionId);
+                if (element) {
+                    const offset = 80;
+                    const bodyRect = document.body.getBoundingClientRect().top;
+                    const elementRect = element.getBoundingClientRect().top;
+                    const elementPosition = elementRect - bodyRect;
+                    const offsetPosition = elementPosition - offset;
+
+                    window.scrollTo({
+                        top: offsetPosition,
+                        behavior: "smooth"
+                    });
+                }
+            }, 100);
+        } else {
+            const element = document.getElementById(sectionId);
+            if (element) {
+                const offset = 80;
+                const bodyRect = document.body.getBoundingClientRect().top;
+                const elementRect = element.getBoundingClientRect().top;
+                const elementPosition = elementRect - bodyRect;
+                const offsetPosition = elementPosition - offset;
+
+                window.scrollTo({
+                    top: offsetPosition,
+                    behavior: "smooth"
+                });
+            }
         }
     };
 
@@ -58,30 +84,35 @@ export default function Navbar() {
                 {/* Desktop Nav */}
                 <div className="hidden items-center gap-8 md:flex">
                     <button
+                        type="button"
                         onClick={scrollToSection("features")}
                         className="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity"
                     >
                         Features
                     </button>
                     <button
+                        type="button"
                         onClick={scrollToSection("ai-features")}
                         className="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity"
                     >
                         AI Features
                     </button>
                     <button
+                        type="button"
                         onClick={scrollToSection("stay-current")}
                         className="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity"
                     >
                         Stay Current
                     </button>
                     <button
+                        type="button"
                         onClick={scrollToSection("how-it-works")}
                         className="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity"
                     >
                         How It Works
                     </button>
                     <button
+                        type="button"
                         onClick={scrollToSection("faq")}
                         className="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity"
                     >
@@ -113,6 +144,7 @@ export default function Navbar() {
 
                 {/* Mobile Toggle */}
                 <button
+                    type="button"
                     className="block md:hidden"
                     onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                     aria-expanded={isMobileMenuOpen}
@@ -129,19 +161,19 @@ export default function Navbar() {
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: "auto" }}
                         exit={{ opacity: 0, height: 0 }}
-                        className="border-b border-[var(--os-border)] bg-[var(--os-bg)] md:hidden"
+                        className="border-b border-[var(--os-border)] bg-[var(--os-bg)] md:hidden overflow-hidden"
                     >
                         <div className="flex flex-col gap-4 p-6">
-                            <button onClick={scrollToSection("features")} className="text-left text-lg font-medium">Features</button>
-                            <button onClick={scrollToSection("ai-features")} className="text-left text-lg font-medium">AI Features</button>
-                            <button onClick={scrollToSection("stay-current")} className="text-left text-lg font-medium">Stay Current</button>
-                            <button onClick={scrollToSection("how-it-works")} className="text-left text-lg font-medium">How It Works</button>
-                            <button onClick={scrollToSection("faq")} className="text-left text-lg font-medium">FAQ</button>
+                            <button type="button" onClick={scrollToSection("features")} className="text-left text-lg font-medium py-2">Features</button>
+                            <button type="button" onClick={scrollToSection("ai-features")} className="text-left text-lg font-medium py-2">AI Features</button>
+                            <button type="button" onClick={scrollToSection("stay-current")} className="text-left text-lg font-medium py-2">Stay Current</button>
+                            <button type="button" onClick={scrollToSection("how-it-works")} className="text-left text-lg font-medium py-2">How It Works</button>
+                            <button type="button" onClick={scrollToSection("faq")} className="text-left text-lg font-medium py-2">FAQ</button>
                             <Link
                                 href="/home"
                                 aria-label="View live demo"
                                 onClick={() => setIsMobileMenuOpen(false)}
-                                className="text-lg font-medium"
+                                className="text-lg font-medium py-2"
                             >
                                 Demo
                             </Link>
@@ -149,7 +181,7 @@ export default function Navbar() {
                                 href="/login"
                                 aria-label="Sign in"
                                 onClick={() => setIsMobileMenuOpen(false)}
-                                className="text-lg font-medium"
+                                className="text-lg font-medium py-2"
                             >
                                 Sign In
                             </Link>
@@ -157,7 +189,7 @@ export default function Navbar() {
                                 href="/login"
                                 aria-label="Get started free"
                                 onClick={() => setIsMobileMenuOpen(false)}
-                                className="flex items-center justify-center gap-2 rounded-xl bg-orange-600 py-4 text-lg font-bold text-white"
+                                className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-orange-600 py-4 text-lg font-bold text-white shadow-lg active:scale-95 transition-all"
                             >
                                 Get Started Free
                                 <ArrowRight className="h-5 w-5" aria-hidden="true" />

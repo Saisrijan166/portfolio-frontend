@@ -42,9 +42,10 @@ export function buildSharePortfolioContent({
   adminLoginUrl,
 }: BuildSharePortfolioContentOptions): SharePortfolioContent {
   const resolvedPortfolioUrl = resolveShareUrl(portfolioUrl);
+  const resolvedAdminLoginUrl = resolveShareUrl(adminLoginUrl);
+  const landingUrl = resolvedAdminLoginUrl.replace(/\/login\/?$/, "");
 
   if (variant === "admin") {
-    const resolvedAdminLoginUrl = resolveShareUrl(adminLoginUrl);
     const text = [
       "Hello,",
       "",
@@ -52,8 +53,7 @@ export function buildSharePortfolioContent({
       "",
       `Portfolio: ${resolvedPortfolioUrl}`,
       "",
-      "Create your own portfolio using 👇",
-      `Dashboard: ${resolvedAdminLoginUrl}`,
+      `For more details Check 👉 ${landingUrl}`,
       "",
       "Thanks!",
     ].join("\n");
@@ -69,11 +69,13 @@ export function buildSharePortfolioContent({
   const text = [
     "Hello,",
     "",
-    "Check out my portfolio 👇",
+    "Please have a look at my portfolio 👇",
     "",
     `Portfolio: ${resolvedPortfolioUrl}`,
     "",
-    "Feel free to explore. Thanks!",
+    `For more details feel free to explore 👉 ${landingUrl}`,
+    "",
+    "Thanks!",
   ].join("\n");
 
   return {

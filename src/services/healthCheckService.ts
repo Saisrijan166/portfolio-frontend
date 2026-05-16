@@ -8,7 +8,7 @@ export async function pollHealthCheck(): Promise<boolean> {
             // Use native fetch to bypass axios interceptors
             const controller = new AbortController();
             const timeoutId = setTimeout(() => controller.abort(), intervalMs - 500);
-            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/actuator/health`, {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/system/health`, {
                 method: "GET",
                 headers: { "Content-Type": "application/json" },
                 signal: controller.signal,

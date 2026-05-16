@@ -123,7 +123,7 @@ export default function NotTypicalSection() {
                             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-emerald-500">Live public view</p>
                             <h3 className="mt-2 text-lg font-bold">Public Portfolio</h3>
                             <div className="mt-3 inline-flex rounded-full border border-emerald-500/20 bg-[var(--os-bg)] px-3 py-1 text-xs font-medium text-[var(--os-text)]/60">
-                                portfoliooss.vercel.app/johndoe
+                                portfoliooss.vercel.app/username
                             </div>
                             <p className="mt-3 text-sm leading-6 text-[var(--os-text)]/68">
                                 Recruiters and clients immediately see the updated version of your work, skills, and experience.

@@ -86,55 +86,55 @@ export default function Navbar() {
                     <button
                         type="button"
                         onClick={scrollToSection("features")}
-                        className="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity"
+                        className="cursor-pointer text-sm font-medium opacity-70 hover:opacity-100 transition-opacity"
                     >
                         Features
                     </button>
                     <button
                         type="button"
                         onClick={scrollToSection("ai-features")}
-                        className="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity"
+                        className="cursor-pointer text-sm font-medium opacity-70 hover:opacity-100 transition-opacity"
                     >
                         AI Features
                     </button>
                     <button
                         type="button"
                         onClick={scrollToSection("stay-current")}
-                        className="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity"
+                        className="cursor-pointer text-sm font-medium opacity-70 hover:opacity-100 transition-opacity"
                     >
                         Stay Current
                     </button>
                     <button
                         type="button"
                         onClick={scrollToSection("how-it-works")}
-                        className="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity"
+                        className="cursor-pointer text-sm font-medium opacity-70 hover:opacity-100 transition-opacity"
                     >
                         How It Works
                     </button>
                     <button
                         type="button"
                         onClick={scrollToSection("faq")}
-                        className="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity"
+                        className="cursor-pointer text-sm font-medium opacity-70 hover:opacity-100 transition-opacity"
                     >
                         FAQ
                     </button>
                     <Link
                         href="/home"
-                        aria-label="View live demo of Portfolio OS"
-                        className="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity"
+                        title="View live demo of Portfolio OS"
+                        className="cursor-pointer text-sm font-medium opacity-70 hover:opacity-100 transition-opacity"
                     >
                         Demo
                     </Link>
                     <Link
                         href="/login"
-                        aria-label="Sign in to your account"
-                        className="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity"
+                        title="Sign in to your account"
+                        className="rounded-full bg-orange-600 px-5 py-2.5 text-sm font-bold text-white transition-all hover:bg-orange-700 active:scale-95 shadow-md"
                     >
-                        Sign In
+                        Login
                     </Link>
                     <Link
-                        href="/login"
-                        aria-label="Get started with Portfolio OS"
+                        href="/register"
+                        title="Create your free Account & Portfolio"
                         className="flex items-center gap-2 rounded-full bg-orange-600 px-5 py-2.5 text-sm font-bold text-white transition-all hover:bg-orange-700 active:scale-95 shadow-md"
                     >
                         Get Started
@@ -148,7 +148,7 @@ export default function Navbar() {
                     className="block md:hidden"
                     onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                     aria-expanded={isMobileMenuOpen}
-                    aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+                    title={isMobileMenuOpen ? "Close menu" : "Open menu"}
                 >
                     {isMobileMenuOpen ? <X /> : <Menu />}
                 </button>
@@ -171,7 +171,7 @@ export default function Navbar() {
                             <button type="button" onClick={scrollToSection("faq")} className="text-left text-lg font-medium py-2">FAQ</button>
                             <Link
                                 href="/home"
-                                aria-label="View live demo"
+                                title="View live demo"
                                 onClick={() => setIsMobileMenuOpen(false)}
                                 className="text-lg font-medium py-2"
                             >
@@ -179,17 +179,17 @@ export default function Navbar() {
                             </Link>
                             <Link
                                 href="/login"
-                                aria-label="Sign in"
+                                title="Sign in"
                                 onClick={() => setIsMobileMenuOpen(false)}
-                                className="text-lg font-medium py-2"
+                                className="flex items-center justify-center gap-2 rounded-xl bg-orange-600 py-4 text-lg font-bold text-white shadow-lg active:scale-95 transition-all"
                             >
-                                Sign In
+                                Login
                             </Link>
                             <Link
-                                href="/login"
-                                aria-label="Get started free"
+                                href="/register"
+                                title="Get started free"
                                 onClick={() => setIsMobileMenuOpen(false)}
-                                className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-orange-600 py-4 text-lg font-bold text-white shadow-lg active:scale-95 transition-all"
+                                className="flex items-center justify-center gap-2 rounded-xl bg-orange-600 py-4 text-lg font-bold text-white shadow-lg active:scale-95 transition-all"
                             >
                                 Get Started Free
                                 <ArrowRight className="h-5 w-5" aria-hidden="true" />

@@ -315,6 +315,23 @@ const ResumeAdminApp = memo(function ResumeAdminApp() {
                         </div>
                     </div>
 
+                    {/* ── Dynamic Resume Generation ────────────────────────── */}
+                    <section className="space-y-3">
+                        <SectionLabel label="Dynamic Resume Generation" />
+                        <div className="rounded-xl border border-blue-500/20 bg-blue-500/5 p-4 text-xs text-[var(--os-text)]/80">
+                            <p className="mb-3 leading-relaxed">
+                                Want to create a professional PDF resume instantly? Use our resume generator. It will fetch your latest projects, skills, experience, education, etc directly from your portfolio.
+                            </p>
+                            <button
+                                onClick={() => open("resume_generator")}
+                                data-tooltip="ADMIN_RESUME_GEN_OPEN"
+                                className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-medium transition cursor-pointer shadow-sm active:scale-95"
+                            >
+                                <FileText size={14} /> Open Resume Generator
+                            </button>
+                        </div>
+                    </section>
+
                 </div>
             </div>
         </SkeletonWrapper>

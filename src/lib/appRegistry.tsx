@@ -384,6 +384,18 @@ export const adminAppRegistry: Record<string, AppDefinition> = {
     showInAppSwitcher: true,
   },
 
+  resume_generator: {
+    id: "resume_generator",
+    title: "Resume Generator",
+    icon: resolveAssetUrl("/dock_icons/resume_gen_icon.png"),
+    component: dynamic(() => import("@/components/apps/ResumeGeneratorApp"), {
+      loading: () => loaderWrapper("Opening resume generator . . ."),
+      ssr: false,
+    }),
+    showInDock: false,
+    showInAppSwitcher: true,
+  },
+
 };
 
 // --- All Apps (Combined for Window Manager Metadata) ---

@@ -237,6 +237,7 @@ export const ADMIN_TOOLTIP = {
     ADMIN_RESUME_UPDATE_DATE: "The date shown as the last update time",
     ADMIN_RESUME_UPLOAD: "Upload a new resume PDF file",
     ADMIN_RESUME_DELETE: "Remove current resume URL",
+    ADMIN_RESUME_GEN_OPEN: "Open the dynamic resume generator app",
 
     // Profile Admin App
     ADMIN_PROFILE_SAVE: "Save your OS profile settings",
@@ -346,6 +347,11 @@ export const ADMIN_TOOLTIP = {
 
     TAKE_TOUR: "Take a tour of the OS",
     NEED_TO_UPLOAD_A_FILE: "Need help to upload a file URL? Click here",
+    
+    RESUME_GEN_START: "Start compiling your resume PDF",
+    RESUME_GEN_DOWNLOAD: "Download your generated resume",
+    RESUME_GEN_AGAIN: "Generate another resume",
+    DESKTOP_APP_RESUME_GENERATOR: "Generate your resume",
 } as const;
 
 

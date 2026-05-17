@@ -4,7 +4,7 @@ import type { LucideIcon } from "lucide-react";
 import type { PortfolioMode } from "@/store/usePortfolioBootstrapStore";
 import type { SharePortfolioVariant } from "@/lib/sharePortfolio";
 
-import { BadgeCheck, FileSearch, Share2 } from "lucide-react";
+import { BadgeCheck, FileSearch, Share2, FileEdit } from "lucide-react";
 import { memo } from "react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { usePortfolioPromptStore } from "@/store/usePortfolioModalStore";
@@ -74,6 +74,14 @@ function useDesktopApps(): DesktopAppItem[] {
                 adminLoginUrl: loginUrl,
             },
         },
+        {
+            id: "resume_generator",
+            label: "Resume Gen",
+            icon: FileEdit,
+            tooltipKey: "DESKTOP_APP_RESUME_GENERATOR",
+            modes: ["admin"],
+            onClick: () => openWindow("resume_generator"),
+        }
     ];
 
     return apps.filter((app) => !app.modes || app.modes.includes(mode));

@@ -341,6 +341,119 @@ function getBulkResultMap(response: ResumeAiBulkMutationResponse) {
   return new Map(response.results.map((item) => [item.section, item]));
 }
 
+const FIELD_MAPPINGS: Record<string, string> = {
+  title: "Title",
+  techStack: "Tech Stack",
+  company: "Company",
+  roleTitle: "Role Title",
+  degree: "Degree",
+  institute: "Institute",
+  location: "Location",
+  duration: "Duration",
+  scoreLabel: "Score Label",
+  scoreValue: "Score Value",
+  overview: "Overview",
+  liveLink: "Live Link",
+  sourceLink: "Source Link",
+  issuer: "Issuer",
+  issuedOn: "Issued On",
+  description: "Description",
+  name: "Name",
+  domain: "Domain",
+  responsibilities: "Responsibilities",
+  achievements: "Achievements",
+  skills: "Skills",
+};
+
+function parseValidationError(message: string): Record<string, string[]> {
+  const errors: Record<string, string[]> = {};
+  const parts = message.split("; ");
+  const bulkSectionIds = ["experience", "education", "projects", "certifications", "skills"];
+
+  for (const part of parts) {
+    const arrayMatch = part.match(/^(\w+)\[(\d+)\]\.(.+): (.+)$/);
+    if (arrayMatch) {
+      const [, section, index, field, msg] = arrayMatch;
+      const idx = parseInt(index, 10) + 1;
+
+      const nestedMatch = field.match(/^(\w+)\[(\d+)\]$/);
+      let cleanField = field;
+      let nestedIdx: number | undefined = undefined;
+      if (nestedMatch) {
+        cleanField = nestedMatch[1];
+        nestedIdx = parseInt(nestedMatch[2], 10) + 1;
+      }
+
+      const friendlyField = FIELD_MAPPINGS[cleanField] || cleanField;
+      let friendlyMsg = msg;
+
+      if (msg.startsWith("size must be between")) {
+        const sizeMatch = msg.match(/size must be between (\d+) and (\d+)/);
+        if (sizeMatch) {
+          const [, min, max] = sizeMatch;
+          if (cleanField === "techStack" || cleanField === "responsibilities") {
+            friendlyMsg = `must have between ${min} and ${max} items`;
+          } else {
+            friendlyMsg = `must be between ${min} and ${max} characters`;
+          }
+        }
+      }
+
+      let friendlyError = "";
+      if (nestedIdx !== undefined) {
+        friendlyError = `${friendlyField} #${nestedIdx} for item #${idx} ${friendlyMsg}`;
+      } else {
+        friendlyError = `${friendlyField} for item #${idx} ${friendlyMsg}`;
+      }
+
+      if (!errors[section]) {
+        errors[section] = [];
+      }
+      errors[section].push(friendlyError);
+      continue;
+    }
+
+    const simpleMatch = part.match(/^(\w+): (.+)$/);
+    if (simpleMatch) {
+      const [, field, msg] = simpleMatch;
+      
+      if (bulkSectionIds.includes(field)) {
+        let friendlyMsg = msg;
+        if (msg.startsWith("size must be between")) {
+          const sizeMatch = msg.match(/size must be between (\d+) and (\d+)/);
+          if (sizeMatch) {
+            const [, min, max] = sizeMatch;
+            friendlyMsg = `must have between ${min} and ${max} items`;
+          }
+        }
+        
+        if (!errors[field]) {
+          errors[field] = [];
+        }
+        errors[field].push(`This section ${friendlyMsg}`);
+        continue;
+      }
+      
+      const friendlyField = FIELD_MAPPINGS[field] || field;
+      let friendlyMsg = msg;
+      if (msg.startsWith("size must be between")) {
+        const sizeMatch = msg.match(/size must be between (\d+) and (\d+)/);
+        if (sizeMatch) {
+          const [, min, max] = sizeMatch;
+          friendlyMsg = `must be between ${min} and ${max} characters`;
+        }
+      }
+      
+      if (!errors["general"]) {
+        errors["general"] = [];
+      }
+      errors["general"].push(`${friendlyField} ${friendlyMsg}`);
+    }
+  }
+
+  return errors;
+}
+
 export async function saveResumeAiSections(
   data: ResumeParseResponse,
   sectionIds: ResumeAiSectionId[]
@@ -422,8 +535,22 @@ export async function saveResumeAiSections(
         });
       }
     } catch (error) {
-      const message = getApiErrorMessage(error, "Failed to replace section data.");
+      const rawMessage = getApiErrorMessage(error, "Failed to replace section data.");
+      const parsedErrors = parseValidationError(rawMessage);
+
       for (const id of bulkSections) {
+        const sectionErrors = parsedErrors[id] || [];
+        const generalErrors = parsedErrors["general"] || [];
+        const allErrors = [...sectionErrors, ...generalErrors];
+        
+        let message = rawMessage;
+
+        if (allErrors.length > 0) {
+          message = allErrors.join(", ");
+        } else if (Object.keys(parsedErrors).length > 0) {
+          message = "Failed to save due to validation errors in other sections.";
+        }
+
         result.failedSections.push({
           id,
           label: getResumeAiSectionDefinition(id).label,

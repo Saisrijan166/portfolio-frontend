@@ -87,4 +87,9 @@ export const windowSizeMap: Record<string, WindowSizeConfig> = {
     defaultSize: { width: 0.6, height: 0.75 },
     minSize: { width: 700, height: 600 }
   },
+
+  resume_generator: {
+    defaultSize: { width: 0.55, height: 0.65 },
+    minSize: { width: 600, height: 500 }
+  },
 };

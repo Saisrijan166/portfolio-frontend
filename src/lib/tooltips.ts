@@ -350,8 +350,10 @@ export const ADMIN_TOOLTIP = {
     
     RESUME_GEN_START: "Start compiling your resume PDF",
     RESUME_GEN_DOWNLOAD: "Download your generated resume",
+    RESUME_GEN_SOURCE_CODE: "Download your generated resume source code for further customization",
     RESUME_GEN_AGAIN: "Generate another resume",
     DESKTOP_APP_RESUME_GENERATOR: "Generate your resume",
+    RESUME_GEN_OVERLEAF: "Open the above downloaded LaTeX source code in Overleaf editor to edit your resume",
 } as const;
 
 

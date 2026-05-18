@@ -82,6 +82,14 @@ export default function NotTypicalSection() {
                     transition={{ duration: 0.6 }}
                     className="mx-auto max-w-4xl text-center"
                 >
+                    <motion.h2
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        className="mb-4 text-2xl font-bold sm:text-4xl uppercase"
+                    >
+                        Features
+                    </motion.h2>
                     <p className="text-sm font-semibold uppercase tracking-[0.3em] text-orange-500">
                         Not Your Typical Portfolio Builder
                     </p>

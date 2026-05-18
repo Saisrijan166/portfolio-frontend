@@ -111,7 +111,7 @@ export default function ResumeGeneratorApp() {
                   
                   <div className="relative z-10 space-y-6">
                     <span className="text-[11px] font-bold tracking-wider text-blue-400 uppercase">
-                      RESUME IS GENERATED FROM YOUR LATEST PORTFOLIO CONTENT
+                      PROFESSIONAL AND ATS-FRIENDLY RESUME GENERATED FROM YOUR LATEST PORTFOLIO CONTENT
                     </span>
                     
                     <div>

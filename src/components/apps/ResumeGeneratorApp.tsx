@@ -103,10 +103,10 @@ export default function ResumeGeneratorApp() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+                className="w-full bg-[var(--os-bg)]/60 backdrop-blur-xl border border-[var(--os-border)] rounded-2xl shadow-2xl overflow-hidden flex flex-col lg:flex-row min-h-[450px]"
               >
-                {/* Left Column (Content Card) */}
-                <div className="lg:col-span-7 bg-[var(--os-bg)]/50 backdrop-blur-md border border-[var(--os-border)] rounded-3xl p-6 sm:p-8 space-y-6 shadow-xl relative overflow-hidden">
+                {/* Left Pane (Controls) */}
+                <div className="flex-1 p-6 sm:p-8 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[var(--os-border)] relative">
                   <div className="absolute -top-10 -left-10 w-40 h-40 bg-blue-500/10 rounded-full blur-3xl"></div>
                   
                   <div className="relative z-10 space-y-6">
@@ -134,38 +134,25 @@ export default function ResumeGeneratorApp() {
                   </div>
                 </div>
 
-                {/* Right Column (Visual Mockup) */}
-                <div className="lg:col-span-5 hidden lg:flex justify-center items-center">
-                  <div className="relative w-full max-w-[320px] aspect-[1/1.4] bg-[var(--os-bg)] border border-[var(--os-border)] rounded-2xl shadow-2xl p-6 overflow-hidden group">
-                    {/* Abstract Resume Lines */}
-                    <div className="space-y-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-full bg-[var(--os-hover)] animate-pulse"></div>
-                        <div className="space-y-2 flex-1">
-                          <div className="h-4 bg-[var(--os-text)]/20 rounded w-3/4"></div>
-                          <div className="h-3 bg-[var(--os-text)]/10 rounded w-1/2"></div>
+                {/* Right Pane (Preview) */}
+                <div className="w-full lg:w-[320px] bg-[var(--os-hover)]/10 p-6 flex items-center justify-center">
+                  <div className="relative w-full max-w-[240px] aspect-[1/1.4] bg-[var(--os-bg)] border border-[var(--os-border)] rounded-xl shadow-lg p-5 overflow-hidden group">
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-full bg-[var(--os-hover)]"></div>
+                        <div className="space-y-1.5 flex-1">
+                          <div className="h-3 bg-[var(--os-text)]/20 rounded w-3/4"></div>
+                          <div className="h-2 bg-[var(--os-text)]/10 rounded w-1/2"></div>
                         </div>
                       </div>
-                      <div className="h-px bg-[var(--os-border)] my-4"></div>
-                      <div className="space-y-2">
-                        <div className="h-3 bg-[var(--os-text)]/15 rounded w-full"></div>
-                        <div className="h-3 bg-[var(--os-text)]/15 rounded w-5/6"></div>
-                        <div className="h-3 bg-[var(--os-text)]/15 rounded w-4/5"></div>
-                      </div>
-                      <div className="space-y-2 pt-2">
-                        <div className="h-4 bg-[var(--os-text)]/20 rounded w-1/3"></div>
-                        <div className="h-3 bg-[var(--os-text)]/10 rounded w-full"></div>
-                        <div className="h-3 bg-[var(--os-text)]/10 rounded w-full"></div>
+                      <div className="h-px bg-[var(--os-border)] my-3"></div>
+                      <div className="space-y-1.5">
+                        <div className="h-2 bg-[var(--os-text)]/15 rounded w-full"></div>
+                        <div className="h-2 bg-[var(--os-text)]/15 rounded w-5/6"></div>
+                        <div className="h-2 bg-[var(--os-text)]/15 rounded w-4/5"></div>
                       </div>
                     </div>
-                    
-                    {/* Gradient Overlay */}
                     <div className="absolute inset-0 bg-gradient-to-tr from-blue-500/5 to-transparent pointer-events-none"></div>
-                    
-                    {/* Floating Icon */}
-                    <div className="absolute bottom-6 right-6 w-12 h-12 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                      <FileEdit size={20} />
-                    </div>
                   </div>
                 </div>
               </motion.div>
@@ -177,37 +164,39 @@ export default function ResumeGeneratorApp() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+                className="w-full bg-[var(--os-bg)]/60 backdrop-blur-xl border border-[var(--os-border)] rounded-2xl shadow-2xl overflow-hidden flex flex-col lg:flex-row min-h-[450px]"
               >
-                {/* Left Column (Content Card) */}
-                <div className="lg:col-span-7 bg-[var(--os-bg)]/50 backdrop-blur-md border border-[var(--os-border)] rounded-3xl p-6 sm:p-8 space-y-6 shadow-xl relative overflow-hidden">
+                {/* Left Pane (Controls) */}
+                <div className="flex-1 p-6 sm:p-8 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[var(--os-border)] relative">
                   <div className="absolute -top-10 -left-10 w-40 h-40 bg-blue-500/10 rounded-full blur-3xl"></div>
                   
                   <div className="relative z-10 space-y-6">
-                    <div className="w-16 h-16 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
-                      <Loader2 size={32} className="animate-spin" />
+                    <div className="w-12 h-12 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
+                      <Loader2 size={24} className="animate-spin" />
                     </div>
                     
                     <div>
                       <h4 className="text-3xl font-extrabold text-[var(--os-text)] tracking-tight">Compiling PDF...</h4>
-                      <p className="text-[15px] text-[var(--os-text)]/60 mt-2 leading-relaxed">
+                      <p className="text-[15px] text-[var(--os-text)]/60 mt-1 leading-relaxed">
                         Our servers are running pdflatex on your data right now. Please wait a few seconds.
                       </p>
                     </div>
-                    
-                    {/* Progress Bar Visual */}
-                    <div className="w-full bg-[var(--os-border)] h-3 rounded-full overflow-hidden">
+                  </div>
+
+                  <div className="relative z-10">
+                    <div className="w-full bg-[var(--os-border)] h-2 rounded-full overflow-hidden">
                       <div className="bg-gradient-to-r from-blue-600 to-blue-400 h-full w-2/3 animate-pulse"></div>
                     </div>
                   </div>
                 </div>
 
-                <div className="lg:col-span-5 hidden lg:flex justify-center items-center">
-                  <div className="w-full max-w-[320px] aspect-[1/1.4] bg-[var(--os-bg)] border border-[var(--os-border)] rounded-2xl shadow-2xl p-6 flex flex-col items-center justify-center gap-4">
-                    <Loader2 size={48} className="text-blue-500 animate-spin" />
-                    <div className="w-full space-y-3 mt-4">
-                      <div className="h-3 bg-[var(--os-text)]/10 rounded w-3/4 mx-auto"></div>
-                      <div className="h-3 bg-[var(--os-text)]/10 rounded w-1/2 mx-auto"></div>
+                {/* Right Pane */}
+                <div className="w-full lg:w-[320px] bg-[var(--os-hover)]/10 p-6 flex items-center justify-center">
+                  <div className="relative w-full max-w-[240px] aspect-[1/1.4] bg-[var(--os-bg)] border border-[var(--os-border)] rounded-xl shadow-lg p-5 overflow-hidden flex flex-col items-center justify-center gap-4">
+                    <Loader2 size={32} className="text-blue-500 animate-spin" />
+                    <div className="w-full space-y-2 mt-2">
+                      <div className="h-2 bg-[var(--os-text)]/10 rounded w-3/4 mx-auto"></div>
+                      <div className="h-2 bg-[var(--os-text)]/10 rounded w-1/2 mx-auto"></div>
                     </div>
                   </div>
                 </div>
@@ -220,20 +209,20 @@ export default function ResumeGeneratorApp() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+                className="w-full bg-[var(--os-bg)]/60 backdrop-blur-xl border border-[var(--os-border)] rounded-2xl shadow-2xl overflow-hidden flex flex-col lg:flex-row min-h-[450px]"
               >
-                {/* Left Column (Content Card) */}
-                <div className="lg:col-span-7 bg-[var(--os-bg)]/50 backdrop-blur-md border border-[var(--os-border)] rounded-3xl p-6 sm:p-8 space-y-6 shadow-xl relative overflow-hidden">
+                {/* Left Pane (Controls) */}
+                <div className="flex-1 p-6 sm:p-8 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[var(--os-border)] relative">
                   <div className="absolute -top-10 -left-10 w-40 h-40 bg-green-500/10 rounded-full blur-3xl"></div>
                   
                   <div className="relative z-10 space-y-6">
                     <div className="w-16 h-16 rounded-2xl bg-green-500/10 border border-green-500/20 flex items-center justify-center text-green-400 shadow-lg">
-                      <FileCheck size={32} />
+                      <FileCheck size={24} />
                     </div>
                     
                     <div>
                       <h4 className="text-3xl font-extrabold text-[var(--os-text)] tracking-tight">Generation Complete</h4>
-                      <p className="text-[15px] text-[var(--os-text)]/60 mt-2 mb-4 leading-relaxed">
+                      <p className="text-[15px] text-[var(--os-text)]/60 mt-1 mb-4 leading-relaxed">
                         Your resume has been successfully created. You can now download it directly to your device.
                       </p>
                     </div>
@@ -250,10 +239,10 @@ export default function ResumeGeneratorApp() {
                       <button
                         onClick={handleDownloadTex}
                         data-tooltip="RESUME_GEN_SOURCE_CODE"
-                        className="cursor-pointer px-4 py-3 flex items-center justify-center gap-2 rounded-xl border border-[var(--os-border)] hover:bg-[var(--os-hover)]/70 text-[var(--os-text)]/70 text-sm font-medium transition-colors w-full"
+                        className="cursor-pointer px-2 py-3 flex items-center justify-center gap-2 rounded-xl border border-[var(--os-border)] hover:bg-[var(--os-hover)]/70 text-[var(--os-text)]/70 text-sm font-medium transition-colors w-full"
                       >
                         <FileText size={18} />
-                        Download LaTeX Source
+                        Download LaTeX
                       </button>
                       <button
                         onClick={() => { setStatus("idle"); setPdfBlob(null); setTexBlob(null); }}
@@ -263,51 +252,52 @@ export default function ResumeGeneratorApp() {
                         Generate Another
                       </button>
                     </div>
-                    
-                    <div className="flex items-start gap-2 bg-[var(--os-hover)]/20 p-3 rounded-lg text-left text-[var(--os-text)]/70 text-[14px] mt-2 w-full">
-                      <Info className="w-4 h-4 mt-0.5 shrink-0 text-blue-400" />
-                      <span>
-                        <strong className="text-[var(--os-text)]/90">What is the LaTeX Source File ?</strong>
-                        <br />
-                        * This is the original <strong>.tex</strong> source file used to generate your resume PDF.
-                        <br />* You can open and edit it in free online LaTeX editors like{" "}
-                        <a
-                          href="https://www.overleaf.com"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-blue-500 hover:underline"
-                          data-tooltip="RESUME_GEN_OVERLEAF"
-                        >
-                          Overleaf
-                        </a>
-                        {" "}to fully customize your resume layout, styling, fonts, sections, and content.
-                        <br />* It is useful if you want advanced manual editing, version control, collaboration,
-                        or need to regenerate the PDF later with custom changes.
-                      </span>
-                    </div>
+                  </div>
+
+                  <div className="relative z-10 flex items-start gap-2 bg-[var(--os-hover)]/20 p-3 rounded-lg text-left text-[var(--os-text)]/70 text-[13px] w-full mt-4">
+                    <Info className="w-4 h-4 mt-0.5 shrink-0 text-blue-400" />
+                    <span>
+                      <strong className="text-[var(--os-text)]/90">What is the LaTeX File ?</strong>
+                      <br />
+                      # This is the original <strong>.tex</strong> source file used to generate your resume PDF.
+                      <br /># You can open and edit it in free online LaTeX editors like{" "}
+                      <a
+                        href="https://www.overleaf.com"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-blue-500 hover:underline"
+                        data-tooltip="RESUME_GEN_OVERLEAF"
+                      >
+                        Overleaf
+                      </a>
+                      {" "}to fully customize your resume layout, styling, fonts, sections, and content.
+                      <br /># It is useful if you want advanced manual editing, version control, collaboration,
+                      or need to regenerate the PDF later with custom changes.
+                    </span>
                   </div>
                 </div>
 
-                <div className="lg:col-span-5 hidden lg:flex justify-center items-center">
-                  <div className="relative w-full max-w-[320px] aspect-[1/1.4] bg-[var(--os-bg)] border border-[var(--os-border)] rounded-2xl shadow-2xl p-6 overflow-hidden">
-                    <div className="space-y-4 opacity-50">
-                      <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-full bg-[var(--os-hover)]"></div>
-                        <div className="space-y-2 flex-1">
-                          <div className="h-4 bg-[var(--os-text)]/20 rounded w-3/4"></div>
-                          <div className="h-3 bg-[var(--os-text)]/10 rounded w-1/2"></div>
+                {/* Right Pane */}
+                <div className="w-full lg:w-[320px] bg-[var(--os-hover)]/10 p-6 flex items-center justify-center">
+                  <div className="relative w-full max-w-[240px] aspect-[1/1.4] bg-[var(--os-bg)] border border-[var(--os-border)] rounded-xl shadow-lg p-5 overflow-hidden">
+                    <div className="space-y-3 opacity-50">
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-full bg-[var(--os-hover)]"></div>
+                        <div className="space-y-1.5 flex-1">
+                          <div className="h-3 bg-[var(--os-text)]/20 rounded w-3/4"></div>
+                          <div className="h-2 bg-[var(--os-text)]/10 rounded w-1/2"></div>
                         </div>
                       </div>
-                      <div className="h-px bg-[var(--os-border)] my-4"></div>
-                      <div className="space-y-2">
-                        <div className="h-3 bg-[var(--os-text)]/15 rounded w-full"></div>
-                        <div className="h-3 bg-[var(--os-text)]/15 rounded w-5/6"></div>
+                      <div className="h-px bg-[var(--os-border)] my-3"></div>
+                      <div className="space-y-1.5">
+                        <div className="h-2 bg-[var(--os-text)]/15 rounded w-full"></div>
+                        <div className="h-2 bg-[var(--os-text)]/15 rounded w-5/6"></div>
                       </div>
                     </div>
                     
                     <div className="absolute inset-0 flex flex-col items-center justify-center bg-[var(--os-bg)]/80 backdrop-blur-sm">
-                      <div className="w-20 h-20 rounded-full bg-green-500/10 border border-green-500/20 flex items-center justify-center text-green-400 shadow-lg">
-                        <FileCheck size={40} />
+                      <div className="w-14 h-14 rounded-full bg-green-500/10 border border-green-500/20 flex items-center justify-center text-green-400 shadow-lg">
+                        <FileCheck size={28} />
                       </div>
                     </div>
                   </div>
@@ -321,15 +311,15 @@ export default function ResumeGeneratorApp() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+                className="w-full bg-[var(--os-bg)]/60 backdrop-blur-xl border border-[var(--os-border)] rounded-2xl shadow-2xl overflow-hidden flex flex-col lg:flex-row min-h-[450px]"
               >
-                {/* Left Column (Content Card) */}
-                <div className="lg:col-span-7 bg-[var(--os-bg)]/50 backdrop-blur-md border border-[var(--os-border)] rounded-3xl p-6 sm:p-8 space-y-6 shadow-xl relative overflow-hidden">
+                {/* Left Pane (Controls) */}
+                <div className="flex-1 p-6 sm:p-8 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[var(--os-border)] relative">
                   <div className="absolute -top-10 -left-10 w-40 h-40 bg-red-500/10 rounded-full blur-3xl"></div>
                   
                   <div className="relative z-10 space-y-6">
                     <div className="w-16 h-16 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-400 shadow-lg">
-                      <AlertCircle size={32} />
+                      <AlertCircle size={24} />
                     </div>
                     
                     <div>
@@ -338,7 +328,9 @@ export default function ResumeGeneratorApp() {
                         {errorMessage}
                       </p>
                     </div>
-                    
+                  </div>
+
+                  <div className="relative z-10">
                     <button
                       onClick={handleGenerate}
                       className="cursor-pointer px-6 py-3.5 rounded-xl bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-600 text-white text-base font-bold shadow-lg shadow-red-500/20 transition-all active:scale-95 w-full sm:w-auto"
@@ -348,10 +340,11 @@ export default function ResumeGeneratorApp() {
                   </div>
                 </div>
 
-                <div className="lg:col-span-5 hidden lg:flex justify-center items-center">
-                  <div className="w-full max-w-[320px] aspect-[1/1.4] bg-[var(--os-bg)] border border-[var(--os-border)] rounded-2xl shadow-2xl p-6 flex flex-col items-center justify-center gap-4">
-                    <div className="w-20 h-20 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-400 shadow-lg">
-                      <AlertCircle size={40} />
+                {/* Right Pane */}
+                <div className="w-full lg:w-[320px] bg-[var(--os-hover)]/10 p-6 flex items-center justify-center">
+                  <div className="relative w-full max-w-[240px] aspect-[1/1.4] bg-[var(--os-bg)] border border-[var(--os-border)] rounded-xl shadow-lg p-5 overflow-hidden flex flex-col items-center justify-center gap-4">
+                    <div className="w-14 h-14 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-400 shadow-lg">
+                      <AlertCircle size={28} />
                     </div>
                   </div>
                 </div>

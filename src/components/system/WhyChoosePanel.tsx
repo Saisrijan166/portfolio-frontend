@@ -25,7 +25,9 @@ export default function WhyChoosePanel({
     <div className="flex w-full flex-col gap-1">
       {content.items.map((item) => (
         <div key={item} className={`rounded-sm border px-4 py-3 text-sm leading-6 ${panelClassName}`}>
-          {item}
+          <a href="https://portfoliooss.vercel.app" target="_blank" rel="noopener noreferrer">
+            {item}
+          </a>
         </div>
       ))}
     </div>

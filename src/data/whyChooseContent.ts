@@ -14,8 +14,8 @@ export const whyChooseContent: Record<WhyChooseContentKey, WhyChooseContent> = {
     items: [
       "Showcase your technical depth and personality here in portfolio that recruiters and hiring managers instantly respect.",
       "Get a fully responsive, creative workspace that looks polished whether opened on a phone or during a hiring review.",
-      "Manage everything through a powerful admin dashboard. Update projects, skills, and experience in real-time without code.",
-      "Stay ahead with a living profile that combines your story, work, and direct contact points — all in one professional link.",
+      "Manage everything through a powerful admin dashboard. Update projects, skills, experience etc in real-time without code.",
+      "For more details, visit https://portfoliooss.vercel.app",
     ],
   },
   register: {
@@ -25,8 +25,8 @@ export const whyChooseContent: Record<WhyChooseContentKey, WhyChooseContent> = {
     items: [
       "Showcase your technical depth and personality here in portfolio that recruiters and hiring managers instantly respect.",
       "Get a fully responsive, creative workspace that looks polished whether opened on a phone or during a hiring review.",
-      "Manage everything through a powerful admin dashboard. Update projects, skills, and experience in real-time without code.",
-      "Stay ahead with a living profile that combines your story, work, and direct contact points — all in one professional link.",
+      "Manage everything through a powerful admin dashboard. Update projects, skills, experience etc in real-time without code.",
+      "For more details, visit https://portfoliooss.vercel.app",
     ],
   },
 };

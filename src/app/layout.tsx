@@ -25,12 +25,12 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://portfoliooss.vercel.app"),
   title: {
-    template: "%s | Portfolio OS",
-    default: "Portfolioos | Your Professional Portfolio",
+    template: "%s | Portfoliooss",
+    default: "Portfoliooss | Your Professional Portfolio",
   },
   description:
-    "Portfolio OS is a living portfolio builder that helps you create and maintain a professional portfolio without coding. Update projects, skills, experience, and certifications anytime from a simple admin dashboard with instant live changes.",
-  applicationName: "Portfolio OS",
+    "Portfoliooss is a living portfolio builder that helps you create and maintain a professional portfolio without coding. Update projects, skills, experience, and certifications anytime from a simple admin dashboard with instant live changes.",
+  applicationName: "Portfoliooss",
   category: "portfolio builder",
   alternates: {
     canonical: "/",
@@ -71,12 +71,12 @@ export const metadata: Metadata = {
     telephone: false,
   },
   openGraph: {
-    title: "Portfolio OS | Portfolio Builder to Keep Your Portfolio Updated",
+    title: "Portfoliooss | Portfolio Builder to Keep Your Portfolio Updated",
     description:
-      "Build a portfolio you will actually keep updated. Portfolio OS lets you edit projects, skills, experience, and more anytime from an admin dashboard with no coding, no rebuilding, and no redeploying.",
+      "Build a portfolio you will actually keep updated. Portfoliooss lets you edit projects, skills, experience, and more anytime from an admin dashboard with no coding, no rebuilding, and no redeploying.",
     type: "website",
     url: "/",
-    siteName: "Portfolio OS",
+    siteName: "Portfoliooss",
     locale: "en_US",
     images: [
       {
@@ -89,7 +89,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Portfolio OS | Build Once, Update Forever",
+    title: "Portfoliooss | Build Once, Update Forever",
     description:
       "Create a living portfolio that stays current with your career. Update your portfolio like your resume without touching code.",
     images: ["/logos/logo_portfolioos.png"],
@@ -128,21 +128,21 @@ export default function RootLayout({
               {
                 "@context": "https://schema.org",
                 "@type": "WebSite",
-                "name": "Portfolio OS",
+                "name": "Portfoliooss",
                 "url": process.env.NEXT_PUBLIC_APP_URL || "https://portfoliooss.vercel.app",
-                "description": "Portfolio OS is a living portfolio builder that helps professionals keep their portfolio current without coding.",
+                "description": "Portfoliooss is a living portfolio builder that helps professionals keep their portfolio current without coding.",
               },
               {
                 "@context": "https://schema.org",
                 "@type": "Organization",
-                "name": "Portfolio OS",
+                "name": "Portfoliooss",
                 "url": process.env.NEXT_PUBLIC_APP_URL || "https://portfoliooss.vercel.app",
                 "logo": `${process.env.NEXT_PUBLIC_APP_URL || "https://portfoliooss.vercel.app"}/logos/logo_portfolioos.png`,
               },
               {
                 "@context": "https://schema.org",
                 "@type": "SoftwareApplication",
-                "name": "Portfolio OS",
+                "name": "Portfoliooss",
                 "applicationCategory": "BusinessApplication",
                 "operatingSystem": "Web",
                 "url": process.env.NEXT_PUBLIC_APP_URL || "https://portfoliooss.vercel.app",
@@ -161,7 +161,7 @@ export default function RootLayout({
                 ],
                 "creator": {
                   "@type": "Organization",
-                  "name": "Portfolio OS"
+                  "name": "Portfoliooss"
                 }
               }
             ])

@@ -42,7 +42,7 @@ export default function LongTermValueSection() {
                         Stay Current
                     </motion.h2>
                     <p className="mx-auto mt-5 max-w-3xl text-lg leading-relaxed text-[var(--os-text)]/70">
-                        This Portfolio OS is built for what happens after launch. Keep your portfolio fresh with small updates over time instead of waiting for a full rebuild moment.
+                        This Portfoliooss is built for what happens after launch. Keep your portfolio fresh with small updates over time instead of waiting for a full rebuild moment.
                     </p>
                     <div className="mx-auto h-1.5 w-20 rounded-full bg-orange-500" />
                 </div>
@@ -59,7 +59,7 @@ export default function LongTermValueSection() {
                         Keep your portfolio current without turning updates into a project
                     </h3>
                     <p className="mt-6 max-w-3xl text-lg leading-relaxed text-[var(--os-text)]/70">
-                        This section is about what happens after launch. Portfolio OS is built so regular maintenance feels light, fast, and realistic enough to keep doing over time.
+                        This section is about what happens after launch. Portfoliooss is built so regular maintenance feels light, fast, and realistic enough to keep doing over time.
                     </p>
 
                     <div className="mt-8 grid gap-4 md:grid-cols-2">
@@ -135,7 +135,7 @@ export default function LongTermValueSection() {
                                 <p className="mt-2 text-sm text-[var(--os-text)]/70">Updates pile up until the portfolio feels like a chore, so it gets touched every few months at best.</p>
                             </div>
                             <div className="rounded-2xl border border-emerald-500/15 bg-emerald-500/5 p-4">
-                                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-emerald-500">Portfolio OS</p>
+                                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-emerald-500">Portfoliooss</p>
                                 <p className="mt-2 text-sm text-[var(--os-text)]/70">Small updates happen whenever something changes, so your portfolio reflects this week instead of last year.</p>
                             </div>
                         </div>

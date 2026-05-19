@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "Privacy Policy for PortfolioOS.",
+  description: "Privacy Policy for Portfoliooss.",
 };
 
 export default function PrivacyPolicyPage() {
@@ -12,7 +12,7 @@ export default function PrivacyPolicyPage() {
         <article className="w-full space-y-6 leading-relaxed">
           <header className="space-y-2 text-center">
             <p className="text-sm font-medium uppercase tracking-[0.2em] text-neutral-500">
-              PortfolioOS
+              Portfoliooss
             </p>
             <h1 className="text-3xl font-semibold tracking-tight text-neutral-950">
               Privacy Policy
@@ -21,7 +21,7 @@ export default function PrivacyPolicyPage() {
 
           <section className="space-y-4 rounded-2xl border border-neutral-200 p-6">
             <p>
-              PortfolioOS respects your privacy. This Privacy Policy explains
+              Portfoliooss respects your privacy. This Privacy Policy explains
               how we collect, use, and protect information when you use our
               website and services.
             </p>
@@ -34,7 +34,7 @@ export default function PrivacyPolicyPage() {
               and usage activity.
             </p>
             <p>
-              We use this information to provide and improve PortfolioOS,
+              We use this information to provide and improve Portfoliooss,
               support authentication, maintain account security, respond to
               requests, and keep the platform functioning reliably.
             </p>
@@ -67,7 +67,7 @@ export default function PrivacyPolicyPage() {
               until removed by you or your account is deleted.
             </p>
             <p>
-              PortfolioOS may update this Privacy Policy from time to time. Any
+              Portfoliooss may update this Privacy Policy from time to time. Any
               changes will be posted on this page with an updated effective
               date.
             </p>

@@ -18,7 +18,7 @@ export default function CTASection() {
                     Don&apos;t let your portfolio become a time capsule
                 </h2>
                 <p className="mx-auto mt-6 max-w-xl text-lg text-white/80 md:text-xl">
-                    Build a portfolio today that you&apos;ll actually keep updated tomorrow. Start with Portfolio OS and get a living portfolio that grows with your career, no coding required.
+                    Build a portfolio today that you&apos;ll actually keep updated tomorrow. Start with Portfoliooss and get a living portfolio that grows with your career, no coding required.
                 </p>
 
                 <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">

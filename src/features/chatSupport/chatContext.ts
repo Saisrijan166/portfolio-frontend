@@ -85,12 +85,12 @@ export function buildChatContext(): ChatSupportContext {
   const registry = userType === "admin" ? adminAppRegistry : publicAppRegistry;
   const sections: ChatKnowledgeSummary["sections"] = {
     portfolio: {
-      title: "Portfolio OS",
+      title: "Portfoliooss",
       availability: "both",
       visitorSummary:
         "This portfolio behaves like an interactive desktop product so visitors can explore sections as apps instead of scrolling through a single static page.",
       adminSummary:
-        "The dashboard manages the content and experience layers that power the public portfolio OS.",
+        "The dashboard manages the content and experience layers that power the public Portfolio.",
       visitorHints: ["How does this portfolio work?", "What can I explore here?", "Why is it like a desktop?"],
       adminHints: ["How does dashboard affect public portfolio?", "Which modules power the visitor experience?", "How should I structure the portfolio?"],
     },

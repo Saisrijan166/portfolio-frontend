@@ -76,8 +76,8 @@ export default function Navbar() {
                             className="object-contain"
                         />
                     </div>
-                    <span className="text-xl font-bold tracking-tighter sm:text-2xl">
-                        Portfolio<span className="text-orange-600">OS</span>
+                    <span className="text-xl font-bold tracking-wider sm:text-2xl">
+                        PORTFOLIO<span className="text-orange-600">OS</span>S
                     </span>
                 </Link>
 
@@ -120,7 +120,7 @@ export default function Navbar() {
                     </button>
                     <Link
                         href="/home"
-                        title="View live demo of Portfolio OS"
+                        title="View live demo of Portfoliooss"
                         className="cursor-pointer text-sm font-medium opacity-70 hover:opacity-100 transition-opacity"
                     >
                         Demo

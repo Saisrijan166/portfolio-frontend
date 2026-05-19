@@ -41,7 +41,7 @@ const messagingCards = [
     {
         icon: "🎯",
         title: "Built for the Long Term",
-        description: "Portfolio OS is meant to stay useful for years. It grows with your career instead of becoming another site you built once and abandoned."
+        description: "Portfoliooss is meant to stay useful for years. It grows with your career instead of becoming another site you built once and abandoned."
     },
     {
         icon: "💼",
@@ -97,7 +97,7 @@ export default function NotTypicalSection() {
                         Your Portfolio Should Evolve With You, Not Gather Dust
                     </h2>
                     <p className="mx-auto mt-6 max-w-3xl text-lg leading-relaxed text-[var(--os-text)]/70 sm:text-xl">
-                        Unlike static portfolio websites that become outdated the day after you deploy them, Portfolio OS is designed to stay current.
+                        Unlike static portfolio websites that become outdated the day after you deploy them, Portfoliooss is designed to stay current.
                         Update your projects, skills, and experience anytime, just like you update your resume.
                     </p>
                 </motion.div>
@@ -183,7 +183,7 @@ export default function NotTypicalSection() {
                                 <Check className="h-6 w-6" aria-hidden="true" />
                             </div>
                             <div>
-                                <p className="text-sm font-semibold uppercase tracking-[0.25em] text-emerald-500">This Portfolio OS</p>
+                                <p className="text-sm font-semibold uppercase tracking-[0.25em] text-emerald-500">This Portfoliooss</p>
                                 <p className="mt-1 text-sm text-[var(--os-text)]/55">A living portfolio you can keep fresh without touching code.</p>
                             </div>
                         </div>

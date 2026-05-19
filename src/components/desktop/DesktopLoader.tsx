@@ -80,7 +80,9 @@ export default function DesktopLoader() {
             {!isMobile && (
                 <div className="absolute left-3 bottom-6 flex flex-col-reverse h-full w-auto overflow-hidden">
                     {BOOT_LOG_LINES.slice(0, index).map((line, i) => {
-                        const parsedLine = line.replace("SrijanOS", getOsName()).replace("S-OS", getOsName());
+                        const adminOsName = process.env.NEXT_PUBLIC_APP_ADMIN_OS_NAME || "Srijan OS";
+                        const publicOsName = process.env.NEXT_PUBLIC_APP_PUBLIC_OS_NAME || "S.OS";
+                        const parsedLine = line.replace(adminOsName, getOsName()).replace(publicOsName, getOsName());
                         const opacity = 0.1 + (i + 1.8) * 0.02;
                         return (
                             <div

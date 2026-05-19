@@ -41,7 +41,7 @@ export default function HowItWorksSection() {
                         How It Works
                     </motion.h2>
                     <p className="mx-auto mt-5 max-w-3xl text-lg leading-relaxed text-[var(--os-text)]/70">
-                        Portfolio OS is designed for ongoing updates, not one-time launches. Set it up once, then keep your story current whenever your career moves forward.
+                        Portfoliooss is designed for ongoing updates, not one-time launches. Set it up once, then keep your story current whenever your career moves forward.
                     </p>
                     <div className="mx-auto h-1.5 w-20 rounded-full bg-orange-500" />
                 </div>

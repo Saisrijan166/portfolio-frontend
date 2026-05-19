@@ -10,7 +10,7 @@ export const whyChooseContent: Record<WhyChooseContentKey, WhyChooseContent> = {
   login: {
     title: "Why Choose This Portfolio?",
     description:
-      "This is not just another static résumé. Portfolio OS turns your profile into an immersive experience.",
+      "This is not just another static résumé. Portfoliooss turns your profile into an immersive experience.",
     items: [
       "Showcase your technical depth and personality here in portfolio that recruiters and hiring managers instantly respect.",
       "Get a fully responsive, creative workspace that looks polished whether opened on a phone or during a hiring review.",

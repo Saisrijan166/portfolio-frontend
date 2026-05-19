@@ -3,7 +3,7 @@
 import type { ChatEntity, ChatIntent, ChatParsedIntent } from "@/features/chatSupport/chatResponses";
 
 const ENTITY_KEYWORDS: Array<{ entity: ChatEntity; keywords: string[] }> = [
-  { entity: "portfolio", keywords: ["portfolio", "portfolio os", "platform", "desktop os", "interactive portfolio", "how this portfolio works", "use case", "use cases", "what is this", "about portfolio", "create portfolio", "create your own portfolio", "build portfolio", "make portfolio", "own portfolio", "why create this portfolio", "portfolio benefits", "benefits of this portfolio", "how to create this portfolio"] },
+  { entity: "portfolio", keywords: ["portfolio", "portfolio os", "portfoliooss", "platform", "desktop os", "interactive portfolio", "how this portfolio works", "use case", "use cases", "what is this", "about portfolio", "create portfolio", "create your own portfolio", "build portfolio", "make portfolio", "own portfolio", "why create this portfolio", "portfolio benefits", "benefits of this portfolio", "how to create this portfolio"] },
   { entity: "projects", keywords: ["project", "projects", "portfolio work", "case study", "case studies", "work samples", "builds", "apps built", "showcase", "work"] },
   { entity: "skills", keywords: ["skill", "skills", "stack", "tech stack", "technology", "technologies", "tools", "expertise", "competencies"] },
   { entity: "experience", keywords: ["experience", "career", "work history", "timeline", "background", "employment", "journey"] },

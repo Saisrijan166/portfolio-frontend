@@ -7,7 +7,7 @@ const aiBlocks = [
     {
         label: "Resume AI",
         title: "Turn your RESUME into a PORTFOLIO in one click",
-        description: "Upload your PDF or DOCX resume and Portfolio OS extracts the important details into structured portfolio sections automatically.",
+        description: "Upload your PDF or DOCX resume and Portfoliooss extracts the important details into structured portfolio sections automatically.",
         useCase: "Best for getting your first version live fast without filling every field manually. No need to fill each field manually. Just update latest resume and upload it to Dashboard. Done."
     },
     {
@@ -45,7 +45,7 @@ export default function FeaturesSection() {
                         transition={{ delay: 0.1 }}
                         className="mx-auto max-w-3xl text-lg text-[var(--os-text)]/70"
                     >
-                        The AI tools in Portfolio OS are here to save time and reduce friction. They help you set up faster, write better, and keep your portfolio updated with less manual effort.
+                        The AI tools in Portfoliooss are here to save time and reduce friction. They help you set up faster, write better, and keep your portfolio updated with less manual effort.
                     </motion.p>
                 </div>
 

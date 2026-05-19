@@ -15,7 +15,7 @@ export default function PortfolioOSBranding({
         tone === "system" ? "text-[var(--os-text)]/46" : "text-white/46"
       } ${className}`}
     >
-      Portfolio OS
+      Portfoliooss
     </div>
   );
 }

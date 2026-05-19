@@ -5,11 +5,11 @@ import { motion } from "framer-motion";
 const faqs = [
     {
         question: "Do I need coding skills to update my portfolio?",
-        answer: "Not at all. Edit everything from a simple admin dashboard, fill in forms, click save, and your changes go live. If you can update your LinkedIn profile, you can update Portfolio OS."
+        answer: "Not at all. Edit everything from a simple admin dashboard, fill in forms, click save, and your changes go live. If you can update your LinkedIn profile, you can update Portfoliooss."
     },
     {
         question: "How often can I update my portfolio?",
-        answer: "As often as you want. Daily, weekly, or monthly. Portfolio OS is designed to stay fresh with your career, and updates happen instantly with zero technical overhead."
+        answer: "As often as you want. Daily, weekly, or monthly. Portfoliooss is designed to stay fresh with your career, and updates happen instantly with zero technical overhead."
     },
     {
         question: "What if I want to add a project 6 months from now?",

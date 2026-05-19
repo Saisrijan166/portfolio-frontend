@@ -30,7 +30,7 @@ export const BOOT_LOG_LINES = [
     "$ Preparing portfolio filesystem…",
     "$ Scanning projects → Found: 12 artifacts",
     "$ Checking system entropy → HIGH",
-    "$ Sync complete with S-OS.cloud",
+    "$ Sync complete with S.OS.cloud",
     "$ Verifying digital identity…",
     "$ Establishing creative core stability…",
     "$ Loading neural cache: ideas.tmp",
@@ -43,5 +43,5 @@ export const BOOT_LOG_LINES = [
     "$ Rendering holo-windows…",
     "$ Importing personality kernel extensions…",
     "$ Finalizing boot sequence...",
-    "$ S-OS Ready. Welcome, User."
+    "$ S.OS Ready. Welcome, User."
 ];

@@ -15,13 +15,13 @@ export default function LandingFooter() {
                             <div className="relative h-7 w-7 overflow-hidden rounded-md">
                                 <Image
                                     src="/logos/logo_portfolioos.png"
-                                    alt="Portfolio OS Logo"
+                                    alt="Portfoliooss Logo"
                                     fill
                                     className="object-contain"
                                 />
                             </div>
-                            <span className="text-xl font-bold tracking-tighter">
-                                Portfolio<span className="text-orange-500">OS</span>
+                            <span className="text-xl font-bold tracking-wider">
+                                PORTFOLIO<span className="text-orange-500">OS</span>S
                             </span>
                         </Link>
                         <p className="mt-4 max-w-xs text-[var(--os-text)]/60">
@@ -61,7 +61,7 @@ export default function LandingFooter() {
                 </div>
 
                 <div className="mt-4 flex flex-col items-center justify-between pt-4 text-sm text-[var(--os-text)]/40 sm:flex-row">
-                    <p>© 2026 Portfolio OS. All rights reserved.</p>
+                    <p>© 2026 Portfoliooss. All rights reserved.</p>
                     <div className="mt-4 flex items-center gap-1 sm:mt-0" aria-label="Credits">
                         <span>Crafted with</span>
                         <Heart size={14} fill="currentColor" className="text-rose-500" aria-label="love" />

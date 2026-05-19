@@ -22,7 +22,7 @@ export const PUBLIC_TOUR_STEPS: SpotlightStep[] = [
     {
         target: "system-controls-btn",
         title: "System Controls",
-        message: "Quick access to system-wide settings and the advanced control panel for Portfolio OS.",
+        message: "Quick access to system-wide settings and the advanced control panel for Portfoliooss.",
         placement: "left"
     },
     {
@@ -163,7 +163,7 @@ export const PUBLIC_MOBILE_TOUR_STEPS: SpotlightStep[] = [
     {
         target: "system-controls-btn",
         title: "System Controls",
-        message: "Quick access to system-wide settings and the advanced control panel for Portfolio OS.",
+        message: "Quick access to system-wide settings and the advanced control panel for Portfoliooss.",
         placement: "bottom"
     },
     {

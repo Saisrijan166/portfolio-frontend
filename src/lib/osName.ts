@@ -32,8 +32,8 @@ export function isAdminUsername(username?: string | null): boolean {
 }
 
 export function getOsName(username?: string | null): string {
-    const publicName = process.env.NEXT_PUBLIC_APP_PUBLIC_OS_NAME || "S-OS";
-    const adminName = process.env.NEXT_PUBLIC_APP_ADMIN_OS_NAME || "SrijanOS";
+    const publicName = process.env.NEXT_PUBLIC_APP_PUBLIC_OS_NAME || "S.OS";
+    const adminName = process.env.NEXT_PUBLIC_APP_ADMIN_OS_NAME || "Srijan OS";
 
     if (isAdminUsername(username)) {
         return adminName;

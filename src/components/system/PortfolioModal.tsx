@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, BriefcaseBusiness, Brush, FileUser, FolderKanban, LayoutGrid, Sparkles, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useCallback } from "react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useWindowManager } from "@/lib/windowManager";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -30,29 +30,36 @@ export default function PortfolioPromptModal() {
   const openWindow = useWindowManager((state) => state.open);
   const { isMobile } = useDeviceType();
 
+  const handleClose = useCallback(() => {
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem("portfolio_prompt_closed", "true");
+    }
+    closePrompt();
+  }, [closePrompt]);
+
   const adminInsights = useMemo(() => getAdminPromptInsights(data), [data]);
   const publicContent = useMemo(() => getPublicPromptContent(), []);
   const adminContent = useMemo(() => getAdminPromptContent(adminInsights), [adminInsights]);
 
   const handlePublicPrimary = () => {
-    closePrompt();
+    handleClose();
 
     window.open("/register", "_blank", "noopener,noreferrer");
   };
 
   const handlePublicSecondary = () => {
-    closePrompt();
+    handleClose();
 
     window.open("/login", "_blank", "noopener,noreferrer");
   };
 
   const handleAdminPrimary = () => {
-    closePrompt();
+    handleClose();
     openWindow(adminInsights.primaryAppId);
   };
 
   const handleAdminSecondary = () => {
-    closePrompt();
+    handleClose();
 
     if (!username) {
       return;
@@ -71,13 +78,13 @@ export default function PortfolioPromptModal() {
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        closePrompt();
+        handleClose();
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [closePrompt, isOpen]);
+  }, [handleClose, isOpen]);
 
   const desktopInset = {
     top: isMobile ? M_TOPBAR_HEIGHT : TOPBAR_HEIGHT,
@@ -264,7 +271,7 @@ export default function PortfolioPromptModal() {
                       <div className="flex items-center gap-3">
                         <button
                           type="button"
-                          onClick={closePrompt}
+                          onClick={handleClose}
                           data-tooltip="MODAL_CLOSE"
                           className="cursor-pointer rounded-full border border-[var(--os-border)] bg-[var(--os-hover)]/18 p-2 transition hover:bg-red-500/70 hover:text-white"
                           aria-label="Close modal"
@@ -417,7 +424,7 @@ export default function PortfolioPromptModal() {
                             </button>
                             <button
                               type="button"
-                              onClick={closePrompt}
+                              onClick={handleClose}
                               className="cursor-pointer inline-flex items-center justify-center rounded-2xl px-5 py-3 text-sm font-medium text-[var(--os-text)]/68 transition hover:bg-[var(--os-hover)]/12 hover:text-[var(--os-text)]"
                             >
                               {adminContent.ctas.dismiss}
@@ -588,7 +595,7 @@ export default function PortfolioPromptModal() {
                             </button>
                             <button
                               type="button"
-                              onClick={closePrompt}
+                              onClick={handleClose}
                               className="cursor-pointer inline-flex items-center justify-center rounded-2xl px-5 py-3 text-sm font-medium text-[var(--os-text)]/68 transition hover:bg-[var(--os-hover)]/12 hover:text-[var(--os-text)]"
                             >
                               {publicContent.ctas.dismiss}

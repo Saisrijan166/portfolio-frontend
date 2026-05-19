@@ -75,6 +75,12 @@ export default function PortfolioPromptEngine() {
     };
 
     const maybeOpenPrompt = (trigger: PortfolioPromptTrigger) => {
+      if (typeof window !== "undefined") {
+        if (window.localStorage.getItem("portfolio_prompt_closed") === "true") {
+          return;
+        }
+      }
+
       if (shownRef.current) {
         return;
       }

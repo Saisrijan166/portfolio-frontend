@@ -27,11 +27,11 @@ export const metadata: Metadata = {
 
   title: {
     template: "%s | Portfoliooss",
-    default: "Portfoliooss — Living Portfolio Builder | Build Once, Update Forever",
+    default: "Portfoliooss | Your Professional Portfolio",
   },
 
   description:
-    "Portfoliooss is a living portfolio builder that lets you update your projects, skills, experience, and certifications anytime from a no-code admin dashboard. Changes go live instantly — no coding, no rebuilding, no redeploying.",
+    "Portfoliooss is a modern portfolio builder that lets you update your projects, skills, experience, and certifications anytime from a no-code admin dashboard. Changes go live instantly — no coding, no rebuilding, no redeploying.",
 
   applicationName: "Portfoliooss",
   category: "portfolio builder",

@@ -257,8 +257,8 @@ export const ADMIN_TOOLTIP = {
     ADMIN_ACCOUNT_LOGOUT_ALL: "Sign out of all devices",
     ADMIN_ACCOUNT_UPDATE_PASSWORD: "Update your account password",
     ADMIN_ACCOUNT_SET_PASSWORD: "You didn't set your password yet, set a secure password for your account",
-    COPY_PORTFOLIO_LINK: "Copy portfolio link",
-    SHARE_PORTFOLIO: "Share portfolio",
+    COPY_PORTFOLIO_LINK: "Copy your portfolio link",
+    SHARE_PORTFOLIO: "Share your portfolio",
 
     ADMIN_WIDGETS_SAVE: "Save desktop widget configurations",
     ADMIN_WIDGETS_TAB_STATUS: "Configure the top-right status widget",

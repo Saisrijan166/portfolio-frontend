@@ -5,8 +5,8 @@ import { resolveAssetUrl } from "@/lib/publicUrls";
 
 export const getLockScreenContent = () => ({
   user: {
-    name: "Srijan",
-    avatarLetter: "S",
+    name: "User",
+    avatarLetter: "U",
   },
 
   wallpaper: {

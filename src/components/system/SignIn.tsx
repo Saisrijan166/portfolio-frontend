@@ -24,7 +24,7 @@ export default function SignIn({
     const profile = data?.profile;
 
     const lc = getLockScreenContent();
-    const name = profile?.name || lc.user.name;
+    const name = profile?.name?.trim() || lc.user.name;
     const avatarLetter = name ? name.charAt(0).toUpperCase() : lc.user.avatarLetter;
 
     return (
@@ -83,11 +83,11 @@ export default function SignIn({
                             hover:bg-gray-300 transition cursor-pointer
                         "
             >
-                Sign In
+                Continue
             </motion.button>
 
             <p className="text-sm opacity-60 mt-2">
-                {isMobile ? "Click Sign In to continue" : "Press Enter or click Sign In to continue"}
+                {isMobile ? "Click Continue to start" : "Press Enter or click Continue to start"}
             </p>
         </div>
     );

@@ -5,7 +5,8 @@
 import { useEffect, useState } from "react";
 import { BOOT_LOG_LINES } from "@/data/bootLogs";
 import { useDeviceType } from "@/hooks";
-import { getOsName } from "@/lib/osName";
+import { isAdminUsername } from "@/lib/osName";
+import { usePortfolio } from "@/context/PortfolioContext";
 
 export default function DesktopLoader() {
     const [index, setIndex] = useState(0);
@@ -13,6 +14,16 @@ export default function DesktopLoader() {
     const [showTyping, setShowTyping] = useState(false);
     const [visible, setVisible] = useState(true);
     const { isMobile } = useDeviceType();
+    
+    const { username } = usePortfolio();
+    
+    const adminOsName = process.env.NEXT_PUBLIC_APP_ADMIN_OS_NAME || "Srijan OS";
+    const publicOsName = process.env.NEXT_PUBLIC_APP_PUBLIC_OS_NAME || "S.OS";
+    
+    const isUserAdmin = isAdminUsername(username);
+    const osName = isUserAdmin 
+        ? adminOsName 
+        : (username || publicOsName);
 
     const typeWriter = (text: string, i = 0) => {
         if (i <= text.length) {
@@ -46,7 +57,7 @@ export default function DesktopLoader() {
             setShowTyping(true);
             typeWriter(
                 "Loading the universe\n" +
-                `Launching ${getOsName()} v1.0\n` +
+                `Launching ${osName} v1.0\n` +
                 "Compiling creativity engines\n" +
                 "Synchronizing projects, skills, and experience\n" +
                 "Preparing the desktop environment\n" +
@@ -56,7 +67,7 @@ export default function DesktopLoader() {
         }, 70);
 
         return () => clearTimeout(timer);
-    }, []);
+    }, [osName]);
 
     if (!visible) return null;
 
@@ -66,7 +77,7 @@ export default function DesktopLoader() {
         >
             {/* TITLE */}
             <div className="flex items-center gap-5 font-semibold tracking-widest animate-[slideIn_1s_ease-out_forwards]">
-                <span className="text-4xl animate-pulse [animation-delay:0ms] uppercase">{getOsName()}</span>
+                <span className="text-4xl animate-pulse [animation-delay:0ms] uppercase">{osName}</span>
 
                 <div className="flex gap-1 text-xl translate-y-[5px]">
                     <span className="animate-pulse [animation-delay:600ms]">●</span>
@@ -80,9 +91,7 @@ export default function DesktopLoader() {
             {!isMobile && (
                 <div className="absolute left-3 bottom-6 flex flex-col-reverse h-full w-auto overflow-hidden">
                     {BOOT_LOG_LINES.slice(0, index).map((line, i) => {
-                        const adminOsName = process.env.NEXT_PUBLIC_APP_ADMIN_OS_NAME || "Srijan OS";
-                        const publicOsName = process.env.NEXT_PUBLIC_APP_PUBLIC_OS_NAME || "S.OS";
-                        const parsedLine = line.replace(adminOsName, getOsName()).replace(publicOsName, getOsName());
+                        const parsedLine = line.replace(adminOsName, osName).replace(publicOsName, osName);
                         const opacity = 0.1 + (i + 1.8) * 0.02;
                         return (
                             <div

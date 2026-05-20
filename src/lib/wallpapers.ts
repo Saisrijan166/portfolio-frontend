@@ -4,6 +4,7 @@ import { getOsName } from "./osName";
 import { resolveAssetUrl } from "./publicUrls";
 
 export const D_IMAGE_WALLPAPERS = [
+    resolveAssetUrl("/wallpapers/desktop/wallpaper2.png"),
     resolveAssetUrl("/wallpapers/desktop/wallpaper_3.png"),
     resolveAssetUrl("/wallpapers/desktop/wallpaper_4.png"),
     resolveAssetUrl("/wallpapers/desktop/wallpaper_5.png"),

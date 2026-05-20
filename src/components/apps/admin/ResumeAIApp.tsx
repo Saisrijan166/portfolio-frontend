@@ -8,6 +8,8 @@ import {
     Award, Link, BookOpen, Save, Sparkles, Loader2, ChevronDown,
     ChevronUp, Cpu, Zap, Database, Plus, Trash2, Info
 } from "lucide-react";
+import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
+import { ADMIN_LIMITS } from "@/lib/adminValidation";
 import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import {
     adminResumeAiApi,
@@ -44,6 +46,13 @@ const addBtnCls =
 const delBtnCls =
     "p-1 rounded-lg hover:bg-red-500/10 hover:text-red-400 text-[var(--os-text)] transition-colors";
 
+function getDetailMessageLines(message: string): string[] {
+    return message
+        .split(/\n+/)
+        .map((line) => line.trim())
+        .filter(Boolean);
+}
+
 type AppState = "upload" | "processing" | "preview" | "success";
 type SelectionMode = "save" | "regenerate";
 
@@ -71,6 +80,7 @@ const ResumeAIApp = memo(function ResumeAIApp() {
     const [selectedSectionIds, setSelectedSectionIds] = useState<ResumeAiSectionId[]>([]);
     const [selectionMode, setSelectionMode] = useState<SelectionMode>("save");
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const scrollContainerRef = useRef<HTMLDivElement>(null);
     const parseAbortRef = useRef<AbortController | null>(null);
     const activeRequestIdRef = useRef(0);
     const confirm = useConfirmationDialogStore((state) => state.confirm);
@@ -521,17 +531,24 @@ const ResumeAIApp = memo(function ResumeAIApp() {
             }
 
             if (savedLabels.length > 0) {
-                const warningMessage = `Updated ${savedLabels.join(", ")}. Failed: ${result.failedSections.map((section) => section.label).join(", ")}.`;
+                const failedLabels = result.failedSections.map((section) => section.label).join(", ");
+                const warningMessage = `Updated ${savedLabels.join(", ")}. Please fix the issues in: ${failedLabels}.`;
                 setSaveResult({ ok: false, msg: warningMessage, details });
                 notify.warning(warningMessage);
+                setTimeout(() => {
+                    scrollContainerRef.current?.scrollTo({ top: scrollContainerRef.current.scrollHeight, behavior: "smooth" });
+                }, 100);
                 return;
             }
 
             const failureMessage = result.failedSections.length > 0
-                ? `No sections were saved. Failed: ${result.failedSections.map((section) => section.label).join(", ")}.`
+                ? `No sections were saved. Please fix the issues in: ${result.failedSections.map((section) => section.label).join(", ")}.`
                 : "No data was saved. Please check your entries.";
             setSaveResult({ ok: false, msg: failureMessage, details });
             notify.error(failureMessage);
+            setTimeout(() => {
+                scrollContainerRef.current?.scrollTo({ top: scrollContainerRef.current.scrollHeight, behavior: "smooth" });
+            }, 100);
         } catch (e) {
             const message = getApiErrorMessage(e, "Save failed. Please try again.");
             setSaveResult({
@@ -540,6 +557,9 @@ const ResumeAIApp = memo(function ResumeAIApp() {
                 details: [{ label: "Save process", message, ok: false }],
             });
             notify.error(message);
+            setTimeout(() => {
+                scrollContainerRef.current?.scrollTo({ top: scrollContainerRef.current.scrollHeight, behavior: "smooth" });
+            }, 100);
         } finally {
             setSaving(false);
         }
@@ -605,7 +625,7 @@ const ResumeAIApp = memo(function ResumeAIApp() {
             </div>
 
             {/* Content */}
-            <div className="flex-1 overflow-y-auto no-scrollbar px-3 py-4 sm:px-4 lg:px-6 lg:py-5 space-y-5">
+            <div ref={scrollContainerRef} className="flex-1 overflow-y-auto no-scrollbar px-3 py-4 sm:px-4 lg:px-6 lg:py-5 space-y-5">
                 <AnimatePresence mode="wait">
                     {state === "upload" && (
                         <motion.div key="upload" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
@@ -678,18 +698,23 @@ const ResumeAIApp = memo(function ResumeAIApp() {
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     <Field label="Full Name *" icon={<User className="w-3.5 h-3.5" />} error={validationErrors.name} data-tooltip="ADMIN_RESUME_AI_NAME">
                                         <input className={fieldCls("name")} placeholder="Name" value={data.name ?? ""} onChange={(e) => updateField("name", e.target.value)} />
+                                        <AdminCharacterCount value={data.name} max={ADMIN_LIMITS.shared.shortText} />
                                     </Field>
                                     <Field label="Headline / Role *" icon={<Briefcase className="w-3.5 h-3.5" />} error={validationErrors.headline} data-tooltip="ADMIN_RESUME_AI_HEADLINE">
                                         <input className={fieldCls("headline")} placeholder="e.g. Full Stack Developer" value={data.headline ?? ""} onChange={(e) => updateField("headline", e.target.value)} />
+                                        <AdminCharacterCount value={data.headline} max={ADMIN_LIMITS.shared.shortText} />
                                     </Field>
                                     <Field label="Email" icon={<Mail className="w-3.5 h-3.5" />} data-tooltip="ADMIN_RESUME_AI_EMAIL">
                                         <input className={inputCls} type="email" placeholder="e.g. hello@example.com" value={data.email ?? ""} onChange={(e) => updateField("email", e.target.value)} />
+                                        <AdminCharacterCount value={data.email} max={ADMIN_LIMITS.shared.email} />
                                     </Field>
                                     <Field label="Location" icon={<MapPin className="w-3.5 h-3.5" />} data-tooltip="ADMIN_RESUME_AI_LOCATION">
                                         <input className={inputCls} placeholder="e.g. Hyderabad, India" value={data.location ?? ""} onChange={(e) => updateField("location", e.target.value)} />
+                                        <AdminCharacterCount value={data.location} max={ADMIN_LIMITS.shared.shortText} />
                                     </Field>
                                     <Field label="Experience Years" data-tooltip="ADMIN_RESUME_AI_EXP_YEARS">
                                         <input className={inputCls} placeholder="e.g. 3+ years" value={data.experienceYears ?? ""} onChange={(e) => updateField("experienceYears", e.target.value)} />
+                                        <AdminCharacterCount value={data.experienceYears} max={25} />
                                     </Field>
                                 </div>
                             </CollapsibleSection>
@@ -703,12 +728,14 @@ const ResumeAIApp = memo(function ResumeAIApp() {
                                             <textarea className={`${inputCls} min-h-[60px] resize-y`} rows={2}
                                                 placeholder="A short professional summary"
                                                 value={data.summary ?? ""} onChange={(e) => updateField("summary", e.target.value)} />
+                                            <AdminCharacterCount value={data.summary} max={ADMIN_LIMITS.about.shortBio} />
                                         </Field>
                                         <Field label="About (detailed)" data-tooltip="ADMIN_RESUME_AI_ABOUT">
                                             <textarea className={`${inputCls} min-h-[100px] resize-y`} rows={4}
                                                 placeholder="Detailed about paragraphs separated by blank lines"
                                                 value={(data.about ?? []).join("\n\n")}
                                                 onChange={(e) => updateField("about", e.target.value.split("\n\n").filter(Boolean))} />
+                                            <AdminCharacterCount value={(data.about ?? []).join("\n\n")} max={ADMIN_LIMITS.shared.longText} />
                                         </Field>
                                     </div>
                                 </CollapsibleSection>
@@ -728,9 +755,11 @@ const ResumeAIApp = memo(function ResumeAIApp() {
                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                                     <Field label="Skill Name">
                                                         <input className={inputCls} placeholder="e.g. React" value={skill.name ?? ""} onChange={(e) => updateSkill(i, "name", e.target.value)} />
+                                                        <AdminCharacterCount value={skill.name} max={ADMIN_LIMITS.shared.shortText} />
                                                     </Field>
                                                     <Field label="Domain">
                                                         <input className={inputCls} placeholder="e.g. Frontend" value={skill.domain ?? ""} onChange={(e) => updateSkill(i, "domain", e.target.value)} />
+                                                        <AdminCharacterCount value={skill.domain} max={ADMIN_LIMITS.skills.shortTags} />
                                                     </Field>
                                                 </div>
                                                 <div className="flex items-center justify-start gap-4 flex-wrap sm:flex-nowrap">
@@ -741,7 +770,10 @@ const ResumeAIApp = memo(function ResumeAIApp() {
                                                         Is Meta Skill
                                                     </label>
                                                     {skill.metaSkill && (
-                                                        <input className={`${inputCls} flex-1`} placeholder="Meta description" value={skill.metaDescription ?? ""} onChange={(e) => updateSkill(i, "metaDescription", e.target.value)} />
+                                                        <div className="flex-1 space-y-1">
+                                                            <input className={`${inputCls} w-full`} placeholder="Meta description" value={skill.metaDescription ?? ""} onChange={(e) => updateSkill(i, "metaDescription", e.target.value)} />
+                                                            <AdminCharacterCount value={skill.metaDescription} max={ADMIN_LIMITS.skills.metaDescription} />
+                                                        </div>
                                                     )}
                                                 </div>
                                             </div>
@@ -765,15 +797,19 @@ const ResumeAIApp = memo(function ResumeAIApp() {
                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                                     <Field label="Role Title" data-tooltip="ADMIN_RESUME_AI_EXP_ROLE">
                                                         <input className={inputCls} placeholder="e.g. Software Engineer" value={exp.roleTitle ?? ""} onChange={(e) => updateExp(i, "roleTitle", e.target.value)} />
+                                                        <AdminCharacterCount value={exp.roleTitle} max={ADMIN_LIMITS.shared.shortText} />
                                                     </Field>
                                                     <Field label="Company" data-tooltip="ADMIN_RESUME_AI_EXP_COMPANY">
                                                         <input className={inputCls} placeholder="e.g. Acme Technologies" value={exp.company ?? ""} onChange={(e) => updateExp(i, "company", e.target.value)} />
+                                                        <AdminCharacterCount value={exp.company} max={ADMIN_LIMITS.shared.shortText} />
                                                     </Field>
                                                     <Field label="Duration" data-tooltip="ADMIN_RESUME_AI_EXP_DURATION">
                                                         <input className={inputCls} placeholder="e.g. Jan 2023 - Present" value={exp.duration ?? ""} onChange={(e) => updateExp(i, "duration", e.target.value)} />
+                                                        <AdminCharacterCount value={exp.duration} max={25} />
                                                     </Field>
                                                     <Field label="Location" data-tooltip="ADMIN_RESUME_AI_EXP_LOCATION">
                                                         <input className={inputCls} placeholder="e.g. Remote / Pune, India" value={exp.location ?? ""} onChange={(e) => updateExp(i, "location", e.target.value)} />
+                                                        <AdminCharacterCount value={exp.location} max={ADMIN_LIMITS.shared.shortText} />
                                                     </Field>
                                                 </div>
                                                 <label className="flex items-center gap-2 text-xs">
@@ -786,7 +822,10 @@ const ResumeAIApp = memo(function ResumeAIApp() {
                                                     <p className="text-xs font-medium text-[var(--os-text)]">Responsibilities</p>
                                                     {(exp.responsibilities ?? []).map((r, j) => (
                                                         <div key={j} className="flex items-center gap-2">
-                                                            <input className={`${inputCls} text-xs`} placeholder="Responsibility or achievement" value={r} onChange={(e) => updateExpResp(i, j, e.target.value)} />
+                                                            <div className="flex-1">
+                                                                <input className={`${inputCls} text-xs w-full`} placeholder="Responsibility or achievement" value={r} onChange={(e) => updateExpResp(i, j, e.target.value)} />
+                                                                <AdminCharacterCount value={r} max={ADMIN_LIMITS.shared.listItem} className="mt-1" />
+                                                            </div>
                                                             <button onClick={() => removeExpResp(i, j)} data-tooltip="ADMIN_COMMON_REMOVE" className={delBtnCls}><X className="cursor-pointer w-3 h-3" /></button>
                                                         </div>
                                                     ))}
@@ -813,24 +852,30 @@ const ResumeAIApp = memo(function ResumeAIApp() {
                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                                     <Field label="Degree" data-tooltip="ADMIN_RESUME_AI_EDU_DEGREE">
                                                         <input className={inputCls} placeholder="e.g. B.Tech in Computer Science" value={edu.degree ?? ""} onChange={(e) => updateEdu(i, "degree", e.target.value)} />
+                                                        <AdminCharacterCount value={edu.degree} max={ADMIN_LIMITS.shared.shortText} />
                                                     </Field>
                                                     <Field label="Institute" data-tooltip="ADMIN_RESUME_AI_EDU_INSTITUTE">
                                                         <input className={inputCls} placeholder="e.g. XYZ University" value={edu.institute ?? ""} onChange={(e) => updateEdu(i, "institute", e.target.value)} />
+                                                        <AdminCharacterCount value={edu.institute} max={ADMIN_LIMITS.shared.shortText} />
                                                     </Field>
                                                     <Field label="Level" data-tooltip="ADMIN_RESUME_AI_EDU_LEVEL">
                                                         <input className={inputCls} value={edu.level ?? ""} placeholder="e.g. Bachelors, Masters"
                                                             onChange={(e) => updateEdu(i, "level", e.target.value)} />
+                                                        <AdminCharacterCount value={edu.level} max={ADMIN_LIMITS.about.shortTags} />
                                                     </Field>
                                                     <Field label="Duration" data-tooltip="ADMIN_RESUME_AI_EDU_DURATION">
                                                         <input className={inputCls} placeholder="e.g. 2019 - 2023" value={edu.duration ?? ""} onChange={(e) => updateEdu(i, "duration", e.target.value)} />
+                                                        <AdminCharacterCount value={edu.duration} max={25} />
                                                     </Field>
                                                     <Field label="Score Label" data-tooltip="ADMIN_RESUME_AI_EDU_SCORE_LABEL">
                                                         <input className={inputCls} value={edu.scoreLabel ?? ""} placeholder="GPA / CGPA / Percentage"
                                                             onChange={(e) => updateEdu(i, "scoreLabel", e.target.value)} />
+                                                        <AdminCharacterCount value={edu.scoreLabel} max={ADMIN_LIMITS.about.shortTags} />
                                                     </Field>
                                                     <Field label="Score Value" data-tooltip="ADMIN_RESUME_AI_EDU_SCORE_VALUE">
                                                         <input className={inputCls} value={edu.scoreValue ?? ""} placeholder="e.g. 3.8/4.0"
                                                             onChange={(e) => updateEdu(i, "scoreValue", e.target.value)} />
+                                                        <AdminCharacterCount value={edu.scoreValue} max={ADMIN_LIMITS.about.shortTags} />
                                                     </Field>
                                                 </div>
                                             </div>
@@ -854,45 +899,55 @@ const ResumeAIApp = memo(function ResumeAIApp() {
                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                                     <Field label="Name" data-tooltip="ADMIN_RESUME_AI_PROJ_NAME">
                                                         <input className={inputCls} placeholder="e.g. Resume AI" value={proj.name ?? ""} onChange={(e) => updateProj(i, "name", e.target.value)} />
+                                                        <AdminCharacterCount value={proj.name} max={ADMIN_LIMITS.shared.shortText} />
                                                     </Field>
                                                     <Field label="Type" data-tooltip="ADMIN_RESUME_AI_PROJ_TYPE">
                                                         <input className={inputCls} value={proj.type ?? ""} placeholder="Personal / Academic"
                                                             onChange={(e) => updateProj(i, "type", e.target.value)} />
+                                                        <AdminCharacterCount value={proj.type} max={ADMIN_LIMITS.shared.shortText} />
                                                     </Field>
                                                     <Field label="Status" data-tooltip="ADMIN_RESUME_AI_PROJ_STATUS">
                                                         <input className={inputCls} value={proj.status ?? ""} placeholder="Completed / In Progress"
                                                             onChange={(e) => updateProj(i, "status", e.target.value)} />
+                                                        <AdminCharacterCount value={proj.status} max={ADMIN_LIMITS.about.shortTags} />
                                                     </Field>
                                                     <Field label="Year" data-tooltip="ADMIN_RESUME_AI_PROJ_YEAR">
                                                         <input className={inputCls} placeholder="e.g. 2025" value={proj.year ?? ""} onChange={(e) => updateProj(i, "year", e.target.value)} />
+                                                        <AdminCharacterCount value={proj.year} max={4} />
                                                     </Field>
                                                 </div>
                                                 <Field label="Overview" data-tooltip="ADMIN_RESUME_AI_PROJ_OVERVIEW">
                                                     <textarea className={`${inputCls} min-h-[60px] resize-y text-xs`} rows={2}
                                                         placeholder="Brief project overview"
                                                         value={proj.overview ?? ""} onChange={(e) => updateProj(i, "overview", e.target.value)} />
+                                                    <AdminCharacterCount value={proj.overview} max={ADMIN_LIMITS.shared.longText} />
                                                 </Field>
                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                                     <Field label="Live Link" data-tooltip="ADMIN_RESUME_AI_PROJ_LIVE">
                                                         <input className={inputCls} placeholder="https://example.com" value={proj.liveLink ?? ""} onChange={(e) => updateProj(i, "liveLink", e.target.value)} />
+                                                        <AdminCharacterCount value={proj.liveLink} max={ADMIN_LIMITS.shared.url} />
                                                     </Field>
                                                     <Field label="Source Link" data-tooltip="ADMIN_RESUME_AI_PROJ_SOURCE">
                                                         <input className={inputCls} placeholder="https://github.com/..." value={proj.sourceLink ?? ""} onChange={(e) => updateProj(i, "sourceLink", e.target.value)} />
+                                                        <AdminCharacterCount value={proj.sourceLink} max={ADMIN_LIMITS.shared.url} />
                                                     </Field>
                                                 </div>
                                                 <div className="space-y-1.5">
                                                     <p className="text-xs font-medium text-[var(--os-text)]">Tech Stack</p>
                                                     <div className="flex flex-wrap gap-2">
                                                         {(proj.techStack ?? []).map((t, j) => (
-                                                            <span key={j} className={tagCls}>
-                                                                <input className="bg-transparent outline-none w-auto min-w-[40px] text-xs"
-                                                                    style={{ width: `${Math.max(40, (t?.length ?? 0) * 7 + 10)}px` }}
-                                                                    placeholder="Tech"
-                                                                    value={t ?? ""} onChange={(e) => updateProjTech(i, j, e.target.value)} />
-                                                                <button onClick={() => removeProjTech(i, j)} data-tooltip="ADMIN_COMMON_REMOVE" className="cursor-pointer hover:text-red-400 transition-colors">
-                                                                    <X className="w-3 h-3" />
-                                                                </button>
-                                                            </span>
+                                                            <div key={j} className="flex flex-col gap-1">
+                                                                <span className={tagCls}>
+                                                                    <input className="bg-transparent outline-none w-auto min-w-[40px] text-xs"
+                                                                        style={{ width: `${Math.max(40, (t?.length ?? 0) * 7 + 10)}px` }}
+                                                                        placeholder="Tech"
+                                                                        value={t ?? ""} onChange={(e) => updateProjTech(i, j, e.target.value)} />
+                                                                    <button onClick={() => removeProjTech(i, j)} data-tooltip="ADMIN_COMMON_REMOVE" className="cursor-pointer hover:text-red-400 transition-colors">
+                                                                        <X className="w-3 h-3" />
+                                                                    </button>
+                                                                </span>
+                                                                <AdminCharacterCount value={t} max={ADMIN_LIMITS.about.shortTags} />
+                                                            </div>
                                                         ))}
                                                         <button onClick={() => addProjTech(i)} className={addBtnCls}><Plus className="cursor-pointer w-3 h-3" /> Add</button>
                                                     </div>
@@ -938,6 +993,7 @@ const ResumeAIApp = memo(function ResumeAIApp() {
                                                             value={entry.title ?? ""}
                                                             onChange={(e) => updateCertAchievement(i, "title", e.target.value)}
                                                         />
+                                                        <AdminCharacterCount value={entry.title} max={ADMIN_LIMITS.certificationAchievements.text} />
                                                     </Field>
                                                     <Field label="Issuer" data-tooltip="ADMIN_RESUME_AI_CERT_ISSUER">
                                                         <input
@@ -946,6 +1002,7 @@ const ResumeAIApp = memo(function ResumeAIApp() {
                                                             value={entry.issuer ?? ""}
                                                             onChange={(e) => updateCertAchievement(i, "issuer", e.target.value)}
                                                         />
+                                                        <AdminCharacterCount value={entry.issuer} max={ADMIN_LIMITS.certificationAchievements.text} />
                                                     </Field>
                                                     <Field label="Date" data-tooltip="ADMIN_RESUME_AI_CERT_DATE">
                                                         <input
@@ -954,6 +1011,7 @@ const ResumeAIApp = memo(function ResumeAIApp() {
                                                             value={entry.issuedOn ?? ""}
                                                             onChange={(e) => updateCertAchievement(i, "issuedOn", e.target.value)}
                                                         />
+                                                        <AdminCharacterCount value={entry.issuedOn} max={ADMIN_LIMITS.certificationAchievements.text} />
                                                     </Field>
                                                     <Field label="Reference URL" data-tooltip="ADMIN_RESUME_AI_CERT_REFERENCE">
                                                         <input
@@ -962,6 +1020,7 @@ const ResumeAIApp = memo(function ResumeAIApp() {
                                                             value={entry.referenceUrl ?? ""}
                                                             onChange={(e) => updateCertAchievement(i, "referenceUrl", e.target.value)}
                                                         />
+                                                        <AdminCharacterCount value={entry.referenceUrl} max={ADMIN_LIMITS.shared.url} />
                                                     </Field>
                                                     <Field label="Image URL" data-tooltip="ADMIN_RESUME_AI_CERT_IMAGE">
                                                         <input
@@ -970,6 +1029,7 @@ const ResumeAIApp = memo(function ResumeAIApp() {
                                                             value={entry.imageUrl ?? ""}
                                                             onChange={(e) => updateCertAchievement(i, "imageUrl", e.target.value)}
                                                         />
+                                                        <AdminCharacterCount value={entry.imageUrl} max={ADMIN_LIMITS.shared.url} />
                                                     </Field>
                                                 </div>
 
@@ -981,6 +1041,7 @@ const ResumeAIApp = memo(function ResumeAIApp() {
                                                         value={entry.description ?? ""}
                                                         onChange={(e) => updateCertAchievement(i, "description", e.target.value)}
                                                     />
+                                                    <AdminCharacterCount value={entry.description} max={ADMIN_LIMITS.certificationAchievements.description} />
                                                 </Field>
                                             </div>
                                         ))}
@@ -995,22 +1056,31 @@ const ResumeAIApp = memo(function ResumeAIApp() {
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                         <Field label="LinkedIn" data-tooltip="ADMIN_RESUME_AI_LINKEDIN">
                                             <input className={inputCls} placeholder="https://linkedin.com/in/username" value={data.linkedinUrl ?? ""} onChange={(e) => updateField("linkedinUrl", e.target.value)} />
+                                            <AdminCharacterCount value={data.linkedinUrl} max={ADMIN_LIMITS.shared.url} />
                                         </Field>
                                         <Field label="GitHub" data-tooltip="ADMIN_RESUME_AI_GITHUB">
                                             <input className={inputCls} placeholder="https://github.com/username" value={data.githubUrl ?? ""} onChange={(e) => updateField("githubUrl", e.target.value)} />
+                                            <AdminCharacterCount value={data.githubUrl} max={ADMIN_LIMITS.shared.url} />
                                         </Field>
                                         <Field label="Website" data-tooltip="ADMIN_RESUME_AI_WEBSITE">
                                             <input className={inputCls} placeholder="https://your-site.com" value={data.websiteUrl ?? ""} onChange={(e) => updateField("websiteUrl", e.target.value)} />
+                                            <AdminCharacterCount value={data.websiteUrl} max={ADMIN_LIMITS.shared.url} />
                                         </Field>
                                     </div>
                                     <div className="mt-3 space-y-2">
                                         <p className="text-xs font-medium text-[var(--os-text)]">Other Links</p>
                                         {(data.otherLinks ?? []).map((link, i) => (
                                             <div key={i} className="flex items-center gap-2">
-                                                <input className={`${inputCls} text-xs w-24`} value={link.label ?? ""} placeholder="Label"
-                                                    onChange={(e) => updateLink(i, "label", e.target.value)} />
-                                                <input className={`${inputCls} text-xs flex-1`} value={link.url ?? ""} placeholder="URL"
-                                                    onChange={(e) => updateLink(i, "url", e.target.value)} />
+                                                <div className="w-24">
+                                                    <input className={`${inputCls} text-xs w-full`} value={link.label ?? ""} placeholder="Label"
+                                                        onChange={(e) => updateLink(i, "label", e.target.value)} />
+                                                    <AdminCharacterCount value={link.label} max={ADMIN_LIMITS.shared.shortText} className="mt-1" />
+                                                </div>
+                                                <div className="flex-1">
+                                                    <input className={`${inputCls} text-xs w-full`} value={link.url ?? ""} placeholder="URL"
+                                                        onChange={(e) => updateLink(i, "url", e.target.value)} />
+                                                    <AdminCharacterCount value={link.url} max={ADMIN_LIMITS.shared.url} className="mt-1" />
+                                                </div>
                                                 <button onClick={() => removeLink(i)} data-tooltip="ADMIN_COMMON_REMOVE" className={delBtnCls}><X className="cursor-pointer w-3 h-3" /></button>
                                             </div>
                                         ))}
@@ -1027,12 +1097,16 @@ const ResumeAIApp = memo(function ResumeAIApp() {
                                         {(data.principles ?? []).map((p, i) => (
                                             <div key={i} className="p-3 rounded-xl border border-[var(--os-border)] bg-[var(--os-hover)]/20 space-y-2">
                                                 <div className="flex items-center justify-between">
-                                                    <input className={`${inputCls} font-semibold text-xs`} value={p.title ?? ""} placeholder="Title"
-                                                        onChange={(e) => updatePrinciple(i, "title", e.target.value)} />
+                                                    <div className="flex-1">
+                                                        <input className={`${inputCls} font-semibold text-xs w-full`} value={p.title ?? ""} placeholder="Title"
+                                                            onChange={(e) => updatePrinciple(i, "title", e.target.value)} />
+                                                        <AdminCharacterCount value={p.title} max={ADMIN_LIMITS.about.principleTitle} className="mt-1" />
+                                                    </div>
                                                     <button onClick={() => removePrinciple(i)} data-tooltip="ADMIN_COMMON_REMOVE" className={`${delBtnCls} ml-2 cursor-pointer`}><X className="w-3 h-3" /></button>
                                                 </div>
                                                 <textarea className={`${inputCls} text-xs min-h-[40px] resize-y`} rows={2} value={p.description ?? ""} placeholder="Description"
                                                     onChange={(e) => updatePrinciple(i, "description", e.target.value)} />
+                                                <AdminCharacterCount value={p.description} max={ADMIN_LIMITS.about.principleDescription} />
                                             </div>
                                         ))}
                                     </div>
@@ -1060,9 +1134,20 @@ const ResumeAIApp = memo(function ResumeAIApp() {
                                                     ) : (
                                                         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
                                                     )}
-                                                    <div>
+                                                    <div className="min-w-0">
                                                         <p className="font-medium text-[var(--os-text)]">{detail.label}</p>
-                                                        <p className="text-xs text-[var(--os-text)]/75">{detail.message}</p>
+                                                        {getDetailMessageLines(detail.message).length > 1 ? (
+                                                            <ul className="mt-1 space-y-1 text-xs text-[var(--os-text)]/75">
+                                                                {getDetailMessageLines(detail.message).map((messageLine, messageIndex) => (
+                                                                    <li key={`${detail.label}-${index}-${messageIndex}`} className="flex gap-1.5">
+                                                                        <span aria-hidden="true">•</span>
+                                                                        <span>{messageLine}</span>
+                                                                    </li>
+                                                                ))}
+                                                            </ul>
+                                                        ) : (
+                                                            <p className="text-xs text-[var(--os-text)]/75">{detail.message}</p>
+                                                        )}
                                                     </div>
                                                 </div>
                                             ))}

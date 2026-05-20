@@ -294,13 +294,11 @@ async function runSectionSave(
     await action();
     result.savedSectionIds.push(id);
   } catch (error) {
+    const fallback = `Failed to update ${definition.label}.`;
     result.failedSections.push({
       id,
       label: definition.label,
-      message:
-        error instanceof Error && hasText(error.message)
-          ? error.message
-          : "Failed to update section.",
+      message: getFriendlySectionErrorMessage(error, fallback, id),
     });
   }
 }
@@ -342,6 +340,7 @@ function getBulkResultMap(response: ResumeAiBulkMutationResponse) {
 }
 
 const FIELD_MAPPINGS: Record<string, string> = {
+  availability: "Availability",
   title: "Title",
   techStack: "Tech Stack",
   company: "Company",
@@ -358,12 +357,61 @@ const FIELD_MAPPINGS: Record<string, string> = {
   issuer: "Issuer",
   issuedOn: "Issued On",
   description: "Description",
-  name: "Name",
+  email: "Email",
+  headline: "Headline",
+  experienceYears: "Experience Years",
+  image: "Image URL",
+  accountType: "Account Type",
+  osName: "OS Name",
+  primaryEmail: "Primary Email",
+  professionalLinks: "Professional Links",
+  socialLinks: "Social Links",
+  roleDescription: "Role Description",
+  access: "Access",
+  name: "Full Name",
   domain: "Domain",
   responsibilities: "Responsibilities",
   achievements: "Achievements",
   skills: "Skills",
+  summary: "Short Bio",
+  bio: "Short Bio",
+  about: "About",
+  principles: "Principles",
 };
+
+function humanizeValidationMessage(field: string, message: string, valueKind: "text" | "list" = "text"): string {
+  if (message.startsWith("size must be between")) {
+    const sizeMatch = message.match(/size must be between (\d+) and (\d+)/);
+    if (sizeMatch) {
+      const [, min, max] = sizeMatch;
+      const minValue = Number(min);
+      const maxValue = Number(max);
+      if (valueKind === "list") {
+        return minValue <= 0
+          ? `can contain up to ${maxValue} items.`
+          : `must contain between ${minValue} and ${maxValue} items.`;
+      }
+
+      return minValue <= 0
+        ? `must be ${maxValue} characters or less.`
+        : `must be between ${minValue} and ${maxValue} characters.`;
+    }
+  }
+
+  if (message === "must not be blank" || message === "must not be empty") {
+    return "is required.";
+  }
+
+  if (message === "must be a well-formed email address") {
+    return "must be a valid email address.";
+  }
+
+  if (message.includes("must match")) {
+    return "has an invalid format.";
+  }
+
+  return message.endsWith(".") ? message : `${message}.`;
+}
 
 function parseValidationError(message: string): Record<string, string[]> {
   const errors: Record<string, string[]> = {};
@@ -385,19 +433,8 @@ function parseValidationError(message: string): Record<string, string[]> {
       }
 
       const friendlyField = FIELD_MAPPINGS[cleanField] || cleanField;
-      let friendlyMsg = msg;
-
-      if (msg.startsWith("size must be between")) {
-        const sizeMatch = msg.match(/size must be between (\d+) and (\d+)/);
-        if (sizeMatch) {
-          const [, min, max] = sizeMatch;
-          if (cleanField === "techStack" || cleanField === "responsibilities") {
-            friendlyMsg = `must have between ${min} and ${max} items`;
-          } else {
-            friendlyMsg = `must be between ${min} and ${max} characters`;
-          }
-        }
-      }
+      const valueKind = nestedIdx === undefined && ["techStack", "responsibilities", "achievements", "skills"].includes(cleanField) ? "list" : "text";
+      const friendlyMsg = humanizeValidationMessage(cleanField, msg, valueKind);
 
       let friendlyError = "";
       if (nestedIdx !== undefined) {
@@ -418,14 +455,7 @@ function parseValidationError(message: string): Record<string, string[]> {
       const [, field, msg] = simpleMatch;
       
       if (bulkSectionIds.includes(field)) {
-        let friendlyMsg = msg;
-        if (msg.startsWith("size must be between")) {
-          const sizeMatch = msg.match(/size must be between (\d+) and (\d+)/);
-          if (sizeMatch) {
-            const [, min, max] = sizeMatch;
-            friendlyMsg = `must have between ${min} and ${max} items`;
-          }
-        }
+        const friendlyMsg = humanizeValidationMessage(field, msg, "list");
         
         if (!errors[field]) {
           errors[field] = [];
@@ -435,14 +465,7 @@ function parseValidationError(message: string): Record<string, string[]> {
       }
       
       const friendlyField = FIELD_MAPPINGS[field] || field;
-      let friendlyMsg = msg;
-      if (msg.startsWith("size must be between")) {
-        const sizeMatch = msg.match(/size must be between (\d+) and (\d+)/);
-        if (sizeMatch) {
-          const [, min, max] = sizeMatch;
-          friendlyMsg = `must be between ${min} and ${max} characters`;
-        }
-      }
+      const friendlyMsg = humanizeValidationMessage(field, msg);
       
       if (!errors["general"]) {
         errors["general"] = [];
@@ -452,6 +475,30 @@ function parseValidationError(message: string): Record<string, string[]> {
   }
 
   return errors;
+}
+
+function getFriendlyValidationMessages(rawMessage: string, sectionId?: ResumeAiSectionId): string[] {
+  const parsedErrors = parseValidationError(rawMessage);
+  const sectionErrors = sectionId ? parsedErrors[sectionId] || [] : [];
+  const generalErrors = parsedErrors["general"] || [];
+  const messages = [...sectionErrors, ...generalErrors];
+
+  return Array.from(new Set(messages)).filter(hasText);
+}
+
+function getFriendlySectionErrorMessage(error: unknown, fallback: string, sectionId?: ResumeAiSectionId): string {
+  const rawMessage = getApiErrorMessage(error, fallback);
+  const friendlyMessages = getFriendlyValidationMessages(rawMessage, sectionId);
+
+  if (friendlyMessages.length > 0) {
+    return friendlyMessages.join("\n");
+  }
+
+  if (/request failed with status code \d+/i.test(rawMessage)) {
+    return "This section could not be saved. Please review the section fields and try again.";
+  }
+
+  return rawMessage;
 }
 
 export async function saveResumeAiSections(
@@ -546,7 +593,7 @@ export async function saveResumeAiSections(
         let message = rawMessage;
 
         if (allErrors.length > 0) {
-          message = allErrors.join(", ");
+          message = allErrors.join("\n");
         } else if (Object.keys(parsedErrors).length > 0) {
           message = "Failed to save due to validation errors in other sections.";
         }

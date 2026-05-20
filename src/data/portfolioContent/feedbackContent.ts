@@ -4,7 +4,7 @@ export const feedbackContent = {
   },
   publicView: {
     header: {
-      title: "Feedback",
+      title: "Rating & Feedback",
       subtitle: "Please give your feedback to the portfolio owner and the developer.",
     },
     targets: {
@@ -34,7 +34,7 @@ export const feedbackContent = {
   },
   adminView: {
     header: {
-      title: "Feedback",
+      title: "Rating & Feedback",
       subtitle: "Review visitor feedback and send your own platform feedback.",
     },
     tabs: {

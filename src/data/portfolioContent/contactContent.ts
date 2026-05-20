@@ -39,6 +39,6 @@ export const contactContent = {
     // { label: "View Projects . . .", appId: "projects" },
     // { label: "View Skills . . .", appId: "skills" },
     // { label: "View Resume . . .", appId: "resume" },
-    { label: "Give Feedback . . .", appId: "feedback" },
+    { label: "Rate This Portfolio . . .", appId: "feedback" },
   ],
 };

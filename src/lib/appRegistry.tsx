@@ -54,10 +54,10 @@ export const coreAppRegistry: Record<string, AppDefinition> = {
 
   feedback: {
     id: "feedback",
-    title: "Feedback",
+    title: "Rating & Feedback",
     icon: resolveAssetUrl("/icons/feedback_icon.png"),
     component: dynamic(() => import("@/components/apps/FeedbackApp"), {
-      loading: () => loaderWrapper("Opening feedback . . ."),
+      loading: () => loaderWrapper("Opening rating & feedback . . ."),
       ssr: false,
     }),
     showInAppSwitcher: true,

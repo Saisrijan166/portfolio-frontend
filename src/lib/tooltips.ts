@@ -259,6 +259,8 @@ export const ADMIN_TOOLTIP = {
     ADMIN_ACCOUNT_SET_PASSWORD: "You didn't set your password yet, set a secure password for your account",
     COPY_PORTFOLIO_LINK: "Copy your portfolio link",
     SHARE_PORTFOLIO: "Share your portfolio",
+    FULL_SCREEN: "Enter full screen mode",
+    EXIT_FULL_SCREEN: "Exit full screen mode",
 
     ADMIN_WIDGETS_SAVE: "Save desktop widget configurations",
     ADMIN_WIDGETS_TAB_STATUS: "Configure the top-right status widget",

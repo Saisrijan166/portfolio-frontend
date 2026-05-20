@@ -7,6 +7,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useSystemTime, useDeviceType } from "@/hooks";
 import { getLockScreenContent } from "@/data/lockScreenContent";
+import { usePortfolio } from "@/context/PortfolioContext";
+import { isAdminUsername } from "@/lib/osName";
 import SignIn from "./SignIn";
 import GlobalLoader from "./GlobalLoader";
 import MobileDesktopNotice from "./../mobile/popups/MobileDesktopNotice";
@@ -16,11 +18,14 @@ export default function LockScreen({ onUnlock }: { onUnlock?: () => void }) {
     const { time, dayDate, ready } = useSystemTime();
     const { isMobile } = useDeviceType();
 
+    const { username } = usePortfolio();
+    const isUserAdmin = isAdminUsername(username);
+
     const [revealed, setRevealed] = useState(false);
     const [unlocking, setUnlocking] = useState(false);
     const [typedDots, setTypedDots] = useState("");
 
-    const lc = getLockScreenContent();
+    const lc = getLockScreenContent(isUserAdmin);
     const fakeLength = lc.system.fakePasswordLength;
 
     useEffect(() => {

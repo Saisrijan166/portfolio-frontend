@@ -1,7 +1,7 @@
 import { useColdStartStore } from "@/store/useColdStartStore";
 
 export async function pollHealthCheck(): Promise<boolean> {
-    const maxAttempts = 15;
+    const maxAttempts = 30;
     const intervalMs = 5000;
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
         try {

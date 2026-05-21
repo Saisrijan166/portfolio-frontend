@@ -76,8 +76,8 @@ export default function DesktopLoader() {
             className="fixed inset-0 z-200 flex flex-col items-center justify-center bg-black text-white"
         >
             {/* TITLE */}
-            <div className="flex items-center gap-5 font-semibold tracking-widest animate-[slideIn_1s_ease-out_forwards]">
-                <span className="text-4xl animate-pulse [animation-delay:0ms] uppercase">{osName}</span>
+            <div className={`flex items-center gap-5 font-semibold tracking-widest animate-[slideIn_1s_ease-out_forwards] ${isMobile ? "flex-wrap justify-center max-w-[90vw] gap-y-2 text-center" : ""}`}>
+                <span className={`text-4xl animate-pulse [animation-delay:0ms] uppercase ${isMobile ? "break-words overflow-wrap-anywhere" : ""}`} style={isMobile ? { overflowWrap: "anywhere", wordBreak: "break-word" } : undefined}>{osName}</span>
 
                 <div className="flex gap-1 text-xl translate-y-[5px]">
                     <span className="animate-pulse [animation-delay:600ms]">●</span>

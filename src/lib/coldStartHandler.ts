@@ -4,28 +4,23 @@ import { useColdStartStore } from "@/store/useColdStartStore";
 import { useGlobalNotifyStore } from "@/store/useGlobalNotifyStore";
 import { pollHealthCheck } from "@/services/healthCheckService";
 
-let isWakingUp = false;
-let coldStartQueue: Array<{
-    resolve: (value?: any) => void;
-    reject: (error: unknown) => void;
-    config: InternalAxiosRequestConfig;
-}> = [];
+let wakeUpPromise: Promise<boolean> | null = null;
 
-const processColdStartQueue = (error: unknown, clientInstance?: any) => {
-    coldStartQueue.forEach((prom) => {
-        if (error) {
-            prom.reject(error);
-        } else if (clientInstance) {
-            clientInstance(prom.config).then(prom.resolve).catch(prom.reject);
-        } else {
-            // Fetch fallback
-            fetch(prom.config.url!, prom.config as RequestInit)
-                .then(prom.resolve)
-                .catch(prom.reject);
-        }
-    });
-    coldStartQueue = [];
-};
+async function checkBackendActive(): Promise<boolean> {
+    try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 5000);
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/users/count`, {
+            method: "GET",
+            headers: { "Content-Type": "application/json" },
+            signal: controller.signal,
+        });
+        clearTimeout(timeoutId);
+        return response.ok;
+    } catch (e) {
+        return false;
+    }
+}
 
 async function performColdStartWakeUp(): Promise<boolean> {
     const confirmed = await useConfirmationDialogStore.getState().confirm({
@@ -73,6 +68,29 @@ async function performColdStartWakeUp(): Promise<boolean> {
     }
 }
 
+async function getWakeUpPromise(): Promise<boolean> {
+    if (wakeUpPromise) {
+        return wakeUpPromise;
+    }
+
+    wakeUpPromise = (async () => {
+        try {
+            // First do a quick check to see if the backend is already active
+            const isActive = await checkBackendActive();
+            if (isActive) {
+                return true;
+            }
+            return await performColdStartWakeUp();
+        } catch (e) {
+            return false;
+        } finally {
+            wakeUpPromise = null;
+        }
+    })();
+
+    return wakeUpPromise;
+}
+
 export function handleColdStartIfTimeout(
     originalRequest: InternalAxiosRequestConfig & { _retryColdStart?: boolean },
     error: AxiosError,
@@ -87,38 +105,15 @@ export function handleColdStartIfTimeout(
     const coldStartEnabled = process.env.NEXT_PUBLIC_HAS_COLD_START_ISSUE === "true";
 
     if (coldStartEnabled && !originalRequest._retryColdStart && isTimeout) {
-        if (isWakingUp) {
-            return {
-                handled: true,
-                promise: new Promise((resolve, reject) => {
-                    coldStartQueue.push({ resolve, reject, config: originalRequest });
-                }),
-            };
-        }
-
         originalRequest._retryColdStart = true;
-        isWakingUp = true;
 
-        const promise = (async () => {
-            try {
-                const success = await performColdStartWakeUp();
-
-                if (success) {
-                    processColdStartQueue(null, clientInstance);
-                    const result = await clientInstance(originalRequest);
-                    isWakingUp = false;
-                    return result;
-                } else {
-                    processColdStartQueue(error, clientInstance);
-                    isWakingUp = false;
-                    return Promise.reject(error);
-                }
-            } catch (err) {
-                processColdStartQueue(error, clientInstance);
-                isWakingUp = false;
+        const promise = getWakeUpPromise().then(async (success) => {
+            if (success) {
+                return await clientInstance(originalRequest);
+            } else {
                 return Promise.reject(error);
             }
-        })();
+        });
 
         return { handled: true, promise };
     }
@@ -134,7 +129,7 @@ export async function handleColdStartIfTimeoutFetch(
     let isTimeout = false;
 
     if (responseOrError instanceof Response) {
-        isTimeout = responseOrError.status >= 500;
+        isTimeout = responseOrError.status === 503 || responseOrError.status === 504;
     } else {
         const error = responseOrError as any;
         isTimeout = error.name === "AbortError" ||
@@ -145,39 +140,14 @@ export async function handleColdStartIfTimeoutFetch(
     const coldStartEnabled = process.env.NEXT_PUBLIC_HAS_COLD_START_ISSUE === "true";
 
     if (coldStartEnabled && isTimeout) {
-        if (isWakingUp) {
-            return {
-                handled: true,
-                response: new Promise((resolve, reject) => {
-                    coldStartQueue.push({
-                        resolve,
-                        reject,
-                        config: { url, ...init } as any
-                    });
-                }),
-            };
-        }
-
-        isWakingUp = true;
-
-        try {
-            const success = await performColdStartWakeUp();
-
+        const promise = getWakeUpPromise().then(async (success) => {
             if (success) {
-                processColdStartQueue(null); // Process with fetch fallback
-                const response = fetch(url, init);
-                isWakingUp = false;
-                return { handled: true, response };
+                return fetch(url, init);
             } else {
-                processColdStartQueue(new Error("Cold start wake-up failed"));
-                isWakingUp = false;
-                return { handled: false };
+                throw new Error("Cold start wake-up failed");
             }
-        } catch (err) {
-            processColdStartQueue(err);
-            isWakingUp = false;
-            return { handled: false };
-        }
+        });
+        return { handled: true, response: promise };
     }
 
     return { handled: false };

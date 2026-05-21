@@ -1,8 +1,8 @@
 import { useColdStartStore } from "@/store/useColdStartStore";
 
 export async function pollHealthCheck(): Promise<boolean> {
-    const maxAttempts = 50;
-    const intervalMs = 4000;
+    const maxAttempts = 15;
+    const intervalMs = 5000;
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
         try {
             // Use native fetch to bypass axios interceptors

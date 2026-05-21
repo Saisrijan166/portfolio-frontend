@@ -7,6 +7,9 @@ import { pollHealthCheck } from "@/services/healthCheckService";
 let wakeUpPromise: Promise<boolean> | null = null;
 
 async function checkBackendActive(): Promise<boolean> {
+    if (typeof window === "undefined") {
+        return false;
+    }
     try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 5000);
@@ -132,9 +135,12 @@ export async function handleColdStartIfTimeoutFetch(
         isTimeout = responseOrError.status === 503 || responseOrError.status === 504;
     } else {
         const error = responseOrError as any;
-        isTimeout = error.name === "AbortError" ||
-            (error.message && error.message.toLowerCase().includes("timeout")) ||
-            error.name === "TypeError"; // Fetch often throws TypeError on network failure
+        const message = (error.message || "").toLowerCase();
+        isTimeout =
+            error.name === "AbortError" ||
+            message.includes("timeout") ||
+            message.includes("failed to fetch") ||
+            message.includes("networkerror");
     }
 
     const coldStartEnabled = process.env.NEXT_PUBLIC_HAS_COLD_START_ISSUE === "true";

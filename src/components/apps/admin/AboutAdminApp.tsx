@@ -33,6 +33,8 @@ import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 import { notify } from "@/store/useGlobalNotifyStore";
 import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
 import { usePortfolio } from "@/context/PortfolioContext";
+import { useAuthStore } from "@/store/useAuthStore";
+import { isAdminUsername } from "@/lib/osName";
 import SkeletonWrapper from "@/components/system/SkeletonWrapper";
 import { Skeleton } from "@/components/ui/Skeleton";
 
@@ -55,6 +57,10 @@ interface AboutState {
 
 const AboutAdminApp = memo(function AboutAdminApp() {
     const { patchAbout, refresh } = usePortfolio();
+    const authUser = useAuthStore((state) => state.user);
+    const aboutTextLimit = isAdminUsername(authUser?.username)
+        ? ADMIN_LIMITS.about.aboutText
+        : ADMIN_LIMITS.shared.longText;
     const [aboutData, setAboutData] = useState<AboutState>({
         name: "",
         roleTitle: "",
@@ -162,6 +168,7 @@ const AboutAdminApp = memo(function AboutAdminApp() {
         validateMaxLength(issues, "location", aboutData.location, ADMIN_LIMITS.shared.shortText, "Location");
         validateMaxLength(issues, "availability", aboutData.availability, 30, "Availability");
         validateMaxLength(issues, "experienceYears", aboutData.experienceYears, ADMIN_LIMITS.shared.shortText, "Experience");
+        validateMaxLength(issues, "aboutText", aboutData.aboutText, aboutTextLimit, "About me text");
         validateListCount(issues, "aboutText", aboutParagraphs, ADMIN_LIMITS.about.maxParagraphs, "About paragraphs");
         validateListCount(issues, "principles", principles, ADMIN_LIMITS.about.maxPrinciples, "Principles");
 
@@ -343,13 +350,13 @@ const AboutAdminApp = memo(function AboutAdminApp() {
                             onChange={(event) => {
                                 setField("aboutText")(event);
                             }}
-                            maxLength={ADMIN_LIMITS.shared.longText}
+                            maxLength={aboutTextLimit}
                             className={`${inputCls} no-scrollbar ${errorFields.has("aboutText")
                                 ? "ring-1 ring-red-500/50 border-red-500/70"
                                 : ""}`}
                             placeholder={"Paragraph 1 . . .\n\nParagraph 2 . . ."}
                         />
-                        <AdminCharacterCount value={aboutData.aboutText} max={ADMIN_LIMITS.shared.longText} />
+                        <AdminCharacterCount value={aboutData.aboutText} max={aboutTextLimit} />
                     </Field>
 
                     <section className="space-y-4 border-t border-[var(--os-border)] pt-6">

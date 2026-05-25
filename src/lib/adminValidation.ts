@@ -15,6 +15,7 @@ export const ADMIN_LIMITS = {
         listItem: 100,
     },
     about: {
+        aboutText: 2500,
         maxParagraphs: 10,
         maxPrinciples: 6,
         principleTitle: 30,

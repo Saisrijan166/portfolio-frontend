@@ -1,9 +1,10 @@
 "use client";
 
+import type { AxiosError } from "axios";
 import Link from "next/link";
 import { useEffect, useMemo, useState, Suspense } from "react";
 import { useAuthStore } from "@/store/useAuthStore";
-import { authApi, getApiErrorMessage } from "@/lib/api";
+import { type ApiErrorResponse, authApi, getApiErrorMessage } from "@/lib/api";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import AuthLayout from "@/components/system/AuthLayout";
@@ -26,6 +27,17 @@ import {
 } from "@/lib/authValidation";
 
 type LoginMode = "password" | "otp";
+
+function getOtpDeliveryMessage(error: unknown): string {
+  const axiosError = error as AxiosError<ApiErrorResponse>;
+  const errorCode = axiosError.response?.data?.error?.code;
+
+  if (errorCode === "OTP_DELIVERY_FAILED" || axiosError.response?.status === 503) {
+    return "Mail service is currently unavailable. Please try again shortly.";
+  }
+
+  return getApiErrorMessage(error, "Failed to send OTP");
+}
 
 function LoginContent() {
   const authUser = useAuthStore((state) => state.user);
@@ -167,7 +179,7 @@ function LoginContent() {
       setInfo("A 6-digit OTP has been sent to your email.");
       notify.info("OTP sent to your email");
     } catch (err: unknown) {
-      const msg = getApiErrorMessage(err, "Failed to send OTP");
+      const msg = getOtpDeliveryMessage(err);
       setError(msg);
     } finally {
       setOtpLoading(false);

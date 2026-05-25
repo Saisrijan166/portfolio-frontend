@@ -2,10 +2,11 @@
 
 "use client";
 
+import type { AxiosError } from "axios";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { LoaderCircle } from "lucide-react";
-import { getApiErrorMessage, publicPortfolioApi } from "@/lib/api";
+import { type ApiErrorResponse, getApiErrorMessage, publicPortfolioApi } from "@/lib/api";
 import AdminCharacterCount from "@/components/apps/admin/AdminCharacterCount";
 import { notify } from "@/store/useGlobalNotifyStore";
 
@@ -13,6 +14,17 @@ type EmailComposerProps = {
   to: string;
   username: string;
 };
+
+function getContactDeliveryMessage(error: unknown): string {
+  const axiosError = error as AxiosError<ApiErrorResponse>;
+  const errorCode = axiosError.response?.data?.error?.code;
+
+  if (errorCode === "MAIL_DELIVERY_FAILED" || axiosError.response?.status === 503) {
+    return "Mail service is currently unavailable. Please try again shortly.";
+  }
+
+  return getApiErrorMessage(error, "Failed to send message");
+}
 
 export function EmailComposer({ to, username }: EmailComposerProps) {
   const [subject, setSubject] = useState("");
@@ -56,7 +68,7 @@ export function EmailComposer({ to, username }: EmailComposerProps) {
       setMessage("");
       notify.success("Message sent");
     } catch (error: unknown) {
-      const message = getApiErrorMessage(error, "Failed to send message");
+      const message = getContactDeliveryMessage(error);
       setInlineError(message);
       notify.error(message);
     } finally {

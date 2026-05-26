@@ -131,7 +131,7 @@ export default function RotatingValuesWidget({
               </h3>
 
               <div
-                className="overflow-y-auto overscroll-contain"
+                className="overflow-y-auto no-scrollbar"
                 style={{
                   maxHeight: isMobile ? 46 : 63,
                 }}

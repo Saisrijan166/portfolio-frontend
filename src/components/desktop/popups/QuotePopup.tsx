@@ -37,7 +37,7 @@ export default function QuotePopup({
       `}
     >
       <p className="flex items-center justify-center text-center break-words">
-        “ Believe you can and you’re halfway there”
+        “ The future depends on what you do today ”
       </p>
     </motion.div>
   );

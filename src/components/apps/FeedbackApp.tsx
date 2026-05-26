@@ -243,7 +243,13 @@ function PublicFeedbackWorkspace({ username }: { username: string }) {
 
           <div className="mt-4 flex items-center justify-between gap-3">
             <div className="text-xs text-[var(--os-text)]/52">
-              Every submit sends a fresh message.<br />Optional: Developer will get back to you soon. Kindly leave your contact address (e.g. email).
+              Every submit sends a fresh message.
+              {target === "platform" ? (
+                <>
+                  <br />
+                  Optional: Developer will get back to you soon. If you'd like us to follow up, feel free to leave your email address.
+                </>
+              ) : null}
             </div>
 
             <button

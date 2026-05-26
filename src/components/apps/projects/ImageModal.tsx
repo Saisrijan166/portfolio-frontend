@@ -95,7 +95,8 @@ export function ImageModal({
                             className={`object-contain rounded border-2 border-[var(--os-border)] transition-opacity duration-300 ${imageLoaded ? "opacity-100" : "opacity-0"
                                 }`}
                             priority
-                            onLoadingComplete={() => setImageLoaded(true)}
+                            unoptimized
+                            onLoad={() => setImageLoaded(true)}
                         />
 
                         {/* Close Button */}

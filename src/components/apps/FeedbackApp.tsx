@@ -35,6 +35,7 @@ const FeedbackApp = memo(function FeedbackApp() {
 export default FeedbackApp;
 
 function PublicFeedbackWorkspace({ username }: { username: string }) {
+  const portfolio = usePortfolio();
   const visitorToken = useMemo(() => getVisitorFeedbackToken(), []);
   const saveTimersRef = useRef<Partial<Record<FeedbackTarget, number>>>({});
 
@@ -60,6 +61,7 @@ function PublicFeedbackWorkspace({ username }: { username: string }) {
     portfolio: false,
     platform: false,
   });
+  const [portfolioRating, setPortfolioRating] = useState<number | null>(portfolio.data?.portfolioRating ?? null);
 
   useEffect(() => {
     const current = getStoredFeedbackState(username);
@@ -101,7 +103,10 @@ function PublicFeedbackWorkspace({ username }: { username: string }) {
   async function persistRating(nextTarget: FeedbackTarget, nextRating: number) {
     try {
       if (nextTarget === "portfolio") {
-        await publicFeedbackApi.submitPortfolioFeedback(username, { rating: nextRating }, visitorToken);
+        const response = await publicFeedbackApi.submitPortfolioFeedback(username, { rating: nextRating }, visitorToken);
+        if (response.portfolioRating != null) {
+          setPortfolioRating(response.portfolioRating);
+        }
       } else {
         await publicFeedbackApi.submitPlatformFeedback(username, { rating: nextRating }, visitorToken);
       }
@@ -136,7 +141,10 @@ function PublicFeedbackWorkspace({ username }: { username: string }) {
       };
 
       if (target === "portfolio") {
-        await publicFeedbackApi.submitPortfolioFeedback(username, payload, visitorToken);
+        const response = await publicFeedbackApi.submitPortfolioFeedback(username, payload, visitorToken);
+        if (response.portfolioRating != null) {
+          setPortfolioRating(response.portfolioRating);
+        }
       } else {
         await publicFeedbackApi.submitPlatformFeedback(username, payload, visitorToken);
       }
@@ -193,8 +201,15 @@ function PublicFeedbackWorkspace({ username }: { username: string }) {
           </div>
 
           <div className="mt-5 rounded-2xl border border-[var(--os-border)] bg-[var(--os-bg)]/65 p-4">
-            <div className="text-sm lg:text-[16px] font-medium opacity-80">
-              {currentContent.ratingTitle}
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-sm lg:text-[16px] font-medium opacity-80">
+                {currentContent.ratingTitle}
+              </div>
+              {target === "portfolio" && portfolioRating !== null && portfolioRating > 0 && (
+                <div className="flex items-center gap-1 text-xs font-medium bg-[var(--os-text)]/10 text-[var(--os-text)] px-2.5 py-1 rounded-full whitespace-nowrap">
+                  <span className="text-orange-500 text-sm">★</span> {portfolioRating.toFixed(1)} / 5.0
+                </div>
+              )}
             </div>
             <p className="mt-2 text-xs lg:text-sm leading-6 text-[var(--os-text)]/60">
               {target === "portfolio"

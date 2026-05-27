@@ -12,6 +12,7 @@ export interface PortfolioResponse {
     projectCount?: number;
     experienceCount?: number;
     certificationCount?: number;
+    portfolioRating?: number | null;
 }
 
 export interface PortfolioIdentityDto {
@@ -202,6 +203,7 @@ export interface FeedbackSubmissionResponse {
     messageStored: boolean;
     createdAt: string;
     updatedAt: string;
+    portfolioRating?: number | null;
 }
 
 export interface ReceivedFeedbackDto {

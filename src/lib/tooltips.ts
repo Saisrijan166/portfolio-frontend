@@ -87,7 +87,7 @@ export const TOOLTIP = {
 
     DURATION_DETAILS: (details: string) => details,
     WIDGET_EDIT: "Edit widget content",
-    WIDGET_LAST_UPDATED: "The last update made to the portfolio by the admin",
+    WIDGET_LAST_UPDATED: "The last update made to the portfolio by the portfolio owner",
 
     RESUME_LAST_UPDATED: "The last saved date of the resume",
 

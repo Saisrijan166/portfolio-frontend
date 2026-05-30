@@ -69,7 +69,8 @@ export function clearRefreshCookie(response: NextResponse) {
 }
 
 function stripRefreshToken<T extends AuthLikePayload>(payload: T): Omit<T, "refreshToken"> {
-  const { refreshToken: _refreshToken, ...safePayload } = payload;
+  const safePayload = { ...payload };
+  delete safePayload.refreshToken;
   return safePayload;
 }
 
@@ -79,6 +80,7 @@ export async function proxyAuthMutation(
   options?: {
     includeStoredRefreshToken?: boolean;
     clearRefreshCookieOnSuccess?: boolean;
+    clearRefreshCookieOnFailure?: boolean;
     clearRefreshCookieOnUnauthorized?: boolean;
   }
 ) {
@@ -88,22 +90,37 @@ export async function proxyAuthMutation(
     : null;
 
   const normalizedPath = backendPath.startsWith("/") ? backendPath : `/${backendPath}`;
-  const upstreamResponse = await fetch(`${getApiBaseUrl()}${normalizedPath}`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Requested-With": "XMLHttpRequest",
-      ...(request.headers.get("user-agent")
-        ? { "User-Agent": request.headers.get("user-agent") as string }
-        : {}),
-    },
-    body: JSON.stringify(
-      refreshTokenFromCookie
-        ? { ...incomingBody, refreshToken: refreshTokenFromCookie }
-        : incomingBody
-    ),
-    cache: "no-store",
-  });
+  let upstreamResponse: Response;
+  try {
+    upstreamResponse = await fetch(`${getApiBaseUrl()}${normalizedPath}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Requested-With": "XMLHttpRequest",
+        ...(request.headers.get("user-agent")
+          ? { "User-Agent": request.headers.get("user-agent") as string }
+          : {}),
+      },
+      body: JSON.stringify(
+        refreshTokenFromCookie
+          ? { ...incomingBody, refreshToken: refreshTokenFromCookie }
+          : incomingBody
+      ),
+      cache: "no-store",
+    });
+  } catch {
+    const response = createJsonResponse(
+      {
+        success: false,
+        error: { code: "UPSTREAM_UNAVAILABLE", message: "Authentication server is unavailable" },
+      },
+      502
+    );
+    if (options?.clearRefreshCookieOnFailure) {
+      clearRefreshCookie(response);
+    }
+    return response;
+  }
 
   const responseText = await upstreamResponse.text();
   let parsedBody: unknown = null;
@@ -111,13 +128,17 @@ export async function proxyAuthMutation(
     try {
       parsedBody = JSON.parse(responseText);
     } catch {
-      return createJsonResponse(
+      const response = createJsonResponse(
         {
           success: false,
           error: { code: "UPSTREAM_ERROR", message: "Invalid response from server" },
         },
         502
       );
+      if (options?.clearRefreshCookieOnFailure) {
+        clearRefreshCookie(response);
+      }
+      return response;
     }
   }
   const response = createJsonResponse(parsedBody, upstreamResponse.status);
@@ -148,7 +169,12 @@ export async function proxyAuthMutation(
     }
   }
 
-  if (options?.clearRefreshCookieOnUnauthorized && upstreamResponse.status === 401) {
+  if (
+    options?.clearRefreshCookieOnFailure &&
+    !upstreamResponse.ok
+  ) {
+    clearRefreshCookie(response);
+  } else if (options?.clearRefreshCookieOnUnauthorized && upstreamResponse.status === 401) {
     clearRefreshCookie(response);
   }
 

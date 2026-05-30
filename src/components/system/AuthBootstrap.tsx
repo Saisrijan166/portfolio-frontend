@@ -5,6 +5,42 @@ import { usePathname } from "next/navigation";
 import { authApi } from "@/lib/api";
 import { useAuthStore } from "@/store/useAuthStore";
 
+const PUBLIC_SINGLE_SEGMENT_ROUTES = new Set([
+  "privacy-policy",
+  "terms-of-service",
+]);
+
+const RESERVED_SINGLE_SEGMENT_ROUTES = new Set([
+  "login",
+  "register",
+  "dashboard",
+  "home",
+  "auth",
+]);
+
+function isPublicPath(pathname: string | null): boolean {
+  if (!pathname || pathname === "/") {
+    return true;
+  }
+
+  if (pathname.startsWith("/sites/") || pathname.startsWith("/portfolio/")) {
+    return true;
+  }
+
+  const singleSegmentMatch = pathname.match(/^\/([a-z0-9][a-z0-9-]{2,30})$/i);
+  if (!singleSegmentMatch) {
+    return false;
+  }
+
+  const segment = singleSegmentMatch[1].toLowerCase();
+
+  if (PUBLIC_SINGLE_SEGMENT_ROUTES.has(segment)) {
+    return true;
+  }
+
+  return !RESERVED_SINGLE_SEGMENT_ROUTES.has(segment);
+}
+
 export default function AuthBootstrap() {
   const pathname = usePathname();
   const setAuth = useAuthStore((state) => state.setAuth);
@@ -13,20 +49,15 @@ export default function AuthBootstrap() {
 
   useEffect(() => {
     let active = true;
-    const isPublicPath =
-      pathname === "/" ||
-      (pathname
-        ? /^\/[a-z0-9][a-z0-9-]{2,30}$/i.test(pathname) ||
-        pathname.startsWith("/sites/") ||
-        pathname.startsWith("/portfolio/")
-        : false);
 
-    if (isPublicPath) {
+    if (isPublicPath(pathname)) {
       setHasHydrated(true);
       return () => {
         active = false;
       };
     }
+
+    setHasHydrated(false);
 
     async function bootstrap() {
       try {

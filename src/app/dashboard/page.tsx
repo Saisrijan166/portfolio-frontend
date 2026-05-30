@@ -12,24 +12,25 @@ export default function DashboardPage() {
   useEffect(() => {
     if (!hasHydrated) return;
 
-    if (!isAuthenticated || !user) {
-      router.push("/login");
+    // Safety check: Ensure user and username exist before trying to route to their workspace
+    if (!isAuthenticated || !user?.username) {
+      router.replace("/login");
       return;
     }
     
-    router.push(`/dashboard/${user.username}`);
+    router.replace(`/dashboard/${user.username}`);
   }, [hasHydrated, isAuthenticated, user, router]);
 
   if (!hasHydrated) {
     return (
-      <div className="h-screen w-screen bg-black flex items-center justify-center">
+      <div className="flex h-screen w-screen items-center justify-center bg-black text-white">
         <GlobalLoader label="Initializing Admin Environment . . ." />
       </div>
     );
   }
 
   return (
-    <div className="h-screen w-screen bg-black flex items-center justify-center">
+    <div className="flex h-screen w-screen items-center justify-center bg-black text-white">
       <GlobalLoader label="Redirecting to your dashboard . . ." />
     </div>
   );

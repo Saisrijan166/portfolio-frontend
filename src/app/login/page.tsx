@@ -74,13 +74,15 @@ function LoginContent() {
   const setAuth = useAuthStore((state) => state.setAuth);
   const router = useRouter();
   const searchParams = useSearchParams();
-  const oauthSuccess = searchParams.get("oauth") === "success";
 
+  // Redirect already-authenticated users to their dashboard.
+  // The middleware handles this server-side via cookie presence, but this
+  // client-side fallback covers edge cases (stale cache, async cookie clear).
   useEffect(() => {
-    if (hasHydrated && isAuthenticated && authUser?.username && oauthSuccess) {
+    if (hasHydrated && isAuthenticated && authUser?.username) {
       router.replace(`/dashboard/${authUser.username}`);
     }
-  }, [authUser?.username, hasHydrated, isAuthenticated, oauthSuccess, router]);
+  }, [authUser?.username, hasHydrated, isAuthenticated, router]);
 
   useEffect(() => {
     const authError = searchParams.get("authError");
@@ -316,6 +318,17 @@ function LoginContent() {
       <AuthLayout>
         <div className="relative flex min-h-[400px] w-full max-w-[92vw] flex-col items-center justify-center gap-2 rounded-[26px] border border-white/10 bg-white/5 px-4 py-5 shadow-2xl backdrop-blur-2xl sm:max-w-[460px] sm:gap-3 sm:px-6 sm:py-6 md:max-w-[480px] lg:max-w-[440px] lg:px-6 lg:py-6">
           <GlobalLoader label="Securing authentication..." />
+        </div>
+      </AuthLayout>
+    );
+  }
+
+  // Show a loader while redirecting authenticated users (fallback for middleware)
+  if (isAuthenticated && authUser?.username) {
+    return (
+      <AuthLayout>
+        <div className="relative flex min-h-[400px] w-full max-w-[92vw] flex-col items-center justify-center gap-2 rounded-[26px] border border-white/10 bg-white/5 px-4 py-5 shadow-2xl backdrop-blur-2xl sm:max-w-[460px] sm:gap-3 sm:px-6 sm:py-6 md:max-w-[480px] lg:max-w-[440px] lg:px-6 lg:py-6">
+          <GlobalLoader label="Redirecting to dashboard..." />
         </div>
       </AuthLayout>
     );

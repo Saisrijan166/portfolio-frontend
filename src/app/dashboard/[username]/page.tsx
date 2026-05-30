@@ -32,7 +32,7 @@ export default function DashboardUserPage({
 
   if (!hasHydrated) {
     return (
-      <div className="h-screen w-screen bg-black flex items-center justify-center">
+      <div className="flex h-screen w-screen items-center justify-center bg-black text-white">
         <GlobalLoader label="Initializing Admin Environment . . ." />
       </div>
     );
@@ -40,7 +40,7 @@ export default function DashboardUserPage({
 
   if (!isAuthenticated || !user || username !== user.username) {
     return (
-      <div className="h-screen w-screen bg-black flex items-center justify-center">
+      <div className="flex h-screen w-screen items-center justify-center bg-black text-white">
         <GlobalLoader label="Securing Workspace . . ." />
       </div>
     );
@@ -58,7 +58,7 @@ function DashboardShell() {
 
   if (loading && !loaded) {
     return (
-      <div className="h-screen w-screen bg-black flex items-center justify-center">
+      <div className="flex h-screen w-screen items-center justify-center bg-black text-white">
         <GlobalLoader label="Hydrating Dashboard . . ." />
       </div>
     );

@@ -1,6 +1,20 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
+const REFRESH_COOKIE_NAME = "portfolio_refresh_token";
+
+/**
+ * Routes that should only be accessible to **unauthenticated** visitors.
+ * If the refresh cookie is present, the user is redirected to `/dashboard`.
+ */
+const GUEST_ONLY_ROUTES = new Set(["/login", "/register"]);
+
+/**
+ * Route prefix that requires authentication.
+ * If the refresh cookie is absent, the user is redirected to `/login`.
+ */
+const PROTECTED_PREFIX = "/dashboard";
+
 const ROOT_DOMAINS = (
   process.env.NEXT_PUBLIC_ROOT_DOMAINS ??
   process.env.NEXT_PUBLIC_ROOT_DOMAIN ??
@@ -48,9 +62,46 @@ export const config = {
   ],
 };
 
+function hasRefreshCookie(req: NextRequest): boolean {
+  return req.cookies.has(REFRESH_COOKIE_NAME);
+}
+
 export function proxy(req: NextRequest) {
   const url = req.nextUrl.clone();
   const pathname = url.pathname;
+
+  // ── Auth guard: guest-only routes (/login, /register) ──────────────
+  // If the user already has a refresh cookie, redirect them to the dashboard
+  // instead of showing the login/register form.
+  if (GUEST_ONLY_ROUTES.has(pathname)) {
+    // Allow through if there's an authError param — the user needs to see
+    // the error message even if a stale cookie exists.
+    const hasAuthError = req.nextUrl.searchParams.has("authError");
+
+    if (!hasAuthError && hasRefreshCookie(req)) {
+      const dashboardUrl = req.nextUrl.clone();
+      dashboardUrl.pathname = "/dashboard";
+      dashboardUrl.search = "";
+      return NextResponse.redirect(dashboardUrl);
+    }
+
+    return NextResponse.next();
+  }
+
+  // ── Auth guard: protected routes (/dashboard, /dashboard/*) ────────
+  // If the user does not have a refresh cookie, redirect to login.
+  if (pathname === PROTECTED_PREFIX || pathname.startsWith(`${PROTECTED_PREFIX}/`)) {
+    if (!hasRefreshCookie(req)) {
+      const loginUrl = req.nextUrl.clone();
+      loginUrl.pathname = "/login";
+      loginUrl.search = "";
+      return NextResponse.redirect(loginUrl);
+    }
+
+    return NextResponse.next();
+  }
+
+  // ── Tenant proxy ──────────────────────────────────────────────────
   const hostname = req.headers.get("host") || "";
   const hostWithoutPort = hostname.split(":")[0].toLowerCase();
 

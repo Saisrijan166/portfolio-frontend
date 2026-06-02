@@ -3,6 +3,7 @@
 import DesktopShell from "@/components/desktop/DesktopShell";
 import PortfolioNotFoundScreen from "@/components/system/PortfolioNotFoundScreen";
 import GlobalLoader from "@/components/system/GlobalLoader";
+import TemplateRenderer from "@/components/templates/TemplateRenderer";
 import { PortfolioProvider } from "@/context/PortfolioContext";
 import { publicAppRegistry } from "@/lib/appRegistry";
 import { usePortfolio } from "@/context/PortfolioContext";
@@ -20,7 +21,7 @@ export default function TenantShell({ tenant }: Props) {
 }
 
 function TenantShellContent({ tenant }: { tenant: string }) {
-  const { loading, loaded, exists, error } = usePortfolio();
+  const { data, loading, loaded, exists, error } = usePortfolio();
 
   if (loading && !loaded) {
     return (
@@ -30,8 +31,18 @@ function TenantShellContent({ tenant }: { tenant: string }) {
     );
   }
 
-  if (!exists) {
+  if (!exists || !data) {
     return <PortfolioNotFoundScreen username={tenant} detail={error} />;
+  }
+
+  // Allow URL query parameter to preview templates
+  const searchParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+  const previewTemplate = searchParams?.get('preview_template');
+  
+  const activeTemplate = previewTemplate || data.template;
+
+  if (activeTemplate && activeTemplate !== 'linux-os') {
+    return <TemplateRenderer template={activeTemplate} username={tenant} isPreview={!!previewTemplate} />;
   }
 
   return <DesktopShell registry={publicAppRegistry} />;

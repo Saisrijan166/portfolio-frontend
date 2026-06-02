@@ -15,6 +15,8 @@ import type {
   ProjectDto,
   ResumeDto,
   SkillDto,
+  TemplateDto,
+  TemplateUpdatePayload,
   UsernameAvailabilityDto,
   FeedbackSubmitPayload,
   FeedbackSubmissionResponse,
@@ -349,6 +351,11 @@ export const accountApi = {
   changePassword: (payload: ChangePasswordPayload) =>
     apiPut<AccountDto, ChangePasswordPayload>("/api/me/account/password", payload),
   verifyEmail: () => apiPost<AccountDto, Record<string, never>>("/api/me/account/email/verify", {}),
+};
+
+export const templateApi = {
+  getTemplate: () => apiGet<TemplateDto>("/api/me/template"),
+  setTemplate: (payload: TemplateUpdatePayload) => apiPut<TemplateDto, TemplateUpdatePayload>("/api/me/template", payload)
 };
 
 export const adminFeedbackApi = {

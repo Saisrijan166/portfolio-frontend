@@ -73,6 +73,11 @@ export const windowSizeMap: Record<string, WindowSizeConfig> = {
     minSize: { width: 900, height: 600 }
   },
 
+  templates:{
+    defaultSize: { width: 0.7, height: 0.8 },
+    minSize: { width: 900, height: 600 }
+  },
+
   feedback:{
     defaultSize: { width: 0.6, height: 0.7 },
     minSize: { width: 800, height: 500 }

@@ -25,7 +25,8 @@ function TenantLandingContent({ tenant }: Props) {
 
   const handleUnlock = useCallback(() => {
     if (!tenant) return;
-    router.push(`/portfolio/${encodeURIComponent(tenant)}`);
+    const search = window.location.search;
+    router.push(`/portfolio/${encodeURIComponent(tenant)}${search}`);
   }, [router, tenant]);
 
   if (!tenant) return null;

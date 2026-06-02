@@ -261,6 +261,18 @@ export const adminAppRegistry: Record<string, AppDefinition> = {
     showInAppSwitcher: true,
   },
 
+  templates: {
+    id: "templates",
+    title: "Portfolio Templates",
+    icon: resolveAssetUrl("/icons/templates_iconn.png"),
+    component: dynamic(() => import("@/components/apps/admin/TemplatesAdminApp"), {
+      loading: () => loaderWrapper("Opening portfolio template selector . . ."),
+      ssr: false,
+    }),
+    showInDock: true,
+    showInAppSwitcher: true,
+  },
+
   about: {
     id: "about",
     title: "About ( dashboard )",

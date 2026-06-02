@@ -58,6 +58,11 @@ export const TOOLTIP = {
     MY_PROFILE: "It's me",
 
     CURR_POS: "Current Position ( click for more details )",
+    
+    ADMIN_TEMPLATES_APPLY: "Set this template as your public portfolio view",
+    ADMIN_TEMPLATES_PREVIEW: "Preview how this template looks with your data",
+    ADMIN_TEMPLATES_ACTIVE: "This is your currently active portfolio template",
+    
     MORE_DETAILS: "Click for more details",
 
     BACK: "Go back",

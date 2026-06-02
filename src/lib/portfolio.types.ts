@@ -13,6 +13,7 @@ export interface PortfolioResponse {
     experienceCount?: number;
     certificationCount?: number;
     portfolioRating?: number | null;
+    template?: string;
 }
 
 export interface PortfolioIdentityDto {
@@ -60,6 +61,14 @@ export interface ProfileDto {
     accountType?: string | null;
     access?: string | null;
     roleDescription?: string | null;
+}
+
+export interface TemplateDto {
+    template: string;
+}
+
+export interface TemplateUpdatePayload {
+    template: string;
 }
 
 export interface AboutDto {

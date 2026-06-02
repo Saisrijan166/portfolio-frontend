@@ -43,6 +43,10 @@ export const ADMIN_HEADERS = {
         title: "Build your portfolio in one click with Resume AI",
         subtitle: "Skip manual entry. Upload your resume and auto-fill your portfolio in seconds.",
     },
+    TEMPLATES: {
+        title: "Portfolio Templates",
+        subtitle: "Choose your public portfolio design. Fill the portfolio sections to preview portfolio with your data.",
+    },
 } as const;
 
 export type AdminAppKey = keyof typeof ADMIN_HEADERS;

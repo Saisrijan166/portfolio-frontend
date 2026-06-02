@@ -19,4 +19,5 @@ export interface PortfolioData {
   certifications: CertificationAchievementDto[];
   contact: ContactDto | null;
   resume: ResumeDto | null;
+  profile: ProfileDto | null;
 }

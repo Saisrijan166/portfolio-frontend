@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 
-export function useTemplateTheme(storageKey: string = 'portfolio_template_theme') {
+export function useTemplateTheme(storageKey: string = 'pf_theme') {
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
 
   // Initialize from localStorage or system preference

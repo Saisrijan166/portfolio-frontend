@@ -11,34 +11,65 @@ import { ADMIN_HEADERS } from "@/constants/adminHeaders";
 const AVAILABLE_TEMPLATES = [
   {
     id: "linux-os",
+    thumbnail: "linuxos",
     name: "Linux OS (Default)",
-    description: "The classic Linux OS experience.",
+    description: "An authentic, window-based desktop environment simulating a Linux operating system. Features draggable windows, a dock, and terminal-like aesthetics for a geeky vibe.",
   },
   {
     id: "brutalist-magazine",
+    thumbnail: "brutalistmagazine",
     name: "Brutalist Magazine",
-    description: "Bauhaus poster / high-fashion editorial. Giant typography, asymmetric grid.",
+    description: "A bold, high-contrast editorial layout inspired by Bauhaus and brutalism. Features giant typography, strong borders, and an asymmetric grid that commands attention.",
   },
   {
     id: "editorial-scroll",
+    thumbnail: "editorialscroll",
     name: "Editorial Scroll",
-    description: "Long-form journalism layout with cinematic reveals.",
+    description: "A sophisticated, long-form journalism layout. It uses elegant serif fonts, smooth cinematic scrolling reveals, and a sticky sidebar for a premium storytelling experience.",
+  },
+  {
+    id: "chapterbook",
+    thumbnail: "chapterbook",
+    name: "Chapter Book",
+    description: "A book-inspired portfolio experience that presents profile sections as tactile chapters and page spreads.",
   },
   {
     id: "noir-terminal",
+    thumbnail: "noirterminal",
     name: "Noir Terminal",
-    description: "A stark, hacker-style CLI dossier.",
+    description: "A stark, minimalist hacker-style interface. Relies on monochrome visuals, raw text, and retro CRT terminal aesthetics to deliver a highly focused, no-nonsense presentation.",
   },
   {
-    id: "glassmorphic-zen",
-    name: "Glassmorphic Zen",
-    description: "Clean, apple-inspired minimalism.",
+    id: "wormhole-path",
+    thumbnail: "wormholepath",
+    name: "Wormhole Path",
+    description: "A cinematic tunnel journey through portfolio sections with depth, gates, particles, and scroll-driven progression.",
   },
   {
     id: "spatial-3d-card",
+    thumbnail: "spatial3dcard",
     name: "Spatial 3D Card",
-    description: "Cards floating in 3D space with parallax effects.",
+    description: "An interactive, dimensional experience. Projects and content are presented as floating 3D cards that react to mouse movement with dynamic parallax depth and lighting.",
   },
+  {
+    id: "orbital-system",
+    thumbnail: "orbitalsystem",
+    name: "Orbital System",
+    description: "A kinetic solar-system layout where portfolio sections orbit around a central identity hub with focused detail panels.",
+  },
+  {
+    id: "glassmorphic-zen",
+    thumbnail: "glassmorphiczen",
+    name: "Glassmorphic Zen",
+    description: "A modern, Apple-inspired minimalist design. Uses frosted glass effects, soft ambient glows, and clean spacing to create a calm, fluid, and highly polished UI.",
+  },
+  {
+    id: "constellation-field",
+    thumbnail: "constellationfield",
+    name: "Constellation Field",
+    description: "A cosmic portfolio map where work, skills, and story points appear as connected nodes in an interactive constellation field.",
+  },
+  
 ];
 
 export default function TemplatesAdminApp() {
@@ -68,7 +99,8 @@ export default function TemplatesAdminApp() {
   };
 
   const handlePreview = (templateId: string) => {
-    window.open(`/portfolio/${data?.username}?preview_template=${templateId}`, "_blank");
+    if (!data?.username) return;
+    window.open(`/portfolio/${encodeURIComponent(data.username)}?preview_template=${encodeURIComponent(templateId)}`, "_blank");
   };
 
   return (
@@ -96,7 +128,7 @@ export default function TemplatesAdminApp() {
               >
                 <div className="aspect-[3/2] bg-white/5 border-b border-[var(--os-border)] flex items-center justify-center p-4">
                   <Image 
-                    src={`/templates/previews/${template.id}.svg`} 
+                    src={`/templates/${template.thumbnail}.png`} 
                     alt={template.name}
                     width={500}
                     height={500}

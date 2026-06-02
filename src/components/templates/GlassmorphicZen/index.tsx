@@ -11,7 +11,6 @@ interface Props {
 export default function GlassmorphicZen({ data, isPreview }: Props) {
   const { theme, toggleTheme } = useTemplateTheme('glassmorphic-zen-theme');
   const [mounted, setMounted] = useState(false);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -24,7 +23,10 @@ export default function GlassmorphicZen({ data, isPreview }: Props) {
       const x = (e.clientX / innerWidth - 0.5) * 2;
       const y = (e.clientY / innerHeight - 0.5) * 2;
       cancelAnimationFrame(animationFrameId);
-      animationFrameId = requestAnimationFrame(() => setMousePos({ x, y }));
+      animationFrameId = requestAnimationFrame(() => {
+        containerRef.current?.style.setProperty('--mouse-x', x.toString());
+        containerRef.current?.style.setProperty('--mouse-y', y.toString());
+      });
     };
 
     window.addEventListener('mousemove', handleMouseMove);
@@ -72,7 +74,7 @@ export default function GlassmorphicZen({ data, isPreview }: Props) {
             background: isDark
               ? 'radial-gradient(circle, rgba(139,92,246,0.55) 0%, transparent 70%)'
               : 'radial-gradient(circle, rgba(167,139,250,0.7) 0%, transparent 70%)',
-            transform: `translate(calc(${mousePos.x * 28}vw - 27.5vw), calc(${mousePos.y * 28}vh - 27.5vh))`,
+            transform: 'translate(calc(var(--mouse-x, 0) * 28vw - 27.5vw), calc(var(--mouse-y, 0) * 28vh - 27.5vh))',
           }}
         />
 
@@ -90,24 +92,20 @@ export default function GlassmorphicZen({ data, isPreview }: Props) {
         {/* Floating micro-spheres */}
         <div
           className="absolute top-[18%] right-[8%] w-28 h-28 rounded-full backdrop-blur-xl bg-white/[0.04] border border-white/10 shadow-[inset_0_0_20px_rgba(255,255,255,0.12)] animate-float-a"
-          style={{ transform: `translate(${mousePos.x * -18}px, ${mousePos.y * -18}px)` }}
+          style={{ transform: 'translate(calc(var(--mouse-x, 0) * -18px), calc(var(--mouse-y, 0) * -18px))' }}
         />
         <div
           className="absolute bottom-[22%] left-[4%] w-20 h-20 rounded-full backdrop-blur-xl bg-white/[0.04] border border-white/10 shadow-[inset_0_0_20px_rgba(255,255,255,0.12)] animate-float-b"
-          style={{ transform: `translate(${mousePos.x * 22}px, ${mousePos.y * 22}px)` }}
+          style={{ transform: 'translate(calc(var(--mouse-x, 0) * 22px), calc(var(--mouse-y, 0) * 22px))' }}
         />
         <div
           className="absolute top-[55%] right-[3%] w-14 h-14 rounded-full backdrop-blur-xl bg-white/[0.03] border border-white/10 animate-float-c"
-          style={{ transform: `translate(${mousePos.x * -12}px, ${mousePos.y * 12}px)` }}
+          style={{ transform: 'translate(calc(var(--mouse-x, 0) * -12px), calc(var(--mouse-y, 0) * 12px))' }}
         />
       </div>
 
       {/* ─── THEME TOGGLE ────────────────────────────────────────────────── */}
-      <ThemeToggle
-        theme={theme}
-        onToggle={toggleTheme}
-        className="z-50 border border-white/20 shadow-[0_0_20px_rgba(0,0,0,0.2)]"
-      />
+      <ThemeToggle theme={theme} onToggle={toggleTheme} variant="glass" className="z-50 border border-white/20 shadow-[0_0_20px_rgba(0,0,0,0.2)]" />
 
       {/* ─── MAIN CONTENT ────────────────────────────────────────────────── */}
       <main className="relative z-10 max-w-[1320px] mx-auto px-4 sm:px-6 md:px-10 xl:px-16 pt-20 md:pt-32 pb-16 md:pb-24">
@@ -119,7 +117,7 @@ export default function GlassmorphicZen({ data, isPreview }: Props) {
           <div
             className={`w-full max-w-4xl ${glass} rounded-[2rem] sm:rounded-[2.5rem] p-8 sm:p-12 md:p-16 relative overflow-hidden transition-transform duration-300 ease-out`}
             style={{
-              transform: `perspective(1000px) rotateX(${mousePos.y * -1.5}deg) rotateY(${mousePos.x * 1.5}deg)`,
+              transform: 'perspective(1000px) rotateX(calc(var(--mouse-y, 0) * -1.5deg)) rotateY(calc(var(--mouse-x, 0) * 1.5deg))',
             }}
           >
             {/* Shimmer sweep */}
@@ -362,8 +360,8 @@ export default function GlassmorphicZen({ data, isPreview }: Props) {
                     <span className={`inline-block px-3 py-1 rounded-full text-xs font-bold tracking-widest uppercase mb-4 ${pill}`}>
                       {edu.duration}
                     </span>
-                    <h4 className={`text-base sm:text-lg font-black mb-1.5 leading-tight ${textPri}`}>{edu.roleTitle}</h4>
-                    <h5 className={`text-sm sm:text-base font-semibold ${textSec}`}>{edu.company}</h5>
+                    <h4 className={`text-base sm:text-lg font-black mb-1.5 leading-tight ${textPri}`}>{edu.degree || edu.roleTitle}</h4>
+                    <h5 className={`text-sm sm:text-base font-semibold ${textSec}`}>{edu.institute || edu.company}</h5>
                   </div>
                 ))}
               </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import DesktopShell from "@/components/desktop/DesktopShell";
 import PortfolioNotFoundScreen from "@/components/system/PortfolioNotFoundScreen";
 import GlobalLoader from "@/components/system/GlobalLoader";
@@ -21,6 +22,7 @@ export default function TenantShell({ tenant }: Props) {
 }
 
 function TenantShellContent({ tenant }: { tenant: string }) {
+  const searchParams = useSearchParams();
   const { data, loading, loaded, exists, error } = usePortfolio();
 
   if (loading && !loaded) {
@@ -36,7 +38,6 @@ function TenantShellContent({ tenant }: { tenant: string }) {
   }
 
   // Allow URL query parameter to preview templates
-  const searchParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
   const previewTemplate = searchParams?.get('preview_template');
   
   const activeTemplate = previewTemplate || data.template;

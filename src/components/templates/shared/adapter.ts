@@ -12,6 +12,7 @@ export function adaptToPortfolioData(
   certifications: CertificationAchievementDto[] | null,
   contact: ContactDto | null,
   resume: ResumeDto | null,
+  profile: ProfileDto | null = null,
 ): PortfolioData {
   return {
     identity: {
@@ -29,5 +30,6 @@ export function adaptToPortfolioData(
     certifications: certifications ?? [],
     contact: contact ?? null,
     resume: resume ?? null,
+    profile: profile ?? null,
   };
 }

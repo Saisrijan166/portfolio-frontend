@@ -2,11 +2,25 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
-import { m_dockItems } from "@/data/dock";
 import { useWindowManager } from "@/lib/windowManager";
+import { useAppRegistry } from "@/context/AppRegistryContext";
+import React from "react";
+import { dockShowApps } from "@/data/dock";
 
 export default function MobileMenuPopup({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const openWindow = useWindowManager((s) => s.open);
+  const { registry } = useAppRegistry();
+
+  const dockApps = React.useMemo(() => {
+    const apps = Object.values(registry)
+      .filter((app) => app.showInDock && app.id !== "home")
+      .map((app) => ({
+        id: app.id,
+        title: app.title,
+        icon: app.icon,
+      }));
+    return [...apps, dockShowApps];
+  }, [registry]);
 
   return (
     <AnimatePresence mode="wait">
@@ -28,12 +42,9 @@ export default function MobileMenuPopup({ isOpen, onClose }: { isOpen: boolean; 
             transition={{ type: "spring", stiffness: 100 }}
             className="w-full rounded-t-2xl bg-[var(--os-bg)] backdrop-blur-2xl p-6 pb-12 border-t border-[var(--os-border)]"
           >
-            {/* Title */}
-            {/* <div className="text-center text-white/80 text-sm mb-4">Menu</div> */}
-
             {/* Grid */}
             <div className="grid grid-cols-4 gap-5 py-3">
-              {m_dockItems.map((it) => (
+              {dockApps.map((it) => (
                 <motion.button
                   key={it.id}
                   className="flex flex-col items-center gap-2"
@@ -46,7 +57,7 @@ export default function MobileMenuPopup({ isOpen, onClose }: { isOpen: boolean; 
                   <div className="w-13 h-13 relative">
                     <Image src={it.icon} alt={it.title} width={55} height={55} className="object-contain" />
                   </div>
-                  <span className="text-xs">{it.title}</span>
+                  <span className="text-xs text-center">{it.title}</span>
                 </motion.button>
               ))}
             </div>

@@ -6,10 +6,12 @@ import { usePortfolioBootstrapStore } from "@/store/usePortfolioBootstrapStore";
 import {
   publicAboutApi,
   publicPortfolioApi,
+  publicProfileApi,
 } from "@/lib/api";
 import { adaptToPortfolioData } from "./shared/adapter";
 import type { PortfolioData } from "./shared/types";
 import TemplateSkeleton from "./TemplateSkeleton";
+import DesktopLoader from "../desktop/DesktopLoader";
 
 // Lazy load all templates
 const NoirTerminal = dynamic(() => import("./NoirTerminal/index"));
@@ -17,6 +19,10 @@ const GlassmorphicZen = dynamic(() => import("./GlassmorphicZen/index"));
 const BrutalistMagazine = dynamic(() => import("./BrutalistMagazine/index"));
 const SpatialCard = dynamic(() => import("./SpatialCard/index"));
 const EditorialScroll = dynamic(() => import("./EditorialScroll/index"));
+const ConstellationField = dynamic(() => import("./ConstellationField/index"));
+const ChapterBook = dynamic(() => import("./ChapterBook/index"));
+const OrbitalSystem = dynamic(() => import("./OrbitalSystem/index"));
+const WormholePath = dynamic(() => import("./WormholePath/index"));
 
 const TEMPLATE_MAP: Record<string, React.ComponentType<any>> = {
   "noir-terminal": NoirTerminal,
@@ -24,6 +30,10 @@ const TEMPLATE_MAP: Record<string, React.ComponentType<any>> = {
   "brutalist-magazine": BrutalistMagazine,
   "spatial-3d-card": SpatialCard,
   "editorial-scroll": EditorialScroll,
+  "constellation-field": ConstellationField,
+  "chapterbook": ChapterBook,
+  "orbital-system": OrbitalSystem,
+  "wormhole-path": WormholePath,
 };
 
 interface Props {
@@ -39,6 +49,9 @@ export default function TemplateRenderer({ template, username, isPreview = false
   useEffect(() => {
     if (!username) return;
 
+    let isMounted = true;
+    setLoading(true);
+
     Promise.allSettled([
       publicAboutApi.getAbout(username),
       publicPortfolioApi.getProjects(username),
@@ -47,8 +60,11 @@ export default function TemplateRenderer({ template, username, isPreview = false
       publicPortfolioApi.getCertificationAchievements(username),
       publicPortfolioApi.getContact(username),
       publicPortfolioApi.getResume(username),
+      publicProfileApi.getProfile(username),
     ]).then((results) => {
-      const [about, projects, experience, skills, certs, contact, resume] = results.map(r => 
+      if (!isMounted) return;
+
+      const [about, projects, experience, skills, certs, contact, resume, profile] = results.map(r => 
         r.status === 'fulfilled' ? r.value : null
       );
       
@@ -60,36 +76,36 @@ export default function TemplateRenderer({ template, username, isPreview = false
           skills as any,
           certs as any,
           contact as any,
-          resume as any
+          resume as any,
+          profile as any
         )
       );
       setLoading(false);
     });
-  }, [username]);
 
-  if (loading || !data) {
-    return <TemplateSkeleton variant={template} />;
-  }
+    return () => {
+      isMounted = false;
+    };
+  }, [username]);
 
   const TemplateComponent = TEMPLATE_MAP[template];
 
-  if (!TemplateComponent) {
-    // If template is not found, we shouldn't have reached here
-    // But as a fallback, just show empty
-    return null;
-  }
-
   return (
     <>
+      <DesktopLoader />
       {isPreview && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[9999] bg-black/80 text-white px-4 py-2 rounded-full text-sm font-medium backdrop-blur-md border border-white/20 shadow-2xl flex items-center gap-2">
+        <div className="fixed top-6 left-1/2 -translate-x-1/2 z-[9999] bg-black/80 text-white px-4 py-2 rounded-full text-[10px] lg:text-[12.5px] font-medium backdrop-blur-md border border-white/20 shadow-2xl flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
           Preview Mode
         </div>
       )}
-      <Suspense fallback={<TemplateSkeleton variant={template} />}>
-        <TemplateComponent data={data} isPreview={isPreview} />
-      </Suspense>
+      {(loading || !data || !TemplateComponent) ? (
+        <TemplateSkeleton variant={template} />
+      ) : (
+        <Suspense fallback={<TemplateSkeleton variant={template} />}>
+          <TemplateComponent data={data} isPreview={false} />
+        </Suspense>
+      )}
     </>
   );
 }

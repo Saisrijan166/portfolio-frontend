@@ -14,12 +14,13 @@ export function useScrollReveal(ref: RefObject<HTMLElement | null>, options?: In
           observer.disconnect();
         }
       },
-      { threshold: 0.15, ...options }
+      { threshold: 0.15, ...(options || {}) }
     );
     
     observer.observe(el);
     return () => observer.disconnect();
-  }, [options, ref]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ref, JSON.stringify(options)]);
 
   return isVisible;
 }

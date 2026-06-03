@@ -1,16 +1,17 @@
 import React from 'react';
-import { RING_COUNT, RING_SPACING, THEME_COSMOS_RINGS, THEME_PAPER_RINGS } from '../constants';
+import { RING_SPACING, THEME_COSMOS_RINGS, THEME_PAPER_RINGS } from '../constants';
 
 interface TunnelRingsProps {
   theme: string;
+  ringCount: number;
 }
 
-export const TunnelRings: React.FC<TunnelRingsProps> = React.memo(({ theme }) => {
+export const TunnelRings: React.FC<TunnelRingsProps> = React.memo(({ theme, ringCount }) => {
   const colors = theme === 'cosmos' ? THEME_COSMOS_RINGS : THEME_PAPER_RINGS;
 
   return (
     <>
-      {Array.from({ length: RING_COUNT }).map((_, i) => {
+      {Array.from({ length: ringCount }).map((_, i) => {
         const z = -(i * RING_SPACING);
         const color = colors[i % colors.length];
         const animDuration = 8 + i * 0.3;

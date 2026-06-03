@@ -8,6 +8,7 @@ interface PlanetSystemProps {
   theme: ThemeType;
   focusedNode: OrbitalNode | null;
   onPlanetClick: (node: OrbitalNode) => void;
+  onPlanetHover?: (hovering: boolean) => void;
   isMobile: boolean;
 }
 
@@ -17,11 +18,12 @@ export const PlanetSystem: React.FC<PlanetSystemProps> = React.memo(({
   theme,
   focusedNode,
   onPlanetClick,
+  onPlanetHover,
   isMobile
 }) => {
   return (
     <>
-      {nodes.map(node => {
+      {nodes.map((node, idx) => {
         // Hide skills on mobile
         if (isMobile && node.type === 'skill') return null;
 
@@ -34,6 +36,8 @@ export const PlanetSystem: React.FC<PlanetSystemProps> = React.memo(({
               isFocused={!!focusedNode}
               isActiveFocus={focusedNode?.id === node.id}
               onClick={onPlanetClick}
+              onHover={onPlanetHover}
+              index={idx}
             />
             {/* Render Moons */}
             {!isMobile && node.children && node.children.map(moon => (
@@ -43,7 +47,7 @@ export const PlanetSystem: React.FC<PlanetSystemProps> = React.memo(({
                 position={positions[moon.id]}
                 theme={theme}
                 isFocused={!!focusedNode}
-                isActiveFocus={false} // moons are never directly focused
+                isActiveFocus={false}
                 onClick={() => {}}
                 isMoon={true}
               />

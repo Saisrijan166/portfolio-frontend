@@ -31,6 +31,11 @@ const OrbitalSystem: React.FC<OrbitalSystemProps> = ({ data, isPreview = false }
   // Initialize nodes once based on data
   const initialNodes = useMemo(() => calculateInitialNodes(data), [data]);
 
+  const handleUnfocus = useCallback(() => {
+    setFocusedNode(null);
+    setIsPaused(isPreview); // Resume only if not preview
+  }, [isPreview]);
+
   // Window resize tracking for mobile check
   useEffect(() => {
     const handleResize = () => {
@@ -50,7 +55,7 @@ const OrbitalSystem: React.FC<OrbitalSystemProps> = ({ data, isPreview = false }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [focusedNode]);
+  }, [focusedNode, handleUnfocus]);
 
   // Inject CSS once
   useEffect(() => {
@@ -88,7 +93,7 @@ const OrbitalSystem: React.FC<OrbitalSystemProps> = ({ data, isPreview = false }
       setFocusedNode(node);
       setIsPaused(true);
     }
-  }, [focusedNode]);
+  }, [focusedNode, handleUnfocus]);
 
   const handleSunClick = useCallback(() => {
     const sunNode: OrbitalNode = {
@@ -105,11 +110,6 @@ const OrbitalSystem: React.FC<OrbitalSystemProps> = ({ data, isPreview = false }
     handlePlanetClick(sunNode);
   }, [data.identity, handlePlanetClick]);
 
-  const handleUnfocus = useCallback(() => {
-    setFocusedNode(null);
-    setIsPaused(isPreview); // Resume only if not preview
-  }, [isPreview]);
-
   const togglePause = useCallback(() => {
     if (!focusedNode) {
       setIsPaused(prev => !prev);
@@ -120,7 +120,6 @@ const OrbitalSystem: React.FC<OrbitalSystemProps> = ({ data, isPreview = false }
     <div 
       className="relative w-full h-screen overflow-hidden transition-colors duration-500 font-sans"
       style={{ background: tColors.bg }}
-      onClick={focusedNode ? handleUnfocus : undefined}
     >
       <div 
         className="w-full h-full origin-center transition-transform duration-500"
@@ -151,6 +150,7 @@ const OrbitalSystem: React.FC<OrbitalSystemProps> = ({ data, isPreview = false }
           theme={activeTheme}
           focusedNode={focusedNode}
           onPlanetClick={handlePlanetClick}
+          onPlanetHover={(hovering) => setIsPaused(focusedNode ? true : hovering)}
           isMobile={isMobile}
         />
       </div>

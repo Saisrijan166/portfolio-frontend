@@ -26,14 +26,14 @@ export function ContactSection({
           <ContactTile
             label="GITHUB"
             href={contact.professionalLinks!.find((l) => l.label.toLowerCase() === 'github')!.url}
-            value="LINK_ESTABLISHED"
+            value="VIEW_GITHUB"
           />
         )}
         {contact?.professionalLinks?.find((l) => l.label.toLowerCase() === 'linkedin')?.url && (
           <ContactTile
             label="LINKEDIN"
             href={contact.professionalLinks!.find((l) => l.label.toLowerCase() === 'linkedin')!.url}
-            value="LINK_ESTABLISHED"
+            value="VIEW_LINKEDIN"
           />
         )}
         {extraLinks.map((link, i) => (
@@ -43,7 +43,7 @@ export function ContactSection({
       {resume && (
         <div className="nt-resume-wrap">
           <a href={resume.resumeUrl} target="_blank" rel="noreferrer" className="nt-resume-btn">
-            ↓ VIEW_PAYLOAD.PDF
+            ↓ VIEW_RESUME.PDF
           </a>
         </div>
       )}

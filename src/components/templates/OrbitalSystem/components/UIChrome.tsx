@@ -46,7 +46,8 @@ export const UIChrome: React.FC<UIChromeProps> = ({
       {/* Top Right: Theme Toggle & Play/Pause */}
       <div 
         className="fixed top-6 right-6 z-50 flex items-center gap-4 transition-opacity duration-300"
-        style={{ opacity: isFocused ? 0 : 1 }}
+        style={{ opacity: isFocused ? 0 : 1, pointerEvents: isFocused ? 'none' : 'auto' }}
+        aria-hidden={isFocused}
       >
         <button
           onClick={onTogglePause}
@@ -84,7 +85,10 @@ export const UIChrome: React.FC<UIChromeProps> = ({
             <span className="w-2 h-2 rounded-full" style={{ background: tColors.expBorder }}></span> Experience
           </span>
           <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full" style={{ background: tColors.eduBorder }}></span> Edu/Certs
+            <span className="w-2 h-2 rounded-full" style={{ background: tColors.eduBorder }}></span> Education
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="w-2 h-2 rounded-full" style={{ background: tColors.certBorder}}></span> Certs/Achv
           </span>
         </div>
       )}

@@ -54,6 +54,12 @@ export const metadata: Metadata = {
     "portfoliooss portfolio builder",
 
     // Core product intent
+    "portfolio builder",
+    "portfolio platform",
+    "online portfolio builder",
+    "web portfolio builder",
+    "online portfolio",
+    "web portfolio",
     "living portfolio builder",
     "living portfolio platform",
     "portfolio builder",
@@ -139,10 +145,24 @@ export const metadata: Metadata = {
     "portfolio website for recruiters",
     "portfolio website for job search",
 
+    // Templates & Design intent
+    "portfolio templates",
+    "dynamic portfolio templates",
+    "linux os portfolio template",
+    "multiple portfolio layouts",
+    "customizable portfolio themes",
+    "portfolio builder with templates",
+    "switch portfolio templates without coding",
+    
     // How-to intent
     "how to build a portfolio website without coding",
     "how to keep portfolio updated",
     "how to create a living portfolio",
+    "how to create a portfolio",
+    "online portfolio buider",
+    "web portfolio builder",
+    "web portfolio",
+    "online portfolio",
     "how to make portfolio look current",
     "how to update portfolio easily",
   ],
@@ -158,9 +178,9 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
-    title: "Portfoliooss — The Living Portfolio Builder That Stays Current",
+    title: "Portfoliooss — The Smart Portfolio Builder",
     description:
-      "Stop letting your portfolio go stale. Portfoliooss lets you edit projects, skills, experience, and certifications anytime from a simple admin dashboard — no coding, no rebuilding, no redeploying. Your portfolio updates like your resume.",
+      "Portfoliooss is the ultimate portfolio builder that lets you edit projects, skills, experience, and instantly switch templates from a simple admin dashboard — no coding, no rebuilding, no redeploying. Your portfolio updates like your resume.",
     type: "website",
     url: "/",
     siteName: "Portfoliooss",
@@ -236,7 +256,7 @@ export default function RootLayout({
                 ],
                 "url": baseUrl,
                 "description":
-                  "Portfoliooss is a living portfolio builder that lets professionals build and maintain a portfolio that stays current — updated like a resume, not a code project.",
+                  "Portfoliooss is a living portfolio builder that lets professionals build and maintain a portfolio that stays current — updated like a resume with dynamic template choices, not a static code project.",
                 "potentialAction": {
                   "@type": "SearchAction",
                   "target": {
@@ -280,7 +300,7 @@ export default function RootLayout({
                 "name": "Portfoliooss",
                 "alternateName": [
                   "Portfolio OS",
-                  "Living Portfolio Builder",
+                  "Portfolio Builder",
                   "No-Code Portfolio Builder",
                 ],
                 "applicationCategory": "BusinessApplication",
@@ -288,21 +308,24 @@ export default function RootLayout({
                 "operatingSystem": "Web, iOS, Android",
                 "url": baseUrl,
                 "description":
-                  "Portfoliooss is a living portfolio platform that lets developers, designers, and professionals build a portfolio website and keep it updated anytime from a no-code admin dashboard. Upload your resume, auto-generate your portfolio with AI, and share a live URL that always reflects your latest work.",
+                  "Portfoliooss is a portfolio builder platform that lets developers, designers, and professionals build a portfolio website and keep it updated anytime from a no-code admin dashboard. Upload your resume, auto-generate your portfolio with AI, choose from multiple dynamic templates, and share a live URL that always reflects your latest work.",
                 "screenshot": `${baseUrl}/logos/logo_portfolioos.png`,
                 "offers": {
                   "@type": "Offer",
                   "price": "0",
                   "priceCurrency": "USD",
-                  "description": "Free to get started. Build and maintain your living portfolio at no cost.",
+                  "description": "Free to get started. Build and maintain your portfolio at no cost.",
                 },
                 "featureList": [
+                  "One-click portfolio builder ",
+                  "Professional portfolio at no cost",
                   "Living portfolio that stays current with your career",
                   "No-code admin dashboard for instant updates",
                   "Resume AI — upload PDF or DOCX resume and auto-generate your portfolio",
                   "Summarize AI — generate professional summaries for each portfolio section",
                   "Instant live changes — no rebuild, no redeploy, no git commit",
                   "Sections: projects, skills, experience, certifications, achievements",
+                  "Multiple dynamic templates including Linux OS style",
                   "Interactive desktop-style public portfolio",
                   "Unique shareable public URL per user",
                   "Update portfolio like you update your resume",
@@ -351,6 +374,22 @@ export default function RootLayout({
                 "@context": "https://schema.org",
                 "@type": "FAQPage",
                 "mainEntity": [
+                  {
+                    "@type": "Question",
+                    "name": "What is Portfoliooss?",
+                    "acceptedAnswer": {
+                      "@type": "Answer",
+                      "text": "Portfoliooss is a portfolio builder platform that lets developers, designers, professionals and many more build and maintain a professional portfolio website from a no-code admin dashboard. It helps you create your portfolio that stays current with your career, with instant updates and multiple design templates.",
+                    },
+                  },
+                  {
+                    "@type": "Question",
+                    "name": "How can Portfoliooss help me build my professional portfolio?",
+                    "acceptedAnswer": {
+                      "@type": "Answer",
+                      "text": "Portfoliooss lets you build a professional portfolio with just your resume. Upload your resume, and Portfoliooss will automatically generate a complete portfolio with all your projects, skills, experience, and many more. You can then customize it from a admin dashboard and share your live portfolio URL.",
+                    },
+                  },
                   {
                     "@type": "Question",
                     "name": "Do I need coding skills to update my portfolio?",

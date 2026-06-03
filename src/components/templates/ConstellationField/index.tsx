@@ -68,7 +68,6 @@ export default function ConstellationField({ data, isPreview = false }: Constell
         data={data}
         theme={theme}
         zoom={viewport.zoom}
-        toggleTheme={toggleTheme}
         resetView={resetView}
       />
 

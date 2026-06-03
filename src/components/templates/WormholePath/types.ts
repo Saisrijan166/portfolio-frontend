@@ -20,3 +20,16 @@ export interface SectionGate {
   label: string;
   color: string;
 }
+
+export interface WormholeSectionLayout extends SectionGate {
+  panelStartZ: number;
+  panelSpacing: number;
+  panelCount: number;
+}
+
+export interface WormholeLayout {
+  sections: WormholeSectionLayout[];
+  maxDepth: number;
+  exitZ: number;
+  ringCount: number;
+}

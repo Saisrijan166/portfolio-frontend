@@ -23,6 +23,7 @@ const ConstellationField = dynamic(() => import("./ConstellationField/index"));
 const ChapterBook = dynamic(() => import("./ChapterBook/index"));
 const OrbitalSystem = dynamic(() => import("./OrbitalSystem/index"));
 const WormholePath = dynamic(() => import("./WormholePath/index"));
+const DarkroomReveal = dynamic(() => import("./DarkroomReveal/index"));
 
 const TEMPLATE_MAP: Record<string, React.ComponentType<any>> = {
   "noir-terminal": NoirTerminal,
@@ -34,6 +35,7 @@ const TEMPLATE_MAP: Record<string, React.ComponentType<any>> = {
   "chapterbook": ChapterBook,
   "orbital-system": OrbitalSystem,
   "wormhole-path": WormholePath,
+  "darkroom-reveal": DarkroomReveal,
 };
 
 interface Props {

@@ -20,7 +20,7 @@ export const ExperienceSection = React.memo(function ExperienceSection({ data, i
                 <h4 className={EDITORIAL_CLASSES.experienceTitle}>{experience.roleTitle}</h4>
                 <h5 className={`${EDITORIAL_CLASSES.experienceCompany} ${tokens.accent}`}>{experience.company}</h5>
                 <div className={EDITORIAL_CLASSES.experienceBody}>
-                  {experience.responsibilities.map((responsibility, itemIndex) => <p key={itemIndex}>{responsibility}</p>)}
+                  {(experience.responsibilities ?? []).map((responsibility, itemIndex) => <p key={itemIndex}>{responsibility}</p>)}
                 </div>
               </div>
             </article>

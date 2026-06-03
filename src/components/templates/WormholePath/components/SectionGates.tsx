@@ -1,14 +1,15 @@
 import React from 'react';
-import { SECTION_Z_POSITIONS } from '../constants';
+import type { WormholeSectionLayout } from '../types';
 
 interface SectionGatesProps {
   theme: string;
+  sections: WormholeSectionLayout[];
 }
 
-export const SectionGates: React.FC<SectionGatesProps> = React.memo(({ theme }) => {
+export const SectionGates: React.FC<SectionGatesProps> = React.memo(({ theme, sections }) => {
   return (
     <>
-      {SECTION_Z_POSITIONS.map((section) => {
+      {sections.map((section) => {
         const isCosmos = theme === 'cosmos';
         
         return (

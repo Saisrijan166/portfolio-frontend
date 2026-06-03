@@ -22,16 +22,29 @@ export default function Spread({
   const [nextSpread, setNextSpread] = useState(currentSpread);
 
   useEffect(() => {
+    let mounted = true;
+
     if (isTurning) {
       if (turnDirection === 'forward') {
-        setNextSpread(currentSpread + 1);
+        queueMicrotask(() => {
+          if (mounted) setNextSpread(currentSpread + 1);
+        });
       } else if (turnDirection === 'backward') {
-        setNextSpread(currentSpread - 1);
+        queueMicrotask(() => {
+          if (mounted) setNextSpread(currentSpread - 1);
+        });
       }
     } else {
-      setRenderSpread(currentSpread);
-      setNextSpread(currentSpread);
+      queueMicrotask(() => {
+        if (!mounted) return;
+        setRenderSpread(currentSpread);
+        setNextSpread(currentSpread);
+      });
     }
+
+    return () => {
+      mounted = false;
+    };
   }, [currentSpread, isTurning, turnDirection]);
 
   // If in preview mode, don't use interaction overlays
@@ -39,12 +52,17 @@ export default function Spread({
   const handleClickRight = isPreview ? undefined : onNext;
 
   return (
-    <div className="flex w-full h-full relative" style={{ perspective: '2000px' }}>
+    <div className="flex w-full h-full relative overflow-visible" style={{ perspective: '2000px', contain: 'layout paint' }}>
       {/* Left Page Base */}
       <div 
         className={`${STYLES.pageLeft} ${themeStyles.pageLeftBg}`}
         onClick={handleClickLeft}
-        style={{ cursor: isPreview ? 'default' : 'pointer', zIndex: 1 }}
+        style={{
+          cursor: isPreview ? 'default' : 'pointer',
+          zIndex: 1,
+          opacity: isTurning && turnDirection === 'backward' ? 0 : 1,
+          pointerEvents: isTurning ? 'none' : undefined
+        }}
       >
         <div className={STYLES.pageInner}>
           <PageLeft data={data} spreadIndex={renderSpread} />
@@ -61,7 +79,12 @@ export default function Spread({
       <div 
         className={`${STYLES.pageRight} ${themeStyles.pageRightBg}`}
         onClick={handleClickRight}
-        style={{ cursor: isPreview ? 'default' : 'pointer', zIndex: 1 }}
+        style={{
+          cursor: isPreview ? 'default' : 'pointer',
+          zIndex: 1,
+          opacity: isTurning && turnDirection === 'forward' ? 0 : 1,
+          pointerEvents: isTurning ? 'none' : undefined
+        }}
       >
         <div className={STYLES.pageInner}>
           <div className={`${STYLES.runningHeader} ${themeStyles.muted}`}>
@@ -88,7 +111,7 @@ export default function Spread({
           {/* Front Face (Current Right Page) */}
           <div 
             className={`${STYLES.pageRight} ${themeStyles.pageRightBg} absolute inset-0 w-full`}
-            style={{ backfaceVisibility: 'hidden', borderLeft: 'none' }}
+            style={{ backfaceVisibility: 'hidden', borderLeft: 'none', transform: 'translateZ(1px)' }}
           >
             <div className={STYLES.pageInner}>
               <div className={`${STYLES.runningHeader} ${themeStyles.muted}`}>
@@ -106,7 +129,7 @@ export default function Spread({
             className={`${STYLES.pageLeft} ${themeStyles.pageLeftBg} absolute inset-0 w-full`}
             style={{ 
               backfaceVisibility: 'hidden', 
-              transform: 'rotateY(180deg)',
+              transform: 'rotateY(180deg) translateZ(1px)',
               borderRight: 'none'
             }}
           >
@@ -134,7 +157,7 @@ export default function Spread({
           {/* Front Face (Current Left Page) */}
           <div 
             className={`${STYLES.pageLeft} ${themeStyles.pageLeftBg} absolute inset-0 w-full`}
-            style={{ backfaceVisibility: 'hidden', borderRight: 'none' }}
+            style={{ backfaceVisibility: 'hidden', borderRight: 'none', transform: 'translateZ(1px)' }}
           >
             <div className={STYLES.pageInner}>
               <PageLeft data={data} spreadIndex={renderSpread} />
@@ -149,7 +172,7 @@ export default function Spread({
             className={`${STYLES.pageRight} ${themeStyles.pageRightBg} absolute inset-0 w-full`}
             style={{ 
               backfaceVisibility: 'hidden', 
-              transform: 'rotateY(-180deg)',
+              transform: 'rotateY(-180deg) translateZ(1px)',
               borderLeft: 'none'
             }}
           >

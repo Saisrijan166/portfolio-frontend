@@ -21,7 +21,7 @@ export const ExperienceEducationPanel = React.memo(function ExperienceEducationP
                   <h4 style={{ color: tokens.fg }} className={BRUTALIST_CLASSES.expTitle}>{exp.roleTitle}</h4>
                   <h5 style={{ color: tokens.accent }} className={BRUTALIST_CLASSES.expCompany}>{exp.company}</h5>
                   <ul style={{ color: tokens.fg }} className={BRUTALIST_CLASSES.expList}>
-                    {exp.responsibilities.map((responsibility, itemIndex) => (
+                    {(exp.responsibilities ?? []).map((responsibility, itemIndex) => (
                       <li key={itemIndex} className="flex gap-2">
                         <span style={{ color: tokens.accent }} className="flex-shrink-0 font-black">—</span>
                         <span>{responsibility}</span>

@@ -10,8 +10,8 @@ interface MiniMapProps {
 }
 
 export const MiniMap: React.FC<MiniMapProps> = ({ nodes, viewport, theme, setPanZoom }) => {
-  const mapWidth = 160;
-  const mapHeight = 120;
+  const mapWidth = 200;
+  const mapHeight = 150;
   
   const scaleX = mapWidth / WORLD_WIDTH;
   const scaleY = mapHeight / WORLD_HEIGHT;
@@ -58,7 +58,7 @@ export const MiniMap: React.FC<MiniMapProps> = ({ nodes, viewport, theme, setPan
         width: mapWidth,
         height: mapHeight,
         backgroundColor: isDark ? 'rgba(0,0,0,0.6)' : 'rgba(255,255,255,0.8)',
-        border: `1px solid ${isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.1)'}`,
+        border: `1px solid ${isDark ? 'gray' : 'black'}`,
         borderRadius: '8px'
       }}
       onClick={handleClick}

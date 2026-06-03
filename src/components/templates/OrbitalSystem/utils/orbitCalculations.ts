@@ -1,14 +1,22 @@
 import type { PortfolioData } from '../../shared/types';
-import type { SkillDto } from '@/lib/portfolio.types';
+import type { CertificationAchievementDto, ExperienceDto, ProjectDto, SkillDto } from '@/lib/portfolio.types';
 import { OrbitalNode } from '../types';
 import { TIERS } from '../constants';
+
+const textOrFallback = (value: unknown, fallback: string): string => {
+  return typeof value === 'string' && value.trim() ? value.trim() : fallback;
+};
+
+type Tier4Item =
+  | (ExperienceDto & { isCert: false })
+  | (CertificationAchievementDto & { isCert: true });
 
 export const calculateInitialNodes = (data: PortfolioData): OrbitalNode[] => {
   const nodes: OrbitalNode[] = [];
 
-  // Group skills by category for moons
+  // Group skills by domain for moons
   const skillCategories = data.skills.reduce((acc: Record<string, SkillDto[]>, skill: SkillDto) => {
-    const cat = (skill as any).category || 'Other';
+    const cat = textOrFallback(skill.domain, 'Other');
     if (!acc[cat]) acc[cat] = [];
     acc[cat].push(skill);
     return acc;
@@ -23,22 +31,29 @@ export const calculateInitialNodes = (data: PortfolioData): OrbitalNode[] => {
   });
 
   mainSkills.forEach((skill, i) => {
-    const size = Math.min(32, Math.max(20, 20 + skill.name.length * 0.5));
+    const domain = textOrFallback(skill.domain, 'Other');
+    const skillLabel = domain;
+    const size = Math.min(38, Math.max(24, 22 + skillLabel.length * 0.45));
     const tier = TIERS.find(t => t.level === 1)!;
-    const catSkills = skillCategories[(skill as any).category || 'Other'];
-    const moons = catSkills.slice(1, 3); // Max 2 moons
+    const catSkills = skillCategories[domain];
+    const moons = catSkills.slice(0, 4);
 
     nodes.push({
-      id: `skill-${skill.id}`,
+      id: `skill-domain-${domain.toLowerCase().replace(/[^a-z0-9]+/g, '-') || i}`,
       type: 'skill',
-      data: skill,
+      data: {
+        ...skill,
+        name: domain,
+        domain,
+        skills: catSkills,
+      },
       tier: 1,
       speed: tier.speed,
       radiusBase: tier.radiusPct,
       baseAngle: (i / mainSkills.length) * 360,
-      label: skill.name,
+      label: skillLabel,
       size,
-      hasMoons: moons.length > 0,
+      hasMoons: moons.length > 1,
       children: moons.map((m, mi) => ({
         id: `moon-${m.id}`,
         type: 'skill',
@@ -47,14 +62,14 @@ export const calculateInitialNodes = (data: PortfolioData): OrbitalNode[] => {
         speed: 3,
         radiusBase: 20, // Absolute px for moon radius
         baseAngle: (mi / moons.length) * 360,
-        label: m.name,
+        label: textOrFallback(m.name, 'Skill'),
         size: 8,
       }))
     });
   });
 
   // 2. Projects (Tier 2)
-  data.projects.forEach((proj: any, i: number) => {
+  data.projects.forEach((proj: ProjectDto, i: number) => {
     const tier = TIERS.find(t => t.level === 2)!;
     nodes.push({
       id: `project-${proj.id}`,
@@ -64,14 +79,14 @@ export const calculateInitialNodes = (data: PortfolioData): OrbitalNode[] => {
       speed: tier.speed,
       radiusBase: tier.radiusPct,
       baseAngle: (i / data.projects.length) * 360,
-      label: proj.title,
+      label: textOrFallback(proj.name, 'Project'),
       size: 40, // 36-44 avg
       hasRings: !!proj.techStack && proj.techStack.length > 3
     });
   });
 
   // 3. Experience (Tier 3)
-  data.experience.forEach((exp: any, i: number) => {
+  data.experience.forEach((exp: ExperienceDto, i: number) => {
     const tier = TIERS.find(t => t.level === 3)!;
     nodes.push({
       id: `exp-${exp.id}`,
@@ -81,28 +96,30 @@ export const calculateInitialNodes = (data: PortfolioData): OrbitalNode[] => {
       speed: tier.speed,
       radiusBase: tier.radiusPct,
       baseAngle: (i / data.experience.length) * 360,
-      label: exp.company,
+      label: textOrFallback(exp.company || exp.roleTitle, 'Experience'),
       size: 52 // 48-56 avg
     });
   });
 
   // 4. Education + Certs (Tier 4)
-  const tier4Items = [
-    ...data.education.map((e: any) => ({...e, isCert: false})), 
-    ...data.certifications.map((c: any) => ({...c, isCert: true}))
+  const tier4Items: Tier4Item[] = [
+    ...data.education.map((e: ExperienceDto) => ({ ...e, isCert: false as const })), 
+    ...data.certifications.map((c: CertificationAchievementDto) => ({ ...c, isCert: true as const }))
   ];
   
-  tier4Items.forEach((item: any, i: number) => {
+  tier4Items.forEach((item: Tier4Item, i: number) => {
     const tier = TIERS.find(t => t.level === 4)!;
     nodes.push({
       id: item.isCert ? `cert-${item.id}` : `edu-${item.id}`,
       type: item.isCert ? 'certification' : 'education',
-      data: item as any,
+      data: item,
       tier: 4,
       speed: tier.speed,
       radiusBase: tier.radiusPct,
       baseAngle: (i / tier4Items.length) * 360,
-      label: item.isCert ? (item as any).title : (item as any).degree,
+      label: item.isCert
+        ? textOrFallback(item.title, 'Certification')
+        : textOrFallback(item.degree || item.institute, 'Education'),
       size: item.isCert ? 28 : 44
     });
   });
@@ -120,7 +137,7 @@ export const calculatePositions = (
   const positions: Record<string, {x: number, y: number}> = {};
 
   nodes.forEach(node => {
-    const angle = angles[node.id] || node.baseAngle;
+    const angle = angles[node.id] ?? node.baseAngle;
     const rad = angle * (Math.PI / 180);
     const orbitRadius = node.radiusBase * radiusMultiplier;
     
@@ -132,7 +149,7 @@ export const calculatePositions = (
     // Calculate moon positions relative to planet
     if (node.children) {
       node.children.forEach(moon => {
-        const moonAngle = angles[moon.id] || moon.baseAngle;
+        const moonAngle = angles[moon.id] ?? moon.baseAngle;
         const moonRad = moonAngle * (Math.PI / 180);
         
         // Moons use absolute pixel radius, not relative to screen size

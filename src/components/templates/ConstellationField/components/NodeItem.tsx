@@ -34,9 +34,18 @@ export const NodeItem: React.FC<NodeItemProps> = React.memo(({ node, theme, zoom
         shadow = `0 0 ${node.size}px ${colors.shadow}`;
       }
     } else {
-      bg = PAPER_COLORS.nodes.bg;
-      border = `1.5px solid ${PAPER_COLORS.nodes.border}`;
-      shadow = 'none';
+      const typeColors = PAPER_COLORS.nodes[node.type === 'identity' ? 'identity' : node.type as keyof typeof PAPER_COLORS.nodes];
+      if (node.type === 'identity') {
+        const idColors = typeColors as { bgCenter: string, bgOuter: string, border: string, shadow: string };
+        bg = `radial-gradient(circle, ${idColors.bgCenter} 20%, ${idColors.bgOuter} 90%)`;
+        border = `2px solid ${idColors.border}`;
+        shadow = `0 0 14px ${idColors.shadow}`;
+      } else {
+        const colors = typeColors as { bg: string, border: string, shadow: string };
+        bg = colors.bg;
+        border = `1.5px solid ${colors.border}`;
+        shadow = `0 0 ${Math.max(8, node.size * 0.35)}px ${colors.shadow}`;
+      }
     }
 
     return {

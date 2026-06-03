@@ -12,8 +12,8 @@ const AVAILABLE_TEMPLATES = [
   {
     id: "linux-os",
     thumbnail: "linuxos",
-    name: "Linux OS (Default)",
-    description: "An authentic, window-based desktop environment simulating a Linux operating system. Features draggable windows, a dock, and terminal-like aesthetics for a geeky vibe.",
+    name: "Linux OS ( Advanced ) ( Recommended )",
+    description: "This is PORTFOLIOOSS BEST and large template simulating a Linux operating system. Having many features that leaves instant impression on visitors.",
   },
   {
     id: "brutalist-magazine",
@@ -69,7 +69,12 @@ const AVAILABLE_TEMPLATES = [
     name: "Constellation Field",
     description: "A cosmic portfolio map where work, skills, and story points appear as connected nodes in an interactive constellation field.",
   },
-  
+  {
+    id: "darkroom-reveal",
+    thumbnail: "darkroomrevealcopy",
+    name: "Darkroom Reveal",
+    description: "A photography darkroom experience where polaroids reveal your portfolio contents as you scroll, with an ambient safelight.",
+  },
 ];
 
 export default function TemplatesAdminApp() {
@@ -111,6 +116,9 @@ export default function TemplatesAdminApp() {
           <p className="text-sm text-[var(--os-text)]/65">
             {ADMIN_HEADERS.TEMPLATES.subtitle}
           </p>
+          <p className="text-xs text-[var(--os-text)]/50 mt-1">
+            NOTE: This dashboard will always have default Linux OS.
+          </p>
         </header>
 
         <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -123,7 +131,7 @@ export default function TemplatesAdminApp() {
                 className={`border rounded-xl overflow-hidden flex flex-col transition-colors ${
                   isActive 
                     ? "border-orange-500/50 border-2 bg-[var(--os-hover)]/30" 
-                    : "border-[var(--os-border)] bg-[var(--os-bg)]/30 hover:bg-[var(--os-hover)]/30"
+                    : "border-[var(--os-border)] bg-[var(--os-bg)]/30 hover:bg-[var(--os-hover)]/50"
                 }`}
               >
                 <div className="aspect-[3/2] bg-white/5 border-b border-[var(--os-border)] flex items-center justify-center p-4">
@@ -132,7 +140,8 @@ export default function TemplatesAdminApp() {
                     alt={template.name}
                     width={500}
                     height={500}
-                    className="w-full h-full object-contain opacity-80"
+                    unoptimized
+                    className="rounded-2xl h-full object-cover opacity-80"
                     onError={(e) => {
                       (e.target as HTMLImageElement).style.display = 'none';
                     }}

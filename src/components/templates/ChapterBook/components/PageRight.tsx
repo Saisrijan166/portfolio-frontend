@@ -10,7 +10,7 @@ export default function PageRight({ data, spreadIndex }: Props) {
   switch (spreadIndex) {
     case 0: // Title Page Right
       return (
-        <div className="w-full h-full flex flex-col items-center pt-[80px]">
+        <div className="w-full h-full flex flex-col items-center pt-[80px] overflow-y-auto overflow-hidden">
           <h1 className="text-[38px] font-bold font-serif text-center mb-6">
             {data.identity.name}
           </h1>
@@ -29,8 +29,8 @@ export default function PageRight({ data, spreadIndex }: Props) {
       );
     case 1: // Identity Block
       return (
-        <div className="w-full h-full flex flex-col items-center justify-center">
-          <div className="flex items-center w-full max-w-[200px] mb-8">
+        <div className="w-full h-full flex flex-col items-center justify-center overflow-y-auto overflow-hidden">
+          <div className="flex items-center w-full max-w-[200px] mb-8 mt-4">
             <div className="flex-1 h-[1px] bg-current opacity-20" />
             <div className="mx-4 text-[13px] font-variant-small-caps opacity-80 whitespace-nowrap">
               Curriculum Vitae
@@ -47,7 +47,7 @@ export default function PageRight({ data, spreadIndex }: Props) {
           
           <div className="w-[40px] h-[1px] bg-current opacity-20 mb-8" />
           
-          <div className="flex flex-col gap-4 text-center w-full">
+          <div className="flex flex-col gap-4 text-center w-full pb-8">
             {data.contact?.primaryEmail && (
               <div className="flex flex-col gap-0.5">
                 <span className="text-[10px] font-variant-small-caps opacity-50">Email</span>
@@ -80,7 +80,7 @@ export default function PageRight({ data, spreadIndex }: Props) {
       
       if (remainingExp.length === 0 && data.experience.length > 0 && data.experience[0].responsibilities?.length) {
         return (
-          <div className="w-full h-full flex items-center justify-center text-center px-8 relative">
+          <div className="w-full h-full flex items-center justify-center text-center px-8 relative overflow-hidden">
             <span className="absolute top-1/4 left-4 text-[60px] font-serif opacity-10">"</span>
             <div className="text-[24px] italic font-serif leading-[1.6]">
               {data.experience[0].responsibilities[0]}
@@ -91,32 +91,34 @@ export default function PageRight({ data, spreadIndex }: Props) {
       }
       
       return (
-        <div className="w-full h-full flex flex-col gap-6 pt-12">
-          {remainingExp.map((exp: any, idx: number) => (
-            <div key={idx} className="flex flex-col gap-4">
-              {idx > 0 && <hr className="border-t border-current opacity-10" />}
-              <div>
-                <div className="text-[18px] font-bold font-serif">{exp.roleTitle}</div>
-                <div className="text-[14px] italic opacity-80">{exp.company}</div>
-                <div className="text-[11px] font-variant-small-caps opacity-60">
-                  {exp.duration}
+        <div className="w-full h-full flex flex-col pt-12 overflow-hidden">
+          <div className="flex-1 overflow-y-auto pr-2 flex flex-col gap-6">
+            {remainingExp.map((exp: any, idx: number) => (
+              <div key={idx} className="flex flex-col gap-4">
+                {idx > 0 && <hr className="border-t border-current opacity-10" />}
+                <div>
+                  <div className="text-[18px] font-bold font-serif">{exp.roleTitle}</div>
+                  <div className="text-[14px] italic opacity-80">{exp.company}</div>
+                  <div className="text-[11px] font-variant-small-caps opacity-60">
+                    {exp.duration}
+                  </div>
                 </div>
+                {exp.responsibilities && exp.responsibilities.length > 0 && (
+                  <ol className="list-decimal pl-4 text-[13px] leading-[1.6] font-serif space-y-1 opacity-90">
+                    {exp.responsibilities.slice(0, 2).map((desc: string, i: number) => (
+                      <li key={i}>{desc}</li>
+                    ))}
+                  </ol>
+                )}
               </div>
-              {exp.responsibilities && exp.responsibilities.length > 0 && (
-                <ol className="list-decimal pl-4 text-[13px] leading-[1.6] font-serif space-y-1 opacity-90">
-                  {exp.responsibilities.slice(0, 2).map((desc: string, i: number) => (
-                    <li key={i}>{desc}</li>
-                  ))}
-                </ol>
-              )}
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       );
     case 3: // Certifications
       if (data.certifications.length === 0) {
         return (
-          <div className="w-full h-full flex flex-col items-center justify-center text-center px-8 relative">
+          <div className="w-full h-full flex flex-col items-center justify-center text-center px-8 relative overflow-hidden">
             <h3 className="text-[20px] font-serif font-bold mb-8">Achievements</h3>
             <div className="text-[28px] italic font-serif leading-[1.4] opacity-80">
               {data.education.length} {data.education.length === 1 ? 'Degree' : 'Degrees'} of Continuous Learning
@@ -125,9 +127,9 @@ export default function PageRight({ data, spreadIndex }: Props) {
         );
       }
       return (
-        <div className="w-full h-full flex flex-col pt-12">
+        <div className="w-full h-full flex flex-col pt-12 overflow-hidden">
           <h2 className="text-[20px] font-bold font-serif mb-6">Certifications</h2>
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4 flex-1 overflow-y-auto pr-2 pb-8">
             {data.certifications.map((cert: any, idx: number) => (
               <div key={idx} className="flex flex-col gap-1">
                 <div className="text-[14px] font-bold font-serif">{cert.title}</div>
@@ -141,7 +143,7 @@ export default function PageRight({ data, spreadIndex }: Props) {
       );
     case 4: // Skill Constellation
       return (
-        <div className="w-full h-full flex items-center justify-center relative">
+        <div className="w-full h-full flex items-center justify-center relative overflow-hidden">
           <svg className="w-full h-full absolute inset-0 opacity-20" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">
             <line x1="20" y1="30" x2="50" y2="50" stroke="currentColor" strokeWidth="0.5" />
             <line x1="50" y1="50" x2="80" y2="40" stroke="currentColor" strokeWidth="0.5" />
@@ -172,10 +174,11 @@ export default function PageRight({ data, spreadIndex }: Props) {
         </div>
       );
     case 5: // Rest of Projects
-      const remainingProj = data.projects.slice(2);
-      if (remainingProj.length === 0 && data.projects.length > 0) {
+      const remainingProj = data.projects.filter(p => !p.research).slice(2);
+      const researchPapers = data.projects.filter(p => p.research);
+      if (remainingProj.length === 0 && researchPapers.length === 0 && data.projects.length > 0) {
         return (
-          <div className="w-full h-full flex items-center justify-center px-8 relative">
+          <div className="w-full h-full flex items-center justify-center px-8 relative overflow-hidden">
             <div className="text-[20px] italic font-serif leading-[1.6] text-center opacity-90 border-l-2 pl-6 py-2 border-current">
               {data.projects[0].overview}
             </div>
@@ -183,29 +186,53 @@ export default function PageRight({ data, spreadIndex }: Props) {
         );
       }
       return (
-        <div className="w-full h-full flex flex-col gap-8 pt-12">
-          {remainingProj.slice(0, 3).map((proj: any, idx: number) => (
-            <div key={idx} className="flex flex-col gap-2">
-              <div className="text-[16px] font-bold font-serif border-b border-current opacity-80 pb-1 inline-block w-fit">
-                {proj.name}
+        <div className="w-full h-full flex flex-col pt-12 overflow-hidden">
+          <div className="flex flex-col gap-8 flex-1 overflow-y-auto pr-2 pb-8">
+            {remainingProj.slice(0, 3).map((proj: any, idx: number) => (
+              <div key={idx} className="flex flex-col gap-2">
+                <div className="text-[16px] font-bold font-serif border-b border-current opacity-80 pb-1 inline-block w-fit">
+                  {proj.name}
+                </div>
+                <div className="text-[11px] font-variant-small-caps opacity-60">
+                  {proj.year || ''}
+                </div>
+                <div className="text-[13px] text-justify font-serif">
+                  {proj.overview}
+                </div>
+                <div className="text-[10px] mt-1 opacity-70">
+                  <span className="align-super text-[8px] mr-0.5">†</span>
+                  {proj.techStack?.join(', ')}
+                </div>
               </div>
-              <div className="text-[11px] font-variant-small-caps opacity-60">
-                {proj.year || ''}
+            ))}
+            {researchPapers.length > 0 && (
+              <div className="flex flex-col gap-8 pt-4 border-t border-current border-dashed opacity-80">
+                <h2 className="text-[20px] font-bold font-serif mb-2">Research Papers</h2>
+                {researchPapers.slice(0, 2).map((proj: any, idx: number) => (
+                  <div key={`res-${idx}`} className="flex flex-col gap-2">
+                    <div className="text-[16px] font-bold font-serif border-b border-current opacity-80 pb-1 inline-block w-fit">
+                      {proj.name}
+                    </div>
+                    <div className="text-[11px] font-variant-small-caps opacity-60">
+                      {proj.year || ''}
+                    </div>
+                    <div className="text-[13px] text-justify font-serif">
+                      {proj.overview}
+                    </div>
+                    <div className="text-[10px] mt-1 opacity-70">
+                      <span className="align-super text-[8px] mr-0.5">†</span>
+                      {proj.techStack?.join(', ')}
+                    </div>
+                  </div>
+                ))}
               </div>
-              <div className="text-[13px] text-justify font-serif">
-                {proj.overview}
-              </div>
-              <div className="text-[10px] mt-1 opacity-70">
-                <span className="align-super text-[8px] mr-0.5">†</span>
-                {proj.techStack?.join(', ')}
-              </div>
-            </div>
-          ))}
+            )}
+          </div>
         </div>
       );
     case 6: // Colophon
       return (
-        <div className="w-full h-full flex flex-col items-center justify-center text-center relative pt-12 pb-16">
+        <div className="w-full h-full flex flex-col items-center justify-center text-center relative pt-12 pb-16 overflow-hidden">
           <div className="flex flex-col items-center gap-1">
             <div className="text-[13px] font-serif opacity-80">This portfolio was composed by</div>
             <div className="text-[16px] font-bold font-serif mt-1">{data.identity.name}</div>

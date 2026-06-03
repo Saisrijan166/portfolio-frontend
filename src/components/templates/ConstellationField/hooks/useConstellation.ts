@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect, useCallback } from 'react';
-import { INITIAL_PAN_X, INITIAL_PAN_Y, MIN_ZOOM, MAX_ZOOM, CLUSTERS, INITIAL_ZOOM } from '../constants';
+import { INITIAL_PAN_X, INITIAL_PAN_Y, MIN_ZOOM, MAX_ZOOM, CLUSTERS, INITIAL_ZOOM, WHEEL_ZOOM_SPEED } from '../constants';
 import type { ViewportState } from '../types';
 
 export function useConstellation(isPreview = false) {
@@ -42,7 +42,7 @@ export function useConstellation(isPreview = false) {
     const initialPanX = -(2000 * initialZoom - windowW / 2); // Center of world
     const initialPanY = -(1500 * initialZoom - windowH / 2);
     
-    setViewport({ panX: initialPanX, panY: initialPanY, zoom: initialZoom });
+    queueMicrotask(() => setViewport({ panX: initialPanX, panY: initialPanY, zoom: initialZoom }));
 
     // easeInOutCubic
     const easeInOutCubic = (t: number) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -115,7 +115,7 @@ export function useConstellation(isPreview = false) {
     const v = viewportRef.current;
     
     // Determine zoom change
-    const deltaZoom = e.deltaY * -0.001;
+    const deltaZoom = e.deltaY * -WHEEL_ZOOM_SPEED;
     let newZoom = v.zoom + deltaZoom;
     newZoom = Math.min(Math.max(newZoom, MIN_ZOOM), MAX_ZOOM);
     

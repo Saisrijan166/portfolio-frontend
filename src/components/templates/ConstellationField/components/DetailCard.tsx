@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X, ExternalLink, Download } from 'lucide-react';
+import { SECTION_COLORS } from '../constants';
 import type { ConstellationNode, ViewportState } from '../types';
 
 interface DetailCardProps {
@@ -7,6 +8,11 @@ interface DetailCardProps {
   theme: 'light' | 'dark';
   viewport: ViewportState;
   onClose: () => void;
+}
+
+interface ContactLink {
+  label?: string;
+  url: string;
 }
 
 export const DetailCard: React.FC<DetailCardProps> = ({ node, theme, viewport, onClose }) => {
@@ -20,9 +26,9 @@ export const DetailCard: React.FC<DetailCardProps> = ({ node, theme, viewport, o
 
     // Default positioning: to the right and slightly down
     let left = screenX + (node.size * viewport.zoom) / 2 + 10;
-    let top = screenY - 20;
+    const top = screenY - 20;
     let originX = '0%';
-    let originY = '0%';
+    const originY = '0%';
 
     // Adjust if card would overflow viewport right
     const cardWidth = 320;
@@ -31,7 +37,7 @@ export const DetailCard: React.FC<DetailCardProps> = ({ node, theme, viewport, o
       originX = '100%';
     }
 
-    setPosition({ left, top, originX, originY });
+    queueMicrotask(() => setPosition({ left, top, originX, originY }));
   }, [node, viewport]);
 
   useEffect(() => {
@@ -47,16 +53,14 @@ export const DetailCard: React.FC<DetailCardProps> = ({ node, theme, viewport, o
   
   // Determine border color based on node type
   let borderColor = isDark ? '#334155' : '#e2e8f0';
-  if (isDark) {
-    switch (node.type) {
-      case 'identity': borderColor = '#fbbf24'; break;
-      case 'experience': borderColor = '#3b82f6'; break;
-      case 'education': borderColor = '#10b981'; break;
-      case 'project': borderColor = '#8b5cf6'; break;
-      case 'skill': borderColor = '#f59e0b'; break;
-      case 'cert': borderColor = '#6366f1'; break;
-      case 'contact': borderColor = '#ec4899'; break;
-    }
+  switch (node.type) {
+    case 'identity': borderColor = SECTION_COLORS.identity; break;
+    case 'experience': borderColor = SECTION_COLORS.experience; break;
+    case 'education': borderColor = SECTION_COLORS.education; break;
+    case 'project': borderColor = SECTION_COLORS.project; break;
+    case 'skill': borderColor = SECTION_COLORS.skill; break;
+    case 'cert': borderColor = SECTION_COLORS.cert; break;
+    case 'contact': borderColor = SECTION_COLORS.contact; break;
   }
 
   const textColor = isDark ? 'text-slate-200' : 'text-slate-800';
@@ -108,7 +112,7 @@ export const DetailCard: React.FC<DetailCardProps> = ({ node, theme, viewport, o
             <div className="flex justify-between items-start">
               <h2 className="text-xl font-bold flex items-center gap-2">
                 {node.data.name}
-                {(node.data.liveUrl || node.data.sourceUrl) && <ExternalLink size={14} className={mutedColor} />}
+                {(node.data.liveLink || node.data.sourceLink || node.data.liveUrl || node.data.sourceUrl) && <ExternalLink size={14} className={mutedColor} />}
               </h2>
             </div>
             <p className={`text-xs ${mutedColor}`}>{node.data.year || 'Project'}</p>
@@ -122,13 +126,13 @@ export const DetailCard: React.FC<DetailCardProps> = ({ node, theme, viewport, o
                 ))}
               </div>
             )}
-            {(node.data.liveUrl || node.data.sourceUrl) && (
+            {(node.data.liveLink || node.data.sourceLink || node.data.liveUrl || node.data.sourceUrl) && (
               <div className="flex gap-3 mt-4">
-                {node.data.liveUrl && (
-                  <a href={node.data.liveUrl} target="_blank" rel="noreferrer" className="text-sm underline hover:opacity-80" style={{ color: borderColor }}>Live Demo</a>
+                {(node.data.liveLink || node.data.liveUrl) && (
+                  <a href={node.data.liveLink || node.data.liveUrl} target="_blank" rel="noreferrer" className="text-sm underline hover:opacity-80" style={{ color: borderColor }}>Live Demo</a>
                 )}
-                {node.data.sourceUrl && (
-                  <a href={node.data.sourceUrl} target="_blank" rel="noreferrer" className="text-sm underline hover:opacity-80" style={{ color: borderColor }}>Source Code</a>
+                {(node.data.sourceLink || node.data.sourceUrl) && (
+                  <a href={node.data.sourceLink || node.data.sourceUrl} target="_blank" rel="noreferrer" className="text-sm underline hover:opacity-80" style={{ color: borderColor }}>Source Code</a>
                 )}
               </div>
             )}
@@ -139,7 +143,7 @@ export const DetailCard: React.FC<DetailCardProps> = ({ node, theme, viewport, o
         return (
           <div className="flex flex-col gap-2 items-center text-center">
             <h2 className="text-[22px] font-bold">{node.data.name}</h2>
-            <p className={`text-xs ${mutedColor}`}>{node.data.category || 'Skill'}</p>
+            <p className={`text-xs ${mutedColor}`}>{node.data.domain || node.data.category || 'Skill'}</p>
             {node.data.proficiency && (
               <div className="w-full bg-black/10 dark:bg-white/10 h-1 rounded-full mt-2 overflow-hidden">
                 <div 
@@ -178,20 +182,15 @@ export const DetailCard: React.FC<DetailCardProps> = ({ node, theme, viewport, o
               </a>
             )}
             <div className="flex flex-col gap-2">
-              {node.data.githubUrl && (
-                <a href={node.data.githubUrl} target="_blank" rel="noreferrer" className="text-sm flex items-center gap-2 hover:opacity-80">
-                  <ExternalLink size={14} /> GitHub Profile
+              {[...(node.data.professionalLinks || []), ...(node.data.socialLinks || [])].map((link: ContactLink) => (
+                <a key={link.url} href={link.url} target="_blank" rel="noreferrer" className="text-sm flex items-center gap-2 hover:opacity-80">
+                  <ExternalLink size={14} /> {link.label || 'Profile'}
                 </a>
-              )}
-              {node.data.linkedinUrl && (
-                <a href={node.data.linkedinUrl} target="_blank" rel="noreferrer" className="text-sm flex items-center gap-2 hover:opacity-80">
-                  <ExternalLink size={14} /> LinkedIn Profile
-                </a>
-              )}
+              ))}
             </div>
-            {node.data.resumeUrl && (
+            {(node.data.resumeUrl || node.data.resume?.resumeUrl) && (
               <a 
-                href={node.data.resumeUrl} 
+                href={node.data.resumeUrl || node.data.resume?.resumeUrl} 
                 target="_blank" 
                 rel="noreferrer" 
                 className="mt-2 flex items-center justify-center gap-2 py-2 px-4 rounded-lg font-medium text-sm transition-opacity hover:opacity-90"

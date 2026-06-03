@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { SECTION_Z_POSITIONS } from '../constants';
 import { ThemeToggle } from '../../shared/ThemeToggle';
 import { PortfolioData } from '../../shared/types';
+import type { WormholeSectionLayout } from '../types';
 
 interface HUDProps {
   data: PortfolioData;
@@ -10,10 +10,11 @@ interface HUDProps {
   scrollToSection: (id: string) => void;
   theme: string;
   onToggleTheme: () => void;
+  sections: WormholeSectionLayout[];
 }
 
-export const HUD: React.FC<HUDProps> = React.memo(({ data, activeSectionId, scrollProgress, scrollToSection, theme, onToggleTheme }) => {
-  const activeSection = SECTION_Z_POSITIONS.find(s => s.id === activeSectionId) || SECTION_Z_POSITIONS[0];
+export const HUD: React.FC<HUDProps> = React.memo(({ data, activeSectionId, scrollProgress, scrollToSection, theme, onToggleTheme, sections }) => {
+  const activeSection = sections.find(s => s.id === activeSectionId) || sections[0];
   const [showScrollHint, setShowScrollHint] = useState(true);
 
   useEffect(() => {
@@ -55,7 +56,7 @@ export const HUD: React.FC<HUDProps> = React.memo(({ data, activeSectionId, scro
       {/* Bottom Center: Progress and Dots */}
       <div className="absolute bottom-10 left-1/2 -translate-x-1/2 w-64 pointer-events-auto">
         <div className="flex justify-between mb-4">
-          {SECTION_Z_POSITIONS.map((section) => (
+          {sections.map((section) => (
             <button
               key={section.id}
               onClick={() => scrollToSection(section.id)}

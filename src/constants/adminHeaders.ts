@@ -45,7 +45,7 @@ export const ADMIN_HEADERS = {
     },
     TEMPLATES: {
         title: "Portfolio Templates",
-        subtitle: "Choose your public portfolio design. Fill the portfolio sections to preview portfolio with your data.",
+        subtitle: "Choose your public portfolio design. Fill the portfolio sections to preview portfolio with your own data.",
     },
 } as const;
 

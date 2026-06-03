@@ -52,8 +52,8 @@ export default function HeroSection() {
                                 </h1>
 
                                 <p className="text-lg text-[var(--os-text)]/70 mb-8 lg:mb-12 mt-4 lg:mt-8 leading-relaxed">
-                                    The only portfolio builder designed to stay current.
-                                    <br />Update your projects, skills, experience, and other details anytime from an admin dashboard, just like updating your resume.
+                                    The most versatile free <strong className="text-orange-500">PORTFOLIO BUILDER</strong> designed to stay current.
+                                    <br />Update your projects, skills, experience, etc and switch between different portfolio templates anytime from an admin dashboard, just like updating your resume.
                                     <br /><br />No coding, no rebuilding, no hassle.
                                 </p>
                             </div>

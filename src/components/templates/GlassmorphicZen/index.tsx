@@ -303,47 +303,95 @@ export default function GlassmorphicZen({ data, isPreview }: Props) {
           )}
 
           {/* PROJECTS ───────────────────────────────────────────────────── */}
-          {data.projects.length > 0 ? (
-            <section>
-              <SectionLabel number="03" label="Projects" isDark={isDark} textSec={textSec} />
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 md:gap-6">
-                {data.projects.map((proj, i) => (
-                  <div
-                    key={i}
-                    className={`${glass} rounded-[1.5rem] sm:rounded-[1.75rem] p-6 sm:p-8 flex flex-col h-full group hover:-translate-y-1.5 hover:shadow-[0_20px_50px_rgba(139,92,246,0.2)] transition-all duration-500 relative overflow-hidden`}
-                  >
-                    {/* Corner gradient */}
-                    <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-bl from-violet-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-[1.75rem] pointer-events-none" />
+          {(data.projects.filter(p => !p.research).length > 0 || data.projects.filter(p => p.research).length > 0) ? (
+            <section className="space-y-12 sm:space-y-16 md:space-y-24">
+              {data.projects.filter(p => !p.research).length > 0 && (
+                <div>
+                  <SectionLabel number="03" label="Projects" isDark={isDark} textSec={textSec} />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 md:gap-6">
+                    {data.projects.filter(p => !p.research).map((proj, i) => (
+                      <div
+                        key={`proj-${i}`}
+                        className={`${glass} rounded-[1.5rem] sm:rounded-[1.75rem] p-6 sm:p-8 flex flex-col h-full group hover:-translate-y-1.5 hover:shadow-[0_20px_50px_rgba(139,92,246,0.2)] transition-all duration-500 relative overflow-hidden`}
+                      >
+                        {/* Corner gradient */}
+                        <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-bl from-violet-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-[1.75rem] pointer-events-none" />
 
-                    <div className="relative z-10 flex flex-col h-full">
-                      <div className={`flex justify-between items-start mb-4 pb-4 border-b ${isDark ? 'border-white/[0.07]' : 'border-black/[0.06]'}`}>
-                        <h4 className={`text-base sm:text-lg font-black tracking-tight group-hover:text-violet-400 transition-colors duration-300 leading-tight ${textPri}`}>
-                          {(proj.liveLink || proj.sourceLink) ? <a href={(proj.liveLink || proj.sourceLink)} target="_blank" rel="noreferrer" className="hover:underline">{proj.name} ↗</a> : proj.name}
-                        </h4>
-                        {proj.year && (
-                          <span className={`text-xs font-bold tracking-widest opacity-40 group-hover:opacity-70 transition-opacity shrink-0 ml-3 mt-0.5 ${textMut}`}>
-                            {proj.year}
-                          </span>
-                        )}
-                      </div>
+                        <div className="relative z-10 flex flex-col h-full">
+                          <div className={`flex justify-between items-start mb-4 pb-4 border-b ${isDark ? 'border-white/[0.07]' : 'border-black/[0.06]'}`}>
+                            <h4 className={`text-base sm:text-lg font-black tracking-tight group-hover:text-violet-400 transition-colors duration-300 leading-tight ${textPri}`}>
+                              {(proj.liveLink || proj.sourceLink) ? <a href={(proj.liveLink || proj.sourceLink)} target="_blank" rel="noreferrer" className="hover:underline">{proj.name} ↗</a> : proj.name}
+                            </h4>
+                            {proj.year && (
+                              <span className={`text-xs font-bold tracking-widest opacity-40 group-hover:opacity-70 transition-opacity shrink-0 ml-3 mt-0.5 ${textMut}`}>
+                                {proj.year}
+                              </span>
+                            )}
+                          </div>
 
-                      <p className={`text-sm sm:text-[0.9rem] leading-relaxed mb-5 flex-1 ${textMut}`}>
-                        {proj.overview}
-                      </p>
+                          <p className={`text-sm sm:text-[0.9rem] leading-relaxed mb-5 flex-1 ${textMut}`}>
+                            {proj.overview}
+                          </p>
 
-                      {proj.techStack && (
-                        <div className="flex flex-wrap gap-1.5 mt-auto">
-                          {proj.techStack.map((tag: string, j: number) => (
-                            <span key={j} className={`text-[10px] sm:text-xs font-semibold tracking-widest uppercase px-2.5 py-1 rounded-full ${pill}`}>
-                              {tag}
-                            </span>
-                          ))}
+                          {proj.techStack && (
+                            <div className="flex flex-wrap gap-1.5 mt-auto">
+                              {proj.techStack.map((tag: string, j: number) => (
+                                <span key={j} className={`text-[10px] sm:text-xs font-semibold tracking-widest uppercase px-2.5 py-1 rounded-full ${pill}`}>
+                                  {tag}
+                                </span>
+                              ))}
+                            </div>
+                          )}
                         </div>
-                      )}
-                    </div>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
+                </div>
+              )}
+
+              {data.projects.filter(p => p.research).length > 0 && (
+                <div>
+                  <SectionLabel number="03.R" label="Research Papers" isDark={isDark} textSec={textSec} />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 md:gap-6">
+                    {data.projects.filter(p => p.research).map((proj, i) => (
+                      <div
+                        key={`res-${i}`}
+                        className={`${glass} rounded-[1.5rem] sm:rounded-[1.75rem] p-6 sm:p-8 flex flex-col h-full group hover:-translate-y-1.5 hover:shadow-[0_20px_50px_rgba(139,92,246,0.2)] transition-all duration-500 relative overflow-hidden`}
+                      >
+                        {/* Corner gradient */}
+                        <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-bl from-violet-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-[1.75rem] pointer-events-none" />
+
+                        <div className="relative z-10 flex flex-col h-full">
+                          <div className={`flex justify-between items-start mb-4 pb-4 border-b ${isDark ? 'border-white/[0.07]' : 'border-black/[0.06]'}`}>
+                            <h4 className={`text-base sm:text-lg font-black tracking-tight group-hover:text-violet-400 transition-colors duration-300 leading-tight ${textPri}`}>
+                              {(proj.liveLink || proj.sourceLink) ? <a href={(proj.liveLink || proj.sourceLink)} target="_blank" rel="noreferrer" className="hover:underline">{proj.name} ↗</a> : proj.name}
+                            </h4>
+                            {proj.year && (
+                              <span className={`text-xs font-bold tracking-widest opacity-40 group-hover:opacity-70 transition-opacity shrink-0 ml-3 mt-0.5 ${textMut}`}>
+                                {proj.year}
+                              </span>
+                            )}
+                          </div>
+
+                          <p className={`text-sm sm:text-[0.9rem] leading-relaxed mb-5 flex-1 ${textMut}`}>
+                            {proj.overview}
+                          </p>
+
+                          {proj.techStack && (
+                            <div className="flex flex-wrap gap-1.5 mt-auto">
+                              {proj.techStack.map((tag: string, j: number) => (
+                                <span key={j} className={`text-[10px] sm:text-xs font-semibold tracking-widest uppercase px-2.5 py-1 rounded-full ${pill}`}>
+                                  {tag}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </section>
           ) : isPreview && (
             <EmptySection number="03" label="Projects" isDark={isDark} textSec={textSec} textMut={textMut} />

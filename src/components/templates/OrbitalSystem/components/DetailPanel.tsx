@@ -1,12 +1,20 @@
 import React from 'react';
-import { OrbitalNode, ThemeType } from '../types';
+import { OrbitalNode, SkillDomainData, ThemeType } from '../types';
 import { THEME_COLORS } from '../constants';
+import type { CertificationAchievementDto, ExperienceDto, ProjectDto, SkillDto } from '@/lib/portfolio.types';
+import type { PortfolioData } from '../../shared/types';
 
 interface DetailPanelProps {
   node: OrbitalNode | null;
   theme: ThemeType;
   onClose: () => void;
 }
+
+type IdentityPanelData = PortfolioData['identity'] & {
+  email?: string | null;
+  github?: string | null;
+  linkedin?: string | null;
+};
 
 export const DetailPanel: React.FC<DetailPanelProps> = ({ node, theme, onClose }) => {
   if (!node) return null;
@@ -17,13 +25,13 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({ node, theme, onClose }
   const renderContent = () => {
     switch (node.type) {
       case 'experience': {
-        const exp = node.data as any; // Cast for simplicity, properly it should be Experience type
+        const exp = node.data as ExperienceDto;
         return (
           <div>
-            <h2 className="text-2xl font-bold">{exp.roleTitle}</h2>
-            <div className="text-lg mt-1" style={{ color: tColors.textMuted }}>{exp.company}</div>
+            <h2 className="text-2xl font-bold">{exp.roleTitle || 'Experience'}</h2>
+            <div className="text-lg mt-1" style={{ color: tColors.textMuted }}>{exp.company || exp.institute || ''}</div>
             <div className="text-xs uppercase tracking-wider mt-2 mb-4 opacity-70">
-              {exp.startDate} — {exp.isCurrent ? 'Present' : exp.endDate}
+              {exp.duration || 'Experience'}
             </div>
             {exp.responsibilities && exp.responsibilities.length > 0 && (
               <ul className="list-disc pl-5 space-y-2 text-sm max-h-[20vh] overflow-y-auto pr-2">
@@ -36,16 +44,17 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({ node, theme, onClose }
         );
       }
       case 'project': {
-        const proj = node.data as any;
+        const proj = node.data as ProjectDto;
+        const projectName = proj.name || 'Project';
         return (
           <div>
             <h2 className="text-2xl font-bold">
-              {proj.link ? (
-                <a href={proj.link} target="_blank" rel="noreferrer" className="hover:underline">{proj.title}</a>
-              ) : proj.title}
+              {proj.liveLink ? (
+                <a href={proj.liveLink} target="_blank" rel="noreferrer" className="hover:underline">{projectName}</a>
+              ) : projectName}
             </h2>
             <div className="text-xs mt-1" style={{ color: tColors.textMuted }}>{proj.year || ''}</div>
-            <p className="text-sm mt-4 leading-relaxed">{proj.description}</p>
+            <p className="text-sm mt-4 leading-relaxed">{proj.overview}</p>
             
             {proj.techStack && proj.techStack.length > 0 && (
               <div className="flex flex-wrap gap-2 mt-4">
@@ -58,13 +67,13 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({ node, theme, onClose }
             )}
             
             <div className="mt-6 flex gap-4">
-              {proj.link && (
-                <a href={proj.link} target="_blank" rel="noreferrer" className="text-sm font-medium hover:opacity-80 underline">
+              {proj.liveLink && (
+                <a href={proj.liveLink} target="_blank" rel="noreferrer" className="text-sm font-medium hover:opacity-80 underline">
                   Live Site
                 </a>
               )}
-              {proj.github && (
-                <a href={proj.github} target="_blank" rel="noreferrer" className="text-sm font-medium hover:opacity-80 underline">
+              {proj.sourceLink && (
+                <a href={proj.sourceLink} target="_blank" rel="noreferrer" className="text-sm font-medium hover:opacity-80 underline">
                   Source Code
                 </a>
               )}
@@ -73,38 +82,55 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({ node, theme, onClose }
         );
       }
       case 'education': {
-        const edu = node.data as any;
+        const edu = node.data as ExperienceDto;
         return (
           <div>
-            <h2 className="text-xl font-bold">{edu.degree}</h2>
-            <div className="text-[15px] mt-1" style={{ color: tColors.textMuted }}>{edu.institution}</div>
+            <h2 className="text-xl font-bold">{edu.degree || 'Education'}</h2>
+            <div className="text-[15px] mt-1" style={{ color: tColors.textMuted }}>{edu.institute || ''}</div>
             <div className="flex gap-4 mt-3 text-sm opacity-80">
-              <span>{edu.startDate} — {edu.endDate || 'Present'}</span>
-              {edu.score && <span>Score: {edu.score}</span>}
+              <span>{edu.duration || 'Education'}</span>
+              {edu.scoreValue && <span>{edu.scoreLabel || 'Score'}: {edu.scoreValue}</span>}
               {edu.location && <span>{edu.location}</span>}
             </div>
           </div>
         );
       }
       case 'skill': {
-        const skill = node.data as any;
+        const skill = node.data as SkillDomainData;
+        const groupedSkills = Array.isArray(skill.skills) ? skill.skills : [skill];
         return (
-          <div className="text-center">
-            <h2 className="text-2xl font-bold">{skill.name}</h2>
-            <div className="text-sm mt-1" style={{ color: tColors.textMuted }}>{skill.category || 'Skill'}</div>
-            {/* Siblings could be rendered here if passed down, omitted for simplicity */}
+          <div>
+            <h2 className="text-2xl font-bold">{skill.domain || skill.name || 'Skills'}</h2>
+            <div className="text-sm mt-1" style={{ color: tColors.textMuted }}>
+              {groupedSkills.length} {groupedSkills.length === 1 ? 'skill' : 'skills'}
+            </div>
+            <div className="flex flex-wrap gap-2 mt-5">
+              {groupedSkills.map((item: SkillDto, i: number) => (
+                <span
+                  key={item.id || `${item.name}-${i}`}
+                  className="px-3 py-1.5 text-sm rounded-full"
+                  style={{
+                    background: isCosmos ? 'rgba(245,158,11,0.16)' : 'rgba(245,158,11,0.12)',
+                    border: `1px solid ${isCosmos ? 'rgba(245,158,11,0.35)' : 'rgba(180,83,9,0.24)'}`,
+                    color: isCosmos ? '#fde68a' : '#92400e'
+                  }}
+                >
+                  {item.name || 'Skill'}
+                </span>
+              ))}
+            </div>
           </div>
         );
       }
       case 'certification': {
-        const cert = node.data as any;
+        const cert = node.data as CertificationAchievementDto;
         return (
           <div>
-            <h2 className="text-xl font-bold">{cert.title}</h2>
-            <div className="text-sm mt-2 opacity-80">Issued by: {cert.issuer}</div>
-            <div className="text-sm mt-1 opacity-80">Date: {cert.date}</div>
-            {cert.link && (
-              <a href={cert.link} target="_blank" rel="noreferrer" className="inline-block mt-4 text-sm font-medium hover:underline">
+            <h2 className="text-xl font-bold">{cert.title || 'Certification'}</h2>
+            <div className="text-sm mt-2 opacity-80">Issued by: {cert.issuer || ''}</div>
+            <div className="text-sm mt-1 opacity-80">Date: {cert.issuedOn || ''}</div>
+            {cert.referenceUrl && (
+              <a href={cert.referenceUrl} target="_blank" rel="noreferrer" className="inline-block mt-4 text-sm font-medium hover:underline">
                 View Credential
               </a>
             )}
@@ -112,12 +138,12 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({ node, theme, onClose }
         );
       }
       case 'sun': {
-        const id = node.data as any;
+        const id = node.data as IdentityPanelData;
         return (
           <div>
-            <h2 className="text-xl font-bold">{id.fullName}</h2>
-            <div className="text-base italic mt-1" style={{ color: tColors.textMuted }}>{id.roleTitle}</div>
-            <p className="text-sm mt-4 leading-relaxed max-w-2xl">{id.bio}</p>
+            <h2 className="text-xl font-bold">{id.name || 'Identity'}</h2>
+            <div className="text-base italic mt-1" style={{ color: tColors.textMuted }}>{id.roleTitle || ''}</div>
+            <p className="text-sm mt-4 leading-relaxed max-w-2xl">{id.roleTitle || ''}</p>
             <div className="flex gap-4 mt-6">
               {id.email && <a href={`mailto:${id.email}`} className="text-sm hover:underline">Email</a>}
               {id.github && <a href={id.github} target="_blank" rel="noreferrer" className="text-sm hover:underline">GitHub</a>}
@@ -139,6 +165,7 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({ node, theme, onClose }
       {/* The Panel */}
       <div 
         className="fixed bottom-0 left-0 right-0 z-50 transition-transform duration-400 ease-out shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
         style={{
           transform: 'translateY(0)',
           animation: 'slideUp 400ms ease-out',
@@ -151,9 +178,11 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({ node, theme, onClose }
           overflowY: 'auto'
         }}
       >
-        <button 
+        <button
+          type="button"
           onClick={onClose}
-          className="absolute top-4 right-6 text-2xl opacity-50 hover:opacity-100 transition-opacity"
+          aria-label="Close details"
+          className="absolute top-4 right-6 text-4xl cursor-pointer opacity-50 hover:opacity-100 transition-opacity"
         >
           &times;
         </button>

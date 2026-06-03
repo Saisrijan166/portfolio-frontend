@@ -5,7 +5,7 @@ import { Card } from './Card';
 
 export const ContactCard = React.memo(function ContactCard({ data, isPreview, tokens }: SpatialDataProps) {
   return (
-    <Card index={5} title="Contact" emoji="✉️" hasData={!!data.contact || !!data.resume} tokens={tokens} isPreview={isPreview}>
+    <Card index={5} title="Contact" emoji="✉️" hasData={!!data.contact?.primaryEmail || (data.contact?.professionalLinks?.length ?? 0) > 0 || !!data.resume} tokens={tokens} isPreview={isPreview}>
       <div className="flex flex-col justify-center h-full gap-8">
         {data.contact?.primaryEmail && (
           <div>

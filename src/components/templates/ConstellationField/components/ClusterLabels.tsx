@@ -1,5 +1,5 @@
 import React from 'react';
-import { CLUSTERS } from '../constants';
+import { CLUSTERS, SECTION_COLORS } from '../constants';
 
 interface ClusterLabelsProps {
   theme: 'light' | 'dark';
@@ -8,16 +8,15 @@ interface ClusterLabelsProps {
 
 export const ClusterLabels: React.FC<ClusterLabelsProps> = React.memo(({ theme, isReady }) => {
   const isDark = theme === 'dark';
-  const color = isDark ? 'white' : 'black';
-  const opacity = isDark ? 0.04 : 0.06;
+  const opacity = isDark ? 0.12 : 0.16;
 
   const labels = [
-    { name: 'Experience', pos: CLUSTERS.experience },
-    { name: 'Education', pos: CLUSTERS.education },
-    { name: 'Projects', pos: CLUSTERS.projects },
-    { name: 'Skills', pos: CLUSTERS.skills },
-    { name: 'Certifications', pos: CLUSTERS.certifications },
-    { name: 'Contact', pos: CLUSTERS.contact },
+    { name: 'Experience', pos: CLUSTERS.experience, color: SECTION_COLORS.experience },
+    { name: 'Education', pos: CLUSTERS.education, color: SECTION_COLORS.education },
+    { name: 'Projects', pos: CLUSTERS.projects, color: SECTION_COLORS.project },
+    { name: 'Skills', pos: CLUSTERS.skills, color: SECTION_COLORS.skill },
+    { name: 'Certifications', pos: CLUSTERS.certifications, color: SECTION_COLORS.cert },
+    { name: 'Contact', pos: CLUSTERS.contact, color: SECTION_COLORS.contact },
   ];
 
   return (
@@ -33,7 +32,7 @@ export const ClusterLabels: React.FC<ClusterLabelsProps> = React.memo(({ theme, 
             left: label.pos.x,
             top: label.pos.y - 120, // offset slightly above the cluster center
             fontSize: '64px',
-            color,
+            color: label.color,
             opacity
           }}
         >

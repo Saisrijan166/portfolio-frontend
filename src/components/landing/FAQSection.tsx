@@ -4,8 +4,20 @@ import { motion } from "framer-motion";
 
 const faqs = [
     {
+        question: "What is Portfoliooss?",
+        answer: "Portfoliooss is a portfolio builder platform that lets developers, designers, professionals and many more build and maintain a professional portfolio website from a no-code admin dashboard. It helps you create your portfolio that stays current with your career, with instant updates and multiple design templates.",
+    },
+    {
+        question: "How can Portfoliooss help me build my professional portfolio?",
+        answer: "Portfoliooss lets you build a professional portfolio with just your resume. Upload your resume, and Portfoliooss will automatically generate a complete portfolio with all your projects, skills, experience, and many more. You can then customize it from a admin dashboard and share your live portfolio URL.",
+    },
+    {
+        question: "Can I use Portfoliooss for free?",
+        answer: "Yes, you can use Portfoliooss for free to build and maintain a professional portfolio website from a admin dashboard.",
+    },
+    {
         question: "Do I need coding skills to update my portfolio?",
-        answer: "Not at all. Edit everything from a simple admin dashboard, fill in forms, click save, and your changes go live. If you can update your LinkedIn profile, you can update Portfoliooss."
+        answer: "Not at all. Edit everything from a simple admin dashboard, fill in forms, click save, and your changes go live. Simple! If you can update your LinkedIn profile, then you can update Portfoliooss." 
     },
     {
         question: "How often can I update my portfolio?",

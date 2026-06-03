@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { clamp, lerp } from '../utils/math';
-import { LOOP_POINT, SECTION_Z_POSITIONS } from '../constants';
+import { lerp } from '../utils/math';
+import type { WormholeLayout } from '../types';
 
 interface ScrollOptions {
   isPreview?: boolean;
+  layout: WormholeLayout;
 }
 
-export const useWormholeScroll = ({ isPreview }: ScrollOptions) => {
+export const useWormholeScroll = ({ isPreview, layout }: ScrollOptions) => {
   const targetDepth = useRef(isPreview ? -600 : 0);
   const currentDepth = useRef(isPreview ? -600 : 0);
   const [activeSectionId, setActiveSectionId] = useState<string>('about');
@@ -16,23 +17,28 @@ export const useWormholeScroll = ({ isPreview }: ScrollOptions) => {
   const rafId = useRef<number | null>(null);
   const lastTouchY = useRef<number | null>(null);
 
+  const MAX_DEPTH = layout.maxDepth;
+  const LOOP_START = 200;
+  const LOOP_END = -MAX_DEPTH;
+  const LOOP_RANGE = LOOP_START - LOOP_END;
+  
   const determineActiveSection = useCallback((depth: number) => {
-    let closestSection = SECTION_Z_POSITIONS[0];
+    // Use positive depth value for comparison  
+    const absDepth = Math.abs(depth);
+    let closestSection = layout.sections[0];
     let minDistance = Infinity;
 
-    for (const section of SECTION_Z_POSITIONS) {
-      // The condition is that gateZ >= scrollDepth - 400
-      if (section.z >= depth - 400) {
-        const dist = Math.abs(section.z - depth);
-        if (dist < minDistance) {
-          minDistance = dist;
-          closestSection = section;
-        }
+    for (const section of layout.sections) {
+      const sectionDepth = Math.abs(section.z);
+      const dist = Math.abs(sectionDepth - absDepth);
+      if (dist < minDistance) {
+        minDistance = dist;
+        closestSection = section;
       }
     }
     
     return closestSection.id;
-  }, []);
+  }, [layout.sections]);
 
   const updateHUD = useCallback((depth: number) => {
     const newSectionId = determineActiveSection(depth);
@@ -41,25 +47,45 @@ export const useWormholeScroll = ({ isPreview }: ScrollOptions) => {
       return prev;
     });
 
-    const progress = Math.max(0, Math.min(1, Math.abs(depth) / Math.abs(SECTION_Z_POSITIONS[SECTION_Z_POSITIONS.length - 1].z)));
+    const lastSectionZ = Math.abs(layout.sections[layout.sections.length - 1]?.z || layout.maxDepth);
+    const progress = Math.max(0, Math.min(1, Math.abs(depth) / lastSectionZ));
     setScrollProgress(progress);
-  }, [determineActiveSection]);
-
-  const loopDepth = useCallback((depth: number) => {
-    if (depth < -LOOP_POINT) {
-      return depth + LOOP_POINT;
-    }
-    return depth;
-  }, []);
+  }, [determineActiveSection, layout.maxDepth, layout.sections]);
 
   useEffect(() => {
     if (isPreview) return;
 
+    const findScrollablePanel = (target: EventTarget | null) => {
+      if (!(target instanceof Element)) return null;
+      const panel = target.closest('.content-panel') as HTMLElement | null;
+      if (!panel) return null;
+      return panel.scrollHeight > panel.clientHeight + 1 ? panel : null;
+    };
+
+    const canPanelScroll = (panel: HTMLElement, deltaY: number) => {
+      if (deltaY < 0) return panel.scrollTop > 0;
+      if (deltaY > 0) return panel.scrollTop + panel.clientHeight < panel.scrollHeight - 1;
+      return false;
+    };
+
     const handleWheel = (e: WheelEvent) => {
+      const scrollablePanel = findScrollablePanel(e.target);
+      if (scrollablePanel && canPanelScroll(scrollablePanel, e.deltaY)) {
+        return;
+      }
+
       e.preventDefault();
-      let delta = e.deltaY * 0.8;
+      const delta = e.deltaY * 0.8;
       let nextTarget = targetDepth.current - delta;
-      nextTarget = clamp(nextTarget, -LOOP_POINT * 2, 200); // Allow some negative buffer before loop
+
+      if (nextTarget < LOOP_END) {
+        nextTarget += LOOP_RANGE;
+        currentDepth.current += LOOP_RANGE;
+      } else if (nextTarget > LOOP_START) {
+        nextTarget -= LOOP_RANGE;
+        currentDepth.current -= LOOP_RANGE;
+      }
+
       targetDepth.current = nextTarget;
     };
 
@@ -69,13 +95,24 @@ export const useWormholeScroll = ({ isPreview }: ScrollOptions) => {
 
     const handleTouchMove = (e: TouchEvent) => {
       if (lastTouchY.current === null) return;
-      e.preventDefault();
       const currentY = e.touches[0].clientY;
       const deltaY = lastTouchY.current - currentY;
       lastTouchY.current = currentY;
 
+      const scrollablePanel = findScrollablePanel(e.target);
+      if (scrollablePanel && canPanelScroll(scrollablePanel, deltaY)) {
+        return;
+      }
+
+      e.preventDefault();
       let nextTarget = targetDepth.current - (deltaY * 1.2);
-      nextTarget = clamp(nextTarget, -LOOP_POINT * 2, 200);
+      if (nextTarget < LOOP_END) {
+        nextTarget += LOOP_RANGE;
+        currentDepth.current += LOOP_RANGE;
+      } else if (nextTarget > LOOP_START) {
+        nextTarget -= LOOP_RANGE;
+        currentDepth.current -= LOOP_RANGE;
+      }
       targetDepth.current = nextTarget;
     };
 
@@ -88,18 +125,18 @@ export const useWormholeScroll = ({ isPreview }: ScrollOptions) => {
       window.removeEventListener('touchstart', handleTouchStart);
       window.removeEventListener('touchmove', handleTouchMove);
     };
-  }, [isPreview]);
+  }, [isPreview, LOOP_END, LOOP_RANGE, LOOP_START]);
 
   useEffect(() => {
     if (isPreview) return;
 
     const animate = () => {
-      currentDepth.current = lerp(currentDepth.current, targetDepth.current, 0.1);
+      // Smooth interpolation with a higher factor for smoother feel
+      currentDepth.current = lerp(currentDepth.current, targetDepth.current, 0.08);
       
-      // Infinite loop check
-      if (currentDepth.current < -LOOP_POINT) {
-        currentDepth.current += LOOP_POINT;
-        targetDepth.current += LOOP_POINT;
+      // Snap when very close to prevent jitter
+      if (Math.abs(currentDepth.current - targetDepth.current) < 0.1) {
+        currentDepth.current = targetDepth.current;
       }
 
       if (sceneRef.current) {
@@ -115,10 +152,12 @@ export const useWormholeScroll = ({ isPreview }: ScrollOptions) => {
           if (pZ > currentDepth.current + 50) {
             el.style.opacity = '0';
             el.style.pointerEvents = 'none';
-          } else if (distance < 300) {
-            const opacity = 1 - (distance / 300);
-            el.style.opacity = opacity.toString();
-            el.style.pointerEvents = 'auto';
+          } else if (distance < 400) {
+            // Smoother fade: use a sine-based curve
+            const t = distance / 400;
+            const opacity = Math.cos(t * Math.PI * 0.5);
+            el.style.opacity = Math.max(0, opacity).toString();
+            el.style.pointerEvents = opacity > 0.3 ? 'auto' : 'none';
           } else {
             el.style.opacity = '0';
             el.style.pointerEvents = 'none';
@@ -142,11 +181,11 @@ export const useWormholeScroll = ({ isPreview }: ScrollOptions) => {
 
   // Method to scroll to a specific section
   const scrollToSection = useCallback((sectionId: string) => {
-    const section = SECTION_Z_POSITIONS.find(s => s.id === sectionId);
+    const section = layout.sections.find(s => s.id === sectionId);
     if (section) {
       targetDepth.current = section.z + 100; // slightly before the gate
     }
-  }, []);
+  }, [layout.sections]);
 
   return {
     sceneRef,

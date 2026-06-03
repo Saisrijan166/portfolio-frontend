@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { PortfolioData } from '../../shared/types';
 import { useWormholeScroll } from '../hooks/useWormholeScroll';
 import { HUD } from './HUD';
@@ -6,6 +6,7 @@ import { TunnelRings } from './TunnelRings';
 import { SectionGates } from './SectionGates';
 import { ContentPanels } from './ContentPanels';
 import { ParticleStream } from './ParticleStream';
+import { getWormholeLayout } from '../constants';
 
 interface SceneProps {
   data: PortfolioData;
@@ -15,7 +16,8 @@ interface SceneProps {
 }
 
 export const Scene: React.FC<SceneProps> = ({ data, theme, onToggleTheme, isPreview }) => {
-  const { sceneRef, activeSectionId, scrollProgress, scrollToSection } = useWormholeScroll({ isPreview });
+  const layout = useMemo(() => getWormholeLayout(data), [data]);
+  const { sceneRef, activeSectionId, scrollProgress, scrollToSection } = useWormholeScroll({ isPreview, layout });
 
   return (
     <div 
@@ -23,14 +25,13 @@ export const Scene: React.FC<SceneProps> = ({ data, theme, onToggleTheme, isPrev
       style={{ perspective: '800px', perspectiveOrigin: '50% 50%' }}
     >
       <div
-        id="scene"
         ref={sceneRef}
         className="absolute inset-0"
         style={{ transformStyle: 'preserve-3d' }}
       >
-        <TunnelRings theme={theme} />
-        <SectionGates theme={theme} />
-        <ContentPanels data={data} theme={theme} isPreview={isPreview} />
+        <TunnelRings theme={theme} ringCount={layout.ringCount} />
+        <SectionGates theme={theme} sections={layout.sections} />
+        <ContentPanels data={data} theme={theme} layout={layout} isPreview={isPreview} />
       </div>
 
       <ParticleStream theme={theme} isPreview={isPreview} />
@@ -42,6 +43,7 @@ export const Scene: React.FC<SceneProps> = ({ data, theme, onToggleTheme, isPrev
         scrollToSection={scrollToSection}
         theme={theme}
         onToggleTheme={onToggleTheme}
+        sections={layout.sections}
       />
     </div>
   );

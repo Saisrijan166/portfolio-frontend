@@ -11,6 +11,7 @@ import TechStackSection from "./TechStackSection";
 import FAQSection from "./FAQSection";
 import CTASection from "./CTASection";
 import LandingFooter from "./LandingFooter";
+import TemplatesSection from "./TemplatesSection";
 
 export default function LandingPage() {
     return (
@@ -20,6 +21,7 @@ export default function LandingPage() {
                 <HeroSection />
                 <NotTypicalSection />
                 <FeaturesSection />
+                <TemplatesSection />
                 <HowItWorksSection />
                 <LongTermValueSection />
                 <FAQSection />

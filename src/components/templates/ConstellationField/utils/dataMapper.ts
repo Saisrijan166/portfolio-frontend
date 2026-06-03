@@ -1,22 +1,23 @@
 import type { PortfolioData } from "../../shared/types";
 import { CLUSTERS, NODE_SIZES } from "../constants";
-import type { ConstellationNode, NodeType } from "../types";
+import type { ConstellationNode } from "../types";
 
-// Seeded random number generator
-function seededRandom(seed: number) {
-  const x = Math.sin(seed * 9301 + 49297) * 233280;
-  return x - Math.floor(x);
-}
-
-function generateScatter(centerX: number, centerY: number, seed: number) {
-  const x = centerX + (seededRandom(seed) - 0.5) * 300;
-  const y = centerY + (seededRandom(seed + 1) - 0.5) * 200;
+// Generate spiral coordinates to prevent overlap
+function generateSpiral(centerX: number, centerY: number, index: number, total: number, baseSpacing: number = 100) {
+  // Angle increases with index
+  const goldenAngle = 137.5 * (Math.PI / 180);
+  const angle = index * goldenAngle;
+  // Radius increases with index to push items outward
+  const radius = baseSpacing * Math.sqrt(index + 1) * 0.8;
+  
+  const x = centerX + Math.cos(angle) * radius;
+  const y = centerY + Math.sin(angle) * radius;
+  
   return { x, y };
 }
 
 export function mapPortfolioDataToNodes(data: PortfolioData): ConstellationNode[] {
   const nodes: ConstellationNode[] = [];
-  let seedIndex = 1;
 
   // Identity Node
   nodes.push({
@@ -31,7 +32,7 @@ export function mapPortfolioDataToNodes(data: PortfolioData): ConstellationNode[
 
   // Experience Nodes
   data.experience.forEach((exp, i) => {
-    const pos = generateScatter(CLUSTERS.experience.x, CLUSTERS.experience.y, seedIndex++);
+    const pos = generateSpiral(CLUSTERS.experience.x, CLUSTERS.experience.y, i, data.experience.length, 120);
     nodes.push({
       id: `exp-${exp.id || i}`,
       type: 'experience',
@@ -45,7 +46,7 @@ export function mapPortfolioDataToNodes(data: PortfolioData): ConstellationNode[
 
   // Education Nodes
   data.education.forEach((edu, i) => {
-    const pos = generateScatter(CLUSTERS.education.x, CLUSTERS.education.y, seedIndex++);
+    const pos = generateSpiral(CLUSTERS.education.x, CLUSTERS.education.y, i, data.education.length, 120);
     nodes.push({
       id: `edu-${edu.id || i}`,
       type: 'education',
@@ -59,7 +60,7 @@ export function mapPortfolioDataToNodes(data: PortfolioData): ConstellationNode[
 
   // Project Nodes
   data.projects.forEach((proj, i) => {
-    const pos = generateScatter(CLUSTERS.projects.x, CLUSTERS.projects.y, seedIndex++);
+    const pos = generateSpiral(CLUSTERS.projects.x, CLUSTERS.projects.y, i, data.projects.length, 140);
     nodes.push({
       id: `proj-${proj.id || i}`,
       type: 'project',
@@ -73,7 +74,7 @@ export function mapPortfolioDataToNodes(data: PortfolioData): ConstellationNode[
 
   // Skill Nodes
   data.skills.forEach((skill, i) => {
-    const pos = generateScatter(CLUSTERS.skills.x, CLUSTERS.skills.y, seedIndex++);
+    const pos = generateSpiral(CLUSTERS.skills.x, CLUSTERS.skills.y, i, data.skills.length, 80);
     const sizeRange = NODE_SIZES.skill.max - NODE_SIZES.skill.min;
     // Scale size by name length as proxy for importance, maxing out at 15 chars
     const lengthFactor = Math.min(skill.name.length / 15, 1);
@@ -92,7 +93,7 @@ export function mapPortfolioDataToNodes(data: PortfolioData): ConstellationNode[
 
   // Certification Nodes
   data.certifications.forEach((cert, i) => {
-    const pos = generateScatter(CLUSTERS.certifications.x, CLUSTERS.certifications.y, seedIndex++);
+    const pos = generateSpiral(CLUSTERS.certifications.x, CLUSTERS.certifications.y, i, data.certifications.length, 100);
     nodes.push({
       id: `cert-${cert.id || i}`,
       type: 'cert',
@@ -113,7 +114,10 @@ export function mapPortfolioDataToNodes(data: PortfolioData): ConstellationNode[
       y: CLUSTERS.contact.y,
       size: NODE_SIZES.contact,
       label: 'Contact',
-      data: data.contact
+      data: {
+        ...data.contact,
+        resume: data.resume
+      }
     });
   }
 

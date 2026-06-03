@@ -1,11 +1,22 @@
 import React, { useMemo } from 'react';
 import type { ConstellationNode } from '../types';
-import { WORLD_WIDTH, WORLD_HEIGHT, COSMOS_COLORS, PAPER_COLORS } from '../constants';
+import { WORLD_WIDTH, WORLD_HEIGHT, COSMOS_COLORS, PAPER_COLORS, CLUSTERS } from '../constants';
 
 interface ConnectorsProps {
   nodes: ConstellationNode[];
   theme: 'light' | 'dark';
   isReady: boolean;
+}
+
+interface ConnectorLine {
+  id: string;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  color: string;
+  opacity: number;
+  strokeWidth: number;
 }
 
 export const Connectors: React.FC<ConnectorsProps> = React.memo(({ nodes, theme, isReady }) => {
@@ -15,58 +26,42 @@ export const Connectors: React.FC<ConnectorsProps> = React.memo(({ nodes, theme,
     const identityNode = nodes.find(n => n.type === 'identity');
     if (!identityNode) return [];
 
-    const expNodes = nodes.filter(n => n.type === 'experience');
-    const contactNode = nodes.find(n => n.type === 'contact');
-    const skillNodes = nodes.filter(n => n.type === 'skill');
+    const result: ConnectorLine[] = [];
 
-    const result = [];
+    // Connect Identity to each Cluster center
+    const clusters = [
+      { name: 'experience', center: CLUSTERS.experience, color: isDark ? COSMOS_COLORS.lines.experience : PAPER_COLORS.lines.experience },
+      { name: 'education', center: CLUSTERS.education, color: isDark ? COSMOS_COLORS.lines.education : PAPER_COLORS.lines.education },
+      { name: 'project', center: CLUSTERS.projects, color: isDark ? COSMOS_COLORS.lines.project : PAPER_COLORS.lines.project },
+      { name: 'skill', center: CLUSTERS.skills, color: isDark ? COSMOS_COLORS.lines.skill : PAPER_COLORS.lines.skill },
+      { name: 'cert', center: CLUSTERS.certifications, color: isDark ? COSMOS_COLORS.lines.cert : PAPER_COLORS.lines.cert },
+      { name: 'contact', center: CLUSTERS.contact, color: isDark ? COSMOS_COLORS.lines.contact : PAPER_COLORS.lines.contact }
+    ];
 
-    // Identity -> Experience
-    expNodes.forEach((exp, i) => {
+    clusters.forEach((cluster) => {
+      // Line from Identity to Cluster Center
       result.push({
-        id: `conn-id-exp-${i}`,
+        id: `conn-id-${cluster.name}`,
         x1: identityNode.x,
         y1: identityNode.y,
-        x2: exp.x,
-        y2: exp.y,
-        color: isDark ? COSMOS_COLORS.lines.experience : PAPER_COLORS.lines.default,
-        opacity: isDark ? 0.15 : 0.1,
-        strokeWidth: 1
-      });
-    });
-
-    // Identity -> Contact
-    if (contactNode) {
-      result.push({
-        id: 'conn-id-contact',
-        x1: identityNode.x,
-        y1: identityNode.y,
-        x2: contactNode.x,
-        y2: contactNode.y,
-        color: isDark ? COSMOS_COLORS.lines.contact : PAPER_COLORS.lines.default,
-        opacity: isDark ? 0.2 : 0.15,
-        strokeWidth: 1.5
-      });
-    }
-
-    // Experience -> Skills (nearest 2 skills per experience)
-    expNodes.forEach((exp, i) => {
-      const sortedSkills = [...skillNodes].sort((a, b) => {
-        const distA = Math.hypot(a.x - exp.x, a.y - exp.y);
-        const distB = Math.hypot(b.x - exp.x, b.y - exp.y);
-        return distA - distB;
+        x2: cluster.center.x,
+        y2: cluster.center.y,
+        color: cluster.color,
+        opacity: isDark ? 0.3 : 0.2,
+        strokeWidth: 2
       });
 
-      const nearestTwo = sortedSkills.slice(0, 2);
-      nearestTwo.forEach((skill, j) => {
+      // Line from Cluster Center to each Node in that cluster
+      const clusterNodes = nodes.filter(n => n.type === cluster.name);
+      clusterNodes.forEach((node, j) => {
         result.push({
-          id: `conn-exp-skill-${i}-${j}`,
-          x1: exp.x,
-          y1: exp.y,
-          x2: skill.x,
-          y2: skill.y,
-          color: isDark ? COSMOS_COLORS.lines.skill : PAPER_COLORS.lines.default,
-          opacity: isDark ? 0.08 : 0.05,
+          id: `conn-${cluster.name}-${j}`,
+          x1: cluster.center.x,
+          y1: cluster.center.y,
+          x2: node.x,
+          y2: node.y,
+          color: cluster.color,
+          opacity: isDark ? 0.15 : 0.1,
           strokeWidth: 1
         });
       });

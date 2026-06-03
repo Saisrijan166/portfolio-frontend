@@ -1,55 +1,82 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { PortfolioData } from '../../shared/types';
 import { PANEL_WIDTH, PANEL_PADDING } from '../constants';
+import type { WormholeLayout, WormholeSectionLayout } from '../types';
 
 interface ContentPanelsProps {
   data: PortfolioData;
   theme: string;
+  layout: WormholeLayout;
   isPreview?: boolean;
 }
 
-export const ContentPanels: React.FC<ContentPanelsProps> = React.memo(({ data, theme, isPreview }) => {
-  const isCosmos = theme === 'cosmos';
-  
-  const panelBaseStyle = useMemo(() => ({
-    width: `${PANEL_WIDTH}px`,
-    padding: `${PANEL_PADDING}px`,
-    backgroundColor: isCosmos ? 'rgba(15, 23, 42, 0.9)' : 'rgba(255,255,255,0.92)',
-    borderRadius: '12px',
-    color: isCosmos ? '#f8fafc' : '#0f172a'
-  }), [isCosmos]);
+function getExternalHref(url?: string | null) {
+  if (!url) return undefined;
+  const trimmed = url.trim();
+  if (!trimmed) return undefined;
+  if (/^(https?:|mailto:|tel:)/i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
+}
 
-  // Create a helper for panel placement
+export const ContentPanels: React.FC<ContentPanelsProps> = React.memo(({ data, theme, layout, isPreview }) => {
+  const isCosmos = theme === 'cosmos';
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const updateViewport = () => setIsMobile(window.innerWidth <= 768);
+
+    updateViewport();
+    window.addEventListener('resize', updateViewport);
+    return () => window.removeEventListener('resize', updateViewport);
+  }, []);
+
+  const sectionsById = useMemo(() => {
+    return layout.sections.reduce<Record<string, WormholeSectionLayout>>((acc, section) => {
+      acc[section.id] = section;
+      return acc;
+    }, {});
+  }, [layout.sections]);
+
+  const panelBaseStyle = useMemo(() => ({
+    width: isMobile ? 'min(86vw, 360px)' : `${PANEL_WIDTH}px`,
+    maxHeight: isMobile ? 'min(68vh, 540px)' : 'min(72vh, 620px)',
+    padding: `${PANEL_PADDING}px`,
+    backgroundColor: isCosmos ? 'rgba(15, 23, 42, 0.92)' : 'rgba(255,255,255,0.94)',
+    borderRadius: '12px',
+    color: isCosmos ? '#f8fafc' : '#0f172a',
+    overflowY: 'auto' as const,
+    overflowX: 'hidden' as const,
+    overflowWrap: 'anywhere' as const,
+    WebkitOverflowScrolling: 'touch' as const,
+    scrollbarGutter: 'stable' as const,
+    userSelect: 'text' as const,
+    touchAction: 'pan-y' as const
+  }), [isCosmos, isMobile]);
+
+  const getPanelZ = (sectionId: string, index = 0) => {
+    const section = sectionsById[sectionId];
+    return section ? section.panelStartZ - (index * section.panelSpacing) : -200;
+  };
+
   const renderPanel = (content: React.ReactNode, z: number, side: 'left' | 'right' | 'center', color: string, key: string) => {
-    // Mobile adjustments
-    const isMobile = window.innerWidth <= 768;
-    const tX = side === 'center' ? 0 : side === 'left' ? (isMobile ? -200 : -280) : (isMobile ? 200 : 280);
-    const rY = side === 'center' ? 0 : side === 'left' ? (isMobile ? 12 : 25) : (isMobile ? -12 : -25);
-    
-    // We add a class that handles opacity based on distance via CSS variables injected on scroll
-    // But CSS var approach is complex to do accurately for fade in/out per element.
-    // Instead we can just use CSS variable --scroll-depth-num
-    // We'll calculate opacity via inline style if we can or use a custom hook for panels, but 
-    // the instruction says "calculate distance from panel Z to current scene Z. If distance < 300 -> opacity increases...".
-    // A CSS approach: we can use a small inline style custom var `--pz` and CSS `calc()`.
-    // Actually, setting it in JS frame by frame would require refs to all panels.
-    // Since we must use refs for per-frame animation, we can add a generic class `.content-panel`
-    // and let Scene.tsx or useWormholeScroll.ts handle their opacities if we must, 
-    // OR we use CSS `calc` if possible? CSS `calc` doesn't have `abs()`, making distance hard in pure CSS.
-    // Let's use `data-z` attribute and update all panels in the RAF loop in useWormholeScroll.
-    
+    const tX = side === 'center' ? 0 : side === 'left' ? (isMobile ? -155 : -280) : (isMobile ? 155 : 280);
+    const rY = side === 'center' ? 0 : side === 'left' ? (isMobile ? 8 : 25) : (isMobile ? -8 : -25);
+
     return (
       <div
         key={key}
-        className="content-panel absolute top-1/2 left-1/2 pointer-events-auto shadow-lg"
+        className="content-panel absolute top-1/2 left-1/2 shadow-lg no-scrollbar"
         data-z={z}
         style={{
           ...panelBaseStyle,
           border: `1px solid ${color}${isCosmos ? '66' : '99'}`,
           transform: `translate(-50%, -50%) translateZ(${z}px) translateX(${tX}px) rotateY(${rY}deg)`,
           transformStyle: 'preserve-3d',
-          opacity: isPreview ? 1 : 0, // start invisible unless preview
-          transition: isPreview ? 'none' : 'opacity 0.1s linear'
+          opacity: isPreview ? 1 : 0,
+          transition: isPreview ? 'none' : 'opacity 0.1s linear',
+          pointerEvents: 'auto',
+          position: 'absolute',
+          zIndex: 20
         }}
       >
         {content}
@@ -59,181 +86,211 @@ export const ContentPanels: React.FC<ContentPanelsProps> = React.memo(({ data, t
 
   const panels: React.ReactNode[] = [];
 
-  // 1. About (-200)
   if (data.about?.bio) {
-    const bioText = data.about.bio.length > 200 ? data.about.bio.substring(0, 200) + "..." : data.about.bio;
     panels.push(renderPanel(
-      <p className="text-[13px] leading-relaxed">{bioText}</p>,
-      -200, 'left', '#6366f1', 'about-panel'
+      <p className="whitespace-pre-wrap text-[13px] leading-relaxed">{data.about.bio}</p>,
+      getPanelZ('about'), 'left', '#6366f1', 'about-panel'
     ));
   }
 
-  // 2. Experience (-800)
-  // Stagger along -700 to -1100
   data.experience.forEach((exp, i) => {
-    const z = -700 - (i * 100);
     const side = i % 2 === 0 ? 'left' : 'right';
     panels.push(renderPanel(
-      <div className="flex flex-col gap-1">
-        <div className="text-[16px] font-bold">{exp.roleTitle}</div>
+      <div className="flex flex-col gap-1.5">
+        <div className="text-[16px] font-bold leading-tight">{exp.roleTitle}</div>
         <div className="text-[13px]" style={{ color: '#3b82f6' }}>{exp.company}</div>
         <div className={`text-[11px] ${isCosmos ? 'text-slate-400' : 'text-slate-500'}`}>{exp.duration}</div>
-        <ul className="text-[12px] list-disc list-inside mt-2">
-          {exp.responsibilities.slice(0, 2).map((r, idx) => (
-            <li key={idx} className="truncate">{r}</li>
-          ))}
-        </ul>
+        {exp.location && <div className={`text-[10px] ${isCosmos ? 'text-slate-500' : 'text-slate-400'}`}>{exp.location}</div>}
+        {exp.responsibilities.length > 0 && (
+          <ul className="mt-2 list-disc space-y-1 pl-4 text-[12px] leading-relaxed">
+            {exp.responsibilities.map((r, idx) => (
+              <li key={idx}>{r}</li>
+            ))}
+          </ul>
+        )}
       </div>,
-      z, side, '#3b82f6', `exp-${exp.id}`
+      getPanelZ('experience', i), side, '#3b82f6', `exp-${exp.id}`
     ));
   });
 
-  // 3. Education (-1400)
   data.education.forEach((edu, i) => {
-    const z = -1300 - (i * 150);
     const side = i % 2 === 0 ? 'right' : 'left';
     panels.push(renderPanel(
-      <div className="flex flex-col gap-1">
-        <div className="text-[15px] font-bold">{edu.roleTitle}</div>
-        <div className="text-[12px]">{edu.company}</div>
-        <div className={`text-[11px] ${isCosmos ? 'text-slate-400' : 'text-slate-500'}`}>
-          {edu.duration} {edu.scoreValue ? `• ${edu.scoreValue}` : ''}
-        </div>
+      <div className="flex flex-col gap-1.5">
+        <div className="text-[15px] font-bold leading-tight">{edu.roleTitle || edu.degree}</div>
+        <div className="text-[12px]">{edu.company || edu.institute}</div>
+        <div className={`text-[11px] ${isCosmos ? 'text-slate-400' : 'text-slate-500'}`}>{edu.duration}</div>
+        {(edu.scoreLabel || edu.scoreValue) && (
+          <div className="text-[11px] font-medium" style={{ color: '#10b981' }}>
+            {edu.scoreLabel ? `${edu.scoreLabel}: ` : ''}{edu.scoreValue || ''}
+          </div>
+        )}
+        {edu.location && <div className={`text-[10px] ${isCosmos ? 'text-slate-500' : 'text-slate-400'}`}>{edu.location}</div>}
+        {edu.responsibilities.length > 0 && (
+          <ul className="mt-2 list-disc space-y-1 pl-4 text-[12px] leading-relaxed">
+            {edu.responsibilities.map((r, idx) => <li key={idx}>{r}</li>)}
+          </ul>
+        )}
       </div>,
-      z, side, '#10b981', `edu-${edu.id}`
+      getPanelZ('education', i), side, '#10b981', `edu-${edu.id}`
     ));
   });
 
-  // 4. Skills (-2000)
   if (data.skills.length > 0) {
-    // Left panel: grouped skills
     const categories = Array.from(new Set(data.skills.map(s => s.domain || 'Other')));
+
     panels.push(renderPanel(
       <div className="flex flex-col gap-3">
-        {categories.slice(0, 3).map(cat => (
+        <div className="text-[13px] font-bold">Skills</div>
+        {categories.map(cat => (
           <div key={cat}>
-            <div className="text-[10px] uppercase tracking-wider mb-1 opacity-70">{cat}</div>
+            <div className="mb-1 text-[10px] uppercase tracking-wider opacity-70">{cat}</div>
             <div className="flex flex-wrap gap-1">
-              {data.skills.filter(s => s.domain === cat).slice(0, 5).map(s => (
-                <span key={s.id} className="text-[10px] bg-slate-500/20 px-2 py-0.5 rounded">{s.name}</span>
+              {data.skills.filter(s => (s.domain || 'Other') === cat).map(s => (
+                <span key={s.id} className="rounded px-2 py-0.5 text-[10px] z-[9999]" style={{
+                  backgroundColor: isCosmos ? 'rgba(245,158,11,0.15)' : 'rgba(245,158,11,0.1)',
+                  color: '#f59e0b',
+                  border: '1px solid rgba(245,158,11,0.2)'
+                }}>{s.name}</span>
               ))}
             </div>
           </div>
         ))}
       </div>,
-      -2000, 'left', '#f59e0b', 'skills-left'
+      getPanelZ('skills'), 'left', '#f59e0b', 'skills-left'
     ));
 
-    // Right panel: bar chart
-    panels.push(renderPanel(
-      <div className="flex flex-col gap-2">
-        {data.skills.slice(0, 8).map((s, i, arr) => {
-          const pct = Math.max(20, 100 - (i * (80/arr.length))); // just a visual representation
-          return (
-            <div key={s.id} className="flex items-center gap-2">
-              <div className="text-[10px] w-16 truncate">{s.name}</div>
-              <div className="flex-1 h-1.5 bg-slate-500/20 rounded overflow-hidden">
-                <div className="h-full rounded" style={{ width: `${pct}%`, backgroundColor: '#f59e0b' }} />
+    const leveledSkills = data.skills.filter(s => s.level > 0);
+    if (leveledSkills.length > 0) {
+      panels.push(renderPanel(
+        <div className="flex flex-col gap-2">
+          <div className="mb-1 text-[11px] font-bold opacity-80">Proficiency</div>
+          {leveledSkills.map(s => {
+            const maxLevel = 5;
+            const normalizedPct = Math.min(100, (s.level / maxLevel) * 100);
+            return (
+              <div key={s.id} className="grid grid-cols-[minmax(5rem,1fr)_minmax(5rem,1.4fr)_1.5rem] items-center gap-2">
+                <div className="text-[10px] leading-tight z-[9999]">{s.name}</div>
+                <div className="h-1.5 overflow-hidden rounded bg-slate-500/20">
+                  <div className="h-full rounded" style={{ width: `${normalizedPct}%`, backgroundColor: '#f59e0b' }} />
+                </div>
+                <div className="text-right text-[9px] opacity-50">{s.level}</div>
               </div>
-            </div>
-          );
-        })}
-      </div>,
-      -2000, 'right', '#f59e0b', 'skills-right'
-    ));
+            );
+          })}
+        </div>,
+        getPanelZ('skills', 1), 'right', '#f59e0b', 'skills-right'
+      ));
+    }
   }
 
-  // 5. Certifications (-2600)
-  data.certifications.slice(0, 4).forEach((cert, i) => {
-    const z = -2500 - (i * 100);
+  data.certifications.forEach((cert, i) => {
     const side = i % 2 === 0 ? 'left' : 'right';
+    const referenceHref = getExternalHref(cert.referenceUrl);
     panels.push(renderPanel(
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-1">
         <div className="text-[14px] font-bold leading-tight">{cert.title}</div>
-        <div className="text-[11px] mt-1 text-[#8b5cf6]">{cert.issuer}</div>
-        <div className={`text-[10px] mt-1 ${isCosmos ? 'text-slate-400' : 'text-slate-500'}`}>{cert.issuedOn}</div>
-      </div>,
-      z, side, '#8b5cf6', `cert-${cert.id}`
-    ));
-  });
-
-  // 6. Projects (-3200)
-  data.projects.slice(0, 3).forEach((proj, i) => {
-    const z = -3100 - (i * 200);
-    // Left: overview
-    panels.push(renderPanel(
-      <div className="flex flex-col">
-        <a href={proj.liveLink || '#'} target="_blank" rel="noreferrer" className="text-[16px] font-bold hover:underline" style={{ color: '#ec4899' }}>
-          {proj.name}
-        </a>
-        <div className="text-[10px] opacity-70 mb-2">{proj.year}</div>
-        <div className="text-[12px] line-clamp-2">{proj.overview}</div>
-      </div>,
-      z, 'left', '#ec4899', `proj-${proj.id}-left`
-    ));
-    // Right: tech
-    panels.push(renderPanel(
-      <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap gap-1">
-          {proj.techStack.slice(0, 6).map(t => (
-            <span key={t} className="text-[10px] bg-[#ec4899]/10 text-[#ec4899] px-2 py-0.5 rounded">{t}</span>
-          ))}
-        </div>
-        {proj.sourceLink && (
-          <a href={proj.sourceLink} target="_blank" rel="noreferrer" className="text-[11px] underline opacity-70 mt-2">GitHub Repository</a>
+        <div className="text-[11px] text-[#8b5cf6]">{cert.issuer}</div>
+        <div className={`text-[10px] ${isCosmos ? 'text-slate-400' : 'text-slate-500'}`}>{cert.issuedOn}</div>
+        {referenceHref && (
+          <button type="button" onClick={() => window.open(referenceHref, '_blank', 'rel=noreferrer')} className="mt-2 text-[10px] underline opacity-75 transition-opacity hover:opacity-100 z-[9999]">
+            View Credential
+          </button>
         )}
       </div>,
-      z, 'right', '#ec4899', `proj-${proj.id}-right`
+      getPanelZ('certifications', i), side, '#8b5cf6', `cert-${cert.id}`
     ));
   });
 
-  // 7. Contact (-3800)
+  data.projects.forEach((proj, i) => {
+    const isResearch = proj.research;
+    const labelColor = isResearch ? '#8b5cf6' : '#ec4899';
+    const liveHref = getExternalHref(proj.liveLink);
+    const sourceHref = getExternalHref(proj.sourceLink);
+    const primaryHref = liveHref || sourceHref;
+
+    panels.push(renderPanel(
+      <div className="flex flex-col gap-1.5">
+        {isResearch && <div className="text-[10px] font-bold uppercase tracking-wider" style={{ color: labelColor }}>Research Paper</div>}
+        {primaryHref ? (
+          <button type="button" onClick={() => window.open(primaryHref, '_blank', 'rel=noreferrer')} className="text-[16px] font-bold leading-tight hover:underline z-[9999]" style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: labelColor }}>
+            {proj.name}
+          </button>
+        ) : (
+          <div className="text-[16px] font-bold leading-tight" style={{ color: labelColor }}>{proj.name}</div>
+        )}
+        <div className="text-[10px] opacity-70">{proj.year}</div>
+        <div className="whitespace-pre-wrap text-[12px] leading-relaxed">{proj.overview}</div>
+      </div>,
+      getPanelZ('projects', i * 2), 'left', labelColor, `proj-${proj.id}-left`
+    ));
+
+    panels.push(renderPanel(
+      <div className="flex flex-col gap-2">
+        {proj.techStack.length > 0 && (
+          <div className="flex flex-wrap gap-1">
+            {proj.techStack.map(t => (
+              <span key={t} className="rounded px-2 py-0.5 text-[10px]" style={{ backgroundColor: `${labelColor}1a`, color: labelColor }}>{t}</span>
+            ))}
+          </div>
+        )}
+        <div className="flex flex-wrap gap-3 pt-2">
+          {liveHref && <button type="button" onClick={() => window.open(liveHref, '_blank', 'rel=noreferrer')} className="text-[11px] underline opacity-75 transition-opacity hover:opacity-100 z-[9999]">Live Demo</button>}
+          {sourceHref && <button type="button" onClick={() => window.open(sourceHref, '_blank', 'rel=noreferrer')} className="text-[11px] underline opacity-75 transition-opacity hover:opacity-100 z-[9999]">Source Code</button>}
+        </div>
+      </div>,
+      getPanelZ('projects', (i * 2) + 1), 'right', labelColor, `proj-${proj.id}-right`
+    ));
+  });
+
   if (data.contact) {
-    panels.push(
-      <div
-        key="contact-panel"
-        className="content-panel absolute top-1/2 left-1/2 pointer-events-auto shadow-lg flex flex-col items-center justify-center gap-4"
-        data-z="-3800"
-        style={{
-          width: '320px',
-          padding: '40px',
-          backgroundColor: isCosmos ? 'rgba(15, 23, 42, 0.95)' : 'rgba(255,255,255,0.95)',
-          borderRadius: '16px',
-          border: `1px solid #06b6d4`,
-          color: isCosmos ? '#f8fafc' : '#0f172a',
-          transform: `translate(-50%, -50%) translateZ(-3800px)`,
-          transformStyle: 'preserve-3d',
-          opacity: isPreview ? 1 : 0,
-          transition: isPreview ? 'none' : 'opacity 0.1s linear',
-          textAlign: 'center'
-        }}
-      >
+    const contactZ = getPanelZ('contact');
+    const emailHref = data.contact.primaryEmail ? `mailto:${data.contact.primaryEmail}` : undefined;
+    panels.push(renderPanel(
+      <div className="flex flex-col items-center justify-center gap-4 text-center">
         <h2 className="text-xl font-bold" style={{ color: '#06b6d4' }}>Get In Touch</h2>
-        <a href={`mailto:${data.contact.primaryEmail}`} className="text-[16px] hover:underline">{data.contact.primaryEmail}</a>
-        <div className="flex gap-4 mt-2">
-          {data.contact.professionalLinks?.map(link => (
-            <a key={link.url} href={link.url} target="_blank" rel="noreferrer" className="text-[13px] hover:text-[#06b6d4] transition-colors">{link.label}</a>
-          ))}
-          {data.contact.socialLinks?.map(link => (
-            <a key={link.url} href={link.url} target="_blank" rel="noreferrer" className="text-[13px] hover:text-[#06b6d4] transition-colors">{link.label}</a>
-          ))}
+        {emailHref && (
+          <button type="button" onClick={() => window.location.href = emailHref} className="text-[16px] hover:underline z-[9999]">
+            {data.contact.primaryEmail}
+          </button>
+        )}
+        <div className="flex flex-wrap justify-center gap-3">
+          {[...(data.contact.professionalLinks || []), ...(data.contact.socialLinks || [])].map(link => {
+            const href = getExternalHref(link.url);
+            if (!href) return null;
+            return (
+              <button
+                key={`${link.label}-${link.url}`}
+                type="button"
+                onClick={() => window.open(href, '_blank', 'rel=noreferrer')}
+                className="rounded-full border px-3 py-1 text-[13px] transition-all hover:scale-105 z-[9999]"
+                style={{ borderColor: '#06b6d4', color: '#06b6d4', background: 'none' }}
+              >
+                {link.label}
+              </button>
+            );
+          })}
         </div>
         {data.resume?.resumeUrl && (
-          <a 
-            href={data.resume.resumeUrl} 
-            target="_blank" 
-            rel="noreferrer"
-            className="mt-4 px-6 py-2 rounded-full text-sm font-semibold transition-transform hover:scale-105"
-            style={{ backgroundColor: '#06b6d4', color: '#fff' }}
-          >
-            View Resume
-          </a>
+          (() => {
+            const resumeHref = getExternalHref(data.resume.resumeUrl);
+            return resumeHref ? (
+              <button
+                type="button"
+                onClick={() => window.open(resumeHref, '_blank', 'rel=noreferrer')}
+                className="mt-2 rounded-full px-6 py-2 text-sm font-semibold transition-transform hover:scale-105 z-[9999]"
+                style={{ backgroundColor: '#06b6d4', color: '#fff' }}
+              >
+                View Resume
+              </button>
+            ) : null;
+          })()
         )}
-      </div>
-    );
+      </div>,
+      contactZ, 'center', '#06b6d4', 'contact-panel'
+    ));
   }
 
-  // Wormhole exit light at end
   panels.push(
     <div
       key="wormhole-exit"
@@ -241,7 +298,7 @@ export const ContentPanels: React.FC<ContentPanelsProps> = React.memo(({ data, t
       style={{
         width: '300px',
         height: '300px',
-        transform: `translate(-50%, -50%) translateZ(-4100px)`,
+        transform: `translate(-50%, -50%) translateZ(${layout.exitZ}px)`,
         background: 'radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(6,182,212,0.8) 40%, rgba(0,0,0,0) 70%)',
         opacity: isCosmos ? 0.8 : 0.4,
         boxShadow: '0 0 100px 50px rgba(6,182,212,0.5)'

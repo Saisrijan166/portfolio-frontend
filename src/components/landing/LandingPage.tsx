@@ -20,8 +20,8 @@ export default function LandingPage() {
             <main>
                 <HeroSection />
                 <NotTypicalSection />
-                <FeaturesSection />
                 <TemplatesSection />
+                <FeaturesSection />
                 <HowItWorksSection />
                 <LongTermValueSection />
                 <FAQSection />

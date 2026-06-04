@@ -39,7 +39,7 @@ export default function TemplatesSection() {
     ];
 
     return (
-        <section className="relative py-24 px-4 bg-[var(--os-bg)] overflow-hidden border-b border-[var(--os-border)]">
+        <section id="templates" className="relative py-14 px-4 bg-[var(--os-bg)] overflow-hidden border-b border-[var(--os-border)]">
             <div className="max-w-[1250px] mx-auto relative z-10">
                 <motion.div 
                     initial={{ opacity: 0, y: 20 }}
@@ -48,8 +48,8 @@ export default function TemplatesSection() {
                     transition={{ duration: 0.6 }}
                     className="text-center max-w-3xl mx-auto mb-16"
                 >
-                    <h2 className="text-3xl lg:text-4xl font-bold mb-6 text-[var(--os-text)]">
-                        Versatile Portfolio Templates
+                    <h2 className="text-3xl lg:text-4xl font-bold mb-6 text-[var(--os-text)] uppercase">
+                        Versatile Portfolio <span className="text-orange-500">Templates</span>
                     </h2>
                     <p className="text-lg text-[var(--os-text)]/70">
                         Our dynamic portfolio builder separates your data from the design. Choose from multiple professional templates to showcase your work exactly how you want. No rebuilding required.

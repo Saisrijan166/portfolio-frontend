@@ -92,6 +92,13 @@ export default function Navbar() {
                     </button>
                     <button
                         type="button"
+                        onClick={scrollToSection("templates")}
+                        className="cursor-pointer text-sm font-medium opacity-70 hover:opacity-100 transition-opacity"
+                    >
+                        Portfolio Templates
+                    </button>
+                    <button
+                        type="button"
                         onClick={scrollToSection("ai-features")}
                         className="cursor-pointer text-sm font-medium opacity-70 hover:opacity-100 transition-opacity"
                     >
@@ -165,6 +172,7 @@ export default function Navbar() {
                     >
                         <div className="flex flex-col gap-4 p-6">
                             <button type="button" onClick={scrollToSection("features")} className="text-left text-lg font-medium py-2">Features</button>
+                            <button type="button" onClick={scrollToSection("templates")} className="text-left text-lg font-medium py-2">Portfolio Templates</button>
                             <button type="button" onClick={scrollToSection("ai-features")} className="text-left text-lg font-medium py-2">AI Features</button>
                             <button type="button" onClick={scrollToSection("stay-current")} className="text-left text-lg font-medium py-2">Stay Current</button>
                             <button type="button" onClick={scrollToSection("how-it-works")} className="text-left text-lg font-medium py-2">How It Works</button>

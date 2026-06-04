@@ -52,8 +52,9 @@ export default function HeroSection() {
                                 </h1>
 
                                 <p className="text-lg text-[var(--os-text)]/70 mb-8 lg:mb-12 mt-4 lg:mt-8 leading-relaxed">
-                                    The most versatile free <strong className="text-orange-500">PORTFOLIO BUILDER</strong> designed to stay current.
-                                    <br />Update your projects, skills, experience, etc and switch between different portfolio templates anytime from an admin dashboard, just like updating your resume.
+                                    The only free <strong className="text-orange-500">PORTFOLIO BUILDER</strong> that lets you create, manage, and keep your portfolio up to date without touching code.
+                                    <br /><br />Update your projects, skills, experience, etc. anytime through a simple dashboard - just like updating your resume. 
+                                    <br />Choose from multiple portfolio templates and switch between them whenever you want.
                                     <br /><br />No coding, no rebuilding, no hassle.
                                 </p>
                             </div>
@@ -65,7 +66,7 @@ export default function HeroSection() {
                                     aria-label="Start your living portfolio for free"
                                     className="group relative flex h-11 items-center justify-center gap-2 overflow-hidden rounded-lg bg-orange-600 px-5 text-sm font-semibold text-white transition-all hover:bg-orange-700 active:scale-95"
                                 >
-                                    Create Your Living Portfolio
+                                    Create Your Portfolio
                                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                                 </Link>
                                 <Link
@@ -84,9 +85,10 @@ export default function HeroSection() {
                             {/* Results / Features Section */}
                             <div className="space-y-3">
                                 {[
-                                    "📝 Edit anytime in dashboard",
-                                    "⚡ Changes go live instantly",
-                                    "🔄 Always current like your resume"
+                                    "Stop rebuilding your portfolio every time",
+                                    "Edit your portfolio anytime from the dashboard",
+                                    "Changes go live instantly in your portfolio",
+                                    "Managing your portfolio is on us - just update and relax!"
                                 ].map((text, index) => (
                                     <div 
                                         key={index}
@@ -101,7 +103,7 @@ export default function HeroSection() {
 
                             {/* Footer text */}
                             <p className="text-xs font-medium opacity-40 uppercase tracking-widest text-[var(--os-text)] text-left pt-6 lg:pt-0">
-                                An engaging desktop-style portfolio you can actually keep updated
+                                A modern portfolio building and managing platform designed to stay current throughout your career.
                             </p>
                         </div>
                     </div>

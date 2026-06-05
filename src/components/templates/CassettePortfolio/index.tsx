@@ -32,7 +32,7 @@ export default function CassettePortfolio({ data, isPreview }: CassettePortfolio
       <ThemeToggle
         theme={theme}
         onToggle={toggleTheme}
-        variant="editorial"
+        variant="default"
         className="z-50"
       />
 

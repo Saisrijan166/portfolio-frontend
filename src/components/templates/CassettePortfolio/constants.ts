@@ -36,10 +36,10 @@ export const CASSETTE_COPY = {
 // All Tailwind utility strings — no CSS modules
 export const CC = {
   // Root
-  root:           'min-h-screen flex flex-col lg:flex-row font-sans antialiased',
+  root:           'min-h-screen lg:h-screen flex flex-col lg:flex-row font-sans antialiased overflow-x-hidden lg:overflow-hidden',
 
   // ── CASSETTE SHELL (sidebar) ──
-  shell:          'w-full lg:w-[360px] xl:w-[400px] lg:h-screen lg:sticky lg:top-0 flex-shrink-0 flex flex-col items-center justify-between p-6 lg:p-8 border-b lg:border-b-0 lg:border-r z-20 relative overflow-hidden',
+  shell:          'w-full lg:w-[360px] xl:w-[400px] lg:h-full flex-shrink-0 flex flex-col items-center justify-between p-6 lg:p-8 border-b lg:border-b-0 lg:border-r z-20 relative overflow-hidden',
 
   // Shell decorative top bar
   shellTopBar:    'w-full flex items-center justify-between mb-6',
@@ -83,7 +83,7 @@ export const CC = {
   shellBottomText:'text-[9px] tracking-widest uppercase',
 
   // ── MAIN CONTENT (tape) ──
-  main:           'flex-1 min-w-0',
+  main:           'flex-1 min-w-0 lg:overflow-y-auto scroll-smooth',
 
   // Section
   section:        'relative border-b px-6 md:px-10 lg:px-12 xl:px-16 py-12 lg:py-16',

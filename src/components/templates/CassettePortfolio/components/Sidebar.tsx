@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from 'react';
 import { CC, CASSETTE_COPY } from '../constants';
 import type { CassetteSectionConfig, CassetteThemeTokens } from '../types';
 import type { PortfolioData } from '../../shared/types';
+import { Menu, X } from 'lucide-react';
 
 interface SidebarProps {
   data: PortfolioData;
@@ -112,6 +113,7 @@ export const Sidebar = React.memo(function Sidebar({
   const isDark    = theme === 'dark';
   const reelSize  = 88;
   const [activeId, setActiveId] = React.useState<string>('');
+  const [isMobileNavOpen, setIsMobileNavOpen] = React.useState<boolean>(false);
 
   React.useEffect(() => {
     const observer = new IntersectionObserver(
@@ -146,6 +148,15 @@ export const Sidebar = React.memo(function Sidebar({
 
   return (
     <aside className={`${CC.shell} ${shellBg} ${shellBorder} border-r`}>
+
+      {/* Nav Toggle FAB - Sticky/Fixed on mobile */}
+      <button
+        className={`lg:hidden fixed bottom-6 right-5 z-[60] p-3 rounded-2xl border shadow-lg backdrop-blur-md transition-all ${isDark ? 'bg-[#141210] text-[#a09070] border-[#2e2820] hover:bg-[#2e2820]' : 'bg-[#2a2418] text-[#c8b890] border-[#1a1410] hover:bg-[#3a3020]'}`}
+        onClick={() => setIsMobileNavOpen(!isMobileNavOpen)}
+        aria-label="Toggle navigation menu"
+      >
+        {isMobileNavOpen ? <X size={24} /> : <Menu size={24} />}
+      </button>
 
       {/* Top bar — brand strip */}
       <div className={CC.shellTopBar}>
@@ -200,8 +211,8 @@ export const Sidebar = React.memo(function Sidebar({
         </div>
       </div>
 
-      {/* Nav tracks */}
-      <nav className={CC.navTrack} aria-label="Portfolio sections">
+      {/* Desktop Nav tracks */}
+      <nav className={`${CC.navTrack} hidden lg:block`} aria-label="Portfolio sections">
         {/* Side A */}
         {sideA.length > 0 && (
           <div className="mb-2">
@@ -236,6 +247,54 @@ export const Sidebar = React.memo(function Sidebar({
           </div>
         )}
       </nav>
+
+      {/* Mobile Nav Drawer */}
+      <div className="lg:hidden">
+        <div 
+          className={`fixed inset-0 bg-black/60 backdrop-blur-sm z-40 transition-opacity duration-300 ${isMobileNavOpen ? 'opacity-100 visible' : 'opacity-0 invisible'}`}
+          onClick={() => setIsMobileNavOpen(false)}
+        />
+        <nav 
+          className={`fixed inset-y-0 left-0 z-50 w-64 ${isDark ? 'bg-[#141210] border-[#2e2820]' : 'bg-[#2a2418] border-[#1a1410]'} border-r p-6 overflow-y-auto transform transition-transform duration-300 ease-in-out flex flex-col ${isMobileNavOpen ? 'translate-x-0' : '-translate-x-full'}`}
+          aria-label="Mobile Navigation"
+        >
+          <div className="flex items-center justify-between mb-8">
+            <p className={`text-xs uppercase tracking-[0.2em] font-bold ${isDark ? 'text-[#e8864a]' : 'text-[#c8522a]'}`}>TRACKS</p>
+          </div>
+          {sideA.length > 0 && (
+            <div className="mb-2">
+              <p className={`${CC.navTrackLabel} ${sideAColor} font-mono px-3`}>── SIDE A ──</p>
+              {sideA.map((s, i) => (
+                <a key={`mobile-${s.id}`} href={`#${s.id}`}
+                  onClick={() => setIsMobileNavOpen(false)}
+                  className={`${CC.navItem} ${activeId === s.id ? (isDark ? 'bg-[#2e2820] text-[#a09070]' : 'bg-[#3a3020] text-[#c8b890]') : (isDark ? 'hover:bg-[#2e2820] text-[#a09070]' : 'hover:bg-[#3a3020] text-[#c8b890]')} group`}
+                >
+                  <span className={`${CC.navDot} ${isDark ? 'border-[#e8864a]' : 'border-[#c8522a]'} border-2 ${activeId === s.id ? (isDark ? 'bg-[#e8864a]' : 'bg-[#c8522a]') : ''}`} />
+                  <span className={`${CC.navSide} ${sideAColor}`}>A{i + 1}</span>
+                  <span className={`${CC.navLabel} text-[11px]`}>{s.id}</span>
+                  <span className={`${CC.navArrow} ${sideAColor}`}>▶</span>
+                </a>
+              ))}
+            </div>
+          )}
+          {sideB.length > 0 && (
+            <div>
+              <p className={`${CC.navTrackLabel} ${sideBColor} font-mono px-3`}>── SIDE B ──</p>
+              {sideB.map((s, i) => (
+                <a key={`mobile-${s.id}`} href={`#${s.id}`}
+                  onClick={() => setIsMobileNavOpen(false)}
+                  className={`${CC.navItem} ${activeId === s.id ? (isDark ? 'bg-[#2e2820] text-[#a09070]' : 'bg-[#3a3020] text-[#c8b890]') : (isDark ? 'hover:bg-[#2e2820] text-[#a09070]' : 'hover:bg-[#3a3020] text-[#c8b890]')} group`}
+                >
+                  <span className={`${CC.navDot} ${isDark ? 'border-[#7ab0e8]' : 'border-[#2a5a9a]'} border-2 ${activeId === s.id ? (isDark ? 'bg-[#7ab0e8]' : 'bg-[#2a5a9a]') : ''}`} />
+                  <span className={`${CC.navSide} ${sideBColor}`}>B{i + 1}</span>
+                  <span className={`${CC.navLabel} text-[11px]`}>{s.id}</span>
+                  <span className={`${CC.navArrow} ${sideBColor}`}>▶</span>
+                </a>
+              ))}
+            </div>
+          )}
+        </nav>
+      </div>
 
       {/* Shell bottom */}
       <div className={CC.shellBottom}>

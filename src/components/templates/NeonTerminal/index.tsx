@@ -44,7 +44,7 @@ export default function NeonTerminal({ data, isPreview }: NeonTerminalProps) {
       <ThemeToggle
         theme={theme}
         onToggle={toggleTheme}
-        variant="editorial"
+        variant="default"
         className="z-50"
       />
 

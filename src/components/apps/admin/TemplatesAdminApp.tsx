@@ -50,6 +50,18 @@ const TEMPLATE_CATEGORIES = [
         description: "A stark, minimalist hacker-style interface. Relies on monochrome visuals and retro CRT aesthetics.",
       },
       {
+        id: "cassette-tape",
+        thumbnail: "cassetteportfolio",
+        name: "Cassette Tape",
+        description: "A nostalgic, interactive cassette tape interface where you play through portfolio sections like music tracks.",
+      },
+      {
+        id: "neon-terminal",
+        thumbnail: "neonterminall",
+        name: "Neon Terminal",
+        description: "A vibrant, synthwave-inspired retro-futuristic terminal interface with glowing neon text.",
+      },
+      {
         id: "spatial-3d-card",
         thumbnail: "spatial3dcard",
         name: "Spatial 3D Card",
@@ -61,18 +73,7 @@ const TEMPLATE_CATEGORIES = [
         name: "Glassmorphic Zen",
         description: "A modern, Apple-inspired minimalist design. Uses frosted glass effects and soft ambient glows.",
       },
-      {
-        id: "neon-terminal",
-        thumbnail: "neonterminal",
-        name: "Neon Terminal",
-        description: "A vibrant, synthwave-inspired retro-futuristic terminal interface with glowing neon text.",
-      },
-      {
-        id: "cassette-tape",
-        thumbnail: "cassettetape",
-        name: "Cassette Tape",
-        description: "A nostalgic, interactive cassette tape interface where you play through portfolio sections like music tracks.",
-      },
+      
     ]
   },
   {

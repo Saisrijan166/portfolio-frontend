@@ -35,7 +35,7 @@ export const NEON_COPY = {
 
 export const NT = {
   // Root
-  root:       'h-screen flex flex-col lg:flex-row font-mono antialiased relative overflow-hidden',
+  root:       'min-h-screen lg:h-screen flex flex-col lg:flex-row font-mono antialiased relative overflow-x-hidden lg:overflow-hidden',
 
   // Sidebar / nav panel
   sidebar:    'w-full lg:w-[280px] xl:w-[320px] lg:h-screen lg:sticky lg:top-0 lg:overflow-y-auto flex-shrink-0 flex flex-col border-b lg:border-b-0 lg:border-r z-20',

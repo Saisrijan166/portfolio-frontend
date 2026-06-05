@@ -43,7 +43,7 @@ export default function ChapterBook({ data, isPreview = false }: ChapterBookProp
     return (
       <div className={`${STYLES.root} ${themeStyles.rootBg} ${themeStyles.text} flex-col !p-4 !items-center`}>
         <div className="fixed top-4 right-4 z-50">
-          <ThemeToggle theme={theme} onToggle={toggleTheme} variant="editorial" />
+          <ThemeToggle theme={theme} onToggle={toggleTheme} variant="default" />
         </div>
         <div className={STYLES.previewBookContainer}>
           {Array.from({ length: TOTAL_SPREADS }).map((_, idx) => (
@@ -69,7 +69,7 @@ export default function ChapterBook({ data, isPreview = false }: ChapterBookProp
   return (
     <div className={`${STYLES.root} ${themeStyles.rootBg} ${themeStyles.text}`}>
       <div className="fixed top-6 right-6 z-50">
-        <ThemeToggle theme={theme} onToggle={toggleTheme} variant="editorial" />
+        <ThemeToggle theme={theme} onToggle={toggleTheme} variant="default" />
       </div>
       
       <div className={STYLES.bookContainer}>

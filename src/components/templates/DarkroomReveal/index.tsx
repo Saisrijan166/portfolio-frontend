@@ -19,7 +19,7 @@ export default function DarkroomReveal({ data }: { data: PortfolioData }) {
   const { cursorRef, dotRef } = useCustomCursor();
 
   const trackRef = useRef<HTMLDivElement>(null);
-  const { x: scrollX, progress } = useHorizontalScroll(trackRef);
+  const { x: scrollX, progress } = useHorizontalScroll(trackRef, !!liftedItem);
 
   const [vw, setVw] = useState(1440);
   useEffect(() => {
@@ -106,18 +106,12 @@ export default function DarkroomReveal({ data }: { data: PortfolioData }) {
               <stop offset="100%" stopColor="#1a0e06" />
             </linearGradient>
           </defs>
-          {/* Drop shadow */}
-          <line x1="0" y1="18" x2={totalW} y2="18"
-            stroke="rgba(0,0,0,0.6)" strokeWidth="8" strokeLinecap="round" />
           {/* Main rope */}
           <line x1="0" y1="13" x2={totalW} y2="13"
             stroke="url(#rg)" strokeWidth="5.5" strokeLinecap="round" />
           {/* Top highlight */}
           <line x1="0" y1="11" x2={totalW} y2="11"
             stroke="rgba(255,215,140,0.22)" strokeWidth="1.5" strokeLinecap="round" />
-          {/* Bottom shadow line */}
-          <line x1="0" y1="16" x2={totalW} y2="16"
-            stroke="rgba(0,0,0,0.25)" strokeWidth="1" strokeLinecap="round" />
           {/* Twist marks — rope fibre texture */}
           {Array.from({ length: twistCount }).map((_, i) => (
             <line key={i}

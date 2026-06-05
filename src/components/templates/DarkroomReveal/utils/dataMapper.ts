@@ -29,9 +29,7 @@ export function mapPortfolioDataToPolaroids(data: PortfolioData): PolaroidItem[]
       content: {
         name:      data.identity.name      ?? '',
         roleTitle: data.identity.roleTitle ?? '',
-        bio: summary
-          ? (summary.length > 120 ? summary.substring(0, 120) + '…' : summary)
-          : null,
+        bio: summary || null,
       } as PolaroidContentIdentity,
       photoDate: today(),
       accentColor: ACCENT_COLORS.identity,

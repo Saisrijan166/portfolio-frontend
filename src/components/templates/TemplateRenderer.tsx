@@ -24,6 +24,8 @@ const ChapterBook = dynamic(() => import("./ChapterBook/index"));
 const OrbitalSystem = dynamic(() => import("./OrbitalSystem/index"));
 const WormholePath = dynamic(() => import("./WormholePath/index"));
 const DarkroomReveal = dynamic(() => import("./DarkroomReveal/index"));
+const CassettePortfolio = dynamic(() => import("./CassettePortfolio/index"));
+const NeonTerminal = dynamic(() => import("./NeonTerminal/index"));
 
 const TEMPLATE_MAP: Record<string, React.ComponentType<any>> = {
   "noir-terminal": NoirTerminal,
@@ -36,6 +38,8 @@ const TEMPLATE_MAP: Record<string, React.ComponentType<any>> = {
   "orbital-system": OrbitalSystem,
   "wormhole-path": WormholePath,
   "darkroom-reveal": DarkroomReveal,
+  "cassette-tape": CassettePortfolio,
+  "neon-terminal": NeonTerminal,
 };
 
 interface Props {

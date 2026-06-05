@@ -128,15 +128,44 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ theme, onToggle, class
     <button
       onClick={onToggle}
       style={style}
-      className={`fixed z-50 top-4 right-4 cursor-pointer p-3 rounded-full shadow-lg backdrop-blur-md bg-black/10 dark:bg-white/10 hover:bg-black/20 dark:hover:bg-white/20 transition-all ${className}`}
+      className={`fixed z-50 top-4 right-4 sm:top-6 sm:right-6 flex items-center justify-center p-1 w-20 h-9 rounded-full transition-all duration-500 ease-in-out cursor-pointer overflow-hidden shadow-lg ${
+        theme === 'dark' 
+          ? 'bg-slate-900 border border-slate-700 shadow-[inset_0_2px_12px_rgba(0,0,0,0.8)]' 
+          : 'bg-sky-300 border border-sky-200 shadow-[inset_0_2px_10px_rgba(255,255,255,0.6)]'
+      } ${className}`}
       data-tooltip="THEMES"
       aria-label="Toggle theme"
     >
-      {theme === 'light' ? (
-        <Moon className="w-5 h-5 text-gray-800" />
-      ) : (
-        <Sun className="w-5 h-5 text-gray-200" />
-      )}
+      {/* Background scenery */}
+      <div className={`absolute inset-0 transition-opacity duration-700 ${theme === 'dark' ? 'opacity-100' : 'opacity-0'}`}>
+        {/* Stars */}
+        <div className="absolute top-1.5 right-3 w-px h-px bg-white rounded-full shadow-[0_0_2px_1px_rgba(255,255,255,0.8)] animate-pulse" />
+        <div className="absolute top-4 right-6 w-0.5 h-0.5 bg-white rounded-full shadow-[0_0_2px_1px_rgba(255,255,255,0.6)]" />
+        <div className="absolute bottom-2 right-2 w-px h-px bg-white rounded-full opacity-50" />
+      </div>
+      <div className={`absolute inset-0 transition-opacity duration-700 ${theme === 'light' ? 'opacity-100' : 'opacity-0'}`}>
+        {/* Clouds */}
+        <div className="absolute top-1 left-3 w-5 h-2 bg-white/70 rounded-full blur-[0.5px]" />
+        <div className="absolute top-5 left-5 w-4 h-1.5 bg-white/60 rounded-full blur-[0.5px]" />
+      </div>
+
+      {/* The sliding orb */}
+      <div 
+        className={`relative w-7 h-7 rounded-full transition-all duration-500 ease-[cubic-bezier(0.68,-0.55,0.26,1.55)] flex items-center justify-center shadow-[0_0_10px_rgba(0,0,0,0.2)] ${
+          theme === 'dark'
+            ? 'translate-x-5 bg-slate-200'
+            : '-translate-x-5 bg-yellow-300'
+        }`}
+      >
+        {/* Inner glow/shadow for 3D effect */}
+        <div className="absolute inset-0 rounded-full shadow-[inset_-2px_-2px_4px_rgba(0,0,0,0.2),inset_2px_2px_4px_rgba(255,255,255,0.8)]" />
+        
+        {theme === 'dark' ? (
+          <Moon className="w-4 h-4 text-slate-800 z-10" strokeWidth={2.5} />
+        ) : (
+          <Sun className="w-4 h-4 text-orange-600 z-10" strokeWidth={2.5} />
+        )}
+      </div>
     </button>
   );
 };

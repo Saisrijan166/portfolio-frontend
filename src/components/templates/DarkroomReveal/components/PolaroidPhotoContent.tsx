@@ -53,7 +53,14 @@ function renderContent(type: string, c: any, accent: string, modal: boolean, s: 
           <div className={s.photoSubtitle} style={{ color: accent }}>{c.roleTitle}</div>
           <div className={s.photoDivider} />
           <div className={modal ? s.mTitle : s.photoTitle}>{c.name}</div>
-          {c.bio && <div className={modal ? s.mCode : s.photoCode}>{c.bio}</div>}
+          {c.bio && (
+            <div 
+              className={modal ? s.mCode : s.photoCode} 
+              style={modal ? { overflowY: 'auto', maxHeight: 380, pointerEvents: 'auto' } : undefined}
+            >
+              {modal ? c.bio : (c.bio.length > 120 ? c.bio.substring(0, 120) + '…' : c.bio)}
+            </div>
+          )}
         </>
       );
 
@@ -65,12 +72,12 @@ function renderContent(type: string, c: any, accent: string, modal: boolean, s: 
           <>
             <div className={s.mSub} style={{ color: accent }}>WORK HISTORY</div>
             <div className={s.mDivider} />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 14, overflowY: 'auto', maxHeight: 230 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14, overflowY: 'auto', maxHeight: 380, pointerEvents: 'auto' }}>
               {exp.map((e: any, i: number) => (
                 <div key={i} style={{ borderLeft: `2px solid ${accent}55`, paddingLeft: 12 }}>
-                  <div className={s.mTitle} style={{ fontSize: 20 }}>{e.roleTitle}</div>
+                  <div className={s.mTitle} style={{ fontSize: 24 }}>{e.roleTitle}</div>
                   <div className={s.mSub} style={{ color: accent, marginBottom: 4 }}>{e.company} · {e.yearRange}</div>
-                  {e.responsibilities.slice(0, 2).map((r: string, ri: number) => (
+                  {e.responsibilities.slice(0, 4).map((r: string, ri: number) => (
                     <div key={ri} className={s.mCode}>— {r}</div>
                   ))}
                 </div>
@@ -105,14 +112,14 @@ function renderContent(type: string, c: any, accent: string, modal: boolean, s: 
           <>
             <div className={s.mSub} style={{ color: accent }}>PORTFOLIO</div>
             <div className={s.mDivider} />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16, overflowY: 'auto', maxHeight: 230 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16, overflowY: 'auto', maxHeight: 380, pointerEvents: 'auto' }}>
               {projs.map((p: any, i: number) => (
                 <div key={i}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
                     <div className={s.mTitle} style={{ fontSize: 18 }}>{p.name}</div>
                     <div className={s.mSub}>{p.year}</div>
                   </div>
-                  <div className={s.mCode} style={{ marginBottom: 6 }}>{p.overview?.substring(0, 80)}{p.overview?.length > 80 ? '…' : ''}</div>
+                  <div className={s.mCode} style={{ marginBottom: 6 }}>{p.overview}</div>
                   <div className={s.mPills}>
                     {p.techStack?.slice(0, 4).map((t: string, ti: number) => (
                       <span key={ti} className={s.mPill}>{t}</span>
@@ -155,12 +162,17 @@ function renderContent(type: string, c: any, accent: string, modal: boolean, s: 
           <>
             <div className={s.mSub} style={{ color: accent }}>ACADEMIC</div>
             <div className={s.mDivider} />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16, overflowY: 'auto', maxHeight: 380, pointerEvents: 'auto' }}>
               {edus.map((e: any, i: number) => (
                 <div key={i} style={{ borderLeft: `2px solid ${accent}55`, paddingLeft: 12 }}>
-                  <div className={s.mTitle} style={{ fontSize: 18 }}>{e.degree}</div>
+                  <div className={s.mTitle} style={{ fontSize: 22 }}>{e.degree}</div>
                   <div className={s.mSub} style={{ color: accent }}>{e.institute}</div>
                   <div className={s.mCode}>{e.duration}</div>
+                  {(e.scoreValue || e.scoreLabel) && (
+                    <div className={s.mCode} style={{ marginTop: 4 }}>
+                      {e.scoreLabel ? `${e.scoreLabel}: ` : ''}{e.scoreValue}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -188,7 +200,7 @@ function renderContent(type: string, c: any, accent: string, modal: boolean, s: 
           <>
             <div className={s.mSub} style={{ color: accent }}>TECH STACK</div>
             <div className={s.mDivider} />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 14, overflowY: 'auto', maxHeight: 240 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14, overflowY: 'auto', maxHeight: 380, pointerEvents: 'auto' }}>
               {groups.map((g: any, i: number) => (
                 <div key={i}>
                   <div className={s.mSub} style={{ color: accent, marginBottom: 6 }}>{g.category}</div>
@@ -241,7 +253,7 @@ function renderContent(type: string, c: any, accent: string, modal: boolean, s: 
           <>
             <div className={s.mSub} style={{ color: accent }}>ACHIEVEMENTS</div>
             <div className={s.mDivider} />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, overflowY: 'auto', maxHeight: 230 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, overflowY: 'auto', maxHeight: 380, pointerEvents: 'auto' }}>
               {certs.map((cert: any, i: number) => (
                 <div key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
                   <div style={{ color: accent, fontSize: 16, flexShrink: 0, marginTop: 2 }}>✦</div>

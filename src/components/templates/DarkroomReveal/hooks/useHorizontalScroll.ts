@@ -4,7 +4,7 @@ import { useRef, useEffect, useState, useCallback } from 'react';
 
 interface ScrollState { x: number; maxX: number; progress: number; }
 
-export function useHorizontalScroll(trackRef: React.RefObject<HTMLElement | null>) {
+export function useHorizontalScroll(trackRef: React.RefObject<HTMLElement | null>, isModalOpen: boolean = false) {
   const [scroll, setScroll] = useState<ScrollState>({ x: 0, maxX: 0, progress: 0 });
   const xRef   = useRef(0);
   const velRef = useRef(0);
@@ -43,6 +43,7 @@ export function useHorizontalScroll(trackRef: React.RefObject<HTMLElement | null
 
   // Wheel
   useEffect(() => {
+    if (isModalOpen) return;
     const fn = (e: WheelEvent) => {
       e.preventDefault();
       const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
@@ -50,10 +51,11 @@ export function useHorizontalScroll(trackRef: React.RefObject<HTMLElement | null
     };
     window.addEventListener('wheel', fn, { passive: false });
     return () => window.removeEventListener('wheel', fn);
-  }, []);
+  }, [isModalOpen]);
 
   // Pointer drag (covers mouse + touch)
   useEffect(() => {
+    if (isModalOpen) return;
     const onDown = (e: PointerEvent) => {
       drag.current = { active: true, startClientX: e.clientX, startScrollX: xRef.current };
       velRef.current = 0;
@@ -77,17 +79,18 @@ export function useHorizontalScroll(trackRef: React.RefObject<HTMLElement | null
       window.removeEventListener('pointerup',     onUp);
       window.removeEventListener('pointercancel', onUp);
     };
-  }, [commit]);
+  }, [commit, isModalOpen]);
 
   // Arrow keys
   useEffect(() => {
+    if (isModalOpen) return;
     const fn = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight') { velRef.current = Math.min(velRef.current + 55, 90); e.preventDefault(); }
       if (e.key === 'ArrowLeft')  { velRef.current = Math.max(velRef.current - 55, -90); e.preventDefault(); }
     };
     window.addEventListener('keydown', fn);
     return () => window.removeEventListener('keydown', fn);
-  }, []);
+  }, [isModalOpen]);
 
   return scroll;
 }

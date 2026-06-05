@@ -17,7 +17,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ theme, onToggle, class
         style={style}
         className={`fixed top-3 z-50 right-4 cursor-pointer px-2 lg:px-3 py-0.5 lg:py-1 font-mono text-xs sm:text-base border-2 transition-all group ${
           theme === 'dark' 
-            ? 'border-cyan-400 text-cyan-400 bg-black hover:bg-cyan-400 hover:text-black' 
+            ? 'border-green-500 text-green-500 bg-black hover:bg-green-500 hover:text-black' 
             : 'border-black text-black bg-white hover:bg-black hover:text-white'
         } ${className}`}
         aria-label="Toggle theme"

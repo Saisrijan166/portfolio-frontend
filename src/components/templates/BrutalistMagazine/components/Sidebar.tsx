@@ -50,7 +50,7 @@ export const Sidebar = React.memo(function Sidebar({ data, isPreview, tokens }: 
       )}
 
       {(data.contact || data.resume || isPreview) && (
-        <section className="mt-auto">
+        <section className="mt-auto hidden md:block">
           <h3 style={{ color: tokens.fg }} className={BRUTALIST_CLASSES.sectionTitle}>{BRUTALIST_COPY.contact}</h3>
           {data.contact || data.resume ? (
             <div className={BRUTALIST_CLASSES.contactList}>

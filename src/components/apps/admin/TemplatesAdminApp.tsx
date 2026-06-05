@@ -26,22 +26,22 @@ const TEMPLATE_CATEGORIES = [
     description: "Clean, focused, and typography-driven layouts for a professional look.",
     templates: [
       {
+        id: "cassette-tape",
+        thumbnail: "cassetteportfolio",
+        name: "Cassette Tape",
+        description: "A nostalgic, interactive cassette tape interface where you play through portfolio sections like music tracks.",
+      },
+      {
         id: "brutalist-magazine",
         thumbnail: "brutalistmagazine",
         name: "Brutalist Magazine",
         description: "A bold, high-contrast editorial layout inspired by Bauhaus and brutalism.",
       },
       {
-        id: "editorial-scroll",
-        thumbnail: "editorialscroll",
-        name: "Editorial Scroll",
-        description: "A sophisticated, long-form journalism layout using elegant serif fonts and smooth cinematic scrolling.",
-      },
-      {
-        id: "chapterbook",
-        thumbnail: "chapterbook",
-        name: "Chapter Book",
-        description: "A book-inspired portfolio experience that presents profile sections as tactile chapters and page spreads.",
+        id: "neon-terminal",
+        thumbnail: "neonterminall",
+        name: "Neon Terminal",
+        description: "A vibrant, synthwave-inspired retro-futuristic terminal interface with glowing neon text.",
       },
       {
         id: "noir-terminal",
@@ -50,16 +50,22 @@ const TEMPLATE_CATEGORIES = [
         description: "A stark, minimalist hacker-style interface. Relies on monochrome visuals and retro CRT aesthetics.",
       },
       {
-        id: "cassette-tape",
-        thumbnail: "cassetteportfolio",
-        name: "Cassette Tape",
-        description: "A nostalgic, interactive cassette tape interface where you play through portfolio sections like music tracks.",
+        id: "editorial-scroll",
+        thumbnail: "editorialscroll",
+        name: "Editorial Scroll",
+        description: "A sophisticated, long-form journalism layout using elegant serif fonts and smooth cinematic scrolling.",
       },
       {
-        id: "neon-terminal",
-        thumbnail: "neonterminall",
-        name: "Neon Terminal",
-        description: "A vibrant, synthwave-inspired retro-futuristic terminal interface with glowing neon text.",
+        id: "darkroom-reveal",
+        thumbnail: "darkroomrevealcopy",
+        name: "Darkroom Reveal",
+        description: "A photography darkroom experience where polaroids reveal your portfolio contents as you scroll.",
+      },
+      {
+        id: "chapterbook",
+        thumbnail: "chapterbook",
+        name: "Chapter Book",
+        description: "A book-inspired portfolio experience that presents profile sections as tactile chapters and page spreads.",
       },
       {
         id: "spatial-3d-card",
@@ -78,7 +84,7 @@ const TEMPLATE_CATEGORIES = [
   },
   {
     title: "3D & Immersive",
-    description: "Highly interactive templates pushing the boundaries of web design. ( Unstable on Mobile - Good on Desktop - Prefer if mobile view is not important )",
+    description: "Highly interactive templates pushing the boundaries of web design. ( Unstable on Mobile - Perfect on Desktop - Prefer if mobile view is not important )",
     templates: [
       {
         id: "wormhole-path",
@@ -98,12 +104,6 @@ const TEMPLATE_CATEGORIES = [
         name: "Constellation Field",
         description: "A cosmic portfolio map where work, skills, and story points appear as connected nodes.",
       },
-      {
-        id: "darkroom-reveal",
-        thumbnail: "darkroomrevealcopy",
-        name: "Darkroom Reveal",
-        description: "A photography darkroom experience where polaroids reveal your portfolio contents as you scroll.",
-      }
     ]
   },
 ];

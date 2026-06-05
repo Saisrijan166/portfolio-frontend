@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { TOTAL_SPREADS } from '../constants';
 
 export type TurnDirection = 'forward' | 'backward' | null;
@@ -7,6 +7,7 @@ export function useChapterBook(isPreview: boolean) {
   const [currentSpread, setCurrentSpread] = useState(0);
   const [isTurning, setIsTurning] = useState(false);
   const [turnDirection, setTurnDirection] = useState<TurnDirection>(null);
+  const touchStartX = useRef<number | null>(null);
 
   const turnPage = useCallback((direction: 'forward' | 'backward') => {
     if (isPreview || isTurning) return;
@@ -52,8 +53,30 @@ export function useChapterBook(isPreview: boolean) {
       }
     };
 
+    const handleTouchStart = (e: TouchEvent) => {
+      touchStartX.current = e.touches[0].clientX;
+    };
+
+    const handleTouchEnd = (e: TouchEvent) => {
+      if (touchStartX.current === null) return;
+      const deltaX = e.changedTouches[0].clientX - touchStartX.current;
+      const threshold = 50;
+      if (deltaX < -threshold) {
+        handleNext();
+      } else if (deltaX > threshold) {
+        handlePrev();
+      }
+      touchStartX.current = null;
+    };
+
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('touchstart', handleTouchStart, { passive: true });
+    window.addEventListener('touchend', handleTouchEnd, { passive: true });
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchend', handleTouchEnd);
+    };
   }, [handleNext, handlePrev, isPreview]);
 
   return {

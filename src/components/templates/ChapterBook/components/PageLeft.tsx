@@ -11,7 +11,7 @@ export default function PageLeft({ data, spreadIndex }: Props) {
     case 0: // Title Page Left
       return (
         <div className="w-full h-full flex items-center justify-center pointer-events-none select-none">
-          <div className="text-[60px] opacity-5 -rotate-12 whitespace-nowrap overflow-hidden">
+          <div className="text-[36px] sm:text-[60px] opacity-5 -rotate-12 whitespace-nowrap overflow-hidden">
             {data.identity.name}
           </div>
         </div>
@@ -19,10 +19,10 @@ export default function PageLeft({ data, spreadIndex }: Props) {
     case 1: // About
       return (
         <div className="w-full h-full flex flex-col">
-          <div className="text-[15px] leading-[1.9] text-justify font-serif">
+          <div className="text-[13px] sm:text-[15px] leading-[1.9] text-justify font-serif">
             {data.about?.bio && data.about.bio.length > 0 ? (
               <>
-                <span className="float-left text-[80px] leading-[0.8] mr-2 -mb-2 font-serif">
+                <span className="float-left text-[50px] sm:text-[80px] leading-[0.8] mr-2 -mb-2 font-serif">
                   {data.about.bio[0]}
                 </span>
                 {data.about.bio.slice(1)}

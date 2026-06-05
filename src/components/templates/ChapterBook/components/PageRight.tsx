@@ -11,11 +11,11 @@ export default function PageRight({ data, spreadIndex }: Props) {
     case 0: // Title Page Right
       return (
         <div className="w-full h-full flex flex-col items-center pt-[80px] overflow-y-auto overflow-hidden">
-          <h1 className="text-[38px] font-bold font-serif text-center mb-6">
+          <h1 className="text-[26px] sm:text-[38px] font-bold font-serif text-center mb-6">
             {data.identity.name}
           </h1>
           <div className="w-[60px] h-[1px] bg-current opacity-30 mb-6" />
-          <div className="text-[18px] italic font-serif opacity-70 text-center mb-auto">
+          <div className="text-[14px] sm:text-[18px] italic font-serif opacity-70 text-center mb-auto">
             {data.identity.roleTitle}
           </div>
           <div className="flex flex-col items-center gap-2 pb-4">
@@ -82,7 +82,7 @@ export default function PageRight({ data, spreadIndex }: Props) {
         return (
           <div className="w-full h-full flex items-center justify-center text-center px-8 relative overflow-hidden">
             <span className="absolute top-1/4 left-4 text-[60px] font-serif opacity-10">"</span>
-            <div className="text-[24px] italic font-serif leading-[1.6]">
+            <div className="text-[18px] sm:text-[24px] italic font-serif leading-[1.6]">
               {data.experience[0].responsibilities[0]}
             </div>
             <span className="absolute bottom-1/4 right-4 text-[60px] font-serif opacity-10">"</span>

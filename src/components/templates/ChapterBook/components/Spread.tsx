@@ -53,21 +53,21 @@ export default function Spread({
 
   return (
     <div className="flex w-full h-full relative overflow-visible" style={{ perspective: '2000px', contain: 'layout paint' }}>
-      {/* Left Page Base */}
+      {/* Left Page Base — shows the DESTINATION left page during forward turns, 
+          or stays as current during backward turns (underneath the flipping page) */}
       <div 
         className={`${STYLES.pageLeft} ${themeStyles.pageLeftBg}`}
         onClick={handleClickLeft}
         style={{
           cursor: isPreview ? 'default' : 'pointer',
           zIndex: 1,
-          opacity: isTurning && turnDirection === 'backward' ? 0 : 1,
           pointerEvents: isTurning ? 'none' : undefined
         }}
       >
         <div className={STYLES.pageInner}>
-          <PageLeft data={data} spreadIndex={renderSpread} />
+          <PageLeft data={data} spreadIndex={isTurning && turnDirection === 'forward' ? nextSpread : renderSpread} />
           <div className={`${STYLES.pageNumber} ${themeStyles.muted}`}>
-            {renderSpread * 2 + 1}
+            {(isTurning && turnDirection === 'forward' ? nextSpread : renderSpread) * 2 + 1}
           </div>
         </div>
       </div>
@@ -75,24 +75,24 @@ export default function Spread({
       {/* Gutter */}
       <div className={STYLES.gutter} />
 
-      {/* Right Page Base */}
+      {/* Right Page Base — shows the DESTINATION right page during backward turns,
+          or stays as current during forward turns (underneath the flipping page) */}
       <div 
         className={`${STYLES.pageRight} ${themeStyles.pageRightBg}`}
         onClick={handleClickRight}
         style={{
           cursor: isPreview ? 'default' : 'pointer',
           zIndex: 1,
-          opacity: isTurning && turnDirection === 'forward' ? 0 : 1,
           pointerEvents: isTurning ? 'none' : undefined
         }}
       >
         <div className={STYLES.pageInner}>
           <div className={`${STYLES.runningHeader} ${themeStyles.muted}`}>
-            {SPREAD_NAMES[renderSpread]}
+            {SPREAD_NAMES[isTurning && turnDirection === 'backward' ? nextSpread : renderSpread]}
           </div>
-          <PageRight data={data} spreadIndex={renderSpread} />
+          <PageRight data={data} spreadIndex={isTurning && turnDirection === 'backward' ? nextSpread : renderSpread} />
           <div className={`${STYLES.pageNumber} ${themeStyles.muted}`}>
-            {renderSpread * 2 + 2}
+            {(isTurning && turnDirection === 'backward' ? nextSpread : renderSpread) * 2 + 2}
           </div>
         </div>
       </div>

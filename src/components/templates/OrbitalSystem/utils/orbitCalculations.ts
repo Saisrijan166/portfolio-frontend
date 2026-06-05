@@ -1,5 +1,5 @@
 import type { PortfolioData } from '../../shared/types';
-import type { CertificationAchievementDto, ExperienceDto, ProjectDto, SkillDto } from '@/lib/portfolio.types';
+import type { CertificationAchievementDto, ContactDto, ExperienceDto, ProjectDto, SkillDto } from '@/lib/portfolio.types';
 import { OrbitalNode } from '../types';
 import { TIERS } from '../constants';
 
@@ -10,6 +10,11 @@ const textOrFallback = (value: unknown, fallback: string): string => {
 type Tier4Item =
   | (ExperienceDto & { isCert: false })
   | (CertificationAchievementDto & { isCert: true });
+
+interface ContactNodeData {
+  contact: PortfolioData['contact'];
+  resume: PortfolioData['resume'];
+}
 
 export const calculateInitialNodes = (data: PortfolioData): OrbitalNode[] => {
   const nodes: OrbitalNode[] = [];
@@ -123,6 +128,28 @@ export const calculateInitialNodes = (data: PortfolioData): OrbitalNode[] => {
       size: item.isCert ? 28 : 44
     });
   });
+
+  // 5. Contact (special outer node)
+  if (data.contact) {
+    const tier = TIERS.find(t => t.level === 4)!;
+    const contactAngle = tier4Items.length > 0
+      ? ((tier4Items.length) / (tier4Items.length + 1)) * 360
+      : 180;
+    nodes.push({
+      id: 'contact-node',
+      type: 'contact' as any,
+      data: {
+        contact: data.contact,
+        resume: data.resume,
+      } as any,
+      tier: 4,
+      speed: tier.speed,
+      radiusBase: tier.radiusPct + 0.06,
+      baseAngle: contactAngle,
+      label: 'Contact',
+      size: 36,
+    });
+  }
 
   return nodes;
 };

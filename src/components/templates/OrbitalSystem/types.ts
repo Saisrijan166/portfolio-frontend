@@ -1,7 +1,7 @@
 import type { PortfolioData } from '../shared/types';
 import type { ProjectDto, ExperienceDto, SkillDto, CertificationAchievementDto } from '@/lib/portfolio.types';
 
-export type BodyType = 'skill' | 'project' | 'experience' | 'education' | 'certification' | 'sun';
+export type BodyType = 'skill' | 'project' | 'experience' | 'education' | 'certification' | 'contact' | 'sun';
 
 export interface SkillDomainData extends SkillDto {
   skills?: SkillDto[];

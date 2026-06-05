@@ -33,6 +33,7 @@ function getTypeIcon(type: string): string {
     case 'experience': return '💼';
     case 'education': return '🎓';
     case 'certification': return '🏆';
+    case 'contact': return '📬';
     default: return '●';
   }
 }
@@ -44,6 +45,7 @@ function getTypeLabel(type: string): string {
     case 'experience': return 'Experience';
     case 'education': return 'Education';
     case 'certification': return 'Certification';
+    case 'contact': return 'Contact';
     default: return '';
   }
 }
@@ -70,9 +72,16 @@ export const Planet: React.FC<PlanetProps> = React.memo(({
       case 'experience': return { bg: tColors.expBg, border: tColors.expBorder, glow: tColors.expGlow, color: tColors.expColor };
       case 'education': return { bg: tColors.eduBg, border: tColors.eduBorder, glow: tColors.eduGlow || 'none', color: tColors.eduColor };
       case 'certification': return { bg: tColors.certBg, border: tColors.certBorder, glow: tColors.certGlow || 'none', color: tColors.certColor };
+      case 'contact': {
+        const contactBg = isCosmos ? 'linear-gradient(135deg, #06b6d4 0%, #22d3ee 100%)' : '#0891b2';
+        const contactBorder = isCosmos ? '#22d3ee' : '#0891b2';
+        const contactGlow = isCosmos ? '0 0 14px rgba(34, 211, 238, 0.5)' : 'none';
+        const contactColor = isCosmos ? '#22d3ee' : '#0891b2';
+        return { bg: contactBg, border: contactBorder, glow: contactGlow, color: contactColor };
+      }
       default: return { bg: tColors.text, border: tColors.text, glow: 'none', color: tColors.text };
     }
-  }, [node.type, tColors]);
+  }, [node.type, tColors, isCosmos]);
 
   let transformStr = `translate(-50%, -50%) scale(1)`;
   let currentX = position?.x || 0;

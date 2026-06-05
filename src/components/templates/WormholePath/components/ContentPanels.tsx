@@ -222,7 +222,7 @@ export const ContentPanels: React.FC<ContentPanelsProps> = React.memo(({ data, t
         <div className="text-[10px] opacity-70">{proj.year}</div>
         <div className="whitespace-pre-wrap text-[12px] leading-relaxed">{proj.overview}</div>
       </div>,
-      getPanelZ('projects', i * 2), 'left', labelColor, `proj-${proj.id}-left`
+      getPanelZ('projects', i), 'left', labelColor, `proj-${proj.id}-left`
     ));
 
     panels.push(renderPanel(
@@ -239,7 +239,7 @@ export const ContentPanels: React.FC<ContentPanelsProps> = React.memo(({ data, t
           {sourceHref && <button type="button" onClick={() => window.open(sourceHref, '_blank', 'rel=noreferrer')} className="text-[11px] underline opacity-75 transition-opacity hover:opacity-100 z-[9999]">Source Code</button>}
         </div>
       </div>,
-      getPanelZ('projects', (i * 2) + 1), 'right', labelColor, `proj-${proj.id}-right`
+      getPanelZ('projects', i), 'right', labelColor, `proj-${proj.id}-right`
     ));
   });
 

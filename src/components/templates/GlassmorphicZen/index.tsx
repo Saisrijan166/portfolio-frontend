@@ -427,13 +427,26 @@ export default function GlassmorphicZen({ data, isPreview }: Props) {
                   {data.skills.length > 0 && (
                     <div>
                       <h4 className={`text-xs font-bold tracking-[0.25em] uppercase mb-5 ${textSec}`}>Skills</h4>
-                      <div className="flex flex-wrap gap-2">
-                        {data.skills.map((skill, i) => (
-                          <span key={i} className={`px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide ${pill} hover:scale-105 transition-transform cursor-default`}>
-                            {skill.name}
-                          </span>
-                        ))}
-                      </div>
+                      {(() => {
+                        const grouped = data.skills.reduce<Record<string, typeof data.skills>>((acc, skill) => {
+                          const domain = skill.domain || 'Other';
+                          if (!acc[domain]) acc[domain] = [];
+                          acc[domain].push(skill);
+                          return acc;
+                        }, {});
+                        return Object.entries(grouped).map(([domain, domainSkills]) => (
+                          <div key={domain} className="mb-4 last:mb-0">
+                            <div className={`text-[10px] font-semibold tracking-[0.2em] uppercase mb-2 ${textMut}`}>{domain}</div>
+                            <div className="flex flex-wrap gap-2">
+                              {domainSkills.map((skill, i) => (
+                                <span key={i} className={`px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide ${pill} hover:scale-105 transition-transform cursor-default`}>
+                                  {skill.name}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        ));
+                      })()}
                     </div>
                   )}
                   {data.certifications.length > 0 && (

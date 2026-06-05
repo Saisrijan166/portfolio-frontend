@@ -10,6 +10,16 @@ export function SkillsSection({
   certifications: PortfolioData['certifications'];
 }) {
   const hasBoth = skills.length > 0 && certifications.length > 0;
+
+  // Group skills by domain
+  const skillsByDomain = skills.reduce<Record<string, typeof skills>>((acc, skill) => {
+    const domain = skill.domain || 'Other';
+    if (!acc[domain]) acc[domain] = [];
+    acc[domain].push(skill);
+    return acc;
+  }, {});
+  const domainEntries = Object.entries(skillsByDomain);
+
   return (
     <section className="nt-section">
       <SectionHeader label="SKILLS & CERTIFICATIONS" />
@@ -17,11 +27,18 @@ export function SkillsSection({
         {skills.length > 0 && (
           <div>
             <div className="nt-skills-db-label">[SKILLS_DB] — {skills.length} LOADED</div>
-            <div className="nt-skills-tags">
-              {skills.map((skill, i) => (
-                <span key={i} className="nt-skill-tag">{skill.name}</span>
-              ))}
-            </div>
+            {domainEntries.map(([domain, domainSkills]) => (
+              <div key={domain} style={{ marginBottom: '12px' }}>
+                <div style={{ fontSize: '10px', letterSpacing: '0.15em', textTransform: 'uppercase', opacity: 0.5, marginBottom: '6px' }}>
+                  {`// ${domain}`}
+                </div>
+                <div className="nt-skills-tags">
+                  {domainSkills.map((skill, i) => (
+                    <span key={i} className="nt-skill-tag">{skill.name}</span>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
         )}
         {certifications.length > 0 && (

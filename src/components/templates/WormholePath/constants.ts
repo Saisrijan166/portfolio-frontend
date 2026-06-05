@@ -50,7 +50,7 @@ export function getWormholeLayout(data: PortfolioData) {
     education: data.education.length,
     skills: data.skills.length > 0 ? (hasSkillLevels ? 2 : 1) : 0,
     certifications: data.certifications.length,
-    projects: data.projects.length * 2,
+    projects: data.projects.length,
     contact: data.contact ? 1 : 0
   };
 

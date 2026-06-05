@@ -27,8 +27,23 @@ export const Sidebar = React.memo(function Sidebar({ data, isPreview, tokens }: 
         <section style={{ borderBottom: tokens.border }} className={BRUTALIST_CLASSES.aboutSection}>
           <h3 style={{ color: tokens.fg }} className={BRUTALIST_CLASSES.sectionTitle}>{BRUTALIST_COPY.skills}</h3>
           {(data.skills?.length ?? 0) > 0 ? (
-            <div className="flex flex-wrap gap-2">
-              {(data.skills ?? []).map((skill, index) => <Tag key={index} tokens={tokens}>{skill.name}</Tag>)}
+            <div className="flex flex-col gap-4">
+              {(() => {
+                const grouped = (data.skills ?? []).reduce<Record<string, typeof data.skills>>((acc, skill) => {
+                  const domain = skill.domain || 'Other';
+                  if (!acc[domain]) acc[domain] = [];
+                  acc[domain].push(skill);
+                  return acc;
+                }, {});
+                return Object.entries(grouped).map(([domain, domainSkills]) => (
+                  <div key={domain}>
+                    <div style={{ color: tokens.muted, fontSize: '9px', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '6px', opacity: 0.6 }}>{domain}</div>
+                    <div className="flex flex-wrap gap-2">
+                      {domainSkills.map((skill, index) => <Tag key={index} tokens={tokens}>{skill.name}</Tag>)}
+                    </div>
+                  </div>
+                ));
+              })()}
             </div>
           ) : <Placeholder label={BRUTALIST_COPY.skills} tokens={tokens} />}
         </section>

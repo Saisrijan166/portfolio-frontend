@@ -1,29 +1,37 @@
-import { useState, useEffect } from 'react';
+'use client';
+
+import { useState, useEffect, useCallback } from 'react';
 import { PolaroidItem } from '../types';
 
 export function useLiftedPolaroid(items: PolaroidItem[]) {
-  const [liftedItem, setLiftedItem] = useState<PolaroidItem | null>(null);
+  const [liftedItem, setLiftedItemState] = useState<PolaroidItem | null>(null);
 
-  const clearLifted = () => setLiftedItem(null);
+  const setLiftedItem = useCallback((item: PolaroidItem) => {
+    setLiftedItemState(item);
+  }, []);
 
+  const clearLifted = useCallback(() => {
+    setLiftedItemState(null);
+  }, []);
+
+  // Close on Escape
   useEffect(() => {
-    if (!liftedItem) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        clearLifted();
-      } else if (e.key === 'ArrowLeft') {
-        const index = items.findIndex(item => item.id === liftedItem.id);
-        if (index > 0) setLiftedItem(items[index - 1]);
-      } else if (e.key === 'ArrowRight') {
-        const index = items.findIndex(item => item.id === liftedItem.id);
-        if (index < items.length - 1) setLiftedItem(items[index + 1]);
-      }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') clearLifted();
     };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [clearLifted]);
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [liftedItem, items]);
+  // Prevent body scroll when modal open
+  useEffect(() => {
+    if (liftedItem) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => { document.body.style.overflow = ''; };
+  }, [liftedItem]);
 
   return { liftedItem, setLiftedItem, clearLifted };
 }

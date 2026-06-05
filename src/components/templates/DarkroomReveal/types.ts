@@ -1,45 +1,55 @@
 import { PortfolioData } from '../../shared/types';
 
-export type PolaroidType = 'identity' | 'experience' | 'education' | 'skill-group' | 'project' | 'certification' | 'contact';
+export type PolaroidType = 'identity' | 'experience' | 'education' | 'skills' | 'projects' | 'certifications' | 'contact';
 
 export interface PolaroidContentIdentity {
-  name: string | null;
-  roleTitle: string | null;
+  name: string;
+  roleTitle: string;
   bio: string | null;
 }
 
 export interface PolaroidContentExperience {
-  roleTitle: string;
-  company: string;
-  yearRange: string;
-  responsibilities: string[];
+  items: Array<{
+    roleTitle: string;
+    company: string;
+    yearRange: string;
+    responsibilities: string[];
+  }>;
 }
 
 export interface PolaroidContentEducation {
-  degree: string;
-  institute: string;
-  duration: string;
-  scoreLabel?: string;
-  scoreValue?: string;
+  items: Array<{
+    degree: string;
+    institute: string;
+    duration: string;
+    scoreLabel?: string;
+    scoreValue?: string;
+  }>;
 }
 
-export interface PolaroidContentProject {
-  name: string;
-  year: string;
-  liveLink?: string;
-  overview: string;
-  techStack: string[];
+export interface PolaroidContentProjects {
+  items: Array<{
+    name: string;
+    year: string;
+    liveLink?: string;
+    overview: string;
+    techStack: string[];
+  }>;
 }
 
-export interface PolaroidContentSkillGroup {
-  category: string;
-  skills: { name: string, level: number }[];
+export interface PolaroidContentSkills {
+  groups: Array<{
+    category: string;
+    skills: { name: string; level: number }[];
+  }>;
 }
 
-export interface PolaroidContentCertification {
-  title: string;
-  issuer: string;
-  issuedOn: string;
+export interface PolaroidContentCertifications {
+  items: Array<{
+    title: string;
+    issuer: string;
+    issuedOn: string;
+  }>;
 }
 
 export interface PolaroidContentContact {
@@ -49,13 +59,13 @@ export interface PolaroidContentContact {
   resumeAvailable: boolean;
 }
 
-export type PolaroidContent = 
+export type PolaroidContent =
   | PolaroidContentIdentity
   | PolaroidContentExperience
   | PolaroidContentEducation
-  | PolaroidContentProject
-  | PolaroidContentSkillGroup
-  | PolaroidContentCertification
+  | PolaroidContentProjects
+  | PolaroidContentSkills
+  | PolaroidContentCertifications
   | PolaroidContentContact;
 
 export interface PolaroidItem {

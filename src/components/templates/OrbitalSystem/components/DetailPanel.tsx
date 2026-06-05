@@ -152,6 +152,39 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({ node, theme, onClose }
           </div>
         );
       }
+      case 'contact': {
+        const contactData = node.data as unknown as { contact: any; resume: any };
+        const contact = contactData?.contact;
+        const resume = contactData?.resume;
+        if (!contact) return <div><h2 className="text-xl font-bold">Contact</h2><p className="text-sm mt-4 opacity-70">No contact info available.</p></div>;
+        return (
+          <div>
+            <h2 className="text-xl font-bold">Get In Touch</h2>
+            <div className="flex flex-col gap-3 mt-4">
+              {contact.primaryEmail && (
+                <a href={`mailto:${contact.primaryEmail}`} className="text-sm hover:underline flex items-center gap-2" style={{ color: isCosmos ? '#22d3ee' : '#0891b2' }}>
+                  <span>✉</span> {contact.primaryEmail}
+                </a>
+              )}
+              {contact.professionalLinks?.map((link: any, i: number) => (
+                <a key={`prof-${i}`} href={link.url} target="_blank" rel="noreferrer" className="text-sm hover:underline flex items-center gap-2" style={{ color: isCosmos ? '#22d3ee' : '#0891b2' }}>
+                  <span>◈</span> {link.label}
+                </a>
+              ))}
+              {contact.socialLinks?.map((link: any, i: number) => (
+                <a key={`soc-${i}`} href={link.url} target="_blank" rel="noreferrer" className="text-sm hover:underline flex items-center gap-2">
+                  <span>◇</span> {link.label}
+                </a>
+              ))}
+              {resume?.resumeUrl && (
+                <a href={resume.resumeUrl} target="_blank" rel="noreferrer" className="inline-block mt-2 px-4 py-2 rounded-lg text-sm font-semibold text-white" style={{ background: isCosmos ? '#06b6d4' : '#0891b2', width: 'fit-content' }}>
+                  View Resume
+                </a>
+              )}
+            </div>
+          </div>
+        );
+      }
       default:
         return null;
     }

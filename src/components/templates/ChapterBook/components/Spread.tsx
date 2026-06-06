@@ -20,6 +20,14 @@ export default function Spread({
 }: Props) {
   const [renderSpread, setRenderSpread] = useState(currentSpread);
   const [nextSpread, setNextSpread] = useState(currentSpread);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 640);
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -47,9 +55,9 @@ export default function Spread({
     };
   }, [currentSpread, isTurning, turnDirection]);
 
-  // If in preview mode, don't use interaction overlays
-  const handleClickLeft = isPreview ? undefined : onPrev;
-  const handleClickRight = isPreview ? undefined : onNext;
+  // Desktop only: click pages to turn. Mobile: use prev/next buttons only.
+  const handleClickLeft = isPreview || isMobile ? undefined : onPrev;
+  const handleClickRight = isPreview || isMobile ? undefined : onNext;
 
   return (
     <div className="flex flex-col sm:flex-row w-full h-full relative overflow-visible" style={{ perspective: '2000px', contain: 'layout paint' }}>
@@ -63,7 +71,7 @@ export default function Spread({
         className={`${STYLES.pageLeft} ${themeStyles.pageLeftBg}`}
         onClick={handleClickLeft}
         style={{
-          cursor: isPreview ? 'default' : 'pointer',
+          cursor: isPreview || isMobile ? 'default' : 'pointer',
           zIndex: 1,
           pointerEvents: isTurning ? 'none' : undefined
         }}
@@ -85,7 +93,7 @@ export default function Spread({
         className={`${STYLES.pageRight} ${themeStyles.pageRightBg}`}
         onClick={handleClickRight}
         style={{
-          cursor: isPreview ? 'default' : 'pointer',
+          cursor: isPreview || isMobile ? 'default' : 'pointer',
           zIndex: 1,
           pointerEvents: isTurning ? 'none' : undefined
         }}

@@ -70,7 +70,7 @@ export default function LandingFooter() {
                         </div>
                         {/* <div className="hidden h-4 w-px bg-[var(--os-border)] sm:block"></div> */}
                         <a 
-                            href="https://portfoliooss.vercel.app/portfolio/srijansai166" 
+                            href="https://portfoliooss.vercel.app/srijansai166" 
                             target="_blank" 
                             rel="noopener noreferrer" 
                             className="group relative flex items-center rounded-full bg-gradient-to-r from-orange-500 via-rose-500 to-purple-500 p-[1px] transition-all hover:scale-105 hover:shadow-[0_0_20px_rgba(249,115,22,0.4)]"

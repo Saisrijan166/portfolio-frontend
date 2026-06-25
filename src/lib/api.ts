@@ -457,8 +457,8 @@ export interface SuperAdminBulkEmailPayload {
 }
 
 export const superAdminApi = {
-  verify: () =>
-    apiGet<{ superadmin: boolean }>("/api/superadmin/verify"),
+  verify: (pin: string) =>
+    apiPost<{ superadmin: boolean }, { pin: string }>("/api/superadmin/verify", { pin }),
   listUsers: (params: {
     page?: number;
     size?: number;

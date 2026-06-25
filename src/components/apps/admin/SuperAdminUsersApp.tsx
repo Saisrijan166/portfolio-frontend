@@ -6,7 +6,7 @@ import {
   Users, Search, ShieldAlert, Mail, Lock, CheckCircle, 
   XCircle, Download, ChevronLeft, ChevronRight,
   Shield, Calendar, AlertTriangle, UserCheck, 
-  UserX, ArrowUp, ArrowDown
+  UserX, ArrowUp, ArrowDown, Eye, EyeOff
 } from "lucide-react";
 import { 
   superAdminApi, SuperAdminUser, SuperAdminStats 
@@ -44,12 +44,16 @@ export default function SuperAdminUsersApp() {
   const [isHtmlEmail, setIsHtmlEmail] = useState(false);
   const [emailSending, setEmailSending] = useState(false);
 
+  // PIN gate
+  const [pin, setPin] = useState("");
+  const [showPin, setShowPin] = useState(false);
+  const [pinError, setPinError] = useState("");
+  const [pinLoading, setPinLoading] = useState(false);
+
   const confirm = useConfirmationDialogStore(s => s.confirm);
   const mounted = React.useRef(false);
 
-  useEffect(() => {
-    checkAccess();
-  }, []);
+  // No auto-verify on mount; user must enter PIN first
 
   useEffect(() => {
     if (isSuperAdmin) {
@@ -73,14 +77,21 @@ export default function SuperAdminUsersApp() {
   }, [search]);
 
   const checkAccess = async () => {
+    if (!pin.trim()) {
+      setPinError("Please enter the superadmin PIN");
+      return;
+    }
     try {
-      setLoading(true);
-      const res = await superAdminApi.verify();
+      setPinLoading(true);
+      setPinError("");
+      const res = await superAdminApi.verify(pin.trim());
       setIsSuperAdmin(res.superadmin);
     } catch (err: any) {
       setIsSuperAdmin(false);
+      const msg = getApiErrorMessage(err, "Verification failed");
+      setPinError(msg);
     } finally {
-      setLoading(false);
+      setPinLoading(false);
     }
   };
 
@@ -203,16 +214,67 @@ export default function SuperAdminUsersApp() {
     }
   };
 
-  if (loading && isSuperAdmin === null) {
-    return <GlobalLoader label="Verifying access..." />;
-  }
-
-  if (isSuperAdmin === false) {
+  // PIN gate: show PIN entry screen if not yet verified
+  if (isSuperAdmin === null || isSuperAdmin === false) {
     return (
       <div className="h-full w-full flex flex-col items-center justify-center bg-[var(--os-bg)] text-[var(--os-text)] p-4">
-        <ShieldAlert className="w-16 h-16 text-red-500 mb-4" />
-        <h2 className="text-2xl font-bold mb-2 text-center">Access Denied</h2>
-        <p className="text-[var(--os-text)]/70 text-center">You do not have superadmin privileges.</p>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="w-full max-w-sm flex flex-col items-center gap-5"
+        >
+          <div className="w-16 h-16 rounded-full bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center">
+            <Shield className="w-8 h-8 text-indigo-400" />
+          </div>
+          <div className="text-center">
+            <h2 className="text-xl font-bold mb-1">SuperAdmin Verification</h2>
+            <p className="text-sm text-[var(--os-text)]/50">Enter your superadmin PIN to continue</p>
+          </div>
+
+          {pinError && (
+            <div className="w-full rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-center text-sm text-red-400">
+              {pinError}
+            </div>
+          )}
+
+          <form
+            onSubmit={(e) => { e.preventDefault(); checkAccess(); }}
+            className="w-full flex flex-col gap-3"
+          >
+            <div className="relative w-full">
+              <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--os-text)]/40">
+                <Lock className="w-4 h-4" />
+              </div>
+              <input
+                type={showPin ? "text" : "password"}
+                value={pin}
+                onChange={(e) => setPin(e.target.value)}
+                placeholder="Superadmin PIN"
+                autoFocus
+                className="w-full rounded-lg border border-[var(--os-border)] bg-[var(--os-hover)]/50 py-2.5 pl-10 pr-10 text-sm outline-none focus:border-indigo-500 transition placeholder:text-[var(--os-text)]/25"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPin(!showPin)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--os-text)]/40 hover:text-[var(--os-text)]/70 transition cursor-pointer"
+              >
+                {showPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+            <motion.button
+              whileTap={{ scale: 0.97 }}
+              type="submit"
+              disabled={pinLoading}
+              className="w-full cursor-pointer rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white py-2.5 text-sm font-medium transition disabled:opacity-50"
+            >
+              {pinLoading ? "Verifying..." : "Verify & Access"}
+            </motion.button>
+          </form>
+
+          <p className="text-xs text-[var(--os-text)]/30 text-center">
+            This area requires two-factor verification.
+          </p>
+        </motion.div>
       </div>
     );
   }

@@ -87,7 +87,7 @@ export const useWindowManager = create<Store>((set, get) => ({
             height,
             zIndex: z,
             minimized: false,
-            maximized: isMobile || appId === "settings",
+            maximized: isMobile || appId === "settings" || appId === "superadmin_users",
           },
         },
       };

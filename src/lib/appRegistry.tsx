@@ -408,6 +408,19 @@ export const adminAppRegistry: Record<string, AppDefinition> = {
     showInAppSwitcher: true,
   },
 
+  superadmin_users: {
+    id: "superadmin_users",
+    title: "SuperAdmin Users",
+    icon: resolveAssetUrl("/icons/superadmin_users.png"),
+    component: dynamic(() => import("@/components/apps/admin/SuperAdminUsersApp"), {
+      loading: () => loaderWrapper("Opening SuperAdmin . . ."),
+      ssr: false,
+    }),
+    defaultSize: { width: 1000, height: 700 },
+    showInDock: true,
+    showInAppSwitcher: true,
+  },
+
 };
 
 // --- All Apps (Combined for Window Manager Metadata) ---

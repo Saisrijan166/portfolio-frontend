@@ -7,6 +7,7 @@ import DesktopShell from "@/components/desktop/DesktopShell";
 import { adminAppRegistry } from "@/lib/appRegistry";
 import GlobalLoader from "@/components/system/GlobalLoader";
 import { PortfolioProvider, usePortfolio } from "@/context/PortfolioContext";
+import { isAdminUsername } from "@/lib/osName";
 
 export default function DashboardUserPage({
   params,
@@ -55,6 +56,7 @@ export default function DashboardUserPage({
 
 function DashboardShell() {
   const { loading, loaded } = usePortfolio();
+  const { user } = useAuthStore();
 
   if (loading && !loaded) {
     return (
@@ -64,5 +66,12 @@ function DashboardShell() {
     );
   }
 
-  return <DesktopShell registry={adminAppRegistry} />;
+  const isSuperAdmin = user?.username ? isAdminUsername(user.username) : false;
+  const registry = { ...adminAppRegistry };
+  
+  if (!isSuperAdmin) {
+    delete registry.superadmin_users;
+  }
+
+  return <DesktopShell registry={registry} />;
 }

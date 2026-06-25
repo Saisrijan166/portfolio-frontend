@@ -403,3 +403,99 @@ export const adminResumeAiApi = {
   scoreResume: (payload: ResumeParseResponse) =>
     apiPost<ResumeScore, ResumeParseResponse>("/api/me/resume/score", payload),
 };
+
+// ---- SuperAdmin Types ----
+
+export interface SuperAdminUser {
+  id: number;
+  username: string;
+  email: string | null;
+  role: string;
+  status: string;
+  emailVerified: boolean;
+  hasPassword: boolean;
+  activeTemplate: string;
+  authProviders: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SuperAdminStats {
+  totalUsers: number;
+  activeUsers: number;
+  suspendedUsers: number;
+  verifiedEmailUsers: number;
+  unverifiedEmailUsers: number;
+  usersCreatedLast7Days: number;
+  usersCreatedLast30Days: number;
+}
+
+export interface SuperAdminUserPage {
+  users: SuperAdminUser[];
+  totalElements: number;
+  totalPages: number;
+  currentPage: number;
+  pageSize: number;
+  stats: SuperAdminStats;
+}
+
+export interface SuperAdminUpdateUserPayload {
+  status?: string;
+  role?: string;
+  emailVerified?: boolean;
+}
+
+export interface SuperAdminBulkActionPayload {
+  userIds: number[];
+  action: "SUSPEND" | "ACTIVATE" | "VERIFY_EMAIL";
+}
+
+export interface SuperAdminBulkEmailPayload {
+  userIds: number[];
+  subject: string;
+  body: string;
+}
+
+export const superAdminApi = {
+  verify: () =>
+    apiGet<{ superadmin: boolean }>("/api/superadmin/verify"),
+  listUsers: (params: {
+    page?: number;
+    size?: number;
+    sortBy?: string;
+    sortDir?: string;
+    search?: string;
+    status?: string;
+    role?: string;
+    emailVerified?: boolean;
+    provider?: string;
+  }) => {
+    const query = new URLSearchParams();
+    if (params.page != null) query.set("page", String(params.page));
+    if (params.size != null) query.set("size", String(params.size));
+    if (params.sortBy) query.set("sortBy", params.sortBy);
+    if (params.sortDir) query.set("sortDir", params.sortDir);
+    if (params.search) query.set("search", params.search);
+    if (params.status) query.set("status", params.status);
+    if (params.role) query.set("role", params.role);
+    if (params.emailVerified != null) query.set("emailVerified", String(params.emailVerified));
+    if (params.provider) query.set("provider", params.provider);
+    return apiGet<SuperAdminUserPage>(`/api/superadmin/users?${query.toString()}`);
+  },
+  getUser: (userId: number) =>
+    apiGet<SuperAdminUser>(`/api/superadmin/users/${userId}`),
+  updateUser: (userId: number, payload: SuperAdminUpdateUserPayload) =>
+    apiPut<SuperAdminUser, SuperAdminUpdateUserPayload>(`/api/superadmin/users/${userId}`, payload),
+  bulkAction: (payload: SuperAdminBulkActionPayload) =>
+    apiPost<{ action: string; requested: number; affected: number }, SuperAdminBulkActionPayload>(
+      "/api/superadmin/users/bulk-action", payload
+    ),
+  bulkEmail: (payload: SuperAdminBulkEmailPayload) =>
+    apiPost<{ totalRequested: number; sent: number; skipped: number; noEmail: number }, SuperAdminBulkEmailPayload>(
+      "/api/superadmin/users/bulk-email", payload
+    ),
+  getStats: () =>
+    apiGet<SuperAdminStats>("/api/superadmin/stats"),
+  exportCsv: () =>
+    apiClient.get("/api/superadmin/users/export", { responseType: "blob" }),
+};
